@@ -45,7 +45,8 @@
       --marquee: calc(109 * var(--u));
       --deck: calc(126 * var(--u));
       --wall: max(12.4%, calc(50% - 600 * var(--u)));
-      --rim: calc(30 * var(--u)); --rimx: calc(44 * var(--u)); /* how much of the box round the tube shows */
+      --edge: calc(90 * var(--u)); /* the bezel picture's border, 90 layout pixels of it */
+      --rim: calc(var(--edge) * 42 / 90); --rimx: calc(var(--edge) * 66 / 90); /* how much of the box round the tube shows */
       --top: calc(var(--bar) + var(--marquee));
     }
     * { box-sizing: border-box; margin: 0; }
@@ -70,14 +71,17 @@
     .wall.left::before { background-image: url(assets/gaming/cabinet/wall-left.webp); } .wall.left::after { background-image: url(assets/gaming/cabinet/wall-left-glow.webp); }
     .wall.right { right: 0; background-image: url(assets/gaming/cabinet/wall-right-off.webp); background-position: left top; }
     .wall.right::before { background-image: url(assets/gaming/cabinet/wall-right.webp); } .wall.right::after { background-image: url(assets/gaming/cabinet/wall-right-glow.webp); }
-    .side { z-index: 24 !important; top: var(--bar); bottom: var(--deck); width: calc(56 * var(--u)); background-size: 100% 100%;
+    /* the sides stand on the panel, so they reach down over the back of it, cut to their own outline with a shadow */
+    .side { z-index: 26 !important; top: var(--bar); bottom: calc(var(--deck) - 56 * var(--u)); width: calc(96 * var(--u)); background-size: 100% 100%;
       /* only the edge strip crosses the sign, so the lit sign runs right up to it */
-      clip-path: polygon(0 0, calc(12 * var(--u)) 0, calc(12 * var(--u)) var(--marquee), 100% var(--marquee), 100% 100%, 0 100%); }
+      clip-path: polygon(0 0, calc(17 * var(--u)) 0, calc(17 * var(--u)) var(--marquee), 100% var(--marquee), 100% 100%, 0 100%); }
     .side.left { left: 0; background-image: url(assets/gaming/cabinet/side-left-off.webp); }
-    .side.right { right: 0; background-image: url(assets/gaming/cabinet/side-right-off.webp); clip-path: polygon(100% 0, calc(100% - 12 * var(--u)) 0, calc(100% - 12 * var(--u)) var(--marquee), 0 var(--marquee), 0 100%, 100% 100%); }
+    .side.right { right: 0; background-image: url(assets/gaming/cabinet/side-right-off.webp); clip-path: polygon(100% 0, calc(100% - 17 * var(--u)) 0, calc(100% - 17 * var(--u)) var(--marquee), 0 var(--marquee), 0 100%, 100% 100%); }
     .side.left::before { background-image: url(assets/gaming/cabinet/side-left.webp); } .side.left::after { background-image: url(assets/gaming/cabinet/side-left-glow.webp); }
     .side.right::before { background-image: url(assets/gaming/cabinet/side-right.webp); } .side.right::after { background-image: url(assets/gaming/cabinet/side-right-glow.webp); }
-    .bezel { top: var(--top); bottom: var(--deck); left: var(--wall); right: var(--wall); border: calc(60 * var(--u)) solid transparent; border-image: url(assets/gaming/cabinet/bezel-off.webp) 120 stretch; }
+    .cabinet > .side.left::after { -webkit-mask: url(assets/gaming/cabinet/side-left-glow.webp) 0 0 / 100% 100%; mask: url(assets/gaming/cabinet/side-left-glow.webp) 0 0 / 100% 100%; }
+    .cabinet > .side.right::after { -webkit-mask: url(assets/gaming/cabinet/side-right-glow.webp) 0 0 / 100% 100%; mask: url(assets/gaming/cabinet/side-right-glow.webp) 0 0 / 100% 100%; }
+    .bezel { top: var(--top); bottom: var(--deck); left: var(--wall); right: var(--wall); border: var(--edge) solid transparent; border-image: url(assets/gaming/cabinet/bezel-off.webp) 180 stretch; }
     .glass { top: calc(var(--top) + var(--rim)); bottom: calc(var(--deck) + var(--rim)); left: calc(var(--wall) + var(--rimx)); right: calc(var(--wall) + var(--rimx)); background: center / 100% 100%; }
     .glass::before { background-image: url(assets/gaming/cabinet/glass.webp); }
     .deck { z-index: 25 !important; bottom: 0; left: 0; right: 0; height: var(--deck); background: #24232a url(assets/gaming/cabinet/deck-off.webp) center / auto 100%; }
@@ -114,10 +118,10 @@
     .cabinet .pane b { inset: 0 -5%; background-size: 100% 100%; }
     .pane .p { background-image: url(assets/gaming/cabinet/pane-hallp.webp); } .pane .q { background-image: url(assets/gaming/cabinet/pane-hallb.webp); }
     /* the picture's light on the walls of the box: a red, a green and a blue one, mixed to the picture's colour */
-    .bezel u { position: absolute; inset: calc(-60 * var(--u)); border: inherit; mix-blend-mode: screen; }
-    .bezel u:nth-of-type(1) { border-image: url(assets/gaming/cabinet/bezel-glow-r.webp) 120 stretch; opacity: var(--gr, .27); }
-    .bezel u:nth-of-type(2) { border-image: url(assets/gaming/cabinet/bezel-glow-g.webp) 120 stretch; opacity: var(--gg, .31); }
-    .bezel u:nth-of-type(3) { border-image: url(assets/gaming/cabinet/bezel-glow-b.webp) 120 stretch; opacity: var(--gb, .43); }
+    .bezel u { position: absolute; inset: calc(-1 * var(--edge)); border: inherit; mix-blend-mode: screen; }
+    .bezel u:nth-of-type(1) { border-image: url(assets/gaming/cabinet/bezel-glow-r.webp) 180 stretch; opacity: var(--gr, .27); }
+    .bezel u:nth-of-type(2) { border-image: url(assets/gaming/cabinet/bezel-glow-g.webp) 180 stretch; opacity: var(--gg, .31); }
+    .bezel u:nth-of-type(3) { border-image: url(assets/gaming/cabinet/bezel-glow-b.webp) 180 stretch; opacity: var(--gb, .43); }
 
     /* ── its lights ──
        Ric: "What if we made it so it was like a light turns on and it illuminates
@@ -131,7 +135,7 @@
     .cabinet > *::before, .cabinet > .wall::after, .cabinet > .side::after, .cabinet > .deck::after, .cabinet i, .cabinet b {
       content: ""; position: absolute; inset: 0; background-repeat: inherit; background-position: inherit; background-size: inherit;
     }
-    .cabinet > .bezel::before, .bezel b { inset: calc(-60 * var(--u)); border: inherit; border-image: url(assets/gaming/cabinet/bezel.webp) 120 stretch; background: none; }
+    .cabinet > .bezel::before, .bezel b { inset: calc(-1 * var(--edge)); border: inherit; border-image: url(assets/gaming/cabinet/bezel.webp) 180 stretch; background: none; }
     .cabinet > *::after { background-color: rgb(var(--glow, 70 78 110)); background-blend-mode: multiply; mix-blend-mode: screen; }
     /* the sign has two tubes, one behind each half */
     .marquee::before { -webkit-mask-image: linear-gradient(90deg, #000 51%, #0000 60%); mask-image: linear-gradient(90deg, #000 51%, #0000 60%); }
@@ -205,7 +209,7 @@
     h2 i { font-style: normal; color: var(--magenta); }
     .menu { display: grid; grid-template-columns: max-content minmax(0, 28em); justify-content: center; gap: calc(var(--px) * 3); margin: calc(var(--px) * 1.1) 0; align-items: center; }
     .menu ul { list-style: none; padding: 0; }
-    .menu a { display: block; padding: 0 calc(var(--px) * .75) 0 0; color: #fff; position: relative; font-size: calc(var(--px) * 1.5); line-height: calc(var(--px) * 1.8); text-decoration: none; }
+    .menu a { display: block; padding: 0 calc(var(--px) * .75) 0 0; color: #fff; position: relative; font-size: calc(var(--px) * 1.5); line-height: calc(var(--px) * 1.7); text-decoration: none; }
     .menu a::before { content: "▶"; visibility: hidden; margin-right: calc(var(--px) * .5); }
     .menu li:nth-child(n+6) a { color: #ffc233; }
     .menu a.on, .menu li:nth-child(n+6) a.on { background: var(--magenta); color: #0c0d0f; }
@@ -221,10 +225,11 @@
     .foot b { font-weight: 400; color: #63ff9a; animation: blink 1.2s steps(1) infinite; }
     @keyframes blink { 60% { visibility: hidden; } }
 
-    @media (min-height: 1270px) and (min-width: 1900px) { main { --px: 24px; } }
+    @media (min-height: 1310px) and (min-width: 1900px) { main { --px: 24px; } }
     @media (min-height: 1670px) and (min-width: 2500px) { main { --px: 32px; } }
     @media (max-height: 890px) { .menu a { font-size: var(--px); line-height: calc(var(--px) * 1.5); } }
     @media (max-height: 800px) { .menu a { line-height: calc(var(--px) * 1.25); } }
+    @media (max-height: 715px) { main { padding-top: calc(var(--top) + var(--rim) + 6px); padding-bottom: calc(var(--deck) + var(--rim) + 6px + 10 * var(--u)); } .menu { margin: calc(var(--px) * .6) 0; } .menu a { line-height: calc(var(--px) * 1.2); } }
     @media (max-width: 1100px) { .side { display: none; } main { padding-left: calc(var(--wall) + var(--rimx) + 14px); padding-right: calc(var(--wall) + var(--rimx) + 14px); } .menu a { font-size: var(--px); } .menu { gap: var(--px); } }
     @media (max-width: 960px) {
       .foot { display: grid; gap: 8px; justify-items: center; }
@@ -237,7 +242,7 @@
     }
     /* On a phone the window stays put under the sign and the names scroll below it. */
     @media (max-width: 760px) and (orientation: portrait) {
-      :root { --u: min(.56px, calc(100vw / 715)); /* the whole panel, LIGHTS included */ --wall: 4px; --rim: 16px; --rimx: 23px; }
+      :root { --u: min(.56px, calc(100vw / 715)); /* the whole panel, LIGHTS included */ --wall: 4px; --edge: calc(62 * var(--u)); /* a phone has no room for all of the box */ }
       main { display: block; padding: calc(var(--top) + var(--rim) + 12px) calc(var(--wall) + var(--rimx) + 6px) calc(var(--deck) + var(--rim) + 24px); }
       h2 { font-size: 24px; }
       main::before { background: var(--tube); } /* the window's own backing has to match it, or it shows as a box */
@@ -463,7 +468,7 @@
         });
       })();
       function bend() {
-        var t = tube.getBoundingClientRect(), hw = t.width / 2, hh = t.height / 2, b = BOW * parseFloat(getComputedStyle(document.querySelector('.bezel')).borderTopWidth) / 60; /* the bezel's 60 layout pixels, so both curves grow together */
+        var t = tube.getBoundingClientRect(), hw = t.width / 2, hh = t.height / 2, b = BOW * parseFloat(getComputedStyle(document.querySelector('.bezel')).borderTopWidth) / 90; /* the bezel's 90 layout pixels, so both curves grow together */
         var still = letters.concat(phone.matches ? [] : rows, phone.matches ? [] : [].slice.call(document.querySelectorAll('.foot > *')), [who, what]);
         rows.forEach(function (r) { r.style.transform = ''; });
         still.forEach(function (e) { e.style.transform = ''; });

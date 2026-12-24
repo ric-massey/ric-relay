@@ -22,14 +22,29 @@ F={n:img(a) for n,a in frames(P).items()}
 def c(i,b): return i.crop([round(v*k) for v in b])
 SIGN={'':img(tone(add(P,room=DARK,lamp=1))),'-off':F['-off'],**{'-'+g:img(tone(add(P,**{g:.32}))) for g in ('hallp','hallb')}}
 WALL={'-glow':img(tone(add(P,crt=.22))),'-hallp':img(tone(add(P,hallp=.25))),'-hallb':img(tone(add(P,hallb=.25)))}
-for n,b in dict(sign=(0,44,2400,153),**{'wall-left':(140,152,600,775),'wall-right':(1800,152,2260,775),'side-left':(84,44,140,775),'side-right':(2260,44,2316,775),'deck':(0,774,2400,900)}).items():
+for n,b in dict(sign=(0,44,2400,153),**{'wall-left':(140,152,600,775),'wall-right':(1800,152,2260,775),'deck':(0,774,2400,900)}).items():
     for f,i in F.items():
         if (n=='sign' and f=='-glow') or (f=='-lamp' and n!='deck'): continue
         # the boards beside the screen are matt wood: they barely take the screen's light or the neon's
         if n[:4]=='wall' and f in WALL: i=WALL[f]
         sv(c(SIGN[f] if n=='sign' else i,b),n+f,84 if not f else 78)
+# The two sides, cut to their own outline, with the shadow they throw where they touch the board and the panel.
+# They reach 56px down over the panel, so you see them stand on it and the seam run toward you (Ric, 2026-12-23:
+# "where the side wall connects to the board looks flat").
+A_=np.clip(np.load(D+'/ft_room.npy').astype('f4')[...,3],0,1)
+for n,x in (('left',79),('right',2225)):
+    b=(x,44,x+96,830); al=A_[:,round(x*k):round((x+96)*k)]; m=Image.fromarray((al*255).astype('uint8')); out=np.asarray(m)<128
+    # the shadow is soft and gets weaker away from the wall
+    sh=sum(w*np.asarray(m.filter(ImageFilter.GaussianBlur(r*k))).astype(float)/255 for r,w in ((2.5,.75),(11,.6)))
+    fade=np.clip((np.arange(al.shape[1])/k if n=='right' else (al.shape[1]-np.arange(al.shape[1]))/k)/16,0,1)
+    sh=np.clip(sh,0,.8)*fade
+    for f,i in F.items():
+        if f=='-lamp': continue
+        p=np.asarray(c(i,b)).astype(float); e=al
+        if f=='-off': e=al+(1-al)*sh; p=p*(al/np.maximum(e,1e-3))[...,None]
+        sv(Image.fromarray(np.dstack([p,e*255]).astype('uint8'),'RGBA'),f'side-{n}{f}',84 if not f else 78)
 def hole(w,h):   # the tube's outline, bowed like it (tr() in cabinet.py)
-    r,q,R=44*k,30*k,33*k; x0,y0,x1,y1=r,q,w-r,h-q; X,Y=w/2,h/2; pts=[]
+    r,q,R=66*k,42*k,33*k; x0,y0,x1,y1=r,q,w-r,h-q; X,Y=w/2,h/2; pts=[]
     for cx,cy,s0,ex,ey in ((x1-R,y0+R,-90,x1,y1-R),(x1-R,y1-R,0,x0+R,y1),(x0+R,y1-R,90,x0,y0+R),(x0+R,y0+R,180,x1-R,y0)):
         c_=[(cx+R*np.cos(np.radians(s0+90*t/20)),cy+R*np.sin(np.radians(s0+90*t/20))) for t in range(21)]; pts+=c_
         pts+=[(c_[-1][0]+(ex-c_[-1][0])*t/40,c_[-1][1]+(ey-c_[-1][1])*t/40) for t in range(1,40)]
@@ -47,9 +62,9 @@ def sheet(p,n,gain,top,blur,size):
     t=np.asarray(p.filter(ImageFilter.GaussianBlur(blur*k))).astype(float); L=t.max(2); al=np.clip((L-6)*gain,0,top)
     h,w=al.shape; e=np.clip(np.minimum(np.arange(w),w-1-np.arange(w))/(w*.05),0,1)
     rgb=np.where(L[...,None]>0,t/np.maximum(L[...,None],1)*255,255); sv(Image.fromarray(np.dstack([rgb,al*e]).astype('uint8'),'RGBA').resize(size),n,76)
-T=(644,182,1756,744)
-sheet(c(img(tone(add(P,lamp=1,btn=1,room=.1))),T),'glass',.26,24,3,(1112,562))
-for g in ('hallp','hallb'): sheet(c(img(tone(add(P,**{g:.8}))),T),'glass-'+g,.22,34,2.6,(1112,562))
+T=(666,194,1734,732)
+sheet(c(img(tone(add(P,lamp=1,btn=1,room=.1))),T),'glass',.26,24,3,(1068,538))
+for g in ('hallp','hallb'): sheet(c(img(tone(add(P,**{g:.8}))),T),'glass-'+g,.22,34,2.6,(1068,538))
 N=load(D+'/pn')
 sheet(img(tone(add(N,lamp=1,btn=1,room=.1))),'pane-lamp',.20,26,.9,(1200,622))
 for g in ('hallp','hallb'): sheet(img(tone(add(N,**{g:.8}))),'pane-'+g,.30,40,1.3,(1200,622))

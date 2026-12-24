@@ -55,11 +55,6 @@ c=a*(1-.13*(dirt*(.5+.8*n1))[...,None]*white[...,None]*np.array([.85,1,1.25]))
 c*=1-(.10*rub*(.4+n1)*white)[...,None]*np.array([.6,1,1.7])                                  # skin oil yellows it
 worn=step(n2+.62*rub,1.24,1.32)*white; c=c*(1-.45*worn[...,None])+np.array([.36,.33,.30])*.45*worn[...,None]
 s=(scratches(h,w,70,20*k,120*k,2,21)*.5+scratches(h,w,60,8*k,50*k,2,22)*rub)[...,None]*white[...,None]*.38; c=c*(1-s)+.93*s
-# somebody's cigarette, a long time ago
-for cx,cy,ang,sc in ((1168,236,.18,1.0),):
-    u=(X-cx)*np.cos(ang)+(Y-cy)/3.1*np.sin(ang); v=-(X-cx)*np.sin(ang)+(Y-cy)/3.1*np.cos(ang); q=np.hypot(u/(15*sc),v/(3.1*sc))+.16*(n1-.5)
-    halo=(1-step(q,.9,1.75))*.55; core=1-step(q,.55,1.0)
-    c=c*(1-halo[...,None])+np.array([.50,.33,.15])*halo[...,None]; c=c*(1-core[...,None])+np.array([.07,.05,.04])*core[...,None]
 Image.fromarray((np.clip(c,0,1)*255).astype('uint8')).save(D+'deck-used.png')
 # ── the glass ── one sheet in front of the tube and its surround: a strip light bent by nothing (the
 # sheet is flat), dust in the corners, and what a cloth leaves behind. White or black with alpha, and

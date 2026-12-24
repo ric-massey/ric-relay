@@ -50,13 +50,18 @@ make the page "more realistic and better looking and less ai looking".
   picture in the window is really bent, a strip at a time (`show()`). Words that scroll stay straight.
 - **The tube is two inches behind the plexiglass, and has to look it** (Ric, 2026-12-23: "real ones are like a tv an
   inch or 2 behind plexiglass and you can tell"). Four things say so: you see the walls of the box round the
-  tube (`DEEP`, `SX`, `SY` in `cabinet.py`; `--rimx`, `--rim` on the page); the picture lights those walls
+  tube (`DEEP`, `SX`, `SY` in `cabinet.py`, `hole()` in `cut.py`; `--edge` on the page, which is narrower on a phone;
+  he asked for "a bit deeper" once already); the picture lights those walls
   (`bezel-glow-r/g/b.webp`, mixed to its colour); there are two sets of reflections, straight ones in the flat plexiglass (`pane-*.webp`) and curved ones
   in the tube (`glass*.webp`); and the two slide by different amounts as the mouse moves, with the picture
   sliding a little in its frame. On a phone only the reflections slide, with the scroll. `pane.webp` is the dust,
   hairlines and finger marks. The words cross all of this, so check their contrast (4.5:1) after any change.
+- **The sides stand on the panel** (Ric: "where the side wall connects to the board looks flat how can we make that
+  nicer?"). They used to stop dead at the panel's back edge. `side-*.webp` now reach 56 layout px down over it, cut to
+  the sides' own outline (`foot` in `cabinet.py`), so the seam runs toward you with a black trim strip along it, the
+  pink edging lands in a foot, and there is a soft shadow where they touch.
 - **It is a tiny bit used** (Ric: "make it look a tiny bit used"): ink rubbed off the boards, a scuffed panel, dirt round
-  the buttons, one cigarette burn. All of it is drawn by `boards.py`; keep it light.
+  the buttons. There was a cigarette burn too, until he asked for the black mark to go. All of it is drawn by `boards.py`; keep it light.
 - **The buttons press and the stick moves** (Ric: "make it so you can press the buttons and when you move up and
   down on the page it moves the stick"). This reverses his "only the light changes" of earlier that day. PLAY opens the game you are on,
   RANDOM picks one, LIGHTS turns the box off and on, 1P and 2P go to the next game for one or for more. The stick
@@ -92,7 +97,8 @@ rows 150-1860 with everything but the pale tunnels made transparent):
 1. `node $WORK/art/art-shots.cjs` draws the print art into `art_b/`, then `python boards.py $WORK <repo>/assets/gaming/cabinet`
    prints it on the boards, wears it, and draws the glass.
 2. `python cabinet.py nostick 200 14 $WORK/m`, the same with `half` into `$WORK/h`,
-   `down` into `$WORK/dn` (the buttons part and all the way in), `pane` into `$WORK/pn` (the plexiglass)
+   `down` into `$WORK/dn` (the buttons part and all the way in), `pane` into `$WORK/pn` (the plexiglass),
+   `python cabinet.py foot 200 14 $WORK/ft room` (the sides' outline)
    and `python cabinet.py stick 200 24 $WORK/st` (nine positions; `pip install bpy`, Python 3.11) render the lights on the
    graphics card if there is one, about a quarter of an hour in all on an M1, into
    `.npy` files of plain light. A draft is `cabinet.py all 60 20 $WORK/d`, 90 seconds;

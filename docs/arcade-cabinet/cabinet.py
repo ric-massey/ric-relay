@@ -67,6 +67,7 @@ plastic=mat("plastic",(.03,.03,.034),.42,bump=.12,scale=90,wear=.22)
 tmold=mat('tmold',(.85,.022,.16),.3,coat=.3)
 silver=mat('silver',(.50,.51,.54),.36,bump=.3,scale=34,coat=.25)
 steel=mat('steel',(.62,.6,.57),.26,1); chrome=mat('chrome',(.8,.8,.8),.12,1); alu=mat('alu',(.34,.33,.31),.42,1,bump=.06,scale=120)
+trim=mat('trim',(.016,.016,.018),.32,coat=.4,coatr=.2)
 dark=mat('dark',(.004,.004,.005),.6)
 # the screen hole, in layout px
 L_,R_,T_,B_=600+0,1800,152,774; rim=26
@@ -102,7 +103,7 @@ def rr(x0,y0,x1,y1,r,n=14,bow=0):
 # The tube sits two inches behind the plexiglass (Ric, 2026-12-23: "real ones are like a tv an inch or 2 behind
 # plexiglass and you can tell"), so the surround is a box you look into: DEEP is how far back it goes, and SX, SY
 # how much of its walls you see at the sides and at top and bottom, in layout px, which is what the camera would show.
-DEEP=-1.25; SX,SY=44,30
+DEEP=-2.0; SX,SY=66,42
 def tr(e,r): return rr(L_+SX+e,T_+SY+e,R_-SX-e,B_-SY-e,r,bow=BOW)
 rings=[(rr(L_-3,T_-3,R_+3,B_+3,3),REF-.02),(rr(L_-3,T_-3,R_+3,B_+3,3),REF+.05),(rr(L_,T_,R_,B_,3),REF+.08),(rr(L_+5,T_+5,R_-5,B_-5,4),REF+.08),(rr(L_+7,T_+7,R_-7,B_-7,5),REF+.05),(rr(L_+8,T_+8,R_-8,B_-8,6),REF-.06),
   (tr(-5,28),DEEP+.16),(tr(-2,30),DEEP+.05),(tr(0,32),DEEP-.06),(tr(3,34),DEEP-.3)]
@@ -200,8 +201,17 @@ for x in (640,860,1210,1580,1790):
 for s in (-1,1):
     x=s*10.6
     box('side',(x-.1*0 if s>0 else x-.8,-1.2,-9),(x+.8 if s>0 else x,2,9),silver)
-    bpy.ops.mesh.primitive_cylinder_add(radius=.085,depth=18,location=(x+s*.06,-1.2,0),vertices=48); o=bpy.context.object; o.scale=(1,.7,1); o.data.materials.append(tmold)
+    bpy.ops.mesh.primitive_cylinder_add(radius=.085,depth=18,location=(x+s*.06,-1.2,0),vertices=48); o=bpy.context.object; o.name='side edging'; o.scale=(1,.7,1); o.data.materials.append(tmold)
     for q in o.data.polygons: q.use_smooth=True
+    # Where the side stands on the panel: the panel's own seam runs toward you, finished with a round black
+    # strip, and the same strip goes up the corner behind. The edging lands in a small black foot.
+    def on(d): t=(d+b0.y)/(b0.y-b1.y); return Vector((x,-d,Bk[1]+(A[1]-Bk[1])*t))
+    for p,q in ((on(.43),on(1.27)),(on(.43),Vector((x,-.43,4)))):
+        bpy.ops.mesh.primitive_cylinder_add(radius=.05,depth=(q-p).length,location=(p+q)/2,rotation=(q-p).to_track_quat('Z','Y').to_euler(),vertices=32); o=bpy.context.object; o.name='side bead'; o.data.materials.append(trim)
+        for f_ in o.data.polygons: f_.use_smooth=True
+    e=on(1.2); bpy.ops.mesh.primitive_cylinder_add(radius=.125,depth=.17,location=(x+s*.06,-1.2,e.z+.05),vertices=48); o=bpy.context.object; o.name='side foot'; o.scale=(1,.8,1); o.data.materials.append(trim)
+    v=o.modifiers.new('b','BEVEL'); v.width=.025; v.segments=3
+    for f_ in o.data.polygons: f_.use_smooth=True
 # Light, in four passes that are rendered apart and added up later:
 #   room  a dark arcade: a little sky-blue air, two far-off cabinets and a strip light behind you
 #   lamp  the tubes in the sign, and what spills out under it
@@ -213,7 +223,7 @@ def area(g,loc,aim,sx,sy,e,c,gloss=True):
 z=P(0,154,mq).z
 area('lamp',(0,-.95,z-.06),(0,-.62,-6),21,.22,520,(1,.91,.78))
 area('lamp',(0,-1.22,z-.05),(0,-3.0,-5),20,.2,240,(1,.94,.85),False)
-area('crt',(0,-DEEP+.1,-.1),(0,-9,-1.4),10.9,5.2,420,(1,1,1),False)
+area('crt',(0,-DEEP+.1,-.1),(0,-9,-1.4),10.5,5.0,420,(1,1,1),False)
 for q in (-1,1): area('crt',(q*6.02,-.80,-.15),(q*9.5,-.3,-.15),.12,5.4,40,(1,1,1),False)   # what gets round the bezel onto the art
 area('room',(1.5,-10,10),(0,-2,-4),7,.5,150,(.86,.92,1))
 # The rest of the arcade, behind you: a row of machines and some neon down each side. The box
@@ -256,8 +266,12 @@ if mode=='pane':   # the plexiglass alone: flat, so its reflections stay straigh
     for o in sc.objects:
         if o.type=='MESH' and o.name[:4]!='hall': o.visible_camera=False
     poly('pane',[P(600,774,REF+.07),P(1800,774,REF+.07),P(1800,152,REF+.07),P(600,152,REF+.07)],mat('pane',(.002,.002,.003),.035,cbump=0))
+if mode=='foot':   # the outline of the two sides, as alpha, for cut.py: what stands in front of the board and the panel
+    r.film_transparent=True; r.image_settings.color_mode='RGBA'; b=(0,44,2400,830)
+    for o in sc.objects:
+        if o.type=='MESH' and o.name[:4]!='side': o.is_holdout=o.visible_camera=o.name.split('.')[0] in('deck','board','fill')
 if mode=='sign': b=(0,40,2400,153)
-if mode in('stick','sign','deck','down','half','tube','pane'):
+if mode in('stick','sign','deck','down','half','tube','pane','foot'):
     r.use_border=True; r.use_crop_to_border=True; r.border_min_x=b[0]/W; r.border_max_x=b[2]/W; r.border_min_y=1-b[3]/H; r.border_max_y=1-b[1]/H
 if mode in('nostick','deck','down','half','tube','pane'):
     for o in st: o.visible_camera=o.visible_glossy=False   # nor in the glass: it moves, and its reflection couldn't
