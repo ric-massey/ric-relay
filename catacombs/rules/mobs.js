@@ -162,7 +162,9 @@
        and go when a beam is put on them (`gone`: within that share of the beam's half-width); it only hurts in the dark:
        stood still `still` s with no light while haunted, it rides you, `ride` a second, mashing E `mash` each toward
        finding the switch; and the run at the end (`reader.run` s from behind) shatters if lit in time, else `miss`. */
-    mare: { still: 3, ride: 0.05, mash: 0.2, gone: 0.6, miss: 0.5, again: 10 },
+    /* `haunts` (Ric, 2026-12-24: "make it so the mare desnt haunt you. i still want the guy in the circle"): false, and
+       she only comes to kill the man reading, then is gone. Not `off`: she is still in the game. Kept for another story. */
+    mare: { haunts: false, still: 3, ride: 0.05, mash: 0.2, gone: 0.6, miss: 0.5, again: 10 },
     /* Batch 3: the rest of the second floor that needs no words. */
     /* Ric, 2026-12-02: "the cataphiles dont move they stay in one spot. add in trading. sometimes they will trade a bone
        for a bat sometimes they ignore you sometimes they are in groups sometimes they attack you. sometimes they have
@@ -2353,7 +2355,7 @@
               if (!o.dead && o.pair === m.pair && o.phase !== "aim")
                 Object.assign(o, { phase: "aim", aim: MOBS.hooded.aim, at: p.id });
         }
-      // the priest: 100, and killing him sets the Mare on you; his demon cannot be hurt, and turns on whoever hits it
+      // the priest: 100, and killing him sets the Mare on you (while she `haunts`); his demon cannot be hurt, and turns on whoever hits it
       for (const m of state.priest)
         if (m.phase !== "dead" && m.level === p.level && inArc(m.x, m.y, 0.25)) {
           hit.push("priest");
@@ -2436,7 +2438,8 @@
 
     /* ---- the man reading (13) and the Mare (47) ----
        He reads in a chalk circle with five candles, in a room in his district. Step into the room and he looks up, has
-       time to shake his head, and the Mare comes from nowhere, kills him and is gone; it does not touch you. Then for
+       time to shake his head, and the Mare comes from nowhere, kills him and is gone; it does not touch you. That is all
+       of it since 2026-12-24 (`MOBS.mare.haunts`). With haunting on, for
        half an hour to an hour, for whoever was in the room, pieces of it at the very edge of the light: three fingers,
        the edge of the skull, hair, an arm, never twice the same way and further apart as it goes on. At the end it runs
        at you from behind (the sprinting footsteps are sound, so left out), and is gone. He is back two hours later in
@@ -2518,6 +2521,7 @@
        and it shatters, and that is the end of it; too late, and it takes 50 and starts again. */
     const PIECES = ["fingers", "skull", "hair", "arm", "peek", "curl", "slide"];
     function haunt(q) {
+      if (!MOBS.mare.haunts) return;
       const R2 = MOBS.reader,
         n = Math.round(span(R2.pieces)),
         until = w.now() + span(R2.haunt);
@@ -2545,6 +2549,15 @@
     function tickHaunts(dt) {
       const R2 = MOBS.reader,
         M = MOBS.mare;
+      // switched off: whoever an old save has haunted is let go
+      if (!M.haunts) {
+        for (const q of w.players) {
+          if (q.held && q.held.by === "mare") unride(q);
+          if (q.mare) q.mare = null;
+        }
+        state.pieces.length = 0;
+        for (let i = state.mares.length; i--;) if (!state.mares[i].kill) state.mares.splice(i, 1);
+      }
       for (const q of w.players) {
         const h = q.mare;
         if (!h || q.out || q.dead) {

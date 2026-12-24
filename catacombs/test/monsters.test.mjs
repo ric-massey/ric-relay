@@ -124,14 +124,14 @@ for (const keepLight of [false, true]) {
   const d = c('d', 'trade', null); M.struck(p, only(d), { harm: .2 }); ok(d.phase === 'chase', 'and for a while after, any on that floor comes at you when hit');
   const L1 = c('e', 'ignore', null); L1.level = 1; const q = g.join(); Object.assign(q, { level: 1, x: L1.x, y: L1.y, out: false }); M.struck(q, only(L1), { harm: .2 }); ok(L1.phase === 'flee', 'but not on another floor'); }
 
-/* ---- the priest: 100, killing him sets the Mare on you, and his demon goes down; a second priest in the bunkers ---- */
+/* ---- the priest: 100, killing him no longer sets the Mare on you (Ric, 2026-12-24), and his demon goes down; a second priest in the bunkers ---- */
 { const { g, p, M, MB } = fresh(); const seat = M.seat();
   ok(seat.priest2 === null || (seat.priest2 && seat.priest2.level === 2), `a second priest on the third floor, in the bunkers (${seat.priest2 ? 'seated' : 'no war district here'})`);
   const m = { id: 'priest', level: p.level, x: p.x + .6, y: p.y, dir: 0, door: 0, phase: 'called', t: 0, calm: 0, hp: 1 }, d = { of: 'priest', level: p.level, x: p.x + 3, y: p.y, phase: 'loose', t: 0, prey: p.id, path: [], gait: 0, rest: 0 };
   M.state.priest.push(m); M.state.demon.push(d);
   M.struck(p, only(d), { harm: 1 }); ok(d.phase === 'loose', 'his demon cannot be hurt');
   M.struck(p, only(m), { harm: .5 }); ok(m.phase !== 'dead' && !p.mare, 'half of 100 and he stands');
-  g.take(); M.struck(p, only(m), { harm: .5 }); ok(m.phase === 'dead' && d.phase === 'down' && p.mare && g.take().some(e => e.type === 'priestdies'), 'killed, his demon goes down and the Mare is on you'); }
+  g.take(); M.struck(p, only(m), { harm: .5 }); ok(m.phase === 'dead' && d.phase === 'down' && !p.mare && g.take().some(e => e.type === 'priestdies'), 'killed, his demon goes down and the Mare does not come after you'); }
 
 /* ---- the buried man: 300, and a friend can hit him while he has you ---- */
 { const { g, p, M } = fresh(); M.visit(p, 'buried'); const m = M.state.buried[0], q = g.join(); Object.assign(q, { level: p.level, x: p.x + .5, y: p.y, out: false });
@@ -262,7 +262,8 @@ for (const [to, what] of [[2, 'down to floor 3'], [0, 'up to the first floor']])
   M.state.demon.push(d); M.state.cataphiles.push(c); M.state.hooded.push(hd); M.state.washer.push(wh, wq);
   M.visitUneasy(p, 'red'); M.visitUneasy(q, 'red'); p.poison = { green: 0 }; p.scare = { due: g.time + 5, last: 'buried', at: g.time };
   const mine = M.state.reds.filter(m => m.who === p.id).length, theirs = M.state.reds.filter(m => m.who === q.id).length;
-  // the Mare, from the priest's death
+  // the Mare, with her haunting switched on (it is off in the game since 2026-12-24)
+  MB.mare.haunts = true;
   const h = { until: g.time + 999, left: 3, next: g.time + 999, sides: [], still: 0, calm: 0 }; p.mare = h; M.state.pieces.push({ who: p.id, level: p.level, x: p.x + 2, y: p.y, a: 0, side: 1, kind: 'arm', t: g.time });
   ok(p.mare && mine === 1 && theirs === 1, 'the Mare and the red one are on him, and a red one on his friend');
   g.hurt(p, 5, 0); ok(p.dead && p.mare, 'he dies; nothing has let go until the step is over');
@@ -271,7 +272,7 @@ for (const [to, what] of [[2, 'down to floor 3'], [0, 'up to the first floor']])
   ok(d.prey == null && d.phase === 'down' && c.phase === 'walk' && c.at == null && hd.phase === 'walk' && hd.at == null && wh.prey == null, 'the demon, the cataphile, the hooded man and the washerwoman all let him go');
   ok(wq.prey === q.id && M.state.reds.filter(m => m.who === q.id).length === 1 && M.state.reds.filter(m => m.who === p.id).length === 0, 'what his friend has going is left as it was');
   ok(!p.poison && p.scare.due > g.time + 30 && !p.uneasy, 'and the poison is gone and the scare clock and the unease start over');
-  const sv = g.save(); g.load(sv); ok(!g.players[0].mare, 'and it stays that way in a saved world'); }
+  const sv = g.save(); g.load(sv); ok(!g.players[0].mare, 'and it stays that way in a saved world'); MB.mare.haunts = false; }
 
 /* ---- the Seven (Ric, 2026-12-05): always a ball until a foot or a hand is on it; its jump scare every time; three to four
    seconds to run; then it hunts by light alone, and where it lost you it goes on the way it saw you go ---- */

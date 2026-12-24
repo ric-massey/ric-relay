@@ -314,7 +314,13 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   // the man reading and the Mare
   { stand(1, ...near(seat.reader)); run(.5); const m = M.state.reader.find(o => o.id === 'reader'); ok(m && m.phase === 'reading', 'the man reading is in a room of his district, in his circle');
     if (m) { stand(1, m.x + 1.6, m.y); g.take(); run(.4); ok(m.phase === 'looks', 'step into the room and he looks up'); run(MB.reader.look + MB.reader.mare + .3); const ev = g.take();
-      ok(m.phase === 'dead' && ev.some(e => e.type === 'readerdies') && p.hp === 1 && p.mare, 'and the Mare kills him, does not touch you, and stays with you');
+      ok(m.phase === 'dead' && ev.some(e => e.type === 'readerdies') && p.hp === 1 && !p.mare, 'and the Mare kills him, does not touch you, and does not haunt you (Ric, 2026-12-24)');
+      run(1); ok(!M.state.mares.length, 'and she is gone');
+      // an old save's haunting is let go: the pieces, the one riding him, and the clock of it
+      Object.assign(p, { mare: { until: 1e9, left: 3, next: 1e9, sides: [], still: 0, calm: 0 }, held: { by: 'mare', struggle: 0, hurt: 0 } }); M.state.mares.push({ level: 1, x: p.x, y: p.y, dir: 0, t: g.time, ride: p.id }); M.state.pieces.push({ who: p.id, level: 1, x: p.x + 2.5, y: p.y, a: 0, side: 1, kind: 'peek', t: g.time }); run(.1);
+      ok(!p.mare && !p.held && !M.state.mares.length && !M.state.pieces.length && p.hp === 1, 'and somebody haunted in an old save is let go'); g.take();
+      // the haunting is kept for another story, so it is run with it switched on
+      MB.mare.haunts = true; M.haunt(p);
       const h = p.mare, n = h.left; let pieces = 0, came = false; const hp0 = p.hp;
       for (let k = 0; k < 3600 * 1.2 && !came; k++) { p.scare.due = Infinity; p.charge = 1; p.lamp = true;   /* the four held off: a real scare lets them come again in minutes now */ M.state.cataphiles.length = 0;   /* and nobody wandering by: an hour standing still is long enough for a rough cataphile to find him (2026-12-04), and this asks only what the Mare does */ g.tick(1, { look: k / 37 }); for (const e of g.take()) { if (e.type === 'piece') pieces++; if (e.type === 'marecomes') came = true; } }
       ok(pieces === n && n >= 5 && n <= 10 && h.sides.every((v, i) => !i || v !== h.sides[i - 1]) && p.hp === hp0, `${pieces} pieces of it at the edge of your light, never twice from the same side, and in the light it does not hurt`);
@@ -333,7 +339,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       for (let k = 0; k < 40 && p.held; k++) { M.struggle(p); run(.05); } ev2 = g.take(); ok(!p.held && p.lamp && ev2.some(e => e.type === 'foundswitch'), 'mash E and you find your switch');
       p.lamp = false; p.mare.calm = 0; run(MB.mare.still + .2); const q2 = g.join(); Object.assign(q2, { level: 1, x: p.x + .5, y: p.y, out: false }); const rid = M.state.mares.find(o => o.ride === p.id);
       M.struck(q2, (x, y) => rid && x === rid.x && y === rid.y, { harm: .1 }); ok(rid && !p.held, 'and a friend can hit it off you'); g.leave && g.leave(q2.id); q2.out = true;
-      const q = g.join(); Object.assign(q, { level: 1, x: m.x + 30, y: m.y, out: false }); ok(!q.mare, 'nobody who did not see him die sees any of it'); } }
+      const q = g.join(); Object.assign(q, { level: 1, x: m.x + 30, y: m.y, out: false }); ok(!q.mare, 'nobody who did not see him die sees any of it'); MB.mare.haunts = false; } }
 }
 /* ---- who is down there, batch 3: cataphiles, the acolyte, the Ankou (the mockup's 1, 14 and 22) ---- */
 { const g = C.create(map, { game: 4 }), p = g.me, l = g.levels[1], M = g.mobs, MB = M.MOBS, seat = M.seat();

@@ -7,6 +7,8 @@ Ric: "I kinda want it the most scary and idk what the best way to do that is. Id
 specific floors is the move or anything like I'm just not sure. I like the borrowed rn. Like I really
 like it. But I'm trying to find ways to make it more scary and a deeper atmosphere."
 
+(Since 2026-12-24 the Mare only kills the man reading; her haunting is switched off, `MOBS.mare.haunts`.)
+
 Ric, on the man reading and the Mare: "The mare with the guy in his circle I like a lot too...... but
 that's a position one not a needed to see one." His meaning is to confirm. One reading: it is set off
 by *where you go* (into his room), not by something coming into view, and after that it works almost

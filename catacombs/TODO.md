@@ -488,7 +488,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
      lullabies.** **Dance with her and you follow her arrows** (a minigame). **Get it wrong and she is angry and throws
      you: 50 damage.** **Do it well and she gives you a token** (Ric: "its called a token. it will be for future stuff"; it does nothing yet). **Try to hurt her and she screams, and the thing comes
      out at you.** (Built without them: she asks nothing and the cross does nothing to her. Whether her old asks or the cross come back is still open.)
-   - **The Mare (47)**: **it should hurt you**, and **your friends should see it too**: sneaking round you, just at
+   - **The Mare (47)** (her haunting switched off 2026-12-24, Ric: "make it so the mare desnt haunt you. i still want the guy in the circle"): **it should hurt you**, and **your friends should see it too**: sneaking round you, just at
      the edge of your light. Ric: "we need to figure him out i dont have ideas … i want it so he can hurt you but idk
      how to make it work yet." **Then he took three ideas** (Ric: "yeah i like 1,2,3"; "i love that it only hurts you
      in the dark"; "he needs more animations for hiding on the edges of light"): **(1)** its pieces wait at the edge of

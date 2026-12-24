@@ -1001,7 +1001,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   `RULES.braveFor` s, then it is itself again). Killed, 1 to 3 candles and 2 to 10 matches, and his seat is empty an hour.
 - **The hooded men**: 100 each, the rifle once each, as before.
 - **The priest**: 100, and **a second one on the third floor**, in the bunkers (`priest2`). Killed, his demon goes down and
-  the Mare is on you; he is back in two hours. **The demon cannot be hurt.**
+  he is back in two hours (the Mare came after you for it until 2026-12-24). **The demon cannot be hurt.**
 - **The Ankou and La Voisin (both switched off for now), the wax man, the washerwoman**: cannot be hurt. Wax is light only, the washerwoman mash E only.
 - **The buried man**: 300, **half your walking pace**, and more than 2.5 m off for half a second (or out of sight) he
   sinks back into the wall and comes out beside you again (Ric: "if we move 1 while walking he moves .5"). **His
@@ -1015,7 +1015,8 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   her and she dances**: six arrows, 1.6 s each (the page sends them as `step`); a wrong one or none in time and she
   throws you 4 m for 50; all six and she gives you **a token** (Ric: "it will be for future stuff"; it does nothing
   yet). Once an hour. Try to hurt her and she screams, and the thing comes.
-- **The Mare**, from Ric's three ideas: **(1)** its pieces wait at the edge of your light, for friends to see too, and
+- **The Mare's haunting** (switched off since 2026-12-24, Ric: "make it so the mare desnt haunt you. i still want the guy in the circle"; `MOBS.mare.haunts`: she kills the man
+  reading and is gone), from Ric's three ideas: **(1)** its pieces wait at the edge of your light, for friends to see too, and
   hide there (peek round and pull back, curl, slide off; `person2d.js` animates each by its age and side); a beam put
   on one and it is gone. **(2)** **It only hurts in the dark**: stand still three seconds with no light near and it
   rides you, the screen closes in (`#ride`), you cannot move, 5 a second; mashing E finds your switch, and a friend can
@@ -1207,7 +1208,7 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   and climb in. Being knocked back by them does not count as running (it did at first, and kept them out for ever).
 - **The man reading** (13) **and the Mare** (47): an old man in a midnight-blue gown reading in a chalk circle with five
   candles, in a room of his district. Step into the room and he looks up and shakes his head, and the Mare is there,
-  kills him and is gone; it does not touch you. For whoever was in the room, half an hour to an hour of pieces of it at
+  kills him and is gone; it does not touch you. **Since 2026-12-24 that is all of it**; with `MOBS.mare.haunts` on, for whoever was in the room, half an hour to an hour of pieces of it at
   the very edge of the light (three fingers, the edge of the skull, hair, an arm), never twice from the same side,
   further apart as it goes on and only while there is a light; go closer and there is nothing. At the end it runs at
   you from behind (its sprinting footsteps now approach from behind), its close-up, and it is over. It never hurts you.
