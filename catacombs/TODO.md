@@ -620,7 +620,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
    unknown, how you write in it.
 5. **Lights, and the rules for each** (Ric, 2026-12-02: "lights are a massive deal in this game and they work pretty
    well so far but light sources and the rules for the light sources need to be figured out"). Today: the
-   **flashlight** (a beam, 5 m, a set of batteries lasts 7 minutes and takes 2.6 s to change in the dark, dims over its
+   **flashlight** (a beam, 5 m, a set of batteries lasts 10 minutes and takes 2.6 s to change in the dark, dims over its
    last quarter; you start with 3 sets), the **headlamp** (hands free, a bit brighter, same batteries, rarest thing
    there is), the **oil lantern** (all round, softer, flickers, 20 minutes of oil), the **candle** (dimmest, 15
    minutes, can be set down) and **matches** (25 to start). To settle: which light sources there are (keep these, add

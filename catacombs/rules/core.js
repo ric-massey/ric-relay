@@ -55,13 +55,13 @@
     sight: 15, // m: how far off something with its own light can be seen
     climb: 3.2,
     dead: 4, // s
-    charge: 420,
+    charge: 600, // ten minutes (Ric, 2026-12-24: "make the flashlights last 10 min instead of 7"); the headlamp runs on the same sets
     swap: 2.6, // s a set of batteries lasts with the light on, and to change them
     /* Step 3 of the build order, lights (Ric, 2026-12-01). Batteries are found now ("Start with 3, find more"): a set is a
        thing in the pack, and going in from the street tops them back up to `cells`. Matches: "you should start with
        matches have like 25 of them". A candle "last 15 min but is the most dim. you can set them down too". The headlamp:
        "headlamps are the best they last 7 min handsfree and are a bit brighter then flashlights. but hardest to get and
-       find", so it runs on the same sets, stays on in squeezes, crawls and searching, and is rare. The lantern burns oil:
+       find" (ten since 2026-12-24, with the flashlight), so it runs on the same sets, stays on in squeezes, crawls and searching, and is rare. The lantern burns oil:
        "you can find oil a full oil lantern is 20 min of light brighter then a cndle softer then a flashlight can see more
        angles tho and it does flicker a bit", so it lights all round. Reach and brightness are chosen. */
     cells: 3,

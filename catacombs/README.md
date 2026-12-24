@@ -291,7 +291,7 @@ the one-line form.
 - **Everything is in the backpack** (B, or the Pack button on a phone), with a picture of each: the map,
   a notebook, a sketchbook, a **first aid kit**, chalk, and since 2026-12-01 **three sets of batteries and 25 matches**, no longer
   unlimited ("Lights", below). A weapon hangs from the loop.
-  A set lasts seven minutes of light and takes 2.6 s in the dark to change. Going flat, the light does not
+  A set lasts ten minutes of light (seven until 2026-12-24, Ric: "make the flashlights last 10 min instead of 7") and takes 2.6 s in the dark to change. Going flat, the light does not
   flicker (Ric, 2026-11-30). **Since 2026-12-17 its brightness is the set's charge** (Ric: "the brightness of the
   flashlight directly coorispoinds with the percentage"): at 60% it is 60% as bright and its reach comes in with it
   (`power`, `reachOf` in `core.js`); it used to stay full until the last quarter. **Every set keeps its own charge**
@@ -792,7 +792,7 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
   - **A candle** "last 15 min but is the most dim. you can set them down too": all round, 2.4 m, the dimmest light, and it
     flickers. Running puts it out (this part was my suggestion and Ric did not change it). Burnt down, it is gone.
   - **The headlamp**: "headlamps are the best they last 7 min handsfree and are a bit brighter then flashlights. but hardest
-    to get and find". It runs on the same sets (seven minutes each), carries 5.6 m against the flashlight's 5 (still short
+    to get and find". It runs on the same sets (ten minutes each since 2026-12-24), carries 5.6 m against the flashlight's 5 (still short
     of the screen's edge at the farthest camera), is 15% brighter, and stays on with his hands down: in squeezes, crawling,
     searching, looking in the pack. It keeps its own set, so the flashlight's is untouched while it is on.
   - **The lantern** burns oil ("Oil lantern", then "you can find oil a full oil lantern is 20 min of light brighter then a
@@ -811,15 +811,15 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
   - **What is found** (`RULES.stuff`): batteries in bodies, bags, rubbish and bedding; candles and matches nearly
     everywhere; oil in barrels, chests, crates and carts; the lantern in chests, crates and carts; the headlamp in bodies,
     bags, chests and sleeping bags, rarest of all. Measured over the whole quarry for two games, searching everything
-    passed: about 1.2 minutes of light found for each minute walked, batteries every 25 minutes, a candle every 17, a
+    passed, when a set lasted seven minutes: about 1.2 minutes of light found for each minute walked, batteries every 25 minutes, a candle every 17, a
     lantern every 95 or so, a headlamp every 260 to 350. The test holds the ratio between 0.9 and 1.6 and the headlamp
     rarest. **Since 2026-12-03 candles and batteries come twice as often** (`RULES.moreLight`; Ric: "if you run out of
-    light your just fucked", then "More common"): about 1.6 minutes of light a minute walked, held between 1.3 and 2.4. Going in with three sets is 21 minutes of beam.
+    light your just fucked", then "More common"): about 1.6 minutes of light a minute walked, held between 1.3 and 2.4. Going in with three sets is 30 minutes of beam (21 before 2026-12-24).
     **Since 2026-12-17 batteries are found half as often again** (`RULES.cellsFound` 0.5, the weight taken going to
     nothing; and cataphiles carry them half as often), for the Crown (Ric: "harder to find batteries for crown. like 50%
     less then there is now. and they should start with 4"). A Crown player already starts with four sets (three, and the
-    Crown's one more, `EXTRA_CELLS`): a set is 7 minutes of beam (`RULES.charge` 420 s), so four and the one in the
-    flashlight are 35 minutes.
+    Crown's one more, `EXTRA_CELLS`): a set is 10 minutes of beam (`RULES.charge` 600 s), so four and the one in the
+    flashlight are 50 minutes.
   - **The pack was fuller**: going in, the kit, chalk, three sets and the matches took six of its eight places. Step 4
     (next) settled it.
 - **Step 4 of the build order: the pack, and things to carry (2026-12-01).** Ric's choices:
