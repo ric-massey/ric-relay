@@ -98,6 +98,18 @@ ok(r5.status === 'ok' && earlier.every(m => r5.proven.includes(m)), "a game open
 won(55, B, 'g5-4242'); out = await run();
 ok(T.catacombs_prizes.some(p => p.user_id === B && p.game === 'g0-4242'), 'and the crown out of it is kept');
 ok(!T.catacombs_saves.some(s => s.binned), 'a save thrown away meanwhile goes once nothing waits on it');
+/* ---- the page's own fingerprint of a save it opens, in a world already walked about in, is the one the checker works out.
+   Ric's first two carried-on games were refused, 2026-12-24: it was taken after he was dressed and the world had run on ---- */
+{ const { readFileSync } = await import('node:fs'), src = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
+  const used = C.create(map, { above: true, game: 987654 }); used.scale = map.scale; const DO = Multi.actions(used);
+  used.join(); used.goDown(used.me, used.entrances[0].id); for (let k = 0; k < 900; k++) { used.tick(1 / 120, used.players.map(() => ({ mx: 1, my: .3 }))); used.take(); }
+  const opens = new Function('Acc', 'Keep', 'Catacombs', 'M', 'world', 'papers', 'self', src('page/servers.js').match(/^async function openSaved\([\s\S]*?^}/m)[0] + '\nreturn openSaved;')(
+    () => ({ openSave: async () => ({ keep: JSON.parse(JSON.stringify(keep)) }) }), Keep, C, map, used, { open() {} }, { CatacombsMulti: Multi });
+  const from = await opens({ id: 1 });
+  ok(from.h === h0 && from.k === keep.k, 'the page fingerprints an opened save as the checker does');
+  DO.rename(used.me, 'Somebody else'); used.tick(1 / 120, used.players.map(() => ({ mx: 0, my: 0 })));
+  ok(Multi.hash(used.save()) !== h0, 'which it no longer would once he is named and the world has moved');
+  ok(/acct\.mark\(from\.k, from\.h\)/.test(src('rules/multi.js')), 'and that is the one it sends'); }
 if (bad) console.error(out);
 server.close();
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

@@ -108,7 +108,7 @@ into the table, and never a prize:
 - **Carrying on** (`catacombs_resume`): the owner opens their own save under a new game, checked or not (Ric,
   2026-12-24: "Make saves instant"), only never a refused one. The game waits for the save's check and takes its
   `proven` then, so an unchecked save can never make a crown. The host's page sends
-  the opened world's fingerprint as the new game's first; the checker works it out from the save (`Proof.start`) and
+  the opened world's fingerprint, taken the moment it opens (`openSaved`), as the new game's first; the checker works it out from the save (`Proof.start`) and
   confirms the game, or refuses it.
 - **The crown** carried out of a confirmed game counts the save's `proven` moments, for anybody whose trail in that
   game shares a fingerprint with the host's. It is kept under the line's first game (`root`), so the same save opened

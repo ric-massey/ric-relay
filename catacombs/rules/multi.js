@@ -1106,7 +1106,8 @@
         } catch (e) {}
       }
     }
-    /* `from`: carrying on from a save (2026-12-16, rules/keep.js), already opened into the page's world: { id, k }. The
+    /* `from`: carrying on from a save (2026-12-16, rules/keep.js), already opened into the page's world: { id, k, h },
+       `h` its fingerprint as it opened (page/servers.js `openSaved`), since the world has moved on by here. The
        server starts at the step it was saved at, and the account hears that this game carries on from it. */
     M.create = async (name, password, prize, from) => {
       if (M.role) return;
@@ -1127,7 +1128,7 @@
       M.from = null;
       M.saved = from ? { id: from.id, at: Date.now() } : null;
       if (from && acct.mark && acct.game) {
-        acct.mark(from.k, hash(o.world().save()));
+        acct.mark(from.k, from.h);
         const A = (typeof self !== "undefined" ? self : globalThis).CatacombsAccount;
         if (A && A.resumed) A.resumed(from.id, acct.game()).catch(() => {});
       }

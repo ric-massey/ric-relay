@@ -1172,7 +1172,7 @@ function carryOn(sv) {
   $("mname").value = sv.name;
   $("mserver").querySelector(".chase").hidden = true; // a saved game's prize is the one it was after
 }
-/* Open the save into this page's world, ready to host: { id, k } for multi.js `create` */
+/* Open the save into this page's world, ready to host: { id, k, h } for multi.js `create` */
 async function openSaved(sv) {
   const A = Acc();
   let got;
@@ -1190,8 +1190,12 @@ async function openSaved(sv) {
         : "This save is too old for this version of the game."
     );
   }
+  /* its fingerprint now, before anything touches it: the checker works out the same one from the save, and dressing,
+     naming and the steps that pass while the server opens all change the world. Taken after them until 2026-12-24, it
+     never matched, and every carried-on game was refused */
+  const h = self.CatacombsMulti.hash(world.save());
   papers.open(null);
-  return { id: sv.id, k: got.keep.k };
+  return { id: sv.id, k: got.keep.k, h };
 }
 
 /* ---- who were you? A saved game asks everybody coming in (multi.js `who`). Your account says, or else this browser
