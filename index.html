@@ -207,6 +207,9 @@
     .portal .card.big .nm { font-size: clamp(28px, 3vw, 40px); }
     .portal .card[data-skin="catacombs"] .nm { font-size: clamp(36px, 4vw, 52px); line-height: 1; }
     .portal .card .what { color: #e0e0e0; font-size: 14px; }
+    /* the cabinet has words of its own: show its sign, and keep its menu from running behind the title */
+    .portal .card[data-skin="arcade"] :is(video, img) { object-position: 50% 0; }
+    .portal .card[data-skin="arcade"] .txt { padding-top: 40px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.9) 36px, rgba(0,0,0,.96)); }
     .card-date { color: #e0e0e0; font-size: 11px; margin-bottom: 4px; }
     .rail { display: contents; }
 
@@ -463,7 +466,7 @@
   <script src="effects.js"></script>
   <script src="projects/climbing/latest-climb.js?v=2"></script>
   <script src="projects/climbing/climb-host.js?v=1"></script>
-  <script src="latest.js?v=4"></script>
+  <script src="latest.js?v=5"></script>
   <script src="projects/psyche/trials.js?v=2"></script>
   <script>
     /* ─── trial alerts ─────────────────────────────────────
@@ -1394,10 +1397,12 @@
     // A front-door feature has to land at a visibly listed room or one of its
     // sections. The terminal has its own latest command and climbing has its own stat.
     const featureRooms = Object.fromEntries(Object.values(byId).filter((p) => p.id !== "terminal" && p.id !== "climbing").map((p) => [p.href, p]));
-    const featured = (window.RELAY_LATEST || [])
+    const additions = (window.RELAY_LATEST || [])
       .filter((entry) => entry.frontDoor && !entry.hidden && featureRooms[entry.href.split("#")[0]])
-      .sort((a, b) => b.date.localeCompare(a.date))
-      .slice(0, 3);
+      .sort((a, b) => b.date.localeCompare(a.date));
+    // An entry with a `place` has that spot; the newest of the rest fill any others.
+    const unplaced = additions.filter((entry) => !entry.place);
+    const featured = [1, 2, 3].map((n) => additions.find((entry) => entry.place === n) || unplaced.shift()).filter(Boolean);
     const featureCards = featured.map((entry, i) => {
       const room = featureRooms[entry.href.split("#")[0]];
       return card({
@@ -1629,7 +1634,7 @@
       const setRun = gl("gl-run", null, "training.html", "Last run");
       const setClimb = gl("gl-climb", null, "climbing.html", "Last climb");
       const setCs = gl("gl-cs", null, "cs.html", "Last CS game");
-      const newest = featured[0];
+      const newest = additions[0]; // by date, whatever order the features are in
       if (newest) {
         const setNew = gl("gl-new", null, newest.play || newest.href, "Newest");
         setNew(esc(newest.title), short(newest.date + "T12:00:00", true), "");

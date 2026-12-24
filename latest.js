@@ -4,6 +4,10 @@
 // `play`, when set, is where the front door's card actually goes — straight into
 // the thing itself rather than its room (Ric, 2026-12-10: clicking Catacombs on
 // the front door should start the game, not open the Arcade first).
+// `place` (1, 2 or 3) puts an entry in that spot on the front door whatever its
+// date; spots nobody has claimed go to the newest. Ric, 2026-12-23: Catacombs,
+// then the Arcade, then People Sandbox. Take a `place` out when something new
+// should have the spot, or the new thing will never show.
 // Climbing log updates stay in Last climb on the front door.
 //
 // Per-room banners can still opt in via data-latest-room, data-latest-prefix-own,
@@ -25,6 +29,17 @@
 //   },
 window.RELAY_LATEST = [
   {
+    date: "2026-12-23",
+    kind: "update",
+    room: "arcade",
+    title: "The Arcade",
+    description: "It’s a real cabinet now. Push the stick, press the buttons and pick from fourteen games.",
+    href: "arcade.html",
+    frontDoor: true,
+    place: 2,
+    preview: { media: { video: "assets/frontdoor/arcade" }, thumb: "assets/frontdoor/arcade.jpg", what: "Now a real cabinet, with fourteen games.", alt: "An arcade cabinet, its stick moving down a menu of fourteen games" },
+  },
+  {
     date: "2026-12-16",
     kind: "update",
     room: "exploration",
@@ -33,6 +48,7 @@ window.RELAY_LATEST = [
     href: "exploration.html#people-sandbox",
     play: "people-sandbox/index.html",
     frontDoor: true,
+    place: 3,
     preview: { skin: "people", media: { video: "assets/frontdoor/people" }, thumb: "assets/frontdoor/thumbs/people.jpg", alt: "A wide generated map zooms into a running village" },
   },
   {
@@ -44,6 +60,7 @@ window.RELAY_LATEST = [
     href: "arcade.html#catacombs",
     play: "catacombs/index.html",
     frontDoor: true,
+    place: 1,
     preview: { skin: "catacombs", media: { video: "assets/games/catacombs" }, thumb: "assets/games/catacombs.jpg", alt: "A flashlight sweeps the Catacombs title screen’s map" },
   },
   {

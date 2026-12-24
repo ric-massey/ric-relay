@@ -30,7 +30,9 @@ Terminal in that order (Ric, 2026-12-07). The desktop bar keeps the embedded pro
 website that is accessible from clicking", followed by the next two additions.
 
 - **Three newest clickable additions.** Feature entries marked `frontDoor: true` in
-  `latest.js`, newest date first. The URL must land on a room in the front-door
+  `latest.js`, newest date first, except that an entry with a `place` (1, 2 or 3) has that
+  spot (Ric, 2026-12-23: Catacombs first, then the Arcade's update, then People Sandbox).
+  While all three are placed, a new addition shows only once a `place` is taken out. The URL must land on a room in the front-door
   directory or a section inside it. Unlisted rooms, hidden entries and terminal-only
   commands stay out. Climbing updates stay in Last climb (Ric, 2026-12-07).
   When two share a date their order in the file breaks the tie. Preview media
@@ -44,7 +46,7 @@ website that is accessible from clicking", followed by the next two additions.
   uses those groups. The Arcade, Exploration and Psyche are the way to their own
   projects. Captures stays out of the directory and opens with `photos` in the terminal.
 - **Quick stats** remain under the name: Last run, Last climb, Last CS game and
-  Newest. Newest links to the same addition as the first feature.
+  Newest. Newest is the latest addition by date, so it can differ from the first feature.
   A board night counts as a climb, and the newest phone-logged crag day is compared
   with the files and board log. The CS match must have a timestamp. Calendar days
   are used after the first 24 hours, and names may wrap to fit.
@@ -67,7 +69,8 @@ website that is accessible from clicking", followed by the next two additions.
   the rooms' own data. Training's route and ATLAS's map are invented (hard rule 1).
   On 2026-12-07 Ric picked the Catacombs title screen's flashlight sweep over its existing
   historical map and People Sandbox's zoom from a large generated world to a running village.
-  The Arcade card shows KONDRITE and Catacombs together.
+  The Arcade card shows KONDRITE and Catacombs together. The Arcade's *feature* shows
+  the cabinet itself, recorded by `assets/frontdoor/record-arcade.mjs`; record it again if the cabinet changes.
 - **A feature opens the thing itself** (Ric, 2026-12-10: "clicking the new catacombs brings you
   to the arcade first" — he wanted it to go straight in). An entry's `href` still names its room
   (that is what qualifies it), and its `play` is where the card and the Newest stat go:

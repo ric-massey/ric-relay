@@ -267,8 +267,8 @@ edit it.
 **Data-driven rooms carry their own rules.** Read the file for the room you touch:
 `projects/climbing/AGENTS.md` (climbs, the phone log, the boards), `worker/AGENTS.md` (Strava runs, the training page, the login throttle, Garmin), `projects/entertainment/AGENTS.md`, `projects/apex/AGENTS.md` (Apex is parked, off the site — don't bring it back until Ric says), `projects/cs/AGENTS.md`, `projects/val/AGENTS.md`, `docs/agents/frontdoor.md` (the front door, `index.html`).
 Homepage "transmissions" live in `notes.js`. Curated newest additions live
-in `latest.js`. The front door shows the three most recent entries eligible for its public
-features, and the terminal's `latest` command opens the newest entry. The terminal
+in `latest.js`. The front door shows three entries eligible for its public features, by `place` and then
+newest, and the terminal's `latest` command opens the newest entry. The terminal
 itself carries no banner and no welcome copy any more (Ric, 2026-10-17: "remove the
 notifications") — it boots straight to the shell; don't put either back. Every room used to carry one in its own native style; they don't any
 more, so an addition is not repeated eight times. The per-room support is still in
