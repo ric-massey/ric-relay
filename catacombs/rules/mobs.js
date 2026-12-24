@@ -437,7 +437,10 @@
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
     choir: { past: 2.2, turn: 1.5, pray: 4, black: 2, red: 5, black2: 4, reset: 3, louder: 0.34, quiet: 60 },
+    /* `off` (Ric, 2026-12-24: "remove the poison lady from the kings crown"): she never comes, and one in an old save is
+       taken away with her bottles and her poison. Kept for another prize's story; her seats stay so nobody else moves. */
     voisin: {
+      off: true,
       walk: 0.6,
       reach: 5,
       speak: 2,
@@ -5924,6 +5927,17 @@
        it is blood; ten more and you are dead, and the kit does nothing. Choose right three times in a row and she does not
        step aside: she takes you. The tell is a line of text at 10 m: orange water and smoke. ---- */
     function tickVoisin(dt) {
+      if (MOBS.voisin.off) {
+        state.voisin.length = 0;
+        for (const q of w.players) {
+          if (q.poison) q.poison = null;
+          if (q.asked && q.asked.who === "voisin") {
+            q.asked = null;
+            events.push({ type: "voisinback", who: q.id });
+          }
+        }
+        return;
+      }
       for (const id of seatsOf("voisin")) voisinOne(dt, id);
     }
     function voisinOne(dt, id) {

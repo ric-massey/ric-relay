@@ -482,7 +482,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
      **He kills in one hit**, so the way is to stay away, and **he is slow** (Ric: "if he isnt make him slow"; today
      he comes at 2.2 m/s, between your walk and your run, so slower than that). His phone puzzle is settled with its
      prize.
-   - **La Voisin (11)**: **cannot be hurt, and a hit does nothing.** **Come up to her to pass and it goes to first
+   - **La Voisin (11)** (switched off 2026-12-24, Ric: "remove the poison lady from the kings crown"): **cannot be hurt, and a hit does nothing.** **Come up to her to pass and it goes to first
      person**: she holds the two bottles and you choose, **with a button to turn back the other way** instead.
    - **The White Lady (20)**, **reworked**: **a ghost; she cannot be hurt.** She does not trouble you; **she sings
      lullabies.** **Dance with her and you follow her arrows** (a minigame). **Get it wrong and she is angry and throws

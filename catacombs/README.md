@@ -1002,14 +1002,14 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
 - **The hooded men**: 100 each, the rifle once each, as before.
 - **The priest**: 100, and **a second one on the third floor**, in the bunkers (`priest2`). Killed, his demon goes down and
   the Mare is on you; he is back in two hours. **The demon cannot be hurt.**
-- **The Ankou (switched off for now), the wax man, the washerwoman, La Voisin**: cannot be hurt. Wax is light only, the washerwoman mash E only.
+- **The Ankou and La Voisin (both switched off for now), the wax man, the washerwoman**: cannot be hurt. Wax is light only, the washerwoman mash E only.
 - **The buried man**: 300, **half your walking pace**, and more than 2.5 m off for half a second (or out of sight) he
   sinks back into the wall and comes out beside you again (Ric: "if we move 1 while walking he moves .5"). **His
   jumpscare hurts.** Friends can hit him while he has one of them; in the wall nothing reaches him.
 - **The operator**: cannot be hurt. **A blade cuts his wire** (`blade: true` on the knife) and he walks back to his board
   and mends it (`mend`, 45 s). **One touch kills**, and he comes at 1.1 m/s, slower than you walk. The wire round your
   leg and the drag are gone.
-- **La Voisin**: come within 2 m and she holds the bottles out without being asked; the page goes to first person
+- **La Voisin** (switched off since 2026-12-24, Ric: "remove the poison lady from the kings crown"; `MOBS.voisin.off`): come within 2 m and she holds the bottles out without being asked; the page goes to first person
   (`#bottles`), and 1, 2 or **turn back** (3) chooses. Turning back steps you away and she lets you be six seconds.
 - **The White Lady**: a ghost. She cannot be hurt, does not stand in your way, asks nothing and sings lullabies. **E by
   her and she dances**: six arrows, 1.6 s each (the page sends them as `step`); a wrong one or none in time and she
@@ -1363,7 +1363,7 @@ The ones you deal with, and what holds them off:
   prizes of the spiritists' table and the operator's switchboard; neither puzzle is built, so until then they turn up
   very seldom (`RULES.stuff`). A totem is only ever in a chest, never on a body, a skeleton, a bag or the Ankou's cart
   (Ric, 2026-12-01: "Totems won't show up on dead bodies cuz it would have been used").
-- **La Voisin** (11): crimson velvet sewn with gold eagles, a white coif, two green bottles, walking up and down one
+- **La Voisin** (11; switched off since 2026-12-24): crimson velvet sewn with gold eagles, a white coif, two green bottles, walking up and down one
   narrow way of the old workings that you cannot get past her in. At 10 m a line of text: "Orange water, and smoke."
   Speak (E) and there are two bottles on the screen (or 1 and 2): one water, one poison, new each time. Either way she
   steps aside. Poison: 10 to 15 seconds and your hands go green and you slow, ten more and you cough blood, ten more and
@@ -2231,7 +2231,7 @@ built in this page's type and dark rather than on a canvas. It opens on Touch on
 - **Keys.** Every action has two boxes. Click one (or press it with Enter or A), press the key you want: Esc leaves it,
   Backspace takes it off, and a key another action had is taken from that one and the page says so ("E was Use's. Use
   has no key now."). Keys are bound by where they are on the keyboard (`e.code`), so W A S D stay put on a French one.
-  Ctrl, Alt and Cmd stay the browser's; Esc (menu) and 1 2 3 (La Voisin's bottles) cannot be moved. Pack keeps Tab as
+  Ctrl, Alt and Cmd stay the browser's; Esc (menu) and 1 2 3 (La Voisin's bottles, listed only while she is switched on) cannot be moved. Pack keeps Tab as
   its second key, and inside the pack Tab still goes from thing to thing. The E prompts, "Press B" and "Press Q" name
   whatever key is bound now (`kn`, `withKey`), so "E: look at the wall" reads the same until somebody moves Use. Since
   2026-12-21 the key is drawn in a small box like one off a keyboard (Ric: "put a small box over the letter that you press"):

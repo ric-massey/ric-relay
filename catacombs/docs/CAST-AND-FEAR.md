@@ -194,7 +194,8 @@ round Paris.
 
 Questions this leaves for Ric:
 
-- Does that sort feel right, especially La Voisin with the Grail? (The operator with the Drug was wrong.
+- Does that sort feel right, especially La Voisin with the Grail? (Out of the Crown and switched off since
+  2026-12-24, Ric: "remove the poison lady from the kings crown"; which story gets her is still open.) (The operator with the Drug was wrong.
   Ric, 2026-12-06: "The drug. See that was made for the hooded men. When you clicked that one my idea was
   you started with a gun most likely was going to get into a firefight.")
 - Which monsters belong to no story and are met by everybody? The bottom row is a guess. Ric likes the

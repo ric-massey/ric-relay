@@ -332,7 +332,7 @@ function paintCtl() {
         ) +
         `<p class="khint${kmsg ? " said" : ""}" role="status">${esc(kmsg || "Click a key, then press the one you want. Esc leaves it as it was; Backspace takes it off.")}</p>` +
         binds("key", KGROUPS) +
-        `<h4 class="kgroup">Always</h4><div class="krow"><span>Menu<small>or put away what is open</small></span><span class="kfix">Esc</span></div><div class="krow"><span>La Voisin's bottles<small>the left, the right, or turn back</small></span><span class="kfix">1 · 2 · 3</span></div>` +
+        `<h4 class="kgroup">Always</h4><div class="krow"><span>Menu<small>or put away what is open</small></span><span class="kfix">Esc</span></div>${self.CatacombsMobs && !self.CatacombsMobs.MOBS.voisin.off ? `<div class="krow"><span>La Voisin's bottles<small>the left, the right, or turn back</small></span><span class="kfix">1 · 2 · 3</span></div>` : ""}` +
         `<div class="kfoot"><button id="kreset" data-f="kreset">Put every key back</button></div>`
       : ctab === "mouse"
         ? rowOf(

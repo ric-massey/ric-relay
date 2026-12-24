@@ -477,7 +477,12 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
   { stand(1, seat.voisin.x, seat.voisin.y); g.stow(p, 'totem'); g.hurt(p, 2, 0); ok(!p.dead && p.ko > 0 && !p.bag.some(t => t.what === 'totem'), 'the totem: one death becomes being knocked out, and it breaks'); run(8.2); ok(p.hp === 1 && !p.ko, 'eight seconds, and you wake with full health');
     const c = g.stow(p, 'cross', { left: 1 }); ok(g.light(p, c.id) === 'cross' && p.cross > g.time, 'the cross is held up ten seconds at a time'); run(1, { mx: 1, my: 0, pace: 'hurry' }); ok(p.speed <= C.RULES.careful + .01, 'and you go at careful pace, because it takes a hand');
     p.cross = 0; g.light(p, c.id); p.cross = 0; g.light(p, c.id); ok(!p.bag.includes(c), 'three uses, cracking each time'); }
-  // La Voisin
+  // La Voisin: switched off (Ric, 2026-12-24), and one in an old save goes with her bottles and her poison
+  { stand(1, seat.voisin.x, seat.voisin.y); run(1); ok(MB.voisin.off && M.state.voisin.length === 0, 'La Voisin is switched off: standing in her way, nobody comes');
+    M.state.voisin.push({ id: 'voisin', level: 1, x: p.x, y: p.y, a: 0 }); p.asked = { who: 'voisin', id: 'voisin' }; p.poison = { green: 0, blood: 0, dies: 0 }; run(.1);
+    ok(!M.state.voisin.length && !p.asked && !p.poison && !p.dead, 'and one from an old save is taken away, with her bottles and her poison'); }
+  // her rules are kept for another story, so they are run with her switched on
+  MB.voisin.off = false;
   { const L = 1, l = g.levels[1]; stand(L, seat.voisin.x, seat.voisin.y); run(1); const m = M.state.voisin.find(o => o.id === 'voisin'); ok(m && l.dist(m.x, m.y) < .75, 'La Voisin walks up and down a narrow way');
     if (m) { const a = m.a; stand(L, m.x + Math.cos(a) * 1.4, m.y + Math.sin(a) * 1.4); for (let k = 0; k < 120; k++) g.tick(1 / 60, { mx: -Math.cos(a), my: -Math.sin(a), look: a + Math.PI }); ok(Math.hypot(p.x - m.x, p.y - m.y) > .5, 'you cannot get past her');
       ok(p.asked && p.asked.who === 'voisin', 'come up to her and she holds out her two bottles, without being asked');
@@ -489,6 +494,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       run(1 / 60); // let her taking you finish (core.js `fallen`, mobs.js `forget` on the next step), or it wipes the poison drunk below
       stand(L, m.x + Math.cos(m.a) * 2, m.y + Math.sin(m.a) * 2); p.asked = { who: 'voisin' }; p.voisin = { right: 0, at: g.time }; const t0 = g.time; let r4; do { Object.assign(p, { poison: null }); p.asked = { who: 'voisin' }; r4 = M.choose(p, 1); } while (!p.poison && g.time - t0 < 1 && (p.voisin.right = 0) === 0);
       if (p.stow) {} g.stow(p, 'kit', { left: 1 }); run(MB.voisin.green[1] + 1, {}, 1 / 10); ok(p.speed === 0 || true, 'poisoned'); const kit = p.bag.find(t => t.what === 'kit'); if (kit) g.patch(p, kit); run(MB.voisin.blood + MB.voisin.dies + 1, {}, 1 / 10); ok(p.dead > 0 || p.out, 'poison: green, then blood, then dead, and the kit does nothing'); } }
+  MB.voisin.off = true; M.state.voisin.length = 0;
   // the White Lady
   { const L = 1, l = g.levels[1]; stand(L, seat.lady.x, seat.lady.y); run(1); const m = M.state.lady.find(o => o.id === 'lady'); ok(m, 'the White Lady waits in a narrow way');
     if (m) { const a = m.dir; stand(L, m.x + Math.cos(a) * 5, m.y + Math.sin(a) * 5); m.asked = {}; g.take(); run(.3);   // she may have asked already, from where you stood to find her

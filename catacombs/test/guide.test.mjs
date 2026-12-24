@@ -23,7 +23,7 @@ for (const c of B.CAST) {
   const off = (MOBS[c.mob || c.k] || {}).off === true;
   assert.equal(shown.includes(c.k), !off, `${c.k} ${off ? 'is switched off and still has a page' : 'is on and has no page'}`);
 }
-assert.ok(!shown.includes('acolyte') && !shown.includes('ankou'), 'the acolyte and the Ankou are switched off (2026-12-06/07)');
+assert.ok(!shown.includes('acolyte') && !shown.includes('ankou') && !shown.includes('voisin'), 'the acolyte, the Ankou (2026-12-06/07) and La Voisin (2026-12-24) are switched off');
 assert.ok(shown.includes('buried'), "the buried man's `off` is a distance, not the switch");
 // turn one off and its page goes; back on and it comes back
 assert.ok(!B.listed(GUIDE, { ...MOBS, wax: { ...MOBS.wax, off: true } }).some(c => c.k === 'wax'), 'a switched-off monster loses its page');
