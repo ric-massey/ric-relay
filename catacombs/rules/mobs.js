@@ -148,8 +148,9 @@
       bone: 0.3,
       skull: 0.25
     },
+    // `room`: in his doorway. The tunnel outside is 2.6 off, and going by must not set it off (2026-12-24)
     reader: {
-      room: 2.6,
+      room: 1.9,
       look: 1.2,
       mare: 0.6,
       back: 2 * 3600,
@@ -1357,6 +1358,23 @@
       voisin: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" },
       lady: { level: 1, ok: c => c.place === "raw" && c.kind !== "bones" }
     };
+    /* The man reading's rooms, one for each of his seats (Ric, 2026-12-24: "his room is too big you cant see him when you
+       walk in.  he needs to be pretty much the only thing in the room"): he used to take the most open spot near his
+       seat, which was often a wide crossing. Small closed rooms with nothing in them, found by tools/reader-rooms.mjs
+       and never searched for while the game runs; its --check says whether they still are. Seats 1, 9 and 12 have no
+       such room anywhere near, so he does not come there. */
+    const READS = {
+      reader: [-82.8, -56.6],
+      "reader~2": [-116.3, -29.5],
+      "reader~3": [-7.5, -135.5],
+      "reader~4": [-41.9, -112.9],
+      "reader~5": [2.4, 436.3],
+      "reader~6": [67.0, 312.5],
+      "reader~7": [124.2, -20.6],
+      "reader~8": [209.0, -167.4],
+      "reader~10": [338.1, 364.9],
+      "reader~11": [379.9, 369.5]
+    };
     const owned = new Map(),
       seat = {},
       claimed = {},
@@ -1418,6 +1436,7 @@
           : { level: L, c, key: dkey(L, c), x: mid[0], y: mid[1] };
       }
       if (L === 1) copies(L, all, Q);
+      for (const id in READS) if (seat[id] && seat[id].level === L) [seat[id].x, seat[id].y] = READS[id];
       nests(L);
       seatsKept = {};
     }
@@ -2437,7 +2456,7 @@
     }
 
     /* ---- the man reading (13) and the Mare (47) ----
-       He reads in a chalk circle with five candles, in a room in his district. Step into the room and he looks up, has
+       He reads in a chalk circle with five candles, in a small bare room (`READS`). Step into the room and he looks up, has
        time to shake his head, and the Mare comes from nowhere, kills him and is gone; it does not touch you. That is all
        of it since 2026-12-24 (`MOBS.mare.haunts`). With haunting on, for
        half an hour to an hour, for whoever was in the room, pieces of it at the very edge of the light: three fingers,
@@ -2454,12 +2473,21 @@
       let m = state.reader.find(o => (o.id || "reader") === id);
       if (!m) {
         if (!comes(own, 140)) return;
-        const at = spotIn(own.level, own.key, own.c, 1.8, 9, 13 + (SEAT % 97), own);
-        if (!at) {
+        if (!READS[id]) {
           seat[id] = null;
           return;
         }
-        m = { id, level: own.level, x: at.x, y: at.y, phase: "reading", t: 0, back: 0, dir: w.rnd() * 6.283, turn: 0 };
+        m = {
+          id,
+          level: own.level,
+          x: own.x,
+          y: own.y,
+          phase: "reading",
+          t: 0,
+          back: 0,
+          dir: w.rnd() * 6.283,
+          turn: 0
+        };
         state.reader.push(m);
       }
       m.t += dt;
@@ -2468,6 +2496,7 @@
         return;
       }
       if (m.phase === "reading") {
+        [m.x, m.y] = [own.x, own.y]; // one in an old save may still be out in a wide place
         for (const q of w.players)
           if (
             q.level === m.level &&
@@ -6827,6 +6856,7 @@
       can,
       clock,
       ownerAt,
+      READS,
       hauntAt,
       haunts: L => [...haunts(L).values()],
       ways,

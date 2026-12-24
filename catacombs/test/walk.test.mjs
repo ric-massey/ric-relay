@@ -1,6 +1,7 @@
 // The catacombs' rules, without a screen: nobody walks through stone, speed and
 // turning are what they say, both levels are reachable on foot, and you do not
 // see behind you.
+import { reached, room } from '../tools/reader-rooms.mjs';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
@@ -312,8 +313,13 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
       ok(o.phase === 'down', 'a swing knocks one down');
       for (const b of M.state.bones) Object.assign(b, { rest: 0, think: 0 }); T.fast = g.time - MB.walls.home - 1; MB.walls.lose = Infinity; /* or the 70 m would have them gone at once (monsters.test.mjs) */ stand(1, ...near({ x: bz[0] + 70, y: bz[1] })); p.speed = 0; for (let k = 0; k < 40 && M.state.bones.length; k++) run(1, {}, 1 / 10); ok(!M.state.bones.some(b => b.key === key), `a minute with nobody running and they walk back and climb in (${M.state.bones.map(b => b.phase + ' ' + Math.hypot(b.x - b.hx, b.y - b.hy).toFixed(1) + ' ' + (g.time - M.touch.get(key).fast | 0)).join(', ')})`); MB.walls.lose = lose; } }
   // the man reading and the Mare
-  { stand(1, ...near(seat.reader)); run(.5); const m = M.state.reader.find(o => o.id === 'reader'); ok(m && m.phase === 'reading', 'the man reading is in a room of his district, in his circle');
-    if (m) { stand(1, m.x + 1.6, m.y); g.take(); run(.4); ok(m.phase === 'looks', 'step into the room and he looks up'); run(MB.reader.look + MB.reader.mare + .3); const ev = g.take();
+  { const L1 = g.levels[1], RD = M.READS; let door = [0, 0]; for (let a = 0; a < 6.28; a += .05) { const r = L1.ray(...RD.reader, a, 8); if (r > door[0]) door = [r, a]; }
+    const off = d => stand(1, RD.reader[0] + Math.cos(door[1]) * d, RD.reader[1] + Math.sin(door[1]) * d);
+    off(2.6); run(.5); const m = M.state.reader.find(o => o.id === 'reader'); ok(m && m.phase === 'reading', 'the man reading is in a room of his district, in his circle');
+    if (m) { // small, closed but for one doorway, and nothing in it but him (Ric, 2026-12-24); found by tools/reader-rooms.mjs
+      ok(Object.keys(RD).length === 10 && Object.keys(RD).every(id => seat[id] && room(L1, ...RD[id]) && reached(L1, ...RD[id])), 'his rooms are all small, with one doorway you can walk in by, and nothing else in them');
+      off(2.6); run(1); ok(m.phase === 'reading' && L1.ray(p.x, p.y, door[1] + Math.PI, 8) > 2.6, 'from the tunnel outside you see him, and he reads on');
+      off(1.6); g.take(); run(.4); ok(m.phase === 'looks', 'step into the room and he looks up'); run(MB.reader.look + MB.reader.mare + .3); const ev = g.take();
       ok(m.phase === 'dead' && ev.some(e => e.type === 'readerdies') && p.hp === 1 && !p.mare, 'and the Mare kills him, does not touch you, and does not haunt you (Ric, 2026-12-24)');
       run(1); ok(!M.state.mares.length, 'and she is gone');
       // an old save's haunting is let go: the pieces, the one riding him, and the clock of it

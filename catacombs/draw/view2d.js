@@ -978,6 +978,8 @@ void main(){
         if (m.level === p.level && m.phase !== "dead")
           for (let n = 0; n < 5; n++) {
             const a = (n / 5) * 6.283 + 0.3;
+            // not through the wall of his small room
+            if (bright(p, m.x + Math.cos(a) * 0.95, m.y + Math.sin(a) * 0.95, li) < 0.05) continue;
             c.fillStyle = "rgb(255,214,120)";
             c.fillRect(
               Math.round((m.x + Math.cos(a) * 0.95) / MM - gx),

@@ -119,6 +119,7 @@ test/               the suites .github/checks.mjs runs
 | `tools/pixelate-closeup.py` | turns a drawn or generated picture (Gemini) into a close-up draft in the game's pixels: fitted to the three close-up sizes, near-black made background, every pixel snapped to `closeups.js`'s ramps with its checker, clean-up and outlines, and `--compare N` beside close-up N as it is now. Offline, needs Pillow and numpy; the game gains nothing to load (`docs/CLOSEUPS.md`, 2026-12-18) |
 | `tools/drawn-closeup.py` | makes a close-up's moving frames from a picture of Ric's (`docs/mockups/catacombs/drawn/<n>.webp`): cut into parts (head, jaw, hands, shovel, stones) that each move, bent where it is flesh. The buried man, the wall dead and the third man since 2026-12-19; then run `make-closeups.mjs` |
 | `tools/third-trail.mjs` | finds the third man's trail from the plaque about 90 s across floor 2, and where he lies, to paste into `ground.js` (`TRAIL`, `BODY`); `--check` says the trail is still open ground. About 15 s |
+| `tools/reader-rooms.mjs` | finds the man reading's small bare rooms on floor 2, to paste into `mobs.js` (`READS`); `--check` says whether they still are |
 | `docs/DIRECTION.md` | the direction change under discussion |
 | `docs/ADAPTIVE-BOY.md` | Ric's adaptive boy encounter: early learning, voice experiments, reactions to other mobs, and leading players toward a room of children. Design only, recorded 2026-12-05 |
 | `docs/CAST-AND-FEAR.md` | every monster scored against what makes the Borrowed frightening, a way to use the floors, and ideas to make it scarier. Design only, 2026-12-06 |
@@ -1207,8 +1208,11 @@ and are pushed as they are done. Batch 2 is the second floor's own scares, and t
   edge, a blow each; a swing knocks one down for four seconds. When nobody has run in there for a minute they walk back
   and climb in. Being knocked back by them does not count as running (it did at first, and kept them out for ever).
 - **The man reading** (13) **and the Mare** (47): an old man in a midnight-blue gown reading in a chalk circle with five
-  candles, in a room of his district. Step into the room and he looks up and shakes his head, and the Mare is there,
-  kills him and is gone; it does not touch you. **Since 2026-12-24 that is all of it**; with `MOBS.mare.haunts` on, for whoever was in the room, half an hour to an hour of pieces of it at
+  candles. **His room is a small bare cell with one doorway** since 2026-12-24 (Ric: "his room is too big you cant see
+  him when you walk in. he needs to be pretty much the only thing in the room"; ten of them, `READS`, found by
+  `tools/reader-rooms.mjs`; it was the most open spot near his seat). Step into the room and he looks up and shakes
+  his head, and the Mare is there, kills him and is gone; it does not touch you. **Since 2026-12-24 that is all of
+  it**; with `MOBS.mare.haunts` on, for whoever was in the room, half an hour to an hour of pieces of it at
   the very edge of the light (three fingers, the edge of the skull, hair, an arm), never twice from the same side,
   further apart as it goes on and only while there is a light; go closer and there is nothing. At the end it runs at
   you from behind (its sprinting footsteps now approach from behind), its close-up, and it is over. It never hurts you.
