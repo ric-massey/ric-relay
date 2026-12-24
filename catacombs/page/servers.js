@@ -291,6 +291,14 @@ function settle(L, kids) {
     if (L.children[i] !== k) L.insertBefore(k, L.children[i] || null);
   });
 }
+/* Change an element's words only when they are different: written again the same, they still flashed (Ric, 2026-12-24,
+   of the line with "min ago", the names and Throw away). `html`: the words are markup. */
+function reword(el, text, html) {
+  if (el._said === text) return;
+  el._said = text;
+  if (html) el.innerHTML = text;
+  else el.textContent = text;
+}
 let listEls = [];
 function paintList() {
   const L = $("servers"),
@@ -328,11 +336,12 @@ function paintList() {
   else kids.push(...fulls.map((s, i) => scrapFor(s, open.length + i)));
   if (all.length && !shown.length) kids.push(sayScrap(`Nobody called “${query.trim()}”.`, 8));
   const room = all.filter(s => !noRoom(s)).length;
-  $("mstatus").innerHTML = !rooms
+  const status = !rooms
     ? "Can't reach the list just now.<small>It keeps trying every few seconds.</small>"
     : !all.length
       ? "Nobody's down there yet."
       : `${all.length} server${all.length > 1 ? "s" : ""}<small>${room ? `${room} with room` : "none with room"}</small>`;
+  reword($("mstatus"), status, true);
   const had = document.activeElement;
   settle(L, kids);
   for (const k of kids) Scr.lay(k);
@@ -1090,25 +1099,24 @@ function paintSaves() {
     on = !!(Keep && A && A.signedIn && mySaves && mySaves.length);
   $("msaves").hidden = !on;
   if (!on) return;
-  $("msavesn").textContent = `(${mySaves.length} of 3 · only yours)`;
+  reword($("msavesn"), `(${mySaves.length} of 3 · only yours)`);
   const kids = mySaves.map((sv, i) => {
     const had = saveMade.get(sv.id),
       b = had && had._k === sv.status ? had : saveScrap(sv, i),
       sm = sv.summary || {},
       left = KEPT_DAYS - Math.floor((Date.now() - Date.parse(sv.played_at)) / 864e5);
     b._sv = sv;
-    b.querySelector(".by span").textContent = [
+    const by = [
       ago(Date.parse(sv.saved_at)),
       (sm.who || []).join(", "),
       left <= 14 ? `kept ${Math.max(0, left)} more days` : ""
     ]
       .filter(Boolean)
       .join(" · ");
-    b.querySelector(".bin").textContent = binning === sv.id ? "Sure? Throw it away" : "Throw away";
-    b.setAttribute(
-      "aria-label",
-      `Your saved game “${sv.name}”, ${b.querySelector(".at").textContent}, ${b.querySelector(".by span").textContent}`
-    );
+    const label = `Your saved game “${sv.name}”, ${b.querySelector(".at").textContent}, ${by}`;
+    reword(b.querySelector(".by span"), by);
+    reword(b.querySelector(".bin"), binning === sv.id ? "Sure? Throw it away" : "Throw away");
+    if (b.getAttribute("aria-label") !== label) b.setAttribute("aria-label", label);
     return b;
   });
   for (const id of saveMade.keys()) if (!mySaves.some(sv => sv.id === id)) saveMade.delete(id);

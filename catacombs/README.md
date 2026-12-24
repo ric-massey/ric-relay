@@ -2101,7 +2101,8 @@ Mockup: `docs/mockups/catacombs/saving.html`.
   every 15 seconds and it changes in front of you (2026-12-24).
 - **Draw the lobby's lists with `settle`, never `replaceChildren`** (`page/servers.js`): the list is heard every three
   seconds, and a scrap put back in plays its drop again. Ric, 2026-12-24: "they look like they are going away and coming
-  back every few sec".
+  back every few sec". Write its words with `reword`, which skips words that have not changed: rewriting the same line
+  flashed too.
 - **A save is what matters, by name, not the lockstep's world** (`rules/keep.js`): every player (where they stood,
   their health, their pack and papers), the floor and what was searched, the prize's progress and the cast, without
   what only lasts a moment (blood, prints, shots in the air, the director's timers). Opening one makes a fresh world on
