@@ -39,8 +39,8 @@ done the two steps under "Switching it on".**
    (`catacombs_claim`). The proof is kept in the browser until the server has it, so closing the page loses nothing.
    Only somebody on the winning team claims the last moment, and the player is known by `p.acct` (the `sign` action,
    a hash of the account, set by the player himself).
-3. **A replay where it costs nothing.** `.github/workflows/catacombs-claims.yml` runs `tools/check-claims.mjs` every
-   15 minutes (free on a public repo, no time limit). It checks the saved world is the one fingerprinted, replays the
+3. **A replay where it costs nothing.** `.github/workflows/catacombs-claims.yml` runs `tools/check-claims.mjs`
+   (free on a public repo, no time limit), started by the game ("Starting the check", below). It checks the saved world is the one fingerprinted, replays the
    stretch, checks every fingerprint on the way against the trail, and looks for the moment with the account's
    player on the right side of it. The last moment is kept only when every earlier one was proven in the same world,
    by this account or any other signed-in player whose trail shares a fingerprint with it; it waits for those, and
@@ -52,6 +52,20 @@ needs a believable live trail faked the whole game.
 
 The Supabase admin key the Action needs is a GitHub secret, never in the repo (root hard rule 1). Supabase's own
 server functions were ruled out for the replay: they allow about two seconds of work a call (see below).
+
+## Starting the check (2026-12-23)
+
+Ric: "Fix the crown delay". The Action's timer asks for every 15 minutes, but GitHub starts it when it has room: seen
+every three to eight hours that week, under a line promising "a few minutes". So the page asks for it:
+
+1. Once the crown's last proof (or a save) is on the server, `ring` in `account.js` calls `POST /catacombs/ring` on the
+   site's Worker with the player's own session. A crown still waiting is rung for again, three times more at most.
+2. `worker/catacombs.mjs` asks Supabase, as that player, whether they have anything waiting. If so it fires the
+   `catacombs-claims` event at GitHub with the Worker's `GH_TOKEN`, once per account every 20 seconds.
+3. The Action checks everything waiting, not only that player's.
+
+The ring decides nothing: a forged one can only make the checker look. **The timer stays as the backstop**, so a Worker
+that is down, or has no `GH_TOKEN`, costs the old wait and never the crown.
 
 ## In the game
 
@@ -129,7 +143,10 @@ rows a minute per signed-in player, proofs deleted after checking, and free Acti
 2. Add the repository secret `CATACOMBS_SERVICE_KEY` (GitHub → Settings → Secrets → Actions): the project's
    service_role key. Never in the repo. Without it the Action says so and does nothing.
 
-Until both are done, the Account row still signs people in, but nothing is kept: the calls fail quietly.
+3. For the check to start at once: the Worker deployed with `worker/catacombs.mjs` in it (Actions → **Deploy Worker**),
+   and its `GH_TOKEN` secret set (`worker/wrangler.jsonc` says what kind). Without them only the slow timer runs it.
+
+Until the first two are done, the Account row still signs people in, but nothing is kept: the calls fail quietly.
 
 ## What it does not do yet
 

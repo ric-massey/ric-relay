@@ -54,6 +54,7 @@ jobs:
       - run: node worker/test.mjs
       - run: node worker/visitors.test.mjs
       - run: node worker/arcade.test.mjs
+      - run: node worker/catacombs.test.mjs
 
       - name: Deploy
         working-directory: worker

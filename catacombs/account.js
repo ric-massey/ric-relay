@@ -232,7 +232,16 @@
       refused: "Word from the man who hired you: this is not the crown you were sent for."
     }
   };
-  let watchT = 0;
+  /* Ask for the check now (2026-12-23, Ric: "Fix the crown delay"). GitHub starts its 15-minute timer every three to
+     eight hours, so the page rings the site's Worker (worker/catacombs.mjs), which starts the check for an account with
+     something waiting. A ring that fails costs nothing but the wait: the timer is still there. */
+  const BELL = "https://training-log.rmbuster82.workers.dev/catacombs/ring";
+  async function ring() {
+    const s = await session();
+    if (s) await fetch(BELL, { method: "POST", headers: { authorization: "Bearer " + s.access_token } }).catch(() => {});
+  }
+  let watchT = 0,
+    again = 3; // rings left for a crown still waiting: one can wait a day on another player's proof
   async function watch() {
     clearTimeout(watchT);
     const mine = waiting().filter(c => c.sent && c.last);
@@ -255,7 +264,9 @@
       }
       keepWaiting(left);
     } catch (e) {}
-    if (waiting().some(c => c.sent && c.last)) watchT = setTimeout(watch, 60000);
+    if (!waiting().some(c => c.sent && c.last)) return;
+    if (again-- > 0) ring();
+    watchT = setTimeout(watch, 60000);
   }
 
   /* multi.js asks for this when a server is made or joined. Returns its lockstep hooks, or nothing when signed out. */
@@ -294,6 +305,8 @@
         keepWaiting([...waiting(), c]);
         await sendWaiting();
         if (last) {
+          again = 3;
+          ring();
           const g = GARNIER[x.prize];
           if (g && say) setTimeout(() => say(g.wait, 8), 6000);
           watchT = setTimeout(watch, 90000);
@@ -315,7 +328,7 @@
      docs/ACCOUNTS.md "Saved games") ----
      The host's own, on the account, three at most. A save is sent with the world it was made from, at a step whose
      fingerprint this page has already sent, so the checker can see it is the world that was played; it is usable once
-     the checker has looked (`status` ok, within the quarter hour). Signed out, none of this exists. */
+     the checker has looked (`status` ok, in a minute or two). Signed out, none of this exists. */
   async function gunz(b64) {
     const bin = atob(b64),
       b = new Uint8Array(bin.length);
@@ -332,7 +345,7 @@
   async function save(s, replace) {
     await sendMarks();
     try {
-      return await rpc("catacombs_save", {
+      const id = await rpc("catacombs_save", {
         name: s.name,
         prize: s.prize,
         game: s.game,
@@ -342,6 +355,8 @@
         summary: s.summary || {},
         replace: replace == null ? null : replace
       });
+      ring();
+      return id;
     } catch (e) {
       throw Object.assign(e, {
         code: /three saves/.test(e.message) ? "full" : /fingerprint/.test(e.message) ? "late" : e.code || "lost"

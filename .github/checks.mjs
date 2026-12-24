@@ -109,6 +109,7 @@ const SUITES = [
   ['the worker (training-log)', ['worker/test.mjs']],
   ['the arcade game rules', ['projects/arcade/test/engine.test.cjs', 'projects/arcade/test/pages.test.cjs']],
   ['the arcade shared scoreboards', ['worker/arcade.test.mjs']],
+  ['catacombs: a won crown asks for its check at once, and only a player with one waiting can', ['catacombs/test/bell.test.mjs', 'worker/catacombs.test.mjs']],
   ['the media location scrub', ['.github/test/scrub-media.mjs']],
   ['nothing tracked is ignored', ['.github/test/tracked-ignored.mjs']],
   ['the visitor counter', ['worker/visitors.test.mjs']],
@@ -347,6 +348,7 @@ const started = Date.now();
    whole lane on every push, so a suite this misses is caught there. */
 const EXTRA = {
   'worker/arcade.test.mjs': ['projects/arcade'],
+  'worker/catacombs.test.mjs': ['catacombs'],
   'worker/visitors.test.mjs': ['visitors', 'assets/visit.js'],
   'worker/test.mjs': ['projects/entertainment', 'projects/climbing', 'projects/training', 'training.html', 'entertainment'],
   'projects/weather/test/wx.test.mjs': ['worker'],

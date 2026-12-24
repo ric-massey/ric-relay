@@ -41,6 +41,9 @@
   // token here" and everything else is untouched — so this deploys safely
   // before the token exists.
   //
+  // The same token starts the Garmin pull and, since 2026-12-23, the Catacombs
+  // prize check (catacombs.mjs).
+  //
   // GH_REPO overrides which repository is rung; the default is the site's.
   // A public repository's name is not a credential, so if it ever needs
   // setting it belongs in "vars" below, not in a secret.

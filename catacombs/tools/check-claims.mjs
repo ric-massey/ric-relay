@@ -1,5 +1,5 @@
-// The prize checker (2026-12-10, docs/ACCOUNTS.md). Run by .github/workflows/catacombs-claims.yml every 15 minutes,
-// with the service role, which is the only thing allowed to write a prize to an account. For every waiting claim it
+// The prize checker (2026-12-10, docs/ACCOUNTS.md). Run by .github/workflows/catacombs-claims.yml when
+// the game rings for it (worker/catacombs.mjs, 2026-12-23) and on a slow timer besides, with the service role, which is the only thing allowed to write a prize to an account. For every waiting claim it
 // replays the proof (rules/proof.js `verify`) against the fingerprints the account sent while playing, and marks it
 // ok or refused. A prize's last moment (the crown carried out) is kept only when every earlier moment of it (the
 // skull wall, the plaque, the third piece, the crypt's door, the lid, the crown taken) was proven in the same world,

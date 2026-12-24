@@ -80,7 +80,7 @@ test/               the suites .github/checks.mjs runs
 | `rules/proof.js` | proving a prize's moments for a site account: the page's recorder and the checker's replay (`docs/ACCOUNTS.md`), and a save's check |
 | `rules/keep.js` | a saved game: made from the world, opened into a fresh one on the rules of today, everybody but the host away until they come back |
 | `account.js` | the site account, if you want one: settings kept on it, the fingerprint trail and the proofs, Garnier's word |
-| `tools/check-claims.mjs` | the prize checker, run by the `catacombs-claims` Action: replays proofs, writes prizes, clears old trails |
+| `tools/check-claims.mjs` | the prize checker, run by the `catacombs-claims` Action when the game rings for it (`../worker/catacombs.mjs`): replays proofs, writes prizes, clears old trails |
 | `rules/dmath.js` | sin, cos, atan2, exp, log, pow and hypot in + − × ÷ and √ only, so every device works a world out to the same bit; and `shuffle`. Every rules file starts `const Math = Dm.math` |
 | `rules/digger.js` | browser only: digs the ground in a worker, round every player and round whoever is about to appear, so the game does not stop to dig |
 | `map/floors.js` | floors 2 to 4 drawn small for the maps in the pack, and floor 1 last (in the survey sheet's own box). **Generated** by `tools/build-floors.mjs` (about two minutes), never edited; rerun it when the ground changes |
@@ -188,6 +188,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/weak-line.test.mjs` | a pretend 5G line: steps played out evenly, missing ones asked for again, a slow phone drawing itself ahead. Seconds |
 | `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
+| `test/bell.test.mjs` | a page with a crown or a save waiting asks for its check at once (`ring` in `account.js`), a few times and no more. Seconds |
 | `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |
 | `test/keep.test.mjs` | a saved game opens into a fresh world where everybody stood, with what they had; an older save opens, a newer one is refused; coming back as who you were over a pretend wire; the checker's save checks. A minute |
 | `test/claims-saves.test.mjs` | the checker against a stand-in for the account service: a forged save refused, a carried-on game confirmed, a crown carried out after a save kept once, under the first game. Seconds |

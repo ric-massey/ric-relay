@@ -9,11 +9,17 @@
 # Needs one repository secret, CATACOMBS_SERVICE_KEY: the service_role key of ATLAS's Supabase project (Project
 # Settings → API). Never in the repo (hard rule 1). Without it the job says so and does nothing.
 
+# What starts it (2026-12-23, Ric: "Fix the crown delay"): the game rings the site's Worker when a crown or a save is
+# waiting, and the Worker fires `catacombs-claims` here (worker/catacombs.mjs), so it is looked at in about a minute.
+# The timer is only the backstop: it asks for every 15 minutes, and GitHub was starting it every three to eight hours.
+
 name: Catacombs claims
 
 on:
   schedule:
     - cron: "*/15 * * * *"
+  repository_dispatch:
+    types: [catacombs-claims]
   workflow_dispatch:
 
 permissions:
