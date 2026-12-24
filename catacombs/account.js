@@ -327,8 +327,8 @@
   /* ---- saved games (2026-12-16, Ric: "it should be a save button", "lets just do host only", "you can save 3";
      docs/ACCOUNTS.md "Saved games") ----
      The host's own, on the account, three at most. A save is sent with the world it was made from, at a step whose
-     fingerprint this page has already sent, so the checker can see it is the world that was played; it is usable once
-     the checker has looked (`status` ok, in a minute or two). Signed out, none of this exists. */
+     fingerprint this page has already sent, so the checker can see it is the world that was played. It is usable at once
+     (Ric, 2026-12-24: "Make saves instant"), unless the checker refuses it. Signed out, none of this exists. */
   async function gunz(b64) {
     const bin = atob(b64),
       b = new Uint8Array(bin.length);

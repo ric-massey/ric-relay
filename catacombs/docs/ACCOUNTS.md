@@ -100,17 +100,22 @@ into the table, and never a prize:
 - **Saving** (`catacombs_save`, `account.js` `save`): the page waits for the next step it fingerprints, sends that
   fingerprint, then the save (`rules/keep.js`) and the world it was made from, gzipped. The function needs that
   fingerprint to be on the account's trail already, keeps at most three saves (a fourth needs `replace`, one of your
-  own), and the save waits for the checker.
+  own). It can be played at once; the checker looks behind it.
 - **The checker** (`Proof.verifySave`): the world sent must be the one fingerprinted, and making the save from it again
   must give the save that was kept. Then it writes `proven`, the prize's moments proven in that world by then (by the
   same rule as a crown's: anybody signed in whose trail shares a fingerprint), and empties the world. A save stays
   waiting while a claim in its game does, up to a day.
-- **Carrying on** (`catacombs_resume`): the owner opens their own checked save under a new game. The host's page sends
+- **Carrying on** (`catacombs_resume`): the owner opens their own save under a new game, checked or not (Ric,
+  2026-12-24: "Make saves instant"), only never a refused one. The game waits for the save's check and takes its
+  `proven` then, so an unchecked save can never make a crown. The host's page sends
   the opened world's fingerprint as the new game's first; the checker works it out from the save (`Proof.start`) and
   confirms the game, or refuses it.
 - **The crown** carried out of a confirmed game counts the save's `proven` moments, for anybody whose trail in that
   game shares a fingerprint with the host's. It is kept under the line's first game (`root`), so the same save opened
   again gives nobody a second; a save of a carried-on game keeps the line.
+- **Thrown away while a game carried on from it is unconfirmed**, or replaced, a save is only hidden (`binned`, a trigger
+  in `20261224180000_catacombs_instant_saves.sql`): the checker still needs it, and deletes it after. Before that the
+  new game was refused and its crown would have been too.
 - **Thrown away**: a save nobody carried on from for 90 days, and a refused one after a week. Saves' worlds are emptied
   once checked; the trail of a game whose save or carrying-on is still waiting is kept until it is checked.
 
@@ -139,7 +144,7 @@ rows a minute per signed-in player, proofs deleted after checking, and free Acti
    **ATLAS migrations** Action (`.github/workflows/atlas-migrate.yml`), `check` first, then `apply`; from the
    computer, `supabase db push` in `atlas/`. Not the SQL editor: it leaves the migration history behind
    (`atlas/README.md`). It adds `site_pages.open`, the Catacombs row, the five tables and two functions. Then
-   `20261216120000_catacombs_saves.sql` the same way, for saved games: two tables and two functions.
+   `20261216120000_catacombs_saves.sql` the same way, for saved games: two tables and two functions; and `20261224180000_catacombs_instant_saves.sql`.
 2. Add the repository secret `CATACOMBS_SERVICE_KEY` (GitHub → Settings → Secrets → Actions): the project's
    service_role key. Never in the repo. Without it the Action says so and does nothing.
 

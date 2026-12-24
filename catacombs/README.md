@@ -2112,8 +2112,9 @@ Mockup: `docs/mockups/catacombs/saving.html`.
   Stay). Nothing saves by itself.
 - **Three saves an account.** A fourth asks which to replace. They are listed above the servers, signed in only, only
   your own ("Your saved games"); **Throw away** asks once more. One nobody has carried on from for 90 days goes.
-- **A save says "being checked" until the checker has passed it**, and can't be opened until then; the lobby looks again
-  every 15 seconds and it changes in front of you (2026-12-24).
+- **A save can be played the moment it is made** (Ric, 2026-12-24: "Make saves instant"). The checker looks behind it
+  and only the crown waits for that. One it refuses says "couldn't be kept" and does not open. Until that day it said
+  "being checked" and stayed shut, for hours when GitHub's timer was slow.
 - **Draw the lobby's lists with `settle`, never `replaceChildren`** (`page/servers.js`): the list is heard every three
   seconds, and a scrap put back in plays its drop again. Ric, 2026-12-24: "they look like they are going away and coming
   back every few sec". Write its words with `reword`, which skips words that have not changed: rewriting the same line

@@ -83,6 +83,21 @@ T.catacombs_trail.push({ user_id: A, game: 'g3-4242', k: 7200, h: h0 }, { user_i
 won(53, B, 'g3-4242');
 out = await run();
 ok(T.catacombs_prizes.filter(p => p.user_id === B).length === 1, 'the same save opened again gives nobody a second crown');
+/* ---- opened before it was checked (Ric, 2026-12-24: "Make saves instant"): save 5 waits, B carries the crown out of a game
+   made from it, and one run settles the save, then the game, then the crown. A forged save opened early gives nothing ---- */
+T.catacombs_prizes = [];
+save(5); save(6, { keep: gz(JSON.stringify(forged)), binned: true }); save(7, { status: 'ok', world: null, binned: true });
+for (const [game, id, n] of [['g5-4242', 5, 55], ['g6-4242', 6, 66]]) {
+  T.catacombs_resumes.push({ game, save_id: id, user_id: A, root: 'g0-4242', k: 7200, proven: [], status: 'waiting', at: iso(now) });
+  T.catacombs_trail.push({ user_id: A, game, k: 7200, h: h0 }, { user_id: A, game, k: 7440, h: n }, { user_id: B, game, k: 7440, h: n });
+}
+won(56, B, 'g6-4242'); out = await run();
+ok(T.catacombs_resumes.find(r => r.game === 'g6-4242').status === 'refused' && !T.catacombs_prizes.length, 'a forged save opened before its check gives no crown');
+const r5 = T.catacombs_resumes.find(r => r.game === 'g5-4242');
+ok(r5.status === 'ok' && earlier.every(m => r5.proven.includes(m)), "a game opened before its save was checked is confirmed in the same run, with the save's moments");
+won(55, B, 'g5-4242'); out = await run();
+ok(T.catacombs_prizes.some(p => p.user_id === B && p.game === 'g0-4242'), 'and the crown out of it is kept');
+ok(!T.catacombs_saves.some(s => s.binned), 'a save thrown away meanwhile goes once nothing waits on it');
 if (bad) console.error(out);
 server.close();
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

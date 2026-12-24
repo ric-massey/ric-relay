@@ -11,6 +11,8 @@
 // fingerprint, which must be the world the save opens as (Proof.start). The crown carried out of such a game counts the
 // moments in the save's `proven` ("crown counts if you get it after a save. still had to go through it all"), and is
 // kept under the first game of the line (`root`), so one save opened again and again gives nobody a second crown.
+// A save can be opened before it is checked (2026-12-24, Ric: "Make saves instant"), so a game waits here until its save
+// has been looked at, and takes the save's `proven` then. One thrown away meanwhile is only hidden (`binned`) until then.
 // A save nobody has carried on from for 90 days is thrown away.
 //
 //   CATACOMBS_SERVICE_KEY=… node catacombs/tools/check-claims.mjs          (the URL is atlas/config.js's)
@@ -44,20 +46,27 @@ const settle = (c, status, why) => write(`/rest/v1/catacombs_claims?id=eq.${c.id
 
 const unzip = b64 => gunzipSync(Buffer.from(b64 || '', 'base64')).toString('utf8');
 
+// Each thing can be waiting on another (a save on its game's claims, a game on its save, a crown on both, and a save of
+// that game on the game), so it goes round again for as long as something was settled.
+let kept = 0, settled = true;
+for (let round = 0; settled && round < 8; round++) {
+settled = false;
 // Games carried on from a save: the host's first fingerprint must be the world the save opens as.
 const resumes = await rest('/rest/v1/catacombs_resumes?select=*&status=eq.waiting&order=at&limit=200');
 for (const r of resumes) {
-  const sv = r.save_id == null ? null : (await rest(`/rest/v1/catacombs_saves?select=keep&id=eq.${r.save_id}`))[0];
+  const sv = r.save_id == null ? null : (await rest(`/rest/v1/catacombs_saves?select=keep,status,proven&id=eq.${r.save_id}`))[0];
   const mine = await trailOf(r.user_id, r.game, r.k, r.k);
   let status = null, why = '';
-  if (!sv) { status = 'refused'; why = 'the save was thrown away before the game was checked'; }
+  if (sv && sv.status === 'waiting') { console.log(`  resume ${r.game}: waiting on its save`); continue; }
+  if (sv && sv.status === 'refused') { status = 'refused'; why = 'its save was refused'; }
+  else if (!sv) { status = 'refused'; why = 'the save was thrown away before the game was checked'; }
   else if (!mine.has(r.k)) { if (Date.now() - Date.parse(r.at) > DAY) { status = 'refused'; why = 'its first fingerprint never came'; } }
   else {
     let h = null; try { h = Proof.start(C, map, JSON.parse(unzip(sv.keep))); } catch (e) { why = 'the save does not open'; }
     status = h != null && mine.get(r.k) === h ? 'ok' : 'refused'; if (status === 'refused' && !why) why = 'it did not begin from the save';
   }
   console.log(`  resume ${r.game}: ${status || 'waiting on its first fingerprint'}${why ? ' (' + why + ')' : ''}`);
-  if (status) await write(`/rest/v1/catacombs_resumes?game=eq.${q(r.game)}`, { status });
+  if (status) await write(`/rest/v1/catacombs_resumes?game=eq.${q(r.game)}`, status === 'ok' ? { status, proven: [...new Set([...(r.proven || []), ...(sv.proven || [])])] } : { status }), settled = true;
 }
 const resumeOf = async game => (await rest(`/rest/v1/catacombs_resumes?select=*&game=eq.${q(game)}`))[0] || null;
 
@@ -78,18 +87,17 @@ async function provenIn(game, user, prize) {
 
 const waiting = await rest('/rest/v1/catacombs_claims?select=*&status=eq.waiting&order=made_at&limit=200');
 console.log(`${waiting.length} waiting`);
-let kept = 0;
 // earlier moments first, so the last one can see them
 const order = c => { const P = Proof.PRIZES[c.prize]; return P && c.moment === P.last ? 1 : 0; };
 for (const c of waiting.sort((a, b) => order(a) - order(b))) {
   const P = Proof.PRIZES[c.prize], last = !!P && c.moment === P.last;
   let replayed = c.why === 'replayed';
   if (!replayed) {
-    let proof; try { proof = JSON.parse(gunzipSync(Buffer.from(c.proof || '', 'base64')).toString('utf8')); } catch (e) { await settle(c, 'refused', 'the proof could not be read'); continue; }
+    let proof; try { proof = JSON.parse(gunzipSync(Buffer.from(c.proof || '', 'base64')).toString('utf8')); } catch (e) { await settle(c, 'refused', 'the proof could not be read'); settled = true; continue; }
     const t0 = Date.now(), v = Proof.verify(C, map, { prize: c.prize, moment: c.moment, k0: c.k0, k1: c.k1, proof }, await trailOf(c.user_id, c.game, c.k0, c.k1), tagOf(c.user_id));
     console.log(`  #${c.id} ${c.prize}/${c.moment}: ${v.ok ? 'replays' : 'refused: ' + v.why} (${Date.now() - t0} ms)`);
-    if (!v.ok) { await settle(c, 'refused', v.why); continue; }
-    if (!last) { await settle(c, 'ok', ''); continue; }
+    if (!v.ok) { await settle(c, 'refused', v.why); settled = true; continue; }
+    if (!last) { await settle(c, 'ok', ''); settled = true; continue; }
     // keep the last moment waiting until the earlier ones are in, without replaying it again
     if (!DRY) await rest(`/rest/v1/catacombs_claims?id=eq.${c.id}`, { method: 'PATCH', body: { why: 'replayed', proof: null }, prefer: 'return=minimal' });
     replayed = true;
@@ -111,11 +119,14 @@ for (const sv of saves) {
   let v;
   try { v = Proof.verifySave(C, map, { k: sv.k, world: unzip(sv.world), keep: JSON.parse(unzip(sv.keep)) }, await trailOf(sv.user_id, sv.game, sv.k, sv.k)); }
   catch (e) { v = { ok: false, why: 'the save could not be read' }; }
-  if (!v.ok) { console.log(`  save #${sv.id}: refused: ${v.why}`); await write(`/rest/v1/catacombs_saves?id=eq.${sv.id}`, { status: 'refused', why: v.why, world: null }); continue; }
+  if (!v.ok) { console.log(`  save #${sv.id}: refused: ${v.why}`); await write(`/rest/v1/catacombs_saves?id=eq.${sv.id}`, { status: 'refused', why: v.why, world: null }); settled = true; continue; }
   const got = Proof.PRIZES[sv.prize] ? await provenIn(sv.game, sv.user_id, sv.prize) : { proven: new Set(), pending: new Set() };
   if (got.pending.size && Date.now() - Date.parse(sv.saved_at) < DAY) { console.log(`  save #${sv.id}: waiting on ${[...got.pending].join(', ')}`); continue; }
   console.log(`  save #${sv.id}: ok (${[...got.proven].join(', ') || 'nothing proven yet'})`);
   await write(`/rest/v1/catacombs_saves?id=eq.${sv.id}`, { status: 'ok', why: '', world: null, proven: [...got.proven] });
+  settled = true;
+}
+if (DRY) break; // nothing it settled was written, so another round would only say it again
 }
 
 // a trail is kept two days, longer only while a claim, a save or a carried-on game on it still waits; checked proofs
@@ -123,6 +134,7 @@ for (const sv of saves) {
 if (!DRY) {
   await rest(`/rest/v1/catacombs_saves?played_at=lt.${new Date(Date.now() - KEPT_DAYS * DAY).toISOString()}`, { method: 'DELETE' });
   await rest(`/rest/v1/catacombs_saves?status=eq.refused&saved_at=lt.${new Date(Date.now() - 7 * DAY).toISOString()}`, { method: 'DELETE' });
+  await rest('/rest/v1/catacombs_saves?binned=eq.true', { method: 'DELETE' }); // the database keeps one a game still waits on
   const old = new Date(Date.now() - 2 * DAY).toISOString(), busy = new Set([
     ...(await rest('/rest/v1/catacombs_claims?select=game&status=eq.waiting')).map(x => x.game),
     ...(await rest('/rest/v1/catacombs_saves?select=game&status=eq.waiting')).map(x => x.game),

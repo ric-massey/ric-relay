@@ -1087,7 +1087,7 @@ async function loadSaves() {
     mySaves = await A.saves();
   } catch (e) {} // can't be read just now: what was last read stays
   paintSaves();
-  /* one being checked is looked at again until it is ready, so it changes in front of you */
+  /* one the checker has not seen yet is looked at again, in case it is refused */
   clearTimeout(savesT);
   if (mySaves && mySaves.some(sv => sv.status === "waiting"))
     savesT = setTimeout(() => {
@@ -1129,19 +1129,13 @@ function saveScrap(sv, i) {
     h = hash("save" + sv.id),
     z = prizeOf(sv.prize),
     sm = sv.summary || {},
-    ready = sv.status === "ok";
+    ready = sv.status !== "refused"; // played at once; the checker looks behind it (Ric, 2026-12-24: "Make saves instant")
   b.className = "scrap srv drop" + (ready ? "" : " full");
   b.style.cssText = `--r:${((h % 36) / 10 - 1.8).toFixed(1)}deg;--i:${i + 1}`;
   b.innerHTML = `<span class="p"><span class="n ${["ha", "hb", "hc"][h % 3]}"></span><span class="tl">${z ? `<span class="pz">${shortOf(z)}</span>` : ""}<span class="lk at"></span></span><span class="by"><span></span><span class="bin" role="button" tabindex="0"></span></span></span>`;
   b.querySelector(".n").textContent = sv.name;
   b.querySelector(".at").textContent =
-    sv.status === "waiting"
-      ? "being checked"
-      : sv.status === "refused"
-        ? "couldn't be kept"
-        : sm.floor
-          ? "floor " + sm.floor
-          : "up top";
+    sv.status === "refused" ? "couldn't be kept" : sm.floor ? "floor " + sm.floor : "up top";
   const bin = b.querySelector(".bin");
   bin.onclick = e => {
     e.stopPropagation();

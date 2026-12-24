@@ -135,7 +135,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   a new prize until it can be saved). A player's new fields and a new monster's list carry over by themselves; a new
   part of the world's own save (core.js `save`) that matters across a save joins `WORLD` in `keep.js`, and a change to
   what a save means adds a step to `UP`. Coming back is as who you were (`away`,
-  `back`, `who`/`was`). The checker alone says a save and a game carried on from it are real; the crown after a save
+  `back`, `who`/`was`). **A save opens at once** (Ric, 2026-12-24: "Make saves instant"); never make playing
+  wait on the checker. The checker alone says a save and a game carried on from it are real; the crown after a save
   counts, kept under the line's first game.
 - **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
   `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
