@@ -8,10 +8,9 @@
 #   apply  runs them. It also needs the word "apply" typed in the confirm box, so a slip of the thumb does nothing.
 # Run check first and read its list: it should name only the migrations you expect.
 #
-# Needs two repository secrets (Settings → Secrets and variables → Actions):
-#   SUPABASE_ACCESS_TOKEN  a personal access token, supabase.com → Account → Access Tokens
+# Needs one repository secret (Settings → Secrets and variables → Actions):
 #   SUPABASE_DB_PASSWORD   the database password of ATLAS's project (Project Settings → Database)
-# Never in the repo (hard rule 1). Without them the job says so and does nothing.
+# Never in the repo (hard rule 1). Without it the job says so and does nothing.
 #
 # --skip-vault: the Vault's secrets are put in by hand in the SQL editor (atlas/README.md), never from config.toml.
 
@@ -43,7 +42,6 @@ jobs:
     timeout-minutes: 15
     env:
       PROJECT_REF: ljnwclgjfctotkmqdlqh
-      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
       # An exact version, not latest, as in worker-deploy.yml: this job holds the database password. Move it up by
       # hand to a release a couple of weeks old. 3.x targets the local database unless told --remote.
@@ -59,9 +57,20 @@ jobs:
       - name: Secrets present
         run: |
           missing=0
-          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::Set the SUPABASE_ACCESS_TOKEN secret first (Settings → Secrets and variables → Actions)."; missing=1; }
           [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::Set the SUPABASE_DB_PASSWORD secret first (Settings → Secrets and variables → Actions)."; missing=1; }
           exit $missing
+
+      # GitHub's machines have no IPv6 and the database's own address is IPv6 only, so this goes through the pooler (IPv4;
+      # port 5432 is its session mode, which migrations need). The CLI looked the pooler up with an access token until that
+      # expired (2026-12-24, and it only said "IPv6 is not supported"), so it is named here and no token is needed. If the
+      # project ever moves: Supabase, Connect, Session pooler.
+      - name: The database's address
+        env:
+          POOLER: aws-0-us-east-1.pooler.supabase.com
+        run: |
+          pass=$(node -p 'encodeURIComponent(process.env.SUPABASE_DB_PASSWORD)')
+          echo "::add-mask::$pass"
+          echo "DB_URL=postgresql://postgres.$PROJECT_REF:$pass@$POOLER:5432/postgres" >> "$GITHUB_ENV"
 
       - name: What the live database has not had yet (changes nothing)
         working-directory: atlas
@@ -69,7 +78,7 @@ jobs:
         # log (Ric, 2026-12-11: "It doesn't open").
         run: |
           set -o pipefail
-          npx --yes "$CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --skip-vault --dry-run 2>&1 | tee out.txt
+          npx --yes "$CLI" db push --remote="$DB_URL" --skip-vault --dry-run 2>&1 | tee out.txt
           names=$(grep -oE '[0-9]{14}_[a-z0-9_]+' out.txt | sort -u | tr '\n' ' ' || true)
           if [ -z "$names" ]; then names="none: the live database has every migration"; fi
           echo "::notice title=Migrations not yet run::$names"
@@ -85,4 +94,4 @@ jobs:
             echo "::error::Nothing applied: type the word apply in the confirm box to run the migrations."
             exit 1
           fi
-          npx --yes "$CLI" db push --remote="$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD" --skip-vault --yes
+          npx --yes "$CLI" db push --remote="$DB_URL" --skip-vault --yes
