@@ -22,8 +22,8 @@ supabase db push
 
 **Away from the computer** (2026-12-11): Actions tab → **ATLAS migrations** → Run workflow
 (`.github/workflows/atlas-migrate.yml`). `check` lists what the live database has not had yet and changes
-nothing; `apply`, with the word `apply` typed in the confirm box, runs it. It needs the repository secrets
-`SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD`. The CLI is pinned at 3.x there, which targets the local
+nothing; `apply`, with the word `apply` typed in the confirm box, runs it. It needs the repository secret
+`SUPABASE_DB_PASSWORD` (no access token since 2026-12-24: that one expired and stopped it). The CLI is pinned at 3.x there, which targets the local
 database unless given `--remote`; on the computer, newer CLIs need `supabase db push --remote` too.
 
 Schema changes are migrations in `supabase/migrations/`, not copy-paste.
