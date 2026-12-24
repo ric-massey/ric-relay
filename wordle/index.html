@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+  <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#16181b">
   <title>Wordle — RIC//NET</title>
   <meta name="description" content="Play Wordle in the Arcade: a daily word, practice, past days, hard mode and a colour-blind mode. Six styles, from a split-flap board to neon to a terminal.">
@@ -180,7 +181,7 @@ body[data-look="terminal"] .wd-col .keyboard{width:100%;margin-left:0;margin-rig
 </head>
 <body data-game="wordle" data-skin="0" data-look="flip">
   <header class="wd-bar">
-    <a href="../gaming.html" class="wd-back" aria-label="Back to the Arcade">←</a>
+    <a href="../arcade.html" class="wd-back" aria-label="Back to the Arcade">←</a>
     <h1 class="wd-name" id="game-title">Wordle</h1><p id="game-subtitle" hidden></p>
     <div class="game-actions"><label id="mode-wrap" hidden><span class="sr-only">Which word</span><select id="mode"></select></label><label class="theme-picker"><span class="sr-only">Style</span><select id="style-switch" aria-label="Style"><option value="0" data-look="flip">Flip board</option><option value="1" data-look="letterpress">Letterpress</option><option value="2" data-look="typewriter">Typewriter</option><option value="3" data-look="neon">Neon</option><option value="4" data-look="crossword">Crossword</option><option value="5" data-look="terminal">Terminal</option></select></label><button id="stats-open" type="button">Stats</button><button id="soundless" type="button">Rules</button><button id="new-game" class="solid">New word</button><button id="pause" hidden>Pause</button></div>
   </header>
@@ -191,7 +192,7 @@ body[data-look="terminal"] .wd-col .keyboard{width:100%;margin-left:0;margin-rig
     <div id="tools" class="tools"></div>
     <p id="hint" class="hint"></p>
     <div id="keys-slot" class="keys-slot"></div>
-    <noscript><p>Wordle needs JavaScript to play. <a href="../gaming.html">Return to the Arcade.</a></p></noscript>
+    <noscript><p>Wordle needs JavaScript to play. <a href="../arcade.html">Return to the Arcade.</a></p></noscript>
   </main>
   <dialog id="stats-dialog" aria-labelledby="stats-title"><h2 id="stats-title">Your games</h2><div id="stats-slot"></div>
     <section id="score-panel"><div class="score-heading"><h2>Scoreboard</h2><button id="refresh-scores" class="text-button" aria-label="Refresh scoreboard">↻</button></div><p id="score-kind" class="muted"></p><p id="score-source" class="score-source" role="status"></p><ol id="scores" class="scores"></ol></section>

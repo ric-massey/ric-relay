@@ -10,6 +10,11 @@ so a link to KONDRITE unfurled as a bare URL, while twenty-one other pages all s
 the one terminal screenshot. There was no `robots.txt` and no sitemap either, so a page
 nobody had linked was a page nobody could find.
 
+- **No `.html` in the address bar** (Ric, 2026-12-23): `assets/clean-address.js`, in every page's
+  `<head>` except `404.html` and pages that only forward, shows `/arcade` for `/arcade.html` and
+  `/chess/` for `/chess/index.html`, and tidies links as they are pointed at. The links in the code
+  stay as files so the pages still open from the folder. `.html` comes off only on ricmassey.com.
+  Never put a page `x.html` beside a folder `x/` with its own index: `/x` could mean either.
 - **`sitemap.xml` is generated** — `node assets/build-sitemap.mjs`, with `--check`.
   `lastmod` is each file's last commit date, which means **committing the sitemap changes
   the dates the sitemap reports**: it is one commit behind by construction. That is fine
@@ -49,7 +54,7 @@ nobody had linked was a page nobody could find.
   two the same. Ric asked to leave the build details out of the footer (2026-12-07).
   `about` is in `HELP`, `visibleCommands` and `COMMANDS`, as `terminal-shell.mjs` requires.
 - **Clean addresses and search tags** (2026-12-10, Ric: "optimize what my projects are for search
-  engines"). The sitemap lists every page by its clean address (`/gaming`, `/catacombs/`) and leaves
+  engines"). The sitemap lists every page by its clean address (`/arcade`, `/catacombs/`) and leaves
   out any page marked `noindex`. `node assets/build-seo.mjs` then writes each listed page's
   `<link rel="canonical">`, its `og:url`, and one `<script type="application/ld+json" data-seo>` block
   saying what the page is (VideoGame, LearningResource, WebApplication, CollectionPage, WebSite),

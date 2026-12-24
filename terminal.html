@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <script src="assets/clean-address.js"></script>
   <title>Terminal — Ric Massey's corner of the internet</title>
-  <meta name="description" content="Ric Massey's personal terminal — Orrin, psyche, climbing, training, exploration, and gaming.">
+  <meta name="description" content="Ric Massey's personal terminal — Orrin, psyche, climbing, training, exploration, and the arcade.">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RIC//NET">
   <meta property="og:title" content="Terminal — Ric Massey's corner of the internet">
-  <meta property="og:description" content="A personal terminal for family & friends — Orrin, climbing, training, gaming, photos, and write-ups.">
+  <meta property="og:description" content="A personal terminal for family & friends — Orrin, climbing, training, the arcade, photos, and write-ups.">
   <meta property="og:url" content="https://ricmassey.com/terminal">
   <meta property="og:image" content="https://ricmassey.com/assets/og-terminal.png">
   <meta property="og:image:width" content="1200">
@@ -34,7 +35,7 @@
       --flash-log: #ff8ae0;
       --flash-workbench: #ffe14d;
       --flash-climbing: #79c46b;
-      --flash-gaming: #6fd8ff;
+      --flash-arcade: #6fd8ff;
       --flash-entertainment: #f5c518;
       /* Kept for the rooms currently unlisted in #dir — see the note above the
          directory. Restore the entry and its hue together. */
@@ -366,7 +367,7 @@
     }
   </style>
   <script src="assets/visit.js" defer></script>
-  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Terminal — Ric Massey's corner of the internet","url":"https://ricmassey.com/terminal","description":"Ric Massey's personal terminal — Orrin, psyche, climbing, training, exploration, and gaming.","image":"https://ricmassey.com/assets/og-terminal.png","inLanguage":"en","@type":"WebPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Terminal — Ric Massey's corner of the internet","url":"https://ricmassey.com/terminal","description":"Ric Massey's personal terminal — Orrin, psyche, climbing, training, exploration, and the arcade.","image":"https://ricmassey.com/assets/og-terminal.png","inLanguage":"en","@type":"WebPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
 </head>
 <body>
   <div class="wrap">
@@ -602,7 +603,7 @@ type Sydney's cat's name for a surprise!</div>
       { name: "val",           href: "val.html",           hue: "--flash-val",           desc: "valorant · every fight on the minimap",     listed: false },
       { name: "weather",       href: "weather.html",       hue: "--flash-weather",       desc: "now · rain timing · radar · ten days",      listed: true },
       { name: "exploration",   href: "exploration.html",   hue: "--flash-exploration",   desc: "space · physics · science",               listed: true },
-      { name: "gaming",        href: "gaming.html",        hue: "--flash-gaming",        desc: "games · launches · playable builds",      listed: true },
+      { name: "arcade",        href: "arcade.html",        hue: "--flash-arcade",        desc: "games · launches · playable builds",      listed: true },
       { name: "workbench",     href: "workbench.html",     hue: "--flash-workbench",     desc: "random projects · ideas · hobbies",       listed: false },
       { name: "captures",      href: "captures.html",      hue: "--flash-captures",      desc: "photographs",                             listed: false },
       { name: "entertainment", href: "entertainment.html", hue: "--flash-entertainment", desc: "films · shows · what is queued up",       listed: true },
@@ -632,7 +633,7 @@ type Sydney's cat's name for a surprise!</div>
     const PAGES = Object.fromEntries(ROOMS.map((room) => [room.name, room.href]));
     // What someone types when they aren't thinking in room names: the page is
     // called /training, but the thing they came for is the run.
-    const PAGE_ALIASES = { photos: "captures", mind: "psyche", run: "training", cs2: "cs", "counter-strike": "cs", valorant: "val", wx: "weather", forecast: "weather", radar: "weather", rain: "weather", arcade: "gaming", games: "gaming", classics: "gaming" };
+    const PAGE_ALIASES = { photos: "captures", mind: "psyche", run: "training", cs2: "cs", "counter-strike": "cs", valorant: "val", wx: "weather", forecast: "weather", radar: "weather", rain: "weather", gaming: "arcade", games: "arcade", classics: "arcade" };
 
     // render the front-door directory from the same list
     (() => {
@@ -674,7 +675,7 @@ type Sydney's cat's name for a surprise!</div>
         ["checkers", ["draughts", "checker"], "Checkers", "American checkers with forced jumps and kings"],
         ["snake", [], "Snake", "eat, grow and leave your initials on the board"],
       ].map(([command, aliases, title, description]) => ({
-        command, aliases, title, description, room: "gaming", href: command + "/index.html",
+        command, aliases, title, description, room: "arcade", href: command + "/index.html",
       })),
       {
         command: "state", aliases: ["state-of-mind", "bipolar"], room: "psyche",
@@ -697,7 +698,7 @@ type Sydney's cat's name for a surprise!</div>
         href: "spacetime/index.html",
       },
       {
-        command: "farlight", aliases: ["feel", "momentum", "hill", "hills"], room: "gaming",
+        command: "farlight", aliases: ["feel", "momentum", "hill", "hills"], room: "arcade",
         title: "FARLIGHT", description: "playable momentum and landing-feel prototype",
         href: "farlight/index.html",
       },
@@ -708,12 +709,12 @@ type Sydney's cat's name for a surprise!</div>
       },
       {
         command: "highway", aliases: ["offramp", "i40", "i-40", "interstate", "interstate-40", "drive"],
-        room: "gaming",
+        room: "arcade",
         title: "Interstate 40", description: "drive the real I-40 from above, exit to exit",
         href: "offramp/index.html",
       },
       {
-        command: "starfield", aliases: ["stars"], room: "gaming",
+        command: "starfield", aliases: ["stars"], room: "arcade",
         title: "Starfield", description: "relativistic rocket through real space",
         href: "starfield/index.html",
       },
@@ -722,12 +723,12 @@ type Sydney's cat's name for a surprise!</div>
            what the alias list is for, and anybody who knows this game by its
            old name still finds it by typing it. */
         command: "kondrite", aliases: ["crossfire", "vector", "asteroids", "wall"],
-        room: "gaming",
+        room: "arcade",
         title: "KONDRITE", description: "a survey of endless space, and four ways to fight",
         href: "kondrite/index.html",
       },
       {
-        command: "catacombs", aliases: ["catacomb"], room: "gaming",
+        command: "catacombs", aliases: ["catacomb"], room: "arcade",
         title: "Catacombs", description: "multiplayer horror in the tunnels under Paris",
         href: "catacombs/index.html",
       },

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#e4e2dc">
   <title>Chess — RIC//NET</title>
   <meta name="description" content="Play Chess in the Arcade: against the computer, a friend on the same device, or a friend online. Six sets, from a club tournament board to a chess book diagram to a terminal.">
@@ -372,7 +373,7 @@ body[data-look="terminal"] .cz-board{width:100%}
 </head>
 <body data-game="chess" data-skin="0" data-look="club">
   <header class="cz-bar">
-    <a href="../gaming.html" class="cz-back" aria-label="Back to the Arcade">←</a>
+    <a href="../arcade.html" class="cz-back" aria-label="Back to the Arcade">←</a>
     <div class="cz-name"><h1 class="cz-title" id="game-title">Chess</h1><p class="cz-sub" id="game-subtitle">The whole board. All the rules.</p></div>
     <div class="game-actions"><label class="theme-picker"><span class="sr-only">Set</span><select id="style-switch" aria-label="Chess set"><option value="0" data-look="club">Club</option><option value="1" data-look="heirloom">Heirloom</option><option value="2" data-look="marble">Marble hall</option><option value="3" data-look="book">Book diagram</option><option value="4" data-look="bit">8-bit computer</option><option value="5" data-look="terminal">Terminal</option></select></label><label id="mode-wrap" hidden><span class="sr-only">Who you play</span><select id="mode"></select></label><button id="soundless" type="button">Rules</button><button id="new-game" class="solid">New game</button><button id="pause" hidden>Pause</button></div>
   </header>
@@ -393,7 +394,7 @@ body[data-look="terminal"] .cz-board{width:100%}
       <div id="stats-slot" data-frame="your games"></div>
       <section id="score-panel" hidden><div class="score-heading"><h2>Scoreboard</h2><button id="refresh-scores" class="text-button" aria-label="Refresh scoreboard">↻</button></div><p id="score-kind" class="muted"></p><p id="score-source" class="score-source" role="status"></p><ol id="scores" class="scores"></ol></section>
     </aside>
-    <noscript><p>Chess needs JavaScript to play. <a href="../gaming.html">Return to the Arcade.</a></p></noscript>
+    <noscript><p>Chess needs JavaScript to play. <a href="../arcade.html">Return to the Arcade.</a></p></noscript>
   </main>
   <dialog id="result-dialog"><form id="score-form"><p class="kicker" id="result-eyebrow">Good game.</p><h2 id="result-title"></h2><p id="result-description"></p><div id="initials-wrap"><label for="initials">Your initials</label><input id="initials" name="initials" maxlength="3" minlength="1" pattern="[A-Za-z]{1,3}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><p class="muted">1–3 letters. Shared with everyone on this board.</p></div><p id="save-message" role="status"></p><div class="dialog-actions"><button type="button" id="close-result">Back to game</button><button id="save-score" class="solid" type="submit">Save score</button></div></form></dialog>
   <dialog id="help-dialog"><h2>How to play</h2><p id="rules"></p>

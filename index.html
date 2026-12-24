@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <script src="assets/clean-address.js"></script>
   <title>RIC//NET — Ric Massey's own internet</title>
   <!-- the front door: home since 2026-10-17, a portal since 2026-10-30 — the
        quick stats, three recent public additions,
@@ -390,7 +391,7 @@
 
   <nav class="tabbar" aria-label="Quick links">
     <a href="weather.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 7 18z"/></svg>Weather</a>
-    <a href="gaming.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Arcade</a>
+    <a href="arcade.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><path d="M12 2v5M12 17v5M2 12h5M17 12h5"/></svg>Arcade</a>
     <a href="climbing.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>Climbing</a>
     <a href="training.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l5-6 4 4 4-7 5 9"/></svg>Training</a>
     <a class="tt" href="terminal.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8l4 4-4 4M12 16h7"/></svg>Terminal</a>
@@ -424,7 +425,7 @@
     <noscript>
       <ul style="padding:40px var(--gutter);list-style:none;line-height:2">
         <li><a href="climbing.html">Climbing</a></li>
-        <li><a href="gaming.html">The Arcade</a></li>
+        <li><a href="arcade.html">The Arcade</a></li>
         <li><a href="exploration.html">Exploration</a></li>
         <li><a href="weather.html">Weather</a></li>
         <li><a href="weather-pro.html">Weather Pro</a></li>
@@ -541,7 +542,7 @@
         lede: "The sky over wherever you are — when the rain starts, radar and satellite, ten days ahead, and the National Weather Service's warnings exactly as issued.",
         facts: ["Rain timing", "Radar & satellite", "Scored daily"], btn: "Check the sky", peek: "Open",
         media: { art: "radar" }, alt: "Made-up rain cells in radar colours drifting over an invented map" },
-      { id: "cs", shelf: "games", what: "match replays & stats", tier: 0, skin: "cs", isNew: true, tag: "Gaming", name: "Counter-Strike Stats", href: "cs.html",
+      { id: "cs", shelf: "games", what: "match replays & stats", tier: 0, skin: "cs", isNew: true, tag: "Games", name: "Counter-Strike Stats", href: "cs.html",
         lede: "My Counter-Strike matches, rebuilt from the game's own recordings. Replay any round from above, freeze any kill, see where everyone stood.",
         facts: ["2D replays", "Kill snapshots", "Win chance"], btn: "Watch the replays", peek: "Open",
         autoplay: true, media: { video: "assets/frontdoor/cs" }, alt: "A round of Counter-Strike playing out on the Mirage radar" },
@@ -573,7 +574,7 @@
         lede: "Watch The Clone Wars' Siege of Mandalore and Revenge of the Sith as one story. It tells you when to switch screens, scene by scene.",
         facts: ["Star Wars", "13 cues", "Two screens"], btn: "Start the watch", peek: "Open",
         media: { art: "siege" }, alt: "Two timelines, blue and red, weaving into one" },
-      { id: "arcade", shelf: "games", what: "every game, one shelf", tier: 1, skin: "arcade", tag: "Gaming · the storefront", name: "The Arcade", href: "gaming.html",
+      { id: "arcade", shelf: "games", what: "every game, one shelf", tier: 1, skin: "arcade", tag: "Games · the storefront", name: "The Arcade", href: "arcade.html",
         lede: "Every game on the site on one shelf. Click a cover and you're playing — no install, no sign-in.",
         facts: ["Fourteen games", "Click to play", "Phone or laptop"], btn: "Open the Arcade", peek: "Open",
         media: { art: "arcade" }, alt: "A KONDRITE ship among asteroids beside a flashlight sweeping the Catacombs map" },
@@ -994,7 +995,7 @@
       // The terminal itself, answering: real commands, typed.
       terminal(x, w, h, t, st) {
         const S = [
-          ["$ ls", "  /orrin  /psyche  /climbing  /training", "  /exploration  /gaming  /captures ..."],
+          ["$ ls", "  /orrin  /psyche  /climbing  /training", "  /exploration  /arcade  /captures ..."],
           ["$ whoami", "guest — but if you're reading this,", "you're probably family. hi."],
           ["$ coffee", "brewing... ☕ dispensed. carry on."],
           ["$ exit", "there is no exit. there is only the terminal."],

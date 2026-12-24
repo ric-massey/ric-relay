@@ -38,10 +38,10 @@ window.RELAY_LATEST = [
   {
     date: "2026-12-07",
     kind: "game",
-    room: "gaming",
+    room: "arcade",
     title: "Catacombs",
     description: "Follow the clues to the King’s Crown under Paris with up to four friends.",
-    href: "gaming.html#catacombs",
+    href: "arcade.html#catacombs",
     play: "catacombs/index.html",
     frontDoor: true,
     preview: { skin: "catacombs", media: { video: "assets/games/catacombs" }, thumb: "assets/games/catacombs.jpg", alt: "A flashlight sweeps the Catacombs title screen’s map" },
@@ -57,10 +57,10 @@ window.RELAY_LATEST = [
   {
     date: "2026-11-13",
     kind: "new games",
-    room: "gaming",
+    room: "arcade",
     title: "Nine games in the Arcade",
     description: "Solitaire, Tic-tac-toe, Chess, Wordle, Sudoku, Minesweeper, Tetris, Checkers and Snake each have their own page, with three saved visual styles and shared scoreboards for your initials.",
-    href: "gaming.html",
+    href: "arcade.html",
     frontDoor: true,
     preview: { what: "Play nine classics in your browser, with shared scoreboards." },
   },
@@ -118,10 +118,10 @@ window.RELAY_LATEST = [
        older than the shallow history reaches. Order is what the banner reads. */
     date: "2026-09-19",
     kind: "new room",
-    room: "gaming",
+    room: "arcade",
     title: "The Arcade",
     description: "The games have a room of their own: KONDRITE, now with a three-mission campaign, plus Starfield, FARLIGHT and Interstate 40. Real gameplay on every cover — click one to play.",
-    href: "gaming.html",
+    href: "arcade.html",
   },
   {
     date: "2026-08-21",
@@ -142,7 +142,7 @@ window.RELAY_LATEST = [
   {
     date: "2026-08-04",
     kind: "interactive",
-    room: "gaming",
+    room: "arcade",
     title: "KONDRITE",
     description: "Asteroids, with walls. Share one pile of lives against the rocks, or fight it out on a map sixteen screens wide while the wall closes in around you.",
     href: "kondrite/index.html",
@@ -158,7 +158,7 @@ window.RELAY_LATEST = [
   {
     date: "2026-07-24",
     kind: "game update",
-    room: "gaming",
+    room: "arcade",
     title: "Starfield: A Relativistic Rocket",
     description: "Rebuilt on real physics. Burn at one gravity through the actual solar neighborhood and watch twelve years of your life cross the galaxy.",
     href: "starfield/index.html",
@@ -166,7 +166,7 @@ window.RELAY_LATEST = [
   {
     date: "2026-07-24",
     kind: "interactive",
-    room: "gaming",
+    room: "arcade",
     title: "FARLIGHT",
     description: "A playable experiment in momentum, contact, and clean landings.",
     href: "farlight/index.html",

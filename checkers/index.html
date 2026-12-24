@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#e8e5dc">
   <title>Checkers — RIC//NET</title>
   <meta name="description" content="Play Checkers in the Arcade. American checkers · 8 × 8. Six sets, from a tournament board to a park table to a terminal, with touch, drag and keyboard controls.">
@@ -319,7 +320,7 @@ body[data-look="terminal"] .sheet .stats{margin-top:12px!important;padding-top:1
 <body data-game="checkers" data-skin="0" data-look="tournament">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="chalk"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.6"/></filter></svg>
   <header class="ck-bar">
-    <a href="../gaming.html" class="ck-back" aria-label="Back to the Arcade">←</a>
+    <a href="../arcade.html" class="ck-back" aria-label="Back to the Arcade">←</a>
     <div class="ck-name"><h1 class="ck-title" id="game-title">Checkers</h1><p class="ck-sub" id="game-subtitle">American checkers · 8 × 8</p></div>
     <div class="game-actions"><label class="theme-picker"><span class="sr-only">Style</span><select id="style-switch" aria-label="Visual style"><option value="0" data-look="tournament" data-sides="Red,White">Tournament</option><option value="1" data-look="diner" data-sides="Black,Red">Diner</option><option value="2" data-look="heirloom" data-sides="Ebony,Boxwood">Heirloom</option><option value="3" data-look="newsprint" data-sides="Black,White">Newsprint</option><option value="4" data-look="park" data-sides="Red,Silver">Park table</option><option value="5" data-look="terminal" data-sides="o,x">Terminal</option></select></label><label id="mode-wrap" hidden><span class="sr-only">Game mode</span><select id="mode"></select></label><button id="soundless" type="button">Rules</button><button id="new-game" class="solid">New game</button><button id="pause" hidden>Pause</button></div>
   </header>
@@ -338,7 +339,7 @@ body[data-look="terminal"] .sheet .stats{margin-top:12px!important;padding-top:1
       </div>
       <section id="score-panel" hidden><div class="score-heading"><h2>Scoreboard</h2><button id="refresh-scores" class="text-button" aria-label="Refresh scoreboard">↻</button></div><p id="score-kind" class="muted"></p><p id="score-source" class="score-source" role="status"></p><ol id="scores" class="scores"></ol></section>
     </aside>
-    <noscript><p>Checkers needs JavaScript to play. <a href="../gaming.html">Return to the Arcade.</a></p></noscript>
+    <noscript><p>Checkers needs JavaScript to play. <a href="../arcade.html">Return to the Arcade.</a></p></noscript>
   </main>
   <dialog id="result-dialog"><form id="score-form"><p class="kicker" id="result-eyebrow">Good game.</p><h2 id="result-title"></h2><p id="result-description"></p><div id="initials-wrap"><label for="initials">Your initials</label><input id="initials" name="initials" maxlength="3" minlength="1" pattern="[A-Za-z]{1,3}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><p class="muted">1–3 letters. Shared with everyone on this board.</p></div><p id="save-message" role="status"></p><div class="dialog-actions"><button type="button" id="close-result">Back to game</button><button id="save-score" class="solid" type="submit">Save score</button></div></form></dialog>
   <dialog id="help-dialog"><h2>How to play</h2><p id="rules"></p><p>Your game is saved in this browser, so you can leave and come back. Undo takes back your last turn; Hint suggests a move. Changing the set keeps your game in place.</p><button id="close-help" class="solid">Got it</button></dialog>

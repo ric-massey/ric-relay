@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#1d5a3c">
   <title>Solitaire — RIC//NET</title>
   <meta name="description" content="Play Klondike Solitaire in the Arcade: draw one or three, a daily deal, standard points and winnable deals only. Six decks, from a card room to a parlour to a terminal.">
@@ -236,13 +237,13 @@ body[data-look="terminal"] .st-edge{margin:8px auto 8px;width:calc(100% - 16px);
 </head>
 <body data-game="solitaire" data-skin="0" data-look="cardroom">
   <header class="st-bar">
-    <a href="../gaming.html" class="st-back" aria-label="Back to the Arcade">←</a>
+    <a href="../arcade.html" class="st-back" aria-label="Back to the Arcade">←</a>
     <div class="st-name"><h1 class="st-title" id="game-title">Solitaire</h1><p id="game-subtitle" hidden>Klondike</p></div>
     <div class="game-actions"><label id="mode-wrap" hidden><span class="sr-only">Game</span><select id="mode"></select></label><div id="tools" class="tools"></div><label class="theme-picker push"><span class="sr-only">Deck</span><select id="style-switch" aria-label="Deck"><option value="0" data-look="cardroom">Card room</option><option value="1" data-look="parlour">Parlour</option><option value="2" data-look="kitchen">Kitchen table</option><option value="3" data-look="large">Large print</option><option value="4" data-look="pixel">Pixel</option><option value="5" data-look="terminal">Terminal</option></select></label><button id="record-open" type="button">Your games</button><button id="soundless" type="button">Rules</button><button id="new-game" class="solid">New game</button><button id="pause" hidden>Pause</button></div>
   </header>
   <main id="playroom" class="st-table" aria-labelledby="game-title" data-frame="table">
     <div id="stage" class="stage"></div>
-    <noscript><p>Solitaire needs JavaScript to play. <a href="../gaming.html">Return to the Arcade.</a></p></noscript>
+    <noscript><p>Solitaire needs JavaScript to play. <a href="../arcade.html">Return to the Arcade.</a></p></noscript>
   </main>
   <footer class="st-edge" data-frame="status"><span id="status" role="status" aria-live="polite"></span><span id="metric" aria-live="off"></span><p id="hint" class="hint"></p></footer>
   <dialog id="record-dialog" aria-labelledby="record-title"><h2 id="record-title">Your games</h2><div id="stats-slot" data-frame="your games"></div>

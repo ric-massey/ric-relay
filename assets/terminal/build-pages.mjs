@@ -17,6 +17,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const OUT = join(ROOT, 'assets', 'terminal', 'pages.js');
 
 const EXCLUDE = [
+  [/^gaming\.html$/, "the Arcade's old address, a redirect since 2026-12-23"],
   [/^(classics|projects\/arcade)\/index\.html$/, "old collection URL and shared-code door — redirects to the Arcade"],
   [/^(docs|\.github)\//, 'notes and tests about the site, not the site'],
   [/\/tests?\/|fixtures/, 'test pages'],
@@ -44,7 +45,7 @@ const ROOM_OF = [
   // is written here, so tagging these 'mind' made both `in:mind` and
   // `in:psyche` match nothing at all.
   ['projects/psyche/', 'psyche'], ['state-of-mind-line/', 'psyche'], ['projects/autism-reflection.html', 'psyche'], ['psyche.html', 'psyche'],
-  ['solitaire/', 'gaming'], ['tictactoe/', 'gaming'], ['chess/', 'gaming'], ['wordle/', 'gaming'], ['sudoku/', 'gaming'], ['minesweeper/', 'gaming'], ['tetris/', 'gaming'], ['checkers/', 'gaming'], ['snake/', 'gaming'], ['kondrite/', 'gaming'], ['farlight/', 'gaming'], ['offramp/', 'gaming'], ['starfield/', 'gaming'], ['gaming.html', 'gaming'],
+  ['solitaire/', 'arcade'], ['tictactoe/', 'arcade'], ['chess/', 'arcade'], ['wordle/', 'arcade'], ['sudoku/', 'arcade'], ['minesweeper/', 'arcade'], ['tetris/', 'arcade'], ['checkers/', 'arcade'], ['snake/', 'arcade'], ['kondrite/', 'arcade'], ['farlight/', 'arcade'], ['offramp/', 'arcade'], ['starfield/', 'arcade'], ['arcade.html', 'arcade'],
   ['siege-conductor/', 'workbench'], ['workbench.html', 'workbench'],
   ['entertainment', 'entertainment'], ['weather', 'weather'],
   ['captures.html', 'captures'], ['orrin.html', 'orrin'], ['cs.html', 'cs'], ['val.html', 'val'],

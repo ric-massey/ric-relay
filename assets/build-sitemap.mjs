@@ -28,6 +28,7 @@ const OUT = join(ROOT, 'sitemap.xml');
 const SITE = 'https://' + readFileSync(join(ROOT, 'CNAME'), 'utf8').trim();
 
 const EXCLUDE = [
+  [/^gaming\.html$/, "the Arcade's old address, a redirect since 2026-12-23"],
   [/^(classics|projects\/arcade)\/index\.html$/, "old collection URL and shared-code door — redirects to the Arcade"],
   [/^(docs|\.github)\//, 'notes and tests about the site, not the site'],
   [/\/tests?\/|fixtures/, 'test pages'],
@@ -64,12 +65,12 @@ const WEIGHT = [
   [/^index\.html$/, 1.0, 'daily'],
   [/^(weather|weather-pro)\.html$/, 0.9, 'daily'],
   [/^(how-|spacetime\/|kondrite\/|offramp\/|farlight\/|starfield\/|siege-conductor\/)/, 0.9, 'monthly'],
-  [/^(cs|gaming|captures|climbing|training|orrin|exploration|psyche|entertainment)\.html$/, 0.8, 'weekly'],
+  [/^(cs|arcade|captures|climbing|training|orrin|exploration|psyche|entertainment)\.html$/, 0.8, 'weekly'],
   [/^projects\//, 0.7, 'monthly'],
 ];
 
 /* Clean addresses (Ric, 2026-12-10: "I kinda want it to be like ricmassey.com/catacombs"):
-   a folder's index.html is the folder, and GitHub Pages serves gaming.html at /gaming, so
+   a folder's index.html is the folder, and GitHub Pages serves arcade.html at /arcade, so
    the sitemap names every page without its .html. Each page's canonical says the same. */
 export const href = (f) => '/' + f.replace(/(^|\/)index\.html$/, '$1').replace(/\.html$/, '');
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

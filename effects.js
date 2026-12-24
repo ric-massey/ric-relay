@@ -329,7 +329,7 @@
       climbing: "climbing",
       training: "training",
       exploration: "exploration",
-      gaming: "gaming",
+      arcade: "arcade",
       workbench: "workbench",
       captures: "captures",
       log: "log",
@@ -340,7 +340,7 @@
   function mochiPropsForPage(page) {
     return ({
       training: ["shoes"],
-      gaming: ["headset"],
+      arcade: ["headset"],
       psyche: ["notebook", "pencil"],
       captures: ["camera"],
       workbench: ["hardhat", "hammer"],
@@ -2478,22 +2478,6 @@
     layer = null;
   }
 
-  function cleanIndexRoutes() {
-    if (!/^https?:$/.test(location.protocol)) return;
-
-    document.querySelectorAll("a[href]").forEach((link) => {
-      const target = link.getAttribute("href");
-      const indexRoute = target.match(/^((?:\.\.?\/)*)index\.html(#.*)?$/);
-      if (!indexRoute) return;
-      link.setAttribute("href", `${indexRoute[1] || "./"}${indexRoute[2] || ""}`);
-    });
-
-    if (/\/index\.html$/.test(location.pathname)) {
-      const cleanPath = location.pathname.replace(/index\.html$/, "");
-      history.replaceState(history.state, "", `${cleanPath}${location.search}${location.hash}`);
-    }
-  }
-
   function installRoomScene() {
     if (document.querySelector(".relay-scene")) return;
 
@@ -2662,20 +2646,20 @@
         animation: relay-scene-pulse 12s ease-in-out infinite;
       }
 
-      html.relay-scene-gaming .relay-scene {
+      html.relay-scene-arcade .relay-scene {
         opacity: .62;
         background:
           radial-gradient(circle at 50% 18%, rgba(65, 211, 232, 0.09), transparent 24%),
           radial-gradient(circle at 18% 80%, rgba(255, 106, 85, 0.08), transparent 20%),
           radial-gradient(circle at 82% 78%, rgba(239, 164, 42, 0.06), transparent 22%);
       }
-      html.relay-scene-gaming .relay-scene::before {
+      html.relay-scene-arcade .relay-scene::before {
         background:
           repeating-linear-gradient(90deg, rgba(65, 211, 232, 0.06) 0 1px, transparent 1px 78px),
           repeating-linear-gradient(0deg, rgba(65, 211, 232, 0.04) 0 1px, transparent 1px 78px);
         animation: relay-scene-sweep 40s linear infinite;
       }
-      html.relay-scene-gaming .relay-scene::after {
+      html.relay-scene-arcade .relay-scene::after {
         background:
           radial-gradient(circle at 50% 46%, rgba(255, 106, 85, 0.09), transparent 18%),
           radial-gradient(circle at 20% 30%, rgba(239, 164, 42, 0.07), transparent 24%);
@@ -2845,7 +2829,7 @@
      page do (the last three since bug sweep D1-6, 60 fps to 6): a trip mode is a
      filter over every element on the page, which over a full-screen canvas is
      a second renderer fighting the first. So none of it starts here — no
-     filters, no scene, no menu, no link rewriting — and the saved mode is left
+     filters, no scene, no menu — and the saved mode is left
      alone rather than cleared, so it is still on when the player goes back to
      the site. */
   const mochiOnly = document.documentElement.hasAttribute("data-mochi-only");
@@ -2856,7 +2840,6 @@
       return;
     }
     installFilters();
-    cleanIndexRoutes();
     installRoomScene();
     installRoomMenu();
     const navigation = performance.getEntriesByType?.("navigation")?.[0];

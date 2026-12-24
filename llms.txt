@@ -30,7 +30,7 @@
 - [Climbing](https://ricmassey.com/climbing.html): routes and climbing days
 - [Training](https://ricmassey.com/training.html): runs and the training plan
 - [Exploration](https://ricmassey.com/exploration.html): space, physics, science explainers
-- [Gaming](https://ricmassey.com/gaming.html): fourteen browser games, including Catacombs
+- [Arcade](https://ricmassey.com/arcade.html): fourteen browser games, including Catacombs
 - [Solitaire](https://ricmassey.com/solitaire/): Draw one. Find your rhythm.
 - [Tic-tac-toe](https://ricmassey.com/tictactoe/): Three in a row, friend or computer.
 - [Chess](https://ricmassey.com/chess/): A quiet match, alone or together.

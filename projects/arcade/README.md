@@ -1,6 +1,6 @@
 # Arcade browser games
 
-Nine separate pages, each directly linked from `gaming.html` and the terminal.
+Nine separate pages, each directly linked from `arcade.html` and the terminal.
 The runtime stays here
 so fixes to shared rules and score submission apply to every game without copies.
 
@@ -9,7 +9,7 @@ Wordle, Sudoku, Minesweeper, Tetris, Checkers and Snake with initials/scoreboard
 His follow-up the same day settled individual pages and distinct styles.
 
 Open `projects/<game>/index.html` directly or serve the repo. No build or runtime
-dependency; shared code stays entirely inside these Gaming projects.
+dependency; shared code stays entirely inside these Arcade projects.
 
 | Game | Rules / modes | Scoreboard |
 |---|---|---|
@@ -67,7 +67,7 @@ The improvement list this pass came from, with what is left, is `TODO.md`.
 ## Where they sit
 
 Ric, 2026-11-14: "I want those games but I want it in arcade. Next to the games that
-I have made." In `gaming.html`, Catacombs leads (Ric, 2026-12-23: "Catacombs goes
+I have made." In `arcade.html`, Catacombs leads (Ric, 2026-12-23: "Catacombs goes
 first"). Offramp, Starfield, Kondrite and Farlight follow, then the nine classics. `test/pages.test.cjs` holds the order.
 On 2026-12-07 Ric made the Arcade the home-page door to all fourteen games.
 

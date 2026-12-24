@@ -1,8 +1,8 @@
-# Rules for AI assistants: game cover art and clips (gaming.html, assets/games/, assets/frontdoor/record.mjs)
+# Rules for AI assistants: game cover art and clips (arcade.html, assets/games/, assets/frontdoor/record.mjs)
 
 Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make claude run more efficient"), so these rules load only when work is here instead of in every session. The root `AGENTS.md` still applies in full. Keep this project's rules in this file, not in the root.
 
-- **Game cover art** for `gaming.html` lives in `assets/games/<game>.jpg` and is **real
+- **Game cover art** for `arcade.html` lives in `assets/games/<game>.jpg` and is **real
   in-game screenshots**, not mockups, gradients, or menu grabs — the room is a storefront
   and lives or dies on real art. The games are canvas-rendered. A plain headless
   `--screenshot` only catches the title/menu; to capture actual GAMEPLAY you must feed the

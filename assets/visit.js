@@ -71,9 +71,10 @@
     } catch (e) {}
 
     /* 404.html carries data-missing, and its views are filed under /404/… so
-       the dashboard can list broken links apart from real pages. */
+       the dashboard can list broken links apart from real pages. ARRIVED_PATH is
+       the path before assets/clean-address.js took .html off it. */
     var self = document.currentScript;
-    var path = (self && self.hasAttribute('data-missing') ? '/404' : '') + location.pathname;
+    var path = (self && self.hasAttribute('data-missing') ? '/404' : '') + (window.ARRIVED_PATH || location.pathname);
 
     var view = rid();
     var lang = ((navigator.language || '').split('-')[0] || '').toLowerCase();

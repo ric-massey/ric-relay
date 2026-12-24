@@ -13,7 +13,7 @@ There is intentionally **no shared nav component**. Each page has its own `<nav>
 labels** so navigation stays predictable:
 
 ```
-terminal · orrin · psyche · climbing · training · cs · weather · exploration · gaming · entertainment
+terminal · orrin · psyche · climbing · training · cs · weather · exploration · arcade · entertainment
 ```
 
 **This set matches the terminal's `#dir` listing.** The front door has its own grouped
@@ -50,6 +50,9 @@ With JS off nothing is injected and the nav renders exactly as it always did.
   `data-home="…/index.html"` and turns it into the terminal.html beside it, so those
   attributes stay as they are. Do not hardcode
   a deployment subdirectory or domain.
+- **The room is `arcade` since 2026-12-23** (Ric: "gaming needs to change to the arcade"). The page is
+  `arcade.html`, `gaming.html` forwards to it with its `#game`, and `gaming` is a `PAGE_ALIASES` word.
+  Its art folder is still `assets/gaming/` and its card `assets/og/gaming.jpg`: nobody sees those names.
 - The current room is rendered as a `<span class="here" aria-current="page">` (not a
   link), positioned in the same spot in the list as its `<a>` on other pages.
 - Each `<nav>` carries `aria-label="Terminal rooms"`.
@@ -113,7 +116,7 @@ Per-room nav treatments (class on the `<nav>`):
 | val | VALORANT client tabs (red underline) | `nav.clienttabs` |
 | weather | frosted-glass pills over the sky | `nav.glass` |
 | exploration | star-chart waypoints | `nav.starchart` |
-| gaming | plain links along the top edge of the cabinet | `nav.launcher` |
+| arcade | plain links along the top edge of the cabinet | `nav.launcher` |
 | workbench | blueprint sheet-index chips | `nav.sheets` |
 | captures | darkroom film strip | `nav.filmstrip` |
 | entertainment | cinema marquee tab strip (bulbs under the current room) | `nav.marquee` |

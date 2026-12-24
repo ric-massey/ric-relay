@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#4d3f5e">
   <title>Minesweeper — RIC//NET</title>
   <meta name="description" content="Play Minesweeper in the Arcade: four fields plus a custom size, flags and question marks, best times. Six styles, from a retro desktop to a sonar screen to a blueprint.">
@@ -220,7 +221,7 @@ body[data-look="terminal"] .ms-panel{border-bottom:1px dashed #2c6b3a;margin-bot
 </head>
 <body data-game="minesweeper" data-skin="0" data-look="retro">
   <header class="ms-bar">
-    <a href="../gaming.html" class="ms-back" aria-label="Back to the Arcade">←</a>
+    <a href="../arcade.html" class="ms-back" aria-label="Back to the Arcade">←</a>
     <h1 class="ms-name" id="game-title">Minesweeper</h1><p id="game-subtitle" hidden></p>
     <div class="game-actions"><label id="mode-wrap" hidden><span class="sr-only">Field</span><select id="mode"></select></label><label class="theme-picker"><span class="sr-only">Style</span><select id="style-switch" aria-label="Style"><option value="0" data-look="retro">Retro desktop</option><option value="1" data-look="sonar">Sonar</option><option value="2" data-look="graph">Graph paper</option><option value="3" data-look="meadow">Meadow</option><option value="4" data-look="blueprint">Blueprint</option><option value="5" data-look="terminal">Terminal</option></select></label><button id="soundless" type="button">Rules</button><button id="new-game" class="solid">New game</button><button id="pause" hidden>Pause</button></div>
   </header>
@@ -238,7 +239,7 @@ body[data-look="terminal"] .ms-panel{border-bottom:1px dashed #2c6b3a;margin-bot
       <div class="ms-body"><div id="stats-slot"></div>
       <section id="score-panel"><div class="score-heading"><h2>Scoreboard</h2><button id="refresh-scores" class="text-button" aria-label="Refresh scoreboard">↻</button></div><p id="score-kind" class="muted"></p><p id="score-source" class="score-source" role="status"></p><ol id="scores" class="scores"></ol></section></div>
     </aside>
-    <noscript><p>Minesweeper needs JavaScript to play. <a href="../gaming.html">Return to the Arcade.</a></p></noscript>
+    <noscript><p>Minesweeper needs JavaScript to play. <a href="../arcade.html">Return to the Arcade.</a></p></noscript>
   </main>
   <dialog id="result-dialog"><form id="score-form"><p class="kicker" id="result-eyebrow">Good game.</p><h2 id="result-title"></h2><p id="result-description"></p><div id="initials-wrap"><label for="initials">Your initials</label><input id="initials" name="initials" maxlength="3" minlength="1" pattern="[A-Za-z]{1,3}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><p class="muted">1–3 letters. Shared with everyone on this board.</p></div><p id="save-message" role="status"></p><div class="dialog-actions"><button type="button" id="close-result">Back to game</button><button id="save-score" class="solid" type="submit">Save score</button></div></form></dialog>
   <dialog id="help-dialog"><h2>How to play</h2><p id="rules"></p>

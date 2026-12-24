@@ -53,7 +53,7 @@ const notPlain = onShelf.filter(id => !plain.includes(href[id]));
 check(!notPlain.length, 'the plain no-script list names every room' + (notPlain.length ? ' — missing: ' + notPlain.join(', ') : ''));
 
 const bar = [...grab('<nav class="tabbar"', '</nav>').matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-check(bar.join(',') === 'weather.html,gaming.html,climbing.html,training.html,terminal.html'
+check(bar.join(',') === 'weather.html,arcade.html,climbing.html,training.html,terminal.html'
   && bar.every(h => existsSync(join(ROOT, h))), 'the phone bar opens Weather, Arcade, Climbing, Training and the full Terminal');
 check(!/docs\/mockups|<base /.test(html), 'nothing on the page points into the mockups');
 

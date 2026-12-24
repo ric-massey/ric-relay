@@ -220,7 +220,7 @@
   }
   function syncLevel(){const w=$('level-wrap');if(w)w.hidden=!vsCpu();}
   function route(){
-    const id=document.body.dataset.game,next=GAMES.find(g=>g.id===id);cleanup();if(!next){location.replace('../../gaming.html');return;}
+    const id=document.body.dataset.game,next=GAMES.find(g=>g.id===id);cleanup();if(!next){location.replace('../../arcade.html');return;}
     game=next;opts=storage.get('opt:'+id,{})||{};$('playroom').hidden=false;$('game-title').textContent=game.name;$('game-subtitle').textContent=game.sub;$('rules').textContent=game.rules;document.title=game.name+' — RIC//NET';
     modes();levelPicker();soundButton();
     if(!restore())start();

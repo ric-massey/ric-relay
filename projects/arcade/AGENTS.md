@@ -7,9 +7,9 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   `solitaire/`, `tictactoe/`, `chess/`, `wordle/`, `sudoku/`, `minesweeper/`,
   `tetris/`, `checkers/` and `snake/` are separate, directly playable pages, each with
   its own themed inline CSS and **three saved visual styles**. They are nine entries
-  in Gaming and `PROJECTS`. The front door links to the Arcade for the full catalogue.
+  in the Arcade and `PROJECTS`. The front door links to the Arcade for the full catalogue.
   The shared mechanics, layout primitives, preview drawing and offline word list live
-  in `projects/arcade/`; read its README. Sharing rules inside the Gaming section is
+  in `projects/arcade/`; read its README. Sharing rules inside the Arcade section is
   fine; styling every game as the same table is not what Ric asked for. Changing a
   style must preserve the board, clock, score, notes and mode; canvas colors change too.
   The old `classics/index.html` and its game fragments remain redirects so
@@ -33,7 +33,7 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   The standalone preview renderer in `projects/arcade/preview.js` uses the same rule engine.
   The quick checks include `projects/arcade/test/engine.test.cjs`,
   `projects/arcade/test/pages.test.cjs` and `worker/arcade.test.mjs`.
-  **The Arcade page (`gaming.html`) is a cabinet you stand at, and only its edges are**
+  **The Arcade page (`arcade.html`) is a cabinet you stand at, and only its edges are**
   (Ric, 2026-12-23: "i dont want it ot be a gimmick i just want the outside of the page
   to look like im on an arcade cabnet tehn i scroll and select with my mouse like anty
   other page"). It is ricmassey.com as an arcade, not any one game's machine, and since
@@ -55,7 +55,7 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   **Typing a game's name in the terminal opens it**, one word or two: `run()` tries
   the whole line as a project name as well as its first word, so `tic tac toe`
   and `mine sweeper` work, and `arcade`, `games` and `classics` (the old link's
-  name) are `PAGE_ALIASES` for the gaming room. On a phone the
+  name) are `PAGE_ALIASES` for the arcade room. On a phone the
   "← Ric's Terminal" control sits at the end of a game page instead of floating
   over the bottom-left corner, which is where Snake's arrows, Tetris's buttons and
   Wordle's keyboard are (`projects/arcade/style.css`). No typed egg on these pages:

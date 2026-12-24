@@ -1,7 +1,7 @@
 # Terminal
 
 Ric Massey's personal website — a terminal for family and friends to
-follow what he's up to (Orrin, climbing, training, gaming, photos, write-ups) without having
+follow what he's up to (Orrin, climbing, training, the arcade, photos, write-ups) without having
 to ask.
 
 **Live:** https://ricmassey.com/
@@ -35,7 +35,7 @@ Project, training looks like Strava — and each is its own self-contained `.htm
 | `psyche.html` | Psyche | Human-systems field notebook — mood, criteria, and evidence |
 | `climbing.html` | Climbing | Mountain-Project-style route ledger, board sessions and clips |
 | `training.html` | Training | Strava-style feed — a calendar of every run (from Strava) and climb, notes, and the races Ric adds; no plan since 2026-12-15 |
-| `gaming.html` | Gaming | The Arcade — fourteen browser games on an old arcade machine's select menu, Catacombs first, with buttons that press and a stick that follows you (`assets/gaming/README.md`) |
+| `arcade.html` | Arcade | The Arcade — fourteen browser games on an old arcade machine's select menu, Catacombs first, with buttons that press and a stick that follows you (`assets/gaming/README.md`) |
 | `cs.html` | CS | Counter-Strike 2 — every match, round by round, with 2D replays |
 | `val.html` | VAL | VALORANT — every match and fight on the real minimap · *unlisted* |
 | `weather.html`, `weather-pro.html` | Weather | The everyday weather app and its in-depth twin |
@@ -72,12 +72,12 @@ README with the detail.
 
 | Project | Room | What it is |
 |---|---|---|
-| `kondrite/` | Gaming | Vector-space combat for 1–5 ships: Survival, Battle Royale and a three-mission Campaign; online via a small Worker ([README](kondrite/README.md)) |
-| `catacombs/` | Gaming | Multiplayer horror in the Paris catacombs, up to five players hunting the King's Crown |
-| `offramp/` | Gaming | All 2,551 miles of Interstate 40 as an arcade cabinet, built from OpenStreetMap (`offramp/PLAN.md`) |
-| `farlight/` | Gaming | A momentum and landing-feel prototype |
-| `starfield/` | Gaming | Relativistic rocket flight through the real solar neighbourhood |
-| `solitaire/` `tictactoe/` `chess/` `wordle/` `sudoku/` `minesweeper/` `tetris/` `checkers/` `snake/` | Gaming | The nine classics; shared rules in [`projects/arcade/README.md`](projects/arcade/README.md) |
+| `kondrite/` | Arcade | Vector-space combat for 1–5 ships: Survival, Battle Royale and a three-mission Campaign; online via a small Worker ([README](kondrite/README.md)) |
+| `catacombs/` | Arcade | Multiplayer horror in the Paris catacombs, up to five players hunting the King's Crown |
+| `offramp/` | Arcade | All 2,551 miles of Interstate 40 as an arcade cabinet, built from OpenStreetMap (`offramp/PLAN.md`) |
+| `farlight/` | Arcade | A momentum and landing-feel prototype |
+| `starfield/` | Arcade | Relativistic rocket flight through the real solar neighbourhood |
+| `solitaire/` `tictactoe/` `chess/` `wordle/` `sudoku/` `minesweeper/` `tetris/` `checkers/` `snake/` | Arcade | The nine classics; shared rules in [`projects/arcade/README.md`](projects/arcade/README.md) |
 | `spacetime/` | Exploration | "The Geometry of Spacetime" — four interactive lessons |
 | `how-speed-affects-time/` | Exploration | Two clocks and a real-sky special-relativity exhibit |
 | `how-big-everything-is/` | Exploration | A 45-decade scale ladder, electron to observable universe |

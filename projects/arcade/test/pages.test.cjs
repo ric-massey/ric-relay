@@ -8,7 +8,7 @@ const ids=['solitaire','tictactoe','chess','wordle','sudoku','minesweeper','tetr
 const read=f=>fs.readFileSync(path.join(ROOT,f),'utf8');
 
 test('nine games have independent, directly playable Arcade entries with three page-owned styles',()=>{
-  const arcade=read('gaming.html');
+  const arcade=read('arcade.html');
   assert(!arcade.includes('classics/'));
   assert(!/The Classics/i.test(arcade));
   for(const id of ids){
@@ -44,7 +44,7 @@ test('old shared links resolve only to known game pages or the Arcade',()=>{
   const page=read('classics/index.html');
   const script=page.match(/<script>([\s\S]*?)<\/script>/)[1];
   for(const id of ids){let result;vm.runInNewContext(script,{location:{hash:'#'+id,replace:url=>result=url}});assert.equal(result,`../${id}/index.html`);}
-  for(const hash of ['','#unknown','#https://other.invalid','#../../admin/']){let result;vm.runInNewContext(script,{location:{hash,replace:url=>result=url}});assert.equal(result,'../gaming.html');}
+  for(const hash of ['','#unknown','#https://other.invalid','#../../admin/']){let result;vm.runInNewContext(script,{location:{hash,replace:url=>result=url}});assert.equal(result,'../arcade.html');}
 });
 
 test('every page palette keeps body and panel text above 4.5:1',()=>{
@@ -104,18 +104,18 @@ test('all front-door game previews use the real engines without loading game pag
 /* Ric's games lead the Arcade's menu, Catacombs first (Ric, 2026-12-23: "Catacombs
    goes first"), and the nine classics follow. */
 test('the nine sit after Ric’s own games, in the Arcade’s own design',()=>{
-  const arcade=read('gaming.html');
+  const arcade=read('arcade.html');
   const menu=arcade.slice(arcade.indexOf('<div class="menu">'),arcade.indexOf('</ul>'));
   const mine=['catacombs','offramp','starfield','kondrite','farlight'];
   const rows=[...menu.matchAll(/<a id="([\w-]+)" href="([\w-]+)\/index\.html"/g)];
   assert.deepEqual(rows.map(m=>m[2]),[...mine,...ids]);
-  for(const m of rows)assert.equal(m[1],m[2],`gaming.html#${m[2]} lands on its row`);
+  for(const m of rows)assert.equal(m[1],m[2],`arcade.html#${m[2]} lands on its row`);
   assert(arcade.includes(`<span>${rows.length} games</span>`),'the count at the foot is right');
 });
 
 /* Every picture, clip and script the page asks for is in the repo. */
 test('the Arcade’s pictures are all there',()=>{
-  const arcade=read('gaming.html');
+  const arcade=read('arcade.html');
   const files=new Set([...arcade.matchAll(/(?:url\(|src="|data-img="|data-clip="|href=")((?:assets|projects)\/[^")#]+)/g)].map(m=>m[1]));
   for(const m of arcade.match(/Promise\.all\(\[([^\]]+)\]/)[1].matchAll(/'([\w-]+)'/g))files.add(`assets/gaming/cabinet/${m[1]}.webp`);
   assert(files.size>40);
@@ -125,7 +125,7 @@ test('the Arcade’s pictures are all there',()=>{
 /* Ric, 2026-12-23: the buttons press and the stick moves, but only as extras. The
    frame must never take a click anywhere else or hold the only way to a game. */
 test('the cabinet’s stick and buttons are extras over plain links',()=>{
-  const arcade=read('gaming.html');
+  const arcade=read('arcade.html');
   const frame=arcade.slice(arcade.indexOf('<div class="cabinet" aria-hidden="true">'),arcade.indexOf('<main>'));
   assert(frame.length>100&&!/<(a|button|input)\b|tabindex/.test(frame),'nothing in the hidden frame can take focus');
   assert(/\.cabinet > \* \{[^}]*pointer-events: none/.test(arcade));
@@ -137,7 +137,7 @@ test('the cabinet’s stick and buttons are extras over plain links',()=>{
 /* Ric, 2026-12-23: "i dont want there to be aton of prose". One short line each,
    and the words a screen reader hears are the words on the screen. */
 test('every game has one short, matching description',()=>{
-  const rows=[...read('gaming.html').matchAll(/data-who="([^"]+)" data-what="([^"]+)">[^<]+<span class="sr">([^<]+)</g)];
+  const rows=[...read('arcade.html').matchAll(/data-who="([^"]+)" data-what="([^"]+)">[^<]+<span class="sr">([^<]+)</g)];
   assert.equal(rows.length,14);
   for(const [,who,what,sr] of rows){assert(what.length<=56,what);assert.equal(sr,`. ${what} ${who}.`);}
 });
@@ -147,5 +147,5 @@ test('every game opens by name from the terminal',()=>{
   const term=read('terminal.html');
   for(const id of ids)assert(new RegExp(`\\["${id}", \\[`).test(term),`${id} is in PROJECTS`);
   assert(term.includes('projectLookup.get(normalizeTarget(normalizedRaw))'),'a two-word name like "tic tac toe" is tried whole');
-  assert(/arcade: "gaming"/.test(term),'"arcade" opens the Arcade');
+  assert(/gaming: "arcade"/.test(term),'"gaming" still opens the Arcade');
 });

@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#d9d6cf">
   <title>Snake — RIC//NET</title>
   <meta name="description" content="Play Snake in the Arcade on six handhelds: a pocket console, a brick phone, an LED tabletop, a candy handheld, a calculator and a terminal. Swipe, d-pad, keypad or keyboard.">
@@ -258,7 +259,7 @@ body[data-look="terminal"] .sn-room{overflow-x:clip}
 </head>
 <body data-game="snake" data-skin="0" data-look="pocket">
   <header class="sn-bar">
-    <a href="../gaming.html" class="sn-back" aria-label="Back to the Arcade">←</a>
+    <a href="../arcade.html" class="sn-back" aria-label="Back to the Arcade">←</a>
     <div class="sn-name"><h1 class="sn-title" id="game-title">Snake</h1><p class="sn-sub" id="game-subtitle">Eat. Grow. Mind the walls.</p></div>
     <div class="game-actions"><label class="theme-picker"><span class="sr-only">Device</span><select id="style-switch" aria-label="Device"><option value="0" data-look="pocket">Pocket</option><option value="1" data-look="phone">Brick phone</option><option value="2" data-look="led">LED tabletop</option><option value="3" data-look="candy">Candy</option><option value="4" data-look="calc">Calculator</option><option value="5" data-look="terminal">Terminal</option></select></label><label id="mode-wrap" hidden><span class="sr-only">Game mode</span><select id="mode"></select></label><button id="soundless" type="button">Rules</button><button id="new-game" class="solid">New game</button><button id="pause" hidden>Pause</button></div>
   </header>
@@ -290,7 +291,7 @@ body[data-look="terminal"] .sn-room{overflow-x:clip}
       <section id="score-panel"><div class="score-heading"><h2>High scores</h2><button id="refresh-scores" class="text-button" aria-label="Refresh scoreboard">↻</button></div><p id="score-kind" class="muted score-kind"></p><p id="score-source" class="score-source" role="status"></p><ol id="scores" class="scores"></ol></section>
       <div id="stats-slot"></div>
     </aside>
-    <noscript><p>Snake needs JavaScript to play. <a href="../gaming.html">Return to the Arcade.</a></p></noscript>
+    <noscript><p>Snake needs JavaScript to play. <a href="../arcade.html">Return to the Arcade.</a></p></noscript>
   </main>
   <dialog id="result-dialog"><form id="score-form"><p class="kicker" id="result-eyebrow">Good game.</p><h2 id="result-title"></h2><p id="result-description"></p><div id="initials-wrap"><label for="initials">Your initials</label><input id="initials" name="initials" maxlength="3" minlength="1" pattern="[A-Za-z]{1,3}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><p class="muted">1–3 letters. Shared with everyone on this board.</p></div><p id="save-message" role="status"></p><div class="dialog-actions"><button type="button" id="close-result">Back to game</button><button id="save-score" class="solid" type="submit">Save score</button></div></form></dialog>
   <dialog id="help-dialog"><h2>How to play</h2><p id="rules"></p><p>A starts and pauses; B deals a new game. On a phone, swipe anywhere on the screen. Your game is saved when you pause or leave.</p><button id="close-help" class="solid">Got it</button></dialog>

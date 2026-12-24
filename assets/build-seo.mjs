@@ -8,8 +8,8 @@
    page's <head>, and nothing else:
 
    - <link rel="canonical"> — the one address the page goes by, the clean one
-     the sitemap lists (/catacombs/, /gaming), so the same page reached as
-     gaming.html, /gaming or an old /projects/... forwarding page counts once.
+     the sitemap lists (/catacombs/, /arcade), so the same page reached as
+     arcade.html, /arcade or an old /projects/... forwarding page counts once.
    - og:url, when the page has social-preview tags, set to that same address.
    - one <script type="application/ld+json" data-seo> block saying what the
      page IS: a game you can play in the browser (VideoGame), an explainer
@@ -35,7 +35,7 @@ const KIND = [
   [/^(checkers|chess|minesweeper|snake|solitaire|sudoku|tetris|tictactoe|wordle|kondrite|farlight|starfield|offramp|catacombs)\//, 'game'],
   [/^(spacetime|how-big-everything-is|how-speed-affects-time)\/|^projects\/autism-reflection\.html$/, 'learn'],
   [/^(people-sandbox|physics-sandbox|state-of-mind-line|siege-conductor)\/|^projects\/universe\/viewer\.html$|^(weather|weather-pro)\.html$/, 'app'],
-  [/^(gaming|exploration|psyche)\.html$/, 'collection'],
+  [/^(arcade|exploration|psyche)\.html$/, 'collection'],
 ];
 
 const attr = (html, re) => { const m = html.match(re); return m ? decode(m[1]) : ''; };

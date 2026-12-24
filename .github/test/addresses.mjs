@@ -3,15 +3,16 @@
    On 2026-12-10 the games and explainers moved out of projects/ to the top
    level (Ric: "I kinda want it to be like ricmassey.com/catacombs"), which
    rewrote hundreds of relative paths. This serves the repo the way GitHub
-   Pages does — a folder answers with its index.html, /gaming answers with
-   gaming.html — and checks:
+   Pages does — a folder answers with its index.html, /arcade answers with
+   arcade.html — and checks:
 
    1. every address in sitemap.xml answers 200;
    2. every file a listed page loads (script src, stylesheet, image, icon,
       preload, video poster) or links to on this site exists;
    3. every forwarding page left at an old /projects/<name>/ address points at
       a page that exists, and tells search engines the new address;
-   4. sitemap.xml lists the right pages (dates aside) and every page's search tags are current. */
+   4. sitemap.xml lists the right pages (dates aside) and every page's search tags are current;
+   5. every page loads assets/clean-address.js, which keeps .html out of the address bar. */
 
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -53,6 +54,19 @@ for (const url of new Set([...pages, ...moved])) {
     checked++;
     if (!serve(target + (ref.endsWith('/') ? '/' : ''))) bad.push(`${file}: ${ref} is missing`);
   }
+}
+
+// 5: no .html in the address bar. Every page that stays open loads
+// assets/clean-address.js in its <head>, and no x.html sits beside an x/ with
+// its own index, where /x could mean either.
+const NOT_OPEN = /^(docs|\.github)\/|\/test\/|^404\.html$|^projects\/dads-race\/(shared|profiles|index)/;
+for (const f of execFileSync('git', ['ls-files', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\n').filter((f) => f && !NOT_OPEN.test(f))) {
+  checked++;
+  if (!f.endsWith('index.html') && existsSync(join(ROOT, f.replace(/\.html$/, ''), 'index.html'))) bad.push(`${f} sits beside a folder of the same name`);
+  const html = readFileSync(join(ROOT, f), 'utf8');
+  if (/http-equiv="refresh"|<title>Moved<|<script>\s*(const games[^<]*)?location\.replace\(/.test(html)) continue;  // only forwards
+  const at = html.indexOf('assets/clean-address.js"></script>');
+  if (at < 0 || at > html.search(/<\/head>|<body/i)) bad.push(`${f} does not load assets/clean-address.js in its <head>`);
 }
 
 // 3: the forwarding pages at the old addresses.

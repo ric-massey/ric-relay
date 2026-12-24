@@ -2,6 +2,14 @@
    do not edit; rerun it when a page is added, renamed or retitled. */
 window.TERMINAL_PAGES = [
  {
+  "href": "arcade.html",
+  "title": "Arcade",
+  "keys": "playable games",
+  "body": "Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.",
+  "text": "Arcade · Select game .",
+  "room": "arcade"
+ },
+ {
   "href": "captures.html",
   "title": "/captures",
   "keys": "photographic records",
@@ -15,7 +23,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Checkers in the Arcade. American checkers · 8 × 8. Six sets, from a tournament board to a park table to a terminal, with touch, drag and keyboard controls.",
   "text": "Checkers · Scoreboard · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "chess/index.html",
@@ -23,7 +31,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Chess in the Arcade: against the computer, a friend on the same device, or a friend online. Six sets, from a club tournament board to a chess book diagram to a terminal.",
   "text": "Chess · Scoreboard · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "climbing.html",
@@ -71,15 +79,7 @@ window.TERMINAL_PAGES = [
   "keys": "feel prototype",
   "body": "FARLIGHT is Ric",
   "text": "",
-  "room": "gaming"
- },
- {
-  "href": "gaming.html",
-  "title": "Arcade",
-  "keys": "playable games",
-  "body": "Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.",
-  "text": "Arcade · Select game .",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "how-big-everything-is/index.html",
@@ -111,7 +111,7 @@ window.TERMINAL_PAGES = [
   "keys": "a survey of endless space",
   "body": "KONDRITE is bright vector-space flying: survey an endless sector alone — chart it, salvage it, refit and go further — or fight it out for 1–5 ships.",
   "text": "KONDRITE — a survey of endless space · PLAY ONLINE · YOUR ACCOUNT",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "kondrite/leviathan.html",
@@ -119,7 +119,7 @@ window.TERMINAL_PAGES = [
   "keys": "plan view",
   "body": "",
   "text": "THE LEVIATHAN — PLAN VIEW",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "log.html",
@@ -143,7 +143,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Minesweeper in the Arcade: four fields plus a custom size, flags and question marks, best times. Six styles, from a retro desktop to a sonar screen to a blueprint.",
   "text": "Minesweeper · Scoreboard · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "offramp/index.html",
@@ -151,7 +151,7 @@ window.TERMINAL_PAGES = [
   "keys": "",
   "body": "Drive Interstate 40 from above, east or west, in pixel-accurate lane and shoulder proportions — 2,551 miles from Barstow to Wilmington, pulled off the real survey.",
   "text": "HELD · WRECKED",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "orrin.html",
@@ -287,7 +287,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Snake in the Arcade on six handhelds: a pocket console, a brick phone, an LED tabletop, a candy handheld, a calculator and a terminal. Swipe, d-pad, keypad or keyboard.",
   "text": "Snake · High scores · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "solitaire/index.html",
@@ -295,7 +295,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Klondike Solitaire in the Arcade: draw one or three, a daily deal, standard points and winnable deals only. Six decks, from a card room to a parlour to a terminal.",
   "text": "Solitaire · Your games · Scoreboard · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "spacetime/01-light-cones.html",
@@ -343,7 +343,7 @@ window.TERMINAL_PAGES = [
   "keys": "a relativistic rocket",
   "body": "Fly a real relativistic rocket through the real solar neighbourhood. Watch the sky crush into a cone ahead of you, the microwave background catch fire, and your clock come apart from everybody else",
   "text": "PAUSED · WHERE WE CHEAT · FLIGHT CONTROLS · WHERE TO? · SIGNAL LOST",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "starfield/index.html",
@@ -351,7 +351,7 @@ window.TERMINAL_PAGES = [
   "keys": "how to fly",
   "body": "How to fly Starfield: a faster-than-light explorer built on honest relativity. Gears, controls, and what every readout means, before you launch.",
   "text": "You are flying a real relativistic rocket — then cheating past lightspeed on purpose. · The ship has momentum · A gear is an acceleration, not a speed · Thrusters · Relativistic · Interstellar · Fast transit · Galactic · Intergalactic · Controls · What the panel is telling you",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "state-of-mind-line/index.html",
@@ -367,7 +367,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Sudoku in the Arcade: easy to expert, a daily puzzle, notes, and numbers in either order. Six styles, from a puzzle book to a chalkboard to a terminal.",
   "text": "Sudoku · Scoreboard · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "tetris/index.html",
@@ -375,7 +375,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play falling blocks in the Arcade: Marathon, a 40-line Sprint and a two-minute Timed game, a ghost piece, and controls you can set. Six styles, from an arcade cabinet to toy blocks to a vector screen.",
   "text": "High scores · Controls · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "tictactoe/index.html",
@@ -383,7 +383,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Tic-tac-toe in the Arcade: classic or Ultimate, against the computer, a friend here or a friend online, single games or matches. Six styles, from a notebook to a steamed-up window to a beach.",
   "text": "Tally · Tic-tac-toe · Scoreboard · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "training.html",
@@ -423,7 +423,7 @@ window.TERMINAL_PAGES = [
   "keys": "RIC//NET",
   "body": "Play Wordle in the Arcade: a daily word, practice, past days, hard mode and a colour-blind mode. Six styles, from a split-flap board to neon to a terminal.",
   "text": "Wordle · Your games · Scoreboard · How to play",
-  "room": "gaming"
+  "room": "arcade"
  },
  {
   "href": "workbench.html",

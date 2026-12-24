@@ -1,6 +1,6 @@
 # The Arcade's cabinet
 
-`gaming.html` is the page; this folder holds its pictures (`cabinet/`), its type
+`arcade.html` is the page; this folder holds its pictures (`cabinet/`), its type
 (`fonts/`) and Kondrite's clip. The tools that made them are in `docs/arcade-cabinet/`,
 out of the sitemap and the terminal's search, which list every page under `assets/`. It went live on
 2026-12-24 (Ric: "Yes, replace the live Arcade page with this one"). He had asked how to

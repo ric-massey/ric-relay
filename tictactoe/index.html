@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
+  <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#f4efe2">
   <title>Tic-tac-toe — RIC//NET</title>
   <meta name="description" content="Play Tic-tac-toe in the Arcade: classic or Ultimate, against the computer, a friend here or a friend online, single games or matches. Six styles, from a notebook to a steamed-up window to a beach.">
@@ -175,7 +176,7 @@ body[data-look="terminal"] .tc-site{font-size:0;letter-spacing:0;opacity:1}body[
     <filter id="groove" x="-10%" y="-10%" width="120%" height="130%"><feGaussianBlur stdDeviation=".6" result="b"/><feOffset dy="1.6" in="b" result="o"/><feFlood flood-color="#fff2d6" flood-opacity=".55"/><feComposite in2="o" operator="in" result="hl"/><feMerge><feMergeNode in="hl"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
   </svg>
   <header class="tc-bar">
-    <a href="../gaming.html" class="tc-back" aria-label="Back to the Arcade">←</a>
+    <a href="../arcade.html" class="tc-back" aria-label="Back to the Arcade">←</a>
     <span class="tc-site">The Arcade</span>
     <div class="game-actions"><label id="mode-wrap" hidden><span class="sr-only">Who you play</span><select id="mode"></select></label><label class="theme-picker"><span class="sr-only">Style</span><select id="style-switch" aria-label="Style"><option value="0" data-look="notebook">Notebook</option><option value="1" data-look="napkin">Diner napkin</option><option value="2" data-look="window">Steamed window</option><option value="3" data-look="beach">Beach</option><option value="4" data-look="whiteboard">Whiteboard</option><option value="5" data-look="terminal">Terminal</option></select></label><button id="soundless" type="button">Rules</button><button id="new-game" class="solid">New game</button><button id="pause" hidden>Pause</button></div>
   </header>
@@ -190,7 +191,7 @@ body[data-look="terminal"] .tc-site{font-size:0;letter-spacing:0;opacity:1}body[
       <p id="hint" class="hint"></p>
     </section>
     <div class="tc-records" data-frame="your games"><div id="stats-slot"></div><section id="score-panel" hidden><div class="score-heading"><h2>Scoreboard</h2><button id="refresh-scores" class="text-button" aria-label="Refresh scoreboard">↻</button></div><p id="score-kind" class="muted"></p><p id="score-source" class="score-source" role="status"></p><ol id="scores" class="scores"></ol></section></div>
-    <noscript><p>Tic-tac-toe needs JavaScript to play. <a href="../gaming.html">Return to the Arcade.</a></p></noscript>
+    <noscript><p>Tic-tac-toe needs JavaScript to play. <a href="../arcade.html">Return to the Arcade.</a></p></noscript>
   </main>
   <dialog id="result-dialog"><form id="score-form"><p class="kicker" id="result-eyebrow">Good game.</p><h2 id="result-title"></h2><p id="result-description"></p><div id="initials-wrap"><label for="initials">Your initials</label><input id="initials" name="initials" maxlength="3" minlength="1" pattern="[A-Za-z]{1,3}" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AAA"><p class="muted">1–3 letters. Shared with everyone on this board.</p></div><p id="save-message" role="status"></p><div class="dialog-actions"><button type="button" id="close-result">Back to game</button><button id="save-score" class="solid" type="submit">Save score</button></div></form></dialog>
   <dialog id="help-dialog"><h2>How to play</h2><p id="rules"></p>

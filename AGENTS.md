@@ -135,7 +135,7 @@ Add new rules to `AGENTS.md`, short, with the why in a clause.
 | `index.html` (the front door) | `docs/agents/frontdoor.md` |
 | `terminal.html`'s shell or search, `assets/terminal/` | `docs/agents/terminal.md` |
 | `assets/coffee*.js`, the coffee tests | `docs/agents/coffee.md` |
-| `gaming.html`'s covers and clips, `assets/games/` | `docs/agents/gaming-art.md` |
+| `arcade.html`'s covers and clips, `assets/games/` | `docs/agents/gaming-art.md` |
 | sitemap, `robots.txt`, `og:` tags, share cards, `about` | `docs/agents/sharing.md` |
 | any room `<nav>`, `ROOMS`, `PROJECTS`, the section bars | `docs/agents/navs.md` |
 | `orrin.html`, `orrin-updates.js`, `projects/orrin/` | `docs/agents/orrin.md` |
@@ -183,7 +183,7 @@ Add new rules to `AGENTS.md`, short, with the why in a clause.
 - There is **no shared nav component**. Each room styles its own `<nav aria-label="Terminal rooms">`,
   but every room nav carries the **same links with the same labels**, matching the
   terminal's `#dir`:
-  `terminal · orrin · psyche · climbing · training · cs · weather · exploration · gaming · entertainment`.
+  `terminal · orrin · psyche · climbing · training · cs · weather · exploration · arcade · entertainment`.
   The current room is a `<span class="here" aria-current="page">` in the same spot.
 - `val`, `log`, `map`, `workbench` and `captures` are **deliberately unlisted** (still reachable by
   `ls`, `open`, URL). Listing or unlisting a room changes `ROOMS` and every room nav together.
@@ -204,14 +204,16 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
 - **Clean addresses** (Ric, 2026-12-10: "I kinda want it to be like ricmassey.com/catacombs"): a public
   game, explainer or sandbox lives in its own top-level folder, never under `projects/`, which keeps
   room data, tools and the forwarding pages at the old addresses (don't delete those: shared links use
-  them). Room pages are addressed without `.html` (`/gaming`). After adding or moving a page run
+  them). Room pages are addressed without `.html` (`/arcade`). After adding or moving a page run
   `node assets/build-sitemap.mjs && node assets/build-seo.mjs`; `.github/test/addresses.mjs` checks it.
+  **Links in the code keep `.html`** so pages open as files; `assets/clean-address.js`, first in every page's
+  `<head>`, takes it off in the browser (2026-12-23). Don't rewrite the links; why is in that file.
 - **Sub-projects** live in their own folder (or a single `.html`) and are **linked
   from the room that fits them — from exactly one room.** Current: `spacetime`,
   `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox`, `people-sandbox`
   and `kondrite/leviathan.html` → Exploration;
   `autism-reflection.html`, `state-of-mind-line` and `psyche/studies.html` → Psyche; `siege-conductor` →
-  Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, and `starfield` → Gaming; `climbing`
+  Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, and `starfield` → Arcade; `climbing`
   → Climbing (including the unlisted `climbing/board.html`); `training` is
   room data rather than a page (`apex` was too, until it was parked). Each is self-contained and may carry its own assets/fonts;
   the "no dependencies" rule is for the terminal's own room pages, not embedded projects.
@@ -275,7 +277,7 @@ to pass over an item the page already links to outside its `<nav>`) — if a roo
 takes a banner back, use it. Give each entry the `room` it belongs to and **keep that
 value right when a project moves** — KONDRITE, FARLIGHT and Starfield sat filed under
 `workbench`/`exploration` for weeks after moving to Gaming, which was harmless only
-because no room carried a banner; they say `gaming` now. `latest.js` is also the thing
+because no room carried a banner; they say `arcade` now. `latest.js` is also the thing
 that goes stale quietest: the Gaming room, the KONDRITE campaign and ATLAS all shipped
 without an entry and the front door announced older things over them until 2026-09-24.
 If you ship something family would care about, put it at the top of that list the same
@@ -396,7 +398,7 @@ back; they show the committed history. (Corrected 2026-10-29, bug sweep D4-4.)
 
 - [ ] All internal links resolve (files exist; current page marked `here`).
 - [ ] The menu label set is identical across all room pages.
-- [ ] A new page loads `assets/visit.js` (or is left out on purpose — see `worker/README.md`).
+- [ ] A new page loads `assets/clean-address.js` in `<head>` and `assets/visit.js` (or is left out on purpose — see `worker/README.md`).
 - [ ] A new room is in `ROOMS`; a new project is in `PROJECTS` **and** linked from
       exactly one room **and** loads `relay-return.js`.
 - [ ] Any `data-egg` you added has a matching entry in `relay-return.js` and a line in

@@ -6,8 +6,8 @@ is historical — every room that writes anything writes here:
 
 | Route | Room | What it holds |
 |---|---|---|
-| `/arcade/scores` | Gaming → browser games | public initials and scoreboards for the nine individual browser games; separate D1 tables, highest points or lowest time/guesses; `arcade.mjs` |
-| `/arcade/rooms` | Gaming → Chess, Checkers | online games with a friend: a 4-letter code, two hashed seat tokens and the list of moves; `arcade.mjs` |
+| `/arcade/scores` | Arcade → browser games | public initials and scoreboards for the nine individual browser games; separate D1 tables, highest points or lowest time/guesses; `arcade.mjs` |
+| `/arcade/rooms` | Arcade → Chess, Checkers | online games with a friend: a 4-letter code, two hashed seat tokens and the list of moves; `arcade.mjs` |
 | `/log` | Training | notes by day, and the ticks made before the plan came off the site (2026-12-15) |
 | `/strava` | Training | runs pushed by Strava's webhook |
 | `/board` | Training / Climbing | board-night dates from `projects/climbing/board-tick.mjs`; ticks nothing while no plan is published |
@@ -125,6 +125,10 @@ other query strings and no cookies. That promise is the database's: the Worker
 has Cloudflare's observability on (`wrangler.jsonc`), so Cloudflare keeps its
 own invocation log of every request, `/hit` included, for its retention period
 — turn `invocation_logs` off there if that should stop too (bug sweep A2b-7).
+
+`assets/clean-address.js` takes `.html` off the address before the counter runs, so
+`visit.js` reports `ARRIVED_PATH`, the path as the visitor arrived at it. That keeps a
+page's history under the name it already had.
 
 ### Most used first: `/popular`
 
