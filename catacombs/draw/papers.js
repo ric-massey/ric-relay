@@ -897,10 +897,11 @@
         if (uf >= UNF) flat();
         else fold(uf);
       }
-      if (shown !== p.arm) {
-        shown = p.arm;
+      const has = `${p.arm} ${(inHand() || {}).id}`;
+      if (shown !== has) {
+        shown = has;
         fill();
-      } // the weapon on its strap is drawn with the rest /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
+      } // the weapon on its strap and the light in the side pocket are drawn with the rest /* the light in the papers' own measure: they share the screen with the crown's key while you copy it, and a pointer off them (on the key) leaves the light in their middle */
       // Touch keeps the light in the middle. A mouse or controller can move it within the paper's own pane.
       const R = el.getBoundingClientRect(),
         px = pointer?.x ?? mx,
@@ -1528,6 +1529,8 @@
       const p = world.me;
       return p.torchless ? null : { id: "torch", what: "flashlight", charge: p.charge, on: p.lamp, mine: true };
     };
+    /* The light he is using instead of the flashlight: a candle, the lantern or the headlamp (`use` in core.js), or null */
+    const inHand = () => (world.me.use && world.me.bag.find(q => q.id === world.me.use)) || null;
     const thingOf = id =>
       id === "arm"
         ? world.me.arm
@@ -1892,8 +1895,11 @@
        docs/mockups/catacombs/backpack.html): the map, notebook and sketchbook stand in the sleeve at the back; six of the
        places are elastic loops that hold small things upright (batteries among them: "they are pretty important"), and
        six are the floor of the bag, where big things lie. A small thing goes to a loop first and a big one to the floor,
-       and either takes the other's place when its own are full, so how much the pack holds is what it was. The flashlight
-       stands in the side pocket and the weapon hangs from its strap; neither is one of the twelve.
+       and either takes the other's place when its own are full, so how much the pack holds is what it was. The side pocket
+       holds the light he is using (Ric, 2026-12-24: "when i light a candle it doesnt go on the left slot where the
+       flashlight is"): the flashlight, or a candle, the lantern or the headlamp, and then the flashlight takes the place
+       that one left, or stands behind it when the twelve are full. The weapon hangs from its strap. Drawing only: the
+       flashlight and the weapon are still none of the twelve.
        Measured in the pack's own pixels (260 by 260, `bag`), every picture at one scale, K of its pixels to one of the
        pack's. The pictures lie under the front of the pack (`bagfront`), the buttons over it, so a thing's feet are in
        its loop and its name still shows on a hover. */
@@ -2010,8 +2016,15 @@
         nb = $('[data-o="notes"] span');
       if (nb) nb.textContent = n ? `Notebook (${n} paper${n > 1 ? "s" : ""})` : "Notebook";
       markBook();
+      const using = inHand(),
+        mine = torch();
+      let left = -1; // the place the light in the pocket would have had
       for (const t of world.me.bag) {
         if (papers.includes(t.what)) continue;
+        if (t === using) {
+          left = groups.length;
+          continue;
+        }
         const k = groupOf(t, stack);
         if (at.has(k)) at.get(k).push(t);
         else {
@@ -2020,6 +2033,8 @@
           groups.push(g);
         }
       }
+      const behind = using && mine && groups.length >= 12;
+      if (using && mine && !behind) groups.splice(left, 0, [mine]);
       // the books, standing in the sleeve with their tops showing
       {
         const ws = ["map", "notes", "draw", "guide"],
@@ -2074,17 +2089,19 @@
         stand(c, x, y, t.id);
         button(t, g, [cx - hu / 2, cy - hv / 2, hu, hv], x, y, u);
       });
-      // his own flashlight, head up in the side pocket
+      // the light in use, head up in the side pocket, and his flashlight up behind it if the pack has no place for it
       {
-        const t = torch();
-        if (t) {
-          const c = quarter(pics.flashlight(), true),
-            u = c.width * K,
-            x = 17 - u / 2,
-            y = 156 - c.height * K;
-          stand(c, x, y, "torch");
-          button(t, [t], [3, 108, 28, 40], x, y, u);
-        }
+        const put = (t, top, hit) => {
+          let c = picOf(t);
+          if (c.width > c.height * 1.3) c = quarter(c, true);
+          const u = c.width * K,
+            x = 17 - u / 2;
+          stand(c, x, top, t.id);
+          button(t, [t], hit, x, top, u);
+        };
+        if (behind) put(mine, 86, [3, 82, 28, 20]);
+        if (using) put(using, 106, [3, 102, 28, 46]);
+        else if (mine) put(mine, 114, [3, 108, 28, 40]);
       }
       // the weapon, hanging from its strap on the other side
       {

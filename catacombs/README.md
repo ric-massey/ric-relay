@@ -2463,8 +2463,11 @@ when he said "Push it". Everything has the place a real pack would give it (`fil
   big one the floor, and either takes the other's place when its own are full, so what the pack holds did not change.
 - **Two or three of a kind** stand side by side in a loop (as many as fit) or lie in a little pile, with **how many** in a
   small number on it (Ric: "Pile can show number on it"); the name on hover still says it too.
-- **The flashlight** stands head up in the side pocket; **the weapon** hangs from its strap on the other side, its name
-  on a hover. Neither is one of the twelve.
+- **The light you are using** stands in the side pocket (Ric, 2026-12-24: "when i light a candle it doesnt go on the left
+  slot where the flashlight is"): the flashlight, or a candle, the red candle, the lantern or the headlamp. The flashlight
+  then goes where that light was, or stands behind it in the pocket when the twelve are full (`inHand`, `fill` in papers.js).
+  Drawing only. **The weapon** hangs from its strap on the other side, its name on a hover. The flashlight and the weapon
+  are none of the twelve.
 - Kept as they were: the name on a hover, the plain list on a click (Use · Drop · Drop all · Inspect), right-click or a
   held finger to look, nothing dragged, papers tucked in the notebook.
 

@@ -432,8 +432,9 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   clicks** (Ric, 2026-12-22): a click while a page is turning lands it and turns the next, pages are made once and kept, and
   clicks are read where they end (`press`), never on the page's own elements. Every date in its
   accounts is real, and the red one's page never says he can be hurt (Ric, 2026-12-10).
-- The pack is drawn as a pack (loops, floor, sleeve, side pocket for the flashlight, strap for the
-  weapon). The flashlight's place is outside the twelve (`torch`).
+- The pack is drawn as a pack (loops, floor, sleeve, side pocket for the light in use, strap for the
+  weapon). A candle, lantern or headlamp in use takes the pocket and the flashlight goes in the pack (Ric, 2026-12-24;
+  `inHand`), but the flashlight is still outside the twelve (`torch`): never let it make the pack full.
 - **Every beam has its own switch** (`p.lamp`, `on`); beams drain on in the pack, not off. Don't make
   lighting a candle click the flashlight off.
 - **Old paper:** `draw/aged.js`; marks come from the paper and game alone (`plan`), so dirt only adds
