@@ -11,6 +11,13 @@
 // kind: "run result" | "build" | "design" | "note"
 window.ORRIN_UPDATES = [
   {
+    date: "2026-12-23",
+    kind: "build",
+    title: "Four bugs fixed before Run 15",
+    body: "Before starting the next life I went through the newly merged code and found four bugs the tests had missed. The tokenizer behind his small language model still dropped letters (\"What Question\" came out as \"hat uestion\"), and its one chance at repair could fail for the whole life; it now retries as his reading shelf grows. Research on words someone teaches him was asked in a form the answer-checking step could not read, so those answers were never used; it now asks in the standard form. The script that cleans up his core values left a backup file that blocked the launch; the backup now goes in an ignored folder. And research finished by his background goal runner was saved with no finish time, so his diary never listed it; it now carries one. Each fix has a test that fails on the old code. Next: a short practice life to check he still finds things to look into, then Run 15.",
+    href: "https://github.com/ric-massey/orrin_v3/commit/0dc8f5b",
+  },
+  {
     date: "2026-11-04",
     kind: "run result",
     title: "Run 14: cut short, and still too inward",
