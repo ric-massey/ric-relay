@@ -3,7 +3,7 @@ import bpy, math, sys, random
 from mathutils import Vector
 import os
 S=os.environ['WORK'].rstrip('/')+'/'
-a=sys.argv[1:]; mode=a[0]; W,H=2400,900; pct=float(a[1]); spp=int(a[2]); out=a[3]; sign=a[4] if len(a)>4 else 's1'
+a=sys.argv[1:]; mode=a[0]; W,H=2400,900; pct=float(a[1]); spp=int(a[2]); out=a[3]; sign='s1'
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; D=20.0; REF=0.4          # camera distance; depth that is 1:1 with the layout
 def P(x,y,d):                                   # layout px -> world, at depth d (toward the viewer)
@@ -193,7 +193,20 @@ area('lamp',(0,-.95,z-.06),(0,-.62,-6),21,.22,520,(1,.91,.78))
 area('lamp',(0,-1.22,z-.05),(0,-3.0,-5),20,.2,240,(1,.94,.85),False)
 area('crt',(0,.12,-.1),(0,-9,-1.4),10.6,4.9,420,(1,1,1),False)
 for q in (-1,1): area('crt',(q*6.02,-.80,-.15),(q*9.5,-.3,-.15),.12,5.4,40,(1,1,1),False)   # what gets round the bezel onto the art
-area('room',(-8,-15,7),(0,0,-1.5),5,2.4,150,(1,.40,.70)); area('room',(10,-14,4),(1,0,-1),2.6,4,130,(.42,.60,1)); area('room',(1.5,-10,10),(0,-2,-4),7,.5,200,(.86,.92,1))
+area('room',(1.5,-10,10),(0,-2,-4),7,.5,150,(.86,.92,1))
+# The rest of the arcade, behind you: a row of machines and some neon down each side. The box
+# only ever sees them as light and as reflections. Two passes, so the page can move them apart.
+def lamp(g,x,y,zz,w_,h_,c,e):
+    m=mat('hall',c); t=m.node_tree; b=t.nodes.get('Principled BSDF'); b.inputs['Base Color'].default_value=(0,0,0,1); b.inputs['Emission Color'].default_value=(*c,1); vn=t.nodes.new('ShaderNodeValue'); t.links.new(vn.outputs[0],b.inputs['Emission Strength']); GAIN.append((g,vn,e))
+    o=poly('hall',[(x+w_/2,y,zz-h_/2),(x-w_/2,y,zz-h_/2),(x-w_/2,y,zz+h_/2),(x+w_/2,y,zz+h_/2)],m); o.visible_camera=False; o.visible_diffuse=False
+random.seed(7)
+HP=[(1,.10,.42),(1,.32,.08),(.95,.12,.85),(1,.62,.15)]; HB=[(.08,.55,1),(.10,.95,.75),(.38,.18,1),(.20,.35,1)]
+for g,q,C in (('hallp',-1,HP),('hallb',1,HB)):
+    for i in range(9):
+        x=q*(3.2+i*2.7); c=C[i%4]
+        lamp(g,x,-21.5,random.uniform(-.4,.6),1.7,1.25,c,5); lamp(g,x,-21.5,random.uniform(2.6,3.0),2.0,.42,C[(i+1)%4],8)
+    lamp(g,q*14,-22,6.4,22,.16,C[0],22); lamp(g,q*11,-22,7.3,14,.12,C[2],18)
+    area(g,(q*9.5,-13,2.5),(q*2,0,-1.2),3.2,5,520,C[0],False); area(g,(q*13,-9,-1),(q*6,0,-1),2,3,190,C[2],False)
 w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; BG=w.node_tree.nodes['Background']; BG.inputs[0].default_value=(.030,.036,.052,1)
 cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); sc.collection.objects.link(co); co.location=(0,-D,0); co.rotation_euler=(math.pi/2,0,0); sc.camera=co
 cam.sensor_width=36; cam.lens=36*(D-REF)/(W/100)
@@ -211,7 +224,7 @@ if mode in('stick','sign','deck'):
 if mode in('nostick','deck'):
     for o in st: o.visible_camera=False
 import numpy as np
-for g in ('room','lamp','btn','crt'):
+for g in (a[4].split(',') if len(a)>4 else ('room','hallp','hallb','lamp','btn','crt')):
     for q,o in LT: o.hide_render=q!=g
     for q,v,e in GAIN: v.outputs[0].default_value=e if q==g else 0
     BG.inputs[1].default_value=.35 if g=='room' else 0

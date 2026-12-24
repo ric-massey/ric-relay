@@ -1,7 +1,7 @@
 # adds the light passes up and turns them into a picture
 import sys,numpy as np
 from PIL import Image
-W=dict(room=1.0,lamp=1.0,btn=1.0,crt=1.0)
+W=('room','hallp','hallb','lamp','btn','crt')
 def load(p): return {g:np.load(f'{p}_{g}.npy').astype('f4') for g in W}
 def tone(x,exp=1.0):
     x=np.maximum(x[...,:3],0)*exp; l=x.max(2,keepdims=True)

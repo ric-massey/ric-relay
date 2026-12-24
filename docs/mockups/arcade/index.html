@@ -17,7 +17,7 @@
     @font-face { font-family: 'Inter'; font-weight: 400 800; font-display: swap; src: url(img/inter.woff2) format('woff2'); }
     @font-face { font-family: 'Cabinet'; font-display: swap; src: url(../../../assets/gaming/fonts/cabinet.woff2) format('woff2'); }
     :root {
-      color-scheme: light;
+      color-scheme: dark;
       --bg: #d5d7db; --ink: #0c0d0f; --muted: #4a4e55; --magenta: #ff2d8a; --violet: #7b3cff; --tube: #05060a;
       --sans: 'Inter', -apple-system, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
       --u: clamp(.68px, calc(100svh / 900), 2.4px);
@@ -33,7 +33,7 @@
     body { background: var(--tube); color: var(--ink); font: 400 16px/1.45 var(--sans); overflow-x: hidden; }
     a { color: inherit; }
     img, video { display: block; width: 100%; height: 100%; object-fit: cover; }
-    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+    :focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
     .relay-scene { display: none !important; }
 
     .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -58,7 +58,8 @@
     .side.left::before { background-image: url(img/side-left.webp); } .side.left::after { background-image: url(img/side-left-glow.webp); }
     .side.right::before { background-image: url(img/side-right.webp); } .side.right::after { background-image: url(img/side-right-glow.webp); }
     .bezel { top: var(--top); bottom: var(--deck); left: var(--wall); right: var(--wall); border: calc(60 * var(--u)) solid transparent; border-image: url(img/bezel-off.webp) 120 stretch; }
-    .glass { top: calc(var(--top) + var(--rim)); bottom: calc(var(--deck) + var(--rim)); left: calc(var(--wall) + var(--rim)); right: calc(var(--wall) + var(--rim)); background: url(img/glass.webp) center / 100% 100%; }
+    .glass { top: calc(var(--top) + var(--rim)); bottom: calc(var(--deck) + var(--rim)); left: calc(var(--wall) + var(--rim)); right: calc(var(--wall) + var(--rim)); background: center / 100% 100%; }
+    .glass::before { background-image: url(img/glass.webp); }
     .deck { z-index: 25 !important; bottom: 0; left: 0; right: 0; height: var(--deck); background: #24232a url(img/deck-off.webp) center / auto 100%; }
     .deck::before { background-image: url(img/deck-lamp.webp); } .deck::after { background-image: url(img/deck-glow.webp); } .deck i { background-image: url(img/deck.webp); }
     .stick { z-index: 26 !important; left: calc(50% - 300 * var(--u)); bottom: calc(10 * var(--u)); width: calc(140 * var(--u)); height: calc(230 * var(--u)); background: url(img/stick-off.webp) 0 0 / 100% 100%; }
@@ -70,29 +71,69 @@
        Ric: "What if we made it so it was like a light turns on and it illuminates
        the surfaces?" Every part is a picture of the box in a dark arcade, with the
        same part lit by its own lamps laid over it (::before; the deck's i is its
-       buttons), and what the screen throws on it over that (::after), in the
-       colour of the game in the window. All of them are one 3D scene, rendered
+       buttons), then what the arcade behind you adds (the two b's), and what the
+       screen throws on it over that (::after), in the colour of the game in the
+       window. All of them are one 3D scene, rendered
        once for each light. Lit is the ordinary state: the script puts the page in
        the dark only when it is about to turn the lights on. */
-    .cabinet > *::before, .cabinet > .wall::after, .cabinet > .side::after, .cabinet > .deck::after, .deck i {
+    .cabinet > *::before, .cabinet > .wall::after, .cabinet > .side::after, .cabinet > .deck::after, .cabinet i, .cabinet b {
       content: ""; position: absolute; inset: 0; background-repeat: inherit; background-position: inherit; background-size: inherit;
     }
-    .glass::before { display: none; }
-    .cabinet > .bezel::before { inset: calc(-60 * var(--u)); border: inherit; border-image: url(img/bezel.webp) 120 stretch; background: none; }
+    .cabinet > .bezel::before, .bezel b { inset: calc(-60 * var(--u)); border: inherit; border-image: url(img/bezel.webp) 120 stretch; background: none; }
     .cabinet > *::after { background-color: rgb(var(--glow, 70 78 110)); background-blend-mode: multiply; mix-blend-mode: screen; }
-    .dark .cabinet > *::before, .dark .cabinet > *::after, .dark .deck i, .dark .glass { opacity: 0; }
-    .strike .cabinet > *::before, .strike .glass { animation: strike 1.15s linear both; }
-    .strike .deck i { animation: rise .5s 1.1s ease-out both; }
-    .strike .cabinet > *::after { animation: rise .8s 1.3s ease-out both; }
-    /* a fluorescent tube catching: one false start, then it holds. Two rises, well under three flashes a second. */
-    @keyframes strike { 0%, 12% { opacity: 0; } 15% { opacity: .55; } 22% { opacity: .12; } 55% { opacity: .08; } 59% { opacity: .8; } 100% { opacity: 1; } }
+    /* the sign has two tubes, one behind each half */
+    .marquee::before { -webkit-mask-image: linear-gradient(90deg, #000 51%, #0000 60%); mask-image: linear-gradient(90deg, #000 51%, #0000 60%); }
+    .marquee i { background-image: url(img/sign.webp); -webkit-mask-image: linear-gradient(90deg, #0000 40%, #000 49%); mask-image: linear-gradient(90deg, #0000 40%, #000 49%); }
+    /* one lamp in each button, cut out of the one picture of all three */
+    .deck i { --cut: linear-gradient(90deg, #0000 var(--a), #000 calc(var(--a) + 14 * var(--u)), #000 var(--z), #0000 calc(var(--z) + 14 * var(--u))); -webkit-mask-image: var(--cut); mask-image: var(--cut); }
+    .deck i:nth-of-type(1) { --a: calc(50% + 0px); --z: calc(50% + 131 * var(--u)); --n: 0; }
+    .deck i:nth-of-type(2) { --a: calc(50% + 131 * var(--u)); --z: calc(50% + 226 * var(--u)); --n: 1; }
+    .deck i:nth-of-type(3) { --a: calc(50% + 226 * var(--u)); --z: calc(50% + 420 * var(--u)); --n: 2; }
+
+    /* The rest of the arcade: the machines and neon behind you, as light on the box and as
+       reflections in it, pink from the left and blue from the right. */
+    .cabinet b { mix-blend-mode: screen; opacity: .6; }
+    .marquee .p { background-image: url(img/sign-hallp.webp); } .marquee .q { background-image: url(img/sign-hallb.webp); }
+    .deck .p { background-image: url(img/deck-hallp.webp); } .deck .q { background-image: url(img/deck-hallb.webp); }
+    .glass .p { background-image: url(img/glass-hallp.webp); } .glass .q { background-image: url(img/glass-hallb.webp); }
+    .wall.left .p { background-image: url(img/wall-left-hallp.webp); } .wall.left .q { background-image: url(img/wall-left-hallb.webp); }
+    .wall.right .p { background-image: url(img/wall-right-hallp.webp); } .wall.right .q { background-image: url(img/wall-right-hallb.webp); }
+    .side.left .p { background-image: url(img/side-left-hallp.webp); } .side.left .q { background-image: url(img/side-left-hallb.webp); }
+    .side.right .p { background-image: url(img/side-right-hallp.webp); } .side.right .q { background-image: url(img/side-right-hallb.webp); }
+    .bezel .p { border-image-source: url(img/bezel-hallp.webp); } .bezel .q { border-image-source: url(img/bezel-hallb.webp); }
+    @media (prefers-reduced-motion: no-preference) {
+      .cabinet .p { animation: hall 11s steps(3) infinite; }
+      .cabinet .q { animation: hall 13.7s -5s steps(3) infinite; }
+      html:not(.dark):not(.strike) .deck i { animation: chase 5.4s calc(var(--n) * .45s) steps(5) infinite; }
+      .hiccup .marquee::before, .hiccup .wall.left::before, .hiccup .side.left::before { animation: hiccup .7s linear; }
+    }
+    /* other people's games: long holds, quick changes, never a flash. In steps, because a smooth
+       fade over the whole box is redrawn on every frame and halved the frame rate. */
+    @keyframes hall { 0%, 9% { opacity: .5; } 12%, 27% { opacity: .85; } 31%, 46% { opacity: .4; } 49%, 58% { opacity: 1; } 63%, 78% { opacity: .55; } 81%, 97% { opacity: .3; } 100% { opacity: .5; } }
+    @keyframes chase { 0%, 34%, 100% { opacity: 1; } 9%, 20% { opacity: .25; } }
+    @keyframes hiccup { 0%, 100% { opacity: 1; } 12% { opacity: .72; } 26% { opacity: .97; } 40% { opacity: .84; } 60% { opacity: 1; } }
+
+    /* The switch-on. The left tube tries twice and catches on the third; the right one is slower.
+       Each side of the box goes with its own tube and the middle with both. No part of it brightens
+       more than three times in any one second, which is the limit for people who get seizures from
+       flashing; keep it so. */
+    .dark .cabinet > *::before, .dark .cabinet > *::after, .dark .cabinet i { opacity: 0; }
+    .strike .cabinet > *::before { animation: both 2.9s linear both; }
+    .strike .marquee::before, .strike .wall.left::before, .strike .side.left::before { animation-name: left; }
+    .strike .marquee i, .strike .wall.right::before, .strike .side.right::before { animation: right 2.9s linear both; }
+    .strike .deck i { animation: pop .5s calc(2.5s + var(--n) * .28s) linear both; }
+    .strike .cabinet > *::after { animation: rise .8s 3.2s ease-out both; }
+    @keyframes left { 0%, 7% { opacity: 0; } 8.5% { opacity: .65; } 12% { opacity: .08; } 27% { opacity: .05; } 28.5% { opacity: .8; } 32% { opacity: .5; } 35% { opacity: .1; } 50% { opacity: .07; } 52% { opacity: .92; } 58% { opacity: .78; } 68%, 100% { opacity: 1; } }
+    @keyframes right { 0%, 18% { opacity: 0; } 19.5% { opacity: .4; } 23% { opacity: .05; } 44% { opacity: .04; } 45.5% { opacity: .7; } 49% { opacity: .35; } 52% { opacity: .1; } 71% { opacity: .1; } 73% { opacity: .95; } 79% { opacity: .82; } 88%, 100% { opacity: 1; } }
+    @keyframes both { 0%, 7% { opacity: 0; } 8.5% { opacity: .33; } 13% { opacity: .1; } 27% { opacity: .06; } 28.5% { opacity: .42; } 35% { opacity: .1; } 50% { opacity: .1; } 52% { opacity: .52; } 71% { opacity: .55; } 73%, 80% { opacity: .92; } 88%, 100% { opacity: 1; } }
+    @keyframes pop { 0% { opacity: 0; } 12% { opacity: .9; } 30% { opacity: .55; } 60%, 100% { opacity: 1; } }
     @keyframes rise { from { opacity: 0; } to { opacity: 1; } }
 
     /* ── the other rooms ── */
-    .bar { position: fixed; z-index: 30; top: 0; left: 0; right: 0; min-height: var(--bar); display: flex; justify-content: center; background: #dddfe2; border-bottom: 1px solid #0c0d0f24; }
+    .bar { position: fixed; z-index: 30; top: 0; left: 0; right: 0; min-height: var(--bar); display: flex; justify-content: center; background: #0b0b10; border-bottom: 1px solid #ffffff14; }
     nav.launcher { display: flex; justify-content: center; }
-    nav.launcher a, nav.launcher .here { padding: 11px 13px; font-size: 14px; text-decoration: none; color: var(--muted); }
-    nav.launcher a:hover, nav.launcher .here { color: var(--ink); }
+    nav.launcher a, nav.launcher .here { padding: 11px 13px; font-size: 14px; text-decoration: none; color: #b4b8c4; }
+    nav.launcher a:hover, nav.launcher .here { color: #fff; }
     nav.launcher .here { font-weight: 650; }
     .roomnav-toggle { display: none; }
 
@@ -139,7 +180,7 @@
     @media (max-width: 960px) {
       .foot { display: grid; gap: 8px; justify-items: center; }
       .bar { justify-content: flex-start; flex-wrap: wrap; }
-      .roomnav-toggle { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; }
+      .roomnav-toggle { display: inline-flex; align-items: center; gap: .6rem; min-height: 44px; padding: 0 14px; border: 0; background: none; color: #fff; font: inherit; cursor: pointer; }
       .roomnav-toggle-bars { width: 16px; height: 11px; border: solid currentColor; border-width: 2px 0; }
       nav.launcher[data-roomnav] { display: none; }
       nav.launcher[data-roomnav].roomnav-open { display: grid; grid-template-columns: 1fr 1fr; flex-basis: 100%; padding-bottom: 10px; }
@@ -195,11 +236,11 @@
   </header>
 
   <div class="cabinet" aria-hidden="true">
-    <div class="wall left"></div><div class="wall right"></div>
-    <div class="glass"></div><div class="bezel"></div>
-    <div class="marquee"></div>
-    <div class="side left"></div><div class="side right"></div>
-    <div class="deck"><i></i></div><div class="stick"></div>
+    <div class="wall left"><b class="p"></b><b class="q"></b></div><div class="wall right"><b class="p"></b><b class="q"></b></div>
+    <div class="glass"><b class="p"></b><b class="q"></b></div><div class="bezel"><b class="p"></b><b class="q"></b></div>
+    <div class="marquee"><i></i><b class="p"></b><b class="q"></b></div>
+    <div class="side left"><b class="p"></b><b class="q"></b></div><div class="side right"><b class="p"></b><b class="q"></b></div>
+    <div class="deck"><i></i><i></i><i></i><b class="p"></b><b class="q"></b></div><div class="stick"></div>
   </div>
 
   <main>
@@ -437,9 +478,11 @@
       (function () {
         var root = document.documentElement, done;
         if (!root.classList.contains('dark')) return;
-        function on() { if (done) return; done = true; root.classList.add('strike'); root.classList.remove('dark'); setTimeout(function () { root.classList.remove('strike'); }, 2400); }
+        function on() { if (done) return; done = true; root.classList.add('strike'); root.classList.remove('dark'); setTimeout(function () { root.classList.remove('strike'); stutter(); }, 4200); }
+        /* a tired tube: every so often the left one dips for a moment */
+        function stutter() { setTimeout(function () { if (!document.hidden) { root.classList.add('hiccup'); setTimeout(function () { root.classList.remove('hiccup'); }, 750); } stutter(); }, 14000 + Math.random() * 20000); }
         setTimeout(on, 2500);
-        Promise.all(['sign', 'wall-left', 'wall-right', 'deck-lamp', 'deck', 'bezel'].map(function (n) { var i = new Image(); i.src = 'img/' + n + '.webp'; return i.decode().catch(function () {}); })).then(function () { setTimeout(on, 350); });
+        Promise.all(['sign', 'wall-left', 'wall-right', 'deck-lamp', 'deck', 'bezel', 'deck-off', 'wall-left-hallp', 'wall-right-hallb'].map(function (n) { var i = new Image(); i.src = 'img/' + n + '.webp'; return i.decode().catch(function () {}); })).then(function () { setTimeout(on, 700); });
       })();
       /* Coming back with the browser's Back button can leave the clip stopped. */
       addEventListener('pageshow', function (e) { if (e.persisted && !calm && rows[at].dataset.clip) run(); });
