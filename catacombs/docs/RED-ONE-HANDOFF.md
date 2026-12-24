@@ -12,6 +12,9 @@ sprites are `draw/red-face.png` and `draw/red-hand-poses.png`, cut from the prev
 edits are the cues `red-face-gone` and `red-hand-gone`. The game's pack with him in it can be tried in
 [red-one.html](../../docs/mockups/catacombs/red-one.html). Keep the preview and the game the same.
 
+**Since December 24, 2026** the red ones are many (README, "The red ones"): the hand or the face can be in the pack on any opening on
+floor 3, not by visit. The hand goes under the rim as its fingertips come within 6 px of it, which fixed them hanging outside.
+
 ## What Ric settled on
 
 - **Face, second visit.** He is already peeking around the left or right edge when the pack opens.

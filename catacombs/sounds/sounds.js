@@ -489,7 +489,7 @@
     own: true,
     far: 40,
     gain: 1,
-    about: 'The Borrowed yelling "Don\'t leave me" from far off, near a way up to the first floor.'
+    about: 'The Borrowed yelling "Don\'t leave me" from far off, as you start up or down a way off floor 2.'
   });
   configure("borrowed-behind", {
     own: true,
@@ -1241,6 +1241,19 @@
         if (e.type === "thirdscare") return;
         if (e.type === "thirdend") {
           if (mine) later(1200, () => play("tm-earth-pack", p.x, p.y, p.level));
+          return;
+        }
+        // the red ones (2026-12-24): one landing on your back, laughing there, and the first of the many coming up the way
+        if (e.type === "redon") {
+          if (mine) play("red-rummage", p.x, p.y, p.level, 0.7);
+          return;
+        }
+        if (e.type === "redlaugh") {
+          play("red-face-gone", e.x, e.y, e.level, mine ? 0.8 : 0.5);
+          return;
+        }
+        if (e.type === "redrush") {
+          [0, 380, 900].forEach(t => later(t, () => play("red-giggle-far", e.x, e.y, e.level)));
           return;
         }
         // the red one at your pack: centred on you, which is how "behind you" sounds (N15); the hand and the face on

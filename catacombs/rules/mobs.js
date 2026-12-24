@@ -372,22 +372,55 @@
       blowAt: 1.4
     },
     hums: { share: 0.3, notes: 3, friend: 12 },
-    /* HORROR-2, "The wisp and the red one, made frightening" (2b, built 2026-12-06). The red one: he waits behind you
-       until you are busy (`pack` s at your pack, then he goes), `look` m in your light and he is off, `crouch` s at your
-       feet on the second visit, `bolt` m/s away (four times a run). He takes only one of `takes` and sets it down `ahead`
-       m on. The wisp: `seen` s of following before it turns its light on you (`glare` s), its steps then come at `come`
-       times your pace, `back` m ahead it stands, `white` s after it turns the light goes white, `prints` of your own
-       going away. `follow` was 120 and is 90 so the whole of it fits the director's `most`. All chosen. */
+    /* The red ones (Ric, 2026-12-24: "there are hundreds down there.  they go in groups so when one person gets one everyone
+       gets one they can be hit off and they will run a way for a bit"; README, "The red ones"). Until then there was one,
+       who could not be hit, took nothing you needed and never hurt anybody. A visit: one runs in at `come` m/s and
+       clings to your back; your light on him inside `look` m on the way sends him off for `shy` s; on you he takes one of
+       `takes` every `steal` s, `carry` of them, and runs. Hit off, he drops it all and is back in `again` s, `times`
+       times. `first` s after you come down the first laugh, then one every `laugh` s (`late` once the crown is lifted);
+       every `runs` s some of a `pack` cross the edge of your light. Your pack opened on their floor has a hand or a face
+       in it `peek` of the time, never twice inside `peekGap` s. */
     red: {
+      come: 4.2,
       look: 4,
-      behind: 4.5,
-      pack: [5, 8],
-      crouch: 1.6,
+      shy: [20, 40],
+      steal: [13, 20],
+      carry: 2,
       bolt: 6.5,
-      ahead: [3, 6],
-      // never your chalk (Ric, 2026-12-16: "Stop taking chalk"): it is how you find your way
-      takes: ["bone", "can", "bottle", "sou", "earth"],
-      gap: [10 * 60, 15 * 60] // s from the end of a visit to the next, on floor 3 (Ric, 2026-12-16)
+      again: [60, 120],
+      times: 2,
+      // never your chalk (Ric, 2026-12-16: "Stop taking chalk"), a light, a weapon, a paper or anything of the crown's
+      takes: ["bone", "skull", "can", "bottle", "sou", "earth", "cells", "candle", "matches", "oil", "rounds", "kit"],
+      gap: [10 * 60, 15 * 60], // s from the end of a visit to the next, on floor 3 (Ric, 2026-12-16)
+      first: [6, 14],
+      laugh: [40, 110],
+      late: [9, 22],
+      runs: [70, 160],
+      pack: [3, 6],
+      peek: 0.3,
+      peekGap: [60, 150],
+      /* With the crown lifted, `near` m from a way up (and `walk` m on foot) `n` of them come running up the way you
+         came, from `back` m behind (Ric: "when you are 20m away from going up you can hear a bunch of them running at you
+         so you have to run"). `speed` is under your sprint (2.7) and well over your walk. `harm` is his 5, at most once every
+         `every` s for each of you however many there are; `grab` of the hits take something too. `up` of them follow you up
+         the way ("one or 2 will follow you") at `upSpeed`, for `stay` s or until hit off. */
+      rush: {
+        near: 20,
+        walk: 30,
+        n: [20, 30],
+        speed: 2.6,
+        back: [11, 30],
+        apart: 0.17,
+        harm: 0.05,
+        every: 1.1,
+        grab: 0.3,
+        life: 45,
+        again: 120,
+        up: [1, 2],
+        upSpeed: 2.3,
+        upEvery: 3,
+        stay: 90
+      }
     },
     wisp: {
       off: true, // switched off 2026-12-16 with the director (Ric: "Switch both off")
@@ -434,8 +467,7 @@
       blind: 1.3,
       ward: null,
       gap: [10 * 60, 15 * 60], // s from the end of a visit to the next, on floor 2 (Ric, 2026-12-16: "On a fixed gap")
-      exit: 12, // m from any way off his floor (2026-12-17; a way up only, before): he yells "Don't leave me" from far off, once a visit
-      yell: 22 // m back he yells it from
+      yell: 22 // m back he yells "Don't leave me" from, as you start up or down any way off his floor
     },
     /* Batch 6: the Choir (16), La Voisin (11), the White Lady (20); the cross and the totem are in core.js. */
     /* a cross held gets you in unharmed; touch one and they sing louder, `louder` each, and at the loudest the end */
@@ -2405,7 +2437,19 @@
             if (q) scared(q);
           }
         }
-      // the red one cannot be hit (HORROR-2, 2b): he is never where you swing, and has nothing of yours on him to drop
+      // the red ones: a hit knocks one off, and he drops what he took. The one on your own back is knocked off by any swing
+      // of yours, wherever you look, but not by a gun; `A` is asked first, so a dry run never sees him in front of you
+      for (const m of state.reds)
+        if (
+          m.level === p.level &&
+          !["bolt", "climb"].includes(m.phase) &&
+          (m.phase === "on" && m.who === p.id
+            ? A && !A.gun && inArc(p.x + Math.cos(p.look) * 0.2, p.y + Math.sin(p.look) * 0.2, 0.1)
+            : inArc(m.x, m.y, 0.2))
+        ) {
+          hit.push("red");
+          redHit(m, p);
+        }
       // the operator's wire: a blade cuts it, and he goes back to his board to mend it; nothing hurts him
       if (A && A.blade)
         for (const m of state.operator)
@@ -4181,7 +4225,9 @@
         const h = p.haunt || (p.haunt = { borrowed: null, red: null, on: {}, sign: null });
         for (const k of ["borrowed", "red"]) {
           if (MOBS[k] && MOBS[k].off) continue;
-          const on = (k === "borrowed" ? state.borrowed : state.reds).some(m => m.who === p.id);
+          // (a red one hit off is still his visit until he has been back)
+          const on =
+            (k === "borrowed" ? state.borrowed : state.reds).some(m => m.who === p.id) || (k === "red" && !!h.again);
           if (on) {
             h.on[k] = true;
             continue;
@@ -4933,32 +4979,53 @@
       return [x / qs.length, y / qs.length];
     };
 
-    /* ---- the red one (37), remade (HORROR-2, "The red one, remade: something in your pack", built 2026-12-06). The
-       fear is not losing things; it is that something was close enough to open the pack on your back, and you cannot
-       tell what it wants. After his sign (small bare feet, sometimes a giggle cut short) he keeps just behind you, out of
-       your beam; your light on him inside `look` m and he is off, a red smear at the edge of it at most. He comes only
-       while you are busy (reading, the map, the pack, searching): your pack is unzipped behind you (`redunzip`), or on
-       his second visit small hands rummage in it (`redrummage`). Open your pack while he is there and the page shows his
-       hand whipping out of it (first visit, `redhand`) or his face sliding past behind it (second, `redface`). Stop
-       being busy and he has gone, leaving a ring of tiny prints round where you stood; on the second visit he is
-       crouched at your feet a moment (`crouch`), and your light on him is the one time he is seen (`redseen`) before he
-       bolts. Either way he has taken one small thing you are not using (never a light, a battery, a match, a weapon, a
-       crown piece or a paper) and set it down neatly in the way ahead, his prints facing it, and left a milk tooth in
-       your pack. He never hurts you and cannot be hit. Real for everybody, so a friend may see him at your back. ---- */
+    /* ---- the red ones (37), many of them (Ric, 2026-12-24; README, "The red ones"). Hundreds live on floor 3, and you
+       know them by their laughing, now and then, from somewhere in the dark (`tickMany`), and by a few of them crossing
+       the edge of your light. When one of you gets one, everybody on the floor does (`red`): he runs in from behind
+       (`come`), gets on your back (`on`) and goes through your pack. Hit off (by you with any swing, or by a friend) he
+       drops what he took, runs, and is back in a while. Open your pack down there and there may be a hand or a face in it
+       whether or not one is near you (`peekAt`). None goes into the crypt. With the crown lifted, near a way up, twenty
+       or thirty come up the way behind you (`rushAt`, `rush`): they follow your own trail, so they are always behind you
+       and never in the stone. One or two follow you up. Real for everybody. All dice are hashes (`die`), never `rnd()`. ---- */
+    const hauntOf = p => p.haunt || (p.haunt = { borrowed: null, red: null, on: {}, sign: null });
+    const crypt = p => !!w.inCrypt && w.inCrypt(p.level, p.x, p.y);
+    const RED_FLOOR = 2;
+    // one for you, and one for everybody else on the floor who has none; true if yours is on his way
     function red(p) {
-      const d = directorOf(p); // no cap on visits since 2026-12-16: he comes again after `gap`
+      if (!redCome(p, MOBS.red.times)) return false;
+      for (const q of w.players)
+        if (q !== p && below(q) && q.level === p.level && redCome(q, MOBS.red.times)) {
+          const a = q.floorIntro;
+          if (a && a.level === q.level && a.done) a.done.red = true;
+        }
+      return true;
+    }
+    function redCome(p, left) {
+      if (state.reds.some(m => m.who === p.id)) return true;
+      if (crypt(p)) return false;
+      const l = w.levels[p.level];
+      let best = null;
+      for (let k = 0; k < 12; k++) {
+        const a = p.look + Math.PI + (die(p, 300 + k) - 0.5) * 2,
+          r = l.ray(p.x, p.y, a, 12) - 0.4;
+        if (r > 1 && (!best || r > best.r)) best = { a, r };
+      }
+      if (!best) return false;
+      hauntOf(p).again = null;
       state.reds.push({
         who: p.id,
         level: p.level,
-        x: p.x,
-        y: p.y,
-        dir: 0,
-        phase: "near",
-        n: d.ends.red || 0,
+        x: p.x + Math.cos(best.a) * best.r,
+        y: p.y + Math.sin(best.a) * best.r,
+        dir: best.a + Math.PI,
+        phase: "come",
         t: w.now(),
         gait: 0,
-        foot: 0,
-        done: false
+        path: [],
+        go: 0,
+        has: [],
+        took: 0,
+        left
       });
       return true;
     }
@@ -4966,168 +5033,403 @@
       const i = state.reds.indexOf(m);
       if (i >= 0) state.reds.splice(i, 1);
     };
-    // sent away, or you left the floor: he is simply gone, and nothing of the ending happens
+    // what he took, down where he is
+    function redSpill(m) {
+      for (const t of m.has || []) w.layAt(m.level, m.x, m.y, t);
+      m.has = [];
+    }
     function redGoes(m) {
+      redSpill(m);
       redOff(m);
     }
-    const bareAt = (L, x, y, a, side) =>
-      w.prints.push({
-        level: L,
-        x,
-        y,
-        a,
-        side,
-        t: w.now(),
-        life: 150,
-        on: "dust",
-        wet: false,
-        mud: false,
-        bare: true,
-        small: true,
-        s: 0
-      });
-    /* What he did while you were busy: one small thing out, set down ahead of you, and the tooth in. Once a visit, and
-       that visit is one of his two endings. */
-    function redDone(m, p) {
-      if (m.done) return;
-      m.done = true;
-      directorOf(p).ends.red = (directorOf(p).ends.red || 0) + 1;
-      const can = p.bag.filter(t => t.id !== p.use && MOBS.red.takes.includes(t.what) && !t.mine),
-        at = further(p, p.look, MOBS.red.ahead);
-      if (can.length && at) {
-        const t = can[Math.floor(rnd() * can.length)];
-        p.bag.splice(p.bag.indexOf(t), 1);
-        w.layAt(p.level, at[0], at[1], t);
-        const a = Math.atan2(at[1] - p.y, at[0] - p.x);
-        for (const s of [-1, 1])
-          bareAt(
-            p.level,
-            at[0] - Math.cos(a) * 0.3 + Math.cos(a + 1.57) * s * 0.06,
-            at[1] - Math.sin(a) * 0.3 + Math.sin(a + 1.57) * s * 0.06,
-            a,
-            s
-          );
-      }
-      w.give(p, "tooth");
-      events.push({ type: "redtooth", who: p.id });
-      // the ring: he walked round you while you read
-      for (let k = 0; k < 8; k++) {
-        const a = (k / 8) * 6.283,
-          x = p.x + Math.cos(a) * 0.55,
-          y = p.y + Math.sin(a) * 0.55;
-        if (w.levels[p.level].dist(x, y) > 0.05) bareAt(p.level, x, y, a + 1.57, k % 2 ? 1 : -1);
-      }
+    function redGrab(p, m, k) {
+      const can = p.bag.filter(t => t.id !== p.use && MOBS.red.takes.includes(t.what) && !t.mine && !t.red);
+      if (!can.length) return false;
+      const t = can[Math.floor(die(p, 340 + k) * can.length)];
+      p.bag.splice(p.bag.indexOf(t), 1);
+      m.has.push(t);
+      m.took++;
+      events.push({ type: "redtook", who: p.id, what: t.what });
+      return true;
     }
-    function redBolt(m, p) {
+    function redBolt(m, from) {
       m.phase = "bolt";
       m.t = w.now();
-      const away = Math.atan2(m.y - p.y, m.x - p.x),
-        f = further({ ...p, x: m.x, y: m.y }, away, [6, 14]);
+      const away = from ? Math.atan2(m.y - from.y, m.x - from.x) : m.dir,
+        f = further({ level: m.level, x: m.x, y: m.y }, away, [4, 14]);
       m.tx = f ? f[0] : m.x;
       m.ty = f ? f[1] : m.y;
-      events.push({ type: "redbolt", who: p.id, level: m.level, x: m.x, y: m.y });
+    }
+    const boltSound = m => events.push({ type: "redbolt", level: m.level, x: m.x, y: m.y });
+    // off for a while, and then back, if he has any more goes in him
+    function redLater(m, wait) {
+      const p = w.players[m.who];
+      if (p && m.left > 0) hauntOf(p).again = { at: w.now() + span2(p, 320, wait), left: m.left - 1 };
+    }
+    function redHit(m, p) {
+      if (m.phase !== "rush" && m.who != null) redLater(m, MOBS.red.again);
+      redSpill(m);
+      redBolt(m, p);
+      boltSound(m);
+    }
+    /* Where you have walked, for the ones behind you to run along: a point every half metre, each with how far along it
+       is. Kept only once the crown is lifted, on the two floors they can be after you on. */
+    const crownUp = () => {
+      const C = w.crown && w.crown(),
+        st = C && C.state;
+      return !!(st && st.taken && !st.won);
+    };
+    const r2 = v => Math.round(v * 100) / 100;
+    function redTrail(p, up) {
+      const h = hauntOf(p);
+      if (!up || p.out || p.dead || (p.level !== RED_FLOOR && p.level !== RED_FLOOR - 1)) {
+        h.trail = null;
+        return;
+      }
+      if (!h.trail || h.trail.level !== p.level) h.trail = { level: p.level, pts: [[r2(p.x), r2(p.y), 0]] };
+      const P = h.trail.pts,
+        e = P[P.length - 1],
+        d = Math.hypot(p.x - e[0], p.y - e[1]);
+      if (d >= 0.5) P.push([r2(p.x), r2(p.y), r2(e[2] + d)]);
+      if (P.length > 90) P.shift();
+    }
+    const along = (T, p) => {
+      const e = T.pts[T.pts.length - 1];
+      return e[2] + Math.hypot(p.x - e[0], p.y - e[1]);
+    };
+    function trailAt(T, S, p) {
+      const P = T.pts;
+      let b = [p.x, p.y, along(T, p)];
+      for (let i = P.length; i--;) {
+        const a = P[i];
+        if (S >= a[2]) {
+          const u = Math.min(1, (S - a[2]) / Math.max(0.01, b[2] - a[2])),
+            dx = b[0] - a[0],
+            dy = b[1] - a[1];
+          return [a[0] + dx * u, a[1] + dy * u, dx || dy ? Math.atan2(dy, dx) : p.look];
+        }
+        b = a;
+      }
+      const c = P[1] || [p.x, p.y];
+      return [P[0][0], P[0][1], Math.atan2(c[1] - P[0][1], c[0] - P[0][0])];
+    }
+    /* Near a way up with the crown lifted. By the way he would walk, not through the stone; from somewhere behind him that
+       is dark and out of everybody's reach. */
+    function rushAt(p) {
+      const R = MOBS.red.rush,
+        h = hauntOf(p),
+        t = w.now();
+      if (p.level !== RED_FLOOR || !below(p) || crypt(p) || !h.trail || t < (h.rush || 0) || t < (h.look || 0)) return;
+      h.look = t + 0.5;
+      if (state.reds.some(m => m.phase === "rush" && m.level === p.level && Math.hypot(m.x - p.x, m.y - p.y) < 25))
+        return;
+      const l = w.levels[p.level],
+        near = l
+          .around(p.x, p.y, R.near)
+          .filter(o => o.kind === "well" && o.to < p.level && Math.hypot(o.x - p.x, o.y - p.y) < R.near)
+          .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0];
+      if (!near) return;
+      const way = w.route(l, p.x, p.y, near.x, near.y, false, 0.24, true, 145);
+      let go = 0,
+        at = [p.x, p.y];
+      for (const q of way || []) {
+        go += Math.hypot(q[0] - at[0], q[1] - at[1]);
+        at = q;
+      }
+      if (go > R.walk || Math.hypot(at[0] - near.x, at[1] - near.y) > 1.2) return;
+      const T = h.trail,
+        S = along(T, p);
+      let back = null;
+      for (let b = R.back[0]; b <= R.back[1] && S - b >= T.pts[0][2]; b++) {
+        const [x, y] = trailAt(T, S - b, p);
+        if (w.inCrypt && w.inCrypt(p.level, x, y)) continue;
+        if (w.players.some(q => !q.out && !q.dead && q.level === p.level && Math.hypot(q.x - x, q.y - y) < 7)) continue;
+        if (w.litAt && w.litAt(p.level, x, y)) continue;
+        // only on his way to it: just come down and walking off, they would come from the ladder's side
+        if (Math.hypot(x - near.x, y - near.y) < Math.hypot(p.x - near.x, p.y - near.y) + 4) continue;
+        back = b;
+        break;
+      }
+      if (back == null) return;
+      h.rush = t + R.again;
+      const n = Math.round(R.n[0] + die(p, 400) * (R.n[1] - R.n[0]));
+      for (let k = 0; k < n; k++) {
+        const s = Math.max(T.pts[0][2], S - back - k * 0.2),
+          [x, y, dir] = trailAt(T, s, p);
+        state.reds.push({
+          who: null,
+          prey: p.id,
+          level: p.level,
+          x,
+          y,
+          dir,
+          phase: "rush",
+          t,
+          until: t + R.life,
+          S: s,
+          k,
+          side: r2((die(p, 410 + k) - 0.5) * 1.7),
+          off: 0,
+          gait: die(p, 450 + k) * 2,
+          has: [],
+          took: 0
+        });
+      }
+      scared(p);
+      const [x, y] = trailAt(T, S - back, p);
+      events.push({ type: "redrush", who: p.id, level: p.level, x, y });
+    }
+    function redRush(m, dt) {
+      const R = MOBS.red.rush,
+        t = w.now(),
+        q = w.players[m.prey],
+        l = w.levels[m.level],
+        T = q && q.haunt && q.haunt.trail;
+      if (m.phase === "climb") {
+        if (t < m.t) return;
+        m.phase = "rush";
+      }
+      if (!q || q.out || q.dead || !T || q.level !== m.level || crypt(q) || t > m.until) {
+        redBolt(m, q);
+        return;
+      }
+      const goal = along(T, q) - 0.35 - m.k * R.apart - Math.abs(m.side) * 0.4,
+        was = m.S;
+      if (m.S < goal) m.S = Math.min(goal, Math.max(m.S, T.pts[0][2]) + (m.up ? R.upSpeed : R.speed) * dt);
+      m.gait += Math.max(0, m.S - was);
+      // as far to his own side of your trail as the way is wide, a little of it at a time so none jumps at a corner
+      const [x, y, a] = trailAt(T, m.S, q);
+      let wide = m.side * Math.min(1, Math.max(0, (along(T, q) - m.S - 0.3) / 1.6)); // the front ones close in on you
+      for (let n = 0; n < 5 && l.dist(x - Math.sin(a) * wide, y + Math.cos(a) * wide) < 0.12; n++)
+        wide = n < 4 ? wide * 0.6 : 0;
+      m.off += Math.max(-1.5 * dt, Math.min(1.5 * dt, wide - m.off));
+      if (l.dist(x - Math.sin(a) * m.off, y + Math.cos(a) * m.off) < 0.08) m.off = wide;
+      m.x = x - Math.sin(a) * m.off;
+      m.y = y + Math.cos(a) * m.off;
+      m.dir = Math.hypot(q.x - m.x, q.y - m.y) < 1.5 ? Math.atan2(q.y - m.y, q.x - m.x) : a;
+      for (const v of w.players) {
+        if (v.out || v.dead || v.level !== m.level || (m.up && v.climb) || Math.hypot(v.x - m.x, v.y - m.y) > 0.6)
+          continue;
+        const h = hauntOf(v);
+        if (t < (h.clawed || 0)) continue;
+        h.clawed = t + (m.up ? R.upEvery : R.every);
+        blow(v, R.harm, Math.atan2(v.y - m.y, v.x - m.x), "reds");
+        if (!v.dead && die(v, 480 + m.k) < R.grab && redGrab(v, m, m.k)) {
+          redBolt(m, v);
+          boltSound(m);
+        }
+        return;
+      }
+    }
+    // up the way after somebody: the nearest one or two of those behind him; the rest are left at the foot of it
+    function redFollow(p) {
+      const R = MOBS.red.rush,
+        after = state.reds
+          .filter(m => m.phase === "rush" && m.prey === p.id && m.level === RED_FLOOR)
+          .sort((a, b) => a.k - b.k);
+      if (!after.length) return;
+      const n = die(p, 490) < 0.5 ? R.up[0] : R.up[1];
+      for (const [i, m] of after.entries())
+        if (i < n) {
+          redSpill(m);
+          Object.assign(m, {
+            up: true,
+            level: p.level,
+            x: p.x,
+            y: p.y,
+            phase: "climb",
+            t: w.now() + 1.5 + i * 1.2,
+            until: w.now() + R.stay,
+            S: 0,
+            k: i
+          });
+        } else redBolt(m, null);
+    }
+    /* A hand or a face in your pack as it opens, with one of them near you or not (Ric: "sometimes they will apear in your
+       backpack even when they arent close to you"). Always, if one is on you. The page draws it (papers.js `redOne`). */
+    function peekAt(p) {
+      const h = hauntOf(p),
+        open = !!p.busy && p.paper === "pack" && !p.out && !p.dead;
+      if (open === !!h.pk) return;
+      h.pk = open;
+      if (!open || !below(p) || crypt(p)) return;
+      const t = w.now(),
+        mine = state.reds.some(m => m.phase === "on" && m.who === p.id);
+      if (!mine && (p.level !== RED_FLOOR || t < (h.peek || 0) || die(p, 500) >= MOBS.red.peek)) return;
+      const n = h.peeks || 0;
+      h.peeks = n + 1;
+      h.peek = t + span2(p, 501, MOBS.red.peekGap);
+      events.push({
+        type: n === 0 || (n > 1 && die(p, 502) < 0.5) ? "redhand" : "redface",
+        who: p.id,
+        level: p.level,
+        x: p.x,
+        y: p.y
+      });
+    }
+    // the rest of them: laughing in the dark, and a few of them crossing the edge of somebody's light
+    function tickMany() {
+      const K = MOBS.red,
+        t = w.now(),
+        R = small.reds || (small.reds = { laugh: null, echo: null, runs: null }),
+        qs = w.players.filter(q => below(q) && q.level === RED_FLOOR && !crypt(q));
+      if (!qs.length) {
+        R.laugh = R.echo = R.runs = null;
+        return;
+      }
+      const one = qs[Math.floor(die(qs[0], 520) * qs.length)];
+      if (R.laugh == null) R.laugh = t + span2(one, 521, K.first);
+      if (R.runs == null) R.runs = t + span2(one, 522, K.runs);
+      const laugh = () => {
+        const a = die(one, 523) * 6.283,
+          d = 9 + die(one, 524) * 7;
+        events.push({
+          type: "sign",
+          what: "giggle",
+          by: one.id,
+          level: one.level,
+          x: one.x + Math.cos(a) * d,
+          y: one.y + Math.sin(a) * d
+        });
+      };
+      if (t >= R.laugh) {
+        laugh();
+        R.laugh = t + span2(one, 525, crownUp() ? K.late : K.laugh);
+        if (die(one, 526) < 0.6) R.echo = t + 0.8 + die(one, 527) * 1.6; // and another of them answers
+      }
+      if (R.echo != null && t >= R.echo) {
+        R.echo = null;
+        laugh();
+      }
+      if (t >= R.runs) {
+        const f = further(one, one.look, [5.5, 9]);
+        if (!f || Math.hypot(f[0] - one.x, f[1] - one.y) < 3.8) {
+          R.runs = t + 3;
+          return;
+        }
+        R.runs = t + span2(one, 528, K.runs);
+        const l = w.levels[one.level],
+          n = Math.round(K.pack[0] + die(one, 529) * (K.pack[1] - K.pack[0]));
+        for (let k = 0; k < n; k++) {
+          const q =
+              w.settle(l, f[0] + (die(one, 530 + k) - 0.5) * 1.2, f[1] + (die(one, 540 + k) - 0.5) * 1.2, 0.1) || f,
+            m = { who: null, level: one.level, x: q[0], y: q[1], dir: one.look, gait: k, has: [], took: 0 };
+          redBolt(m, one);
+          state.reds.push(m);
+          if (!k) boltSound(m);
+        }
+      }
     }
     function tickReds(dt) {
       const K = MOBS.red,
-        t = w.now();
+        t = w.now(),
+        up = crownUp();
+      for (const p of w.players) {
+        const h = hauntOf(p),
+          was = h.trail && h.trail.level;
+        redTrail(p, up);
+        if (was === RED_FLOOR && h.trail && h.trail.level === RED_FLOOR - 1) redFollow(p);
+        if (up) rushAt(p);
+        peekAt(p);
+        if (h.again && (p.out || p.level !== RED_FLOOR)) h.again = null;
+        if (h.again && t >= h.again.at && below(p) && !redCome(p, h.again.left)) h.again.at = t + 5;
+      }
+      tickMany();
       for (const m of state.reds.slice()) {
-        const p = w.players[m.who],
-          l = w.levels[m.level];
+        const l = w.levels[m.level];
+        if (m.phase === "bolt") {
+          // off down the way, faster than anybody, and gone
+          const gx = m.tx - m.x,
+            gy = m.ty - m.y,
+            go = Math.hypot(gx, gy),
+            s2 = Math.min(go, K.bolt * dt);
+          if (go > 0.05) {
+            const q = w.settle(l, m.x + (gx / go) * s2, m.y + (gy / go) * s2, 0.1);
+            if (q) [m.x, m.y] = q;
+            m.dir = Math.atan2(gy, gx);
+            m.gait += s2;
+          }
+          if (go < 0.2 || t - m.t > 2.2) redGoes(m);
+          continue;
+        }
+        if (m.phase === "rush" || m.phase === "climb") {
+          redRush(m, dt);
+          continue;
+        }
+        const p = w.players[m.who];
         if (!p || p.dead || p.out || p.level !== m.level) {
           redGoes(m);
           continue;
         }
-        const busy = !!(p.into || p.busy),
-          pack = !!p.busy && p.paper === "pack";
-        if (m.phase === "near") {
-          // he keeps just behind, out of the beam
-          const a = p.look + Math.PI + 0.5 * Math.sin(t * 0.3),
-            d = Math.min(K.behind, l.ray(p.x, p.y, a, K.behind + 0.5) - 0.3),
-            gx = p.x + Math.cos(a) * d,
-            gy = p.y + Math.sin(a) * d,
-            go = Math.hypot(gx - m.x, gy - m.y);
-          if (go > 0.05) {
-            const s2 = Math.min(go, 10 * dt),
-              q = w.settle(l, m.x + ((gx - m.x) / go) * s2, m.y + ((gy - m.y) / go) * s2, 0.1);
-            if (q) {
-              m.gait += s2;
-              m.dir = Math.atan2(gy - m.y, gx - m.x);
-              [m.x, m.y] = q;
-            } else {
-              m.x = gx;
-              m.y = gy;
-            }
+        if (crypt(p)) {
+          // not in there
+          redBolt(m, p);
+          boltSound(m);
+          continue;
+        }
+        const d = Math.hypot(p.x - m.x, p.y - m.y);
+        if (m.phase === "come") {
+          if (d < K.look && d > 0.6 && !p.busy && w.shone(p, m.x, m.y) > 0.05) {
+            redLater(m, K.shy);
+            redBolt(m, p);
+            boltSound(m);
+            continue;
           }
-          // tiny bare prints beside yours: the tell
-          m.foot -= dt;
-          if (m.foot <= 0 && p.speed > 0.3) {
-            m.foot = 0.5;
-            const o = p.look + Math.PI / 2;
-            bareAt(p.level, p.x + Math.cos(o) * 0.35, p.y + Math.sin(o) * 0.35, p.look, 1);
+          if (d < 0.45) {
+            m.phase = "on";
+            m.t = t;
+            m.next = t + span2(p, 330, K.steal);
+            m.laugh = t + 5 + die(p, 331) * 6;
+            m.zip = false;
+            events.push({ type: "redon", who: p.id, level: m.level, x: p.x, y: p.y });
+            continue;
           }
-          if (w.shone(p, m.x, m.y) > 0.05 && Math.hypot(p.x - m.x, p.y - m.y) < K.look) {
-            events.push({ type: "redgone", who: p.id });
+          if (t - m.t > 40) {
+            redLater(m, K.shy);
             redGoes(m);
             continue;
           }
-          if (busy) {
-            m.phase = "pack";
-            m.t = t;
-            m.until = t + span(K.pack);
-            events.push({ type: m.n ? "redrummage" : "redunzip", who: p.id, level: m.level, x: p.x, y: p.y });
+          const a = Math.atan2(p.y - m.y, p.x - m.x);
+          if (l.ray(m.x, m.y, a, d) >= d - 0.15) {
+            const s2 = Math.min(d, K.come * dt),
+              q = w.settle(l, m.x + Math.cos(a) * s2, m.y + Math.sin(a) * s2, 0.1);
+            if (q) [m.x, m.y] = q;
+            m.dir = a;
+            m.gait += s2;
+            m.path = [];
+          } else {
+            if (!m.path.length || t > m.go) {
+              m.go = t + 0.7;
+              m.path = w.route(l, m.x, m.y, p.x, p.y, false, 0.2, true);
+            }
+            step(m, l, dt, K.come);
           }
           continue;
         }
-        if (m.phase === "pack") {
-          // at your back, at the pack
-          const a = p.look + Math.PI,
-            q = w.settle(l, p.x + Math.cos(a) * 0.35, p.y + Math.sin(a) * 0.35, 0.08);
-          if (q) [m.x, m.y] = q;
-          m.dir = p.look;
-          if (pack) {
-            redDone(m, p);
-            events.push({ type: m.n ? "redface" : "redhand", who: p.id, level: m.level, x: m.x, y: m.y });
-            redOff(m);
-            continue;
-          } // the rest is the pack's: he waits there for your light (papers.js `redOne`)
-          if (!busy) {
-            redDone(m, p);
-            if (m.n) {
-              const c = w.settle(l, p.x + Math.cos(a) * 0.6, p.y + Math.sin(a) * 0.6, 0.1);
-              if (c) [m.x, m.y] = c;
-              m.phase = "crouch";
-              m.t = t;
-              m.dir = Math.atan2(p.y - m.y, p.x - m.x);
-            } else redOff(m);
-            continue;
-          }
-          if (t > m.until) {
-            redDone(m, p);
-            events.push({ type: "redoff", who: p.id, level: m.level, x: m.x, y: m.y });
-            redOff(m);
-          }
-          continue;
+        // on your back, and in your pack
+        m.x = p.x - Math.cos(p.look) * 0.2;
+        m.y = p.y - Math.sin(p.look) * 0.2;
+        m.dir = p.look;
+        if (t >= m.laugh) {
+          m.laugh = t + 9 + die(p, 332) * 9;
+          events.push({ type: "redlaugh", who: p.id, level: m.level, x: m.x, y: m.y });
         }
-        if (m.phase === "crouch") {
-          m.dir = Math.atan2(p.y - m.y, p.x - m.x);
-          if (w.shone(p, m.x, m.y) > 0.05) {
-            events.push({ type: "redseen", who: p.id, level: m.level, x: m.x, y: m.y });
+        if (!m.zip && t >= m.next - 2.5) {
+          m.zip = true;
+          events.push({ type: m.took ? "redrummage" : "redunzip", who: p.id, level: m.level, x: p.x, y: p.y });
+        }
+        if (t >= m.next) {
+          m.zip = false;
+          m.next = t + span2(p, 333, K.steal);
+          const got = redGrab(p, m, 0);
+          if (!got || m.took >= K.carry) {
+            // he has what he wants; a milk tooth for it
+            w.give(p, "tooth");
+            events.push({ type: "redtooth", who: p.id });
             redBolt(m, p);
-          } else if (t - m.t > K.crouch) redBolt(m, p);
-          continue;
+            boltSound(m);
+          }
         }
-        // bolting: four times your run, straight off down the way, and gone
-        const gx = m.tx - m.x,
-          gy = m.ty - m.y,
-          go = Math.hypot(gx, gy),
-          s2 = Math.min(go, K.bolt * dt);
-        if (go > 0.05) {
-          const q = w.settle(l, m.x + (gx / go) * s2, m.y + (gy / go) * s2, 0.1);
-          if (q) [m.x, m.y] = q;
-          m.dir = Math.atan2(gy, gx);
-          m.gait += s2;
-        }
-        if (go < 0.2 || t - m.t > 2.2) redOff(m);
       }
     }
 
@@ -5553,25 +5855,24 @@
           m.gone = w.now() + K.through;
           events.push({ type: "borrowedgone", who: p.id, x: m.x, y: m.y, level: m.level });
         }
-        /* "Don't go in there" is said as you walk in through the plaque (above). Near any way off his floor, up or down,
-           where you would be rid of him (Ric, 2026-12-17: "This needs to be any exit"): he does not come, he yells "Don't
-           leave me" from far off, once a visit. Both are sounds only (sounds.js `borrowedcall`). */
-        if (!m.yelled && !m.ghost)
-          for (const o of l.around(p.x, p.y, K.exit))
-            if (o.kind === "well" && o.to !== m.level && Math.hypot(o.x - p.x, o.y - p.y) < K.exit) {
-              m.yelled = true;
-              const a = Math.atan2(m.y - p.y, m.x - p.x),
-                r = Math.max(4, Math.min(K.yell, l.ray(p.x, p.y, a, K.yell + 1) - 0.4));
-              events.push({
-                type: "borrowedcall",
-                who: p.id,
-                what: "leave",
-                level: m.level,
-                x: p.x + Math.cos(a) * r,
-                y: p.y + Math.sin(a) * r
-              });
-              break;
-            }
+        /* "Don't go in there" is said as you walk in through the plaque (above). As you start up or down any way off his floor
+           (Ric, 2026-12-17: "This needs to be any exit"), he does not come, he yells "Don't leave me" from far off. Until
+           2026-12-24 it was within 12 m of one, once a visit, so a visit starting as you came back up a ladder yelled there and
+           then, and had nothing left for when you went (Ric: "plays when you come back up not when you go down and he is
+           haunting you"). Both are sounds only (sounds.js `borrowedcall`). */
+        if (!m.yelled && p.climb && p.climbTo !== m.level) {
+          m.yelled = true;
+          const a = Math.atan2(m.y - p.y, m.x - p.x),
+            r = Math.max(4, Math.min(K.yell, l.ray(p.x, p.y, a, K.yell + 1) - 0.4));
+          events.push({
+            type: "borrowedcall",
+            who: p.id,
+            what: "leave",
+            level: m.level,
+            x: p.x + Math.cos(a) * r,
+            y: p.y + Math.sin(a) * r
+          });
+        }
         const d = Math.hypot(p.x - m.x, p.y - m.y);
         m.speed = 0;
         m.lit = false;
@@ -6689,8 +6990,10 @@
       const cut = (k, f) => {
         for (let i = state[k].length; i--;) if (f(state[k][i])) state[k].splice(i, 1);
       };
+      for (const m of state.reds) if (m.who === id) redSpill(m); // what he took stays where they died
       for (const k of ["pieces", "reds", "wisps", "borrowed", "buried", "swallower", "wax", "third"])
         cut(k, m => m.who === id);
+      if (p.haunt) p.haunt.trail = p.haunt.again = null;
       cut("court", m => m.who === id || (m.all && m.all.includes(id)));
       for (const m of state.oneset) m.members = m.members.filter(i => i !== id);
       cut("mares", m => m.ride === id || m.run === id);
@@ -6782,6 +7085,8 @@
     function load(s) {
       for (const k of Object.keys(state)) state[k].splice(0, state[k].length, ...(s.state[k] || []));
       if (MOBS.acolyte.off) state.acolytes.length = 0;
+      // 2026-12-24: the red one of before then (behind you, at your pack, crouched) has no place in the new rules
+      for (let i = state.reds.length; i--;) if (!state.reds[i].has) state.reds.splice(i, 1);
       put(small, s.small);
       put(seat, s.seat);
       put(claimed, s.claimed);

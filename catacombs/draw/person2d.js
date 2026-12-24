@@ -4271,11 +4271,20 @@
         begin(light, 0.4, m.dir);
         if (m.phase === "bolt") {
           at(0, 0, Math.sin(t * 2.6) * 0.5, 0.72);
-          redFig(t, { go: 19, l: [-0.05, -0.34], r: [-0.05, 0.34] });
+          redFig(t, { go: 19, l: [-0.05, -0.34], r: [-0.05, 0.34], bag: !!(m.has && m.has.length) });
           return stamp();
         }
         at(0, 0, 0, 0.72);
-        redFig(t, { go: m.phase === "crouch" ? 0 : 6, ph: (m.gait || 0) * 9, bag: m.phase === "pack" });
+        // on somebody's back: holding on, both hands over his shoulders and into the pack in turn (2026-12-24)
+        if (m.phase === "on") {
+          redFig(t, { l: [0.3 + 0.07 * Math.sin(t * 7), -0.13], r: [0.3 - 0.07 * Math.sin(t * 7), 0.13] });
+          return stamp();
+        }
+        redFig(t, {
+          go: m.phase === "crouch" ? 0 : 6,
+          ph: (m.gait || 0) * 9,
+          bag: m.phase === "pack" || !!(m.has && m.has.length)
+        });
         if (m.phase === "crouch") {
           const d0 = dim;
           dim = 1;

@@ -14,6 +14,7 @@
       lastTime = -1,
       hall = false,
       rattleAt = -Infinity,
+      swarmAt = -Infinity,
       dripAt = null;
     const signals = new Set();
     let song = null,
@@ -47,6 +48,7 @@
       previous = new WeakMap();
       hum = -1;
       rattleAt = -Infinity;
+      swarmAt = -Infinity;
       dripAt = null;
       song = null;
       songAt = null;
@@ -524,6 +526,12 @@
         }
         previous.set(m, { id, x: m.x, y: m.y, gait: m.gait || 0, carry, phase, rest: m.rest || 0 });
       }
+      // twenty or thirty red ones running (mobs.js `rushAt`): steps for the nearest six only, or they would take every voice
+      const rush = (state.reds || []).filter(m => m.phase === "rush" && m.level === p.level),
+        nearest = rush
+          .slice()
+          .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))
+          .slice(0, 6);
       if (world.thing) actor("thing", world.thing);
       for (const kind of [
         "buried",
@@ -546,7 +554,15 @@
         "choir",
         "operator"
       ])
-        for (const [i, m] of (state[kind] || []).entries()) actor(kind, m, i);
+        for (const [i, m] of (state[kind] || []).entries())
+          if (kind !== "reds" || m.phase !== "rush" || nearest.includes(m)) actor(kind, m, i);
+      /* The rest of the running red ones: a pattering all through them, and laughing, from wherever they have got to. */
+      if (rush.length && time >= swarmAt) {
+        swarmAt = time + 0.45;
+        const m = rush[Math.floor(Math.random() * rush.length)];
+        point("red-patter-far", m, 1);
+        if (Math.random() < 0.3) point("red-giggle-far", rush[Math.floor(Math.random() * rush.length)], 0.9);
+      }
       for (const ph of state.phones || [])
         if (ph.ring && ph.level === p.level) loop("phone-ring", ph, "ring:" + ph.num);
       const warning = (state.dust || []).find(

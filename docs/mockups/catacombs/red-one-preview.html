@@ -90,7 +90,8 @@
   const faceNotice = .65;   // was .50; Ric, 2026-12-06: "it needs a bit more light" (kept the same as the game's papers.js)
   const handNotice = .53;
   const fullReach = 50;
-  const tuckAt = .74;
+  const tuckAt = .84;
+  const seam = 6;   // fingertips this near the rim go under the pack (2026-12-24, Ric: "the hand sliding has a bug"; kept the same as papers.js)
 
   /* Catacombs pack art from draw/papers.js. */
     function art(w, h, fn) { const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); const hash = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
@@ -258,6 +259,7 @@
   let beamX = W / 2;
   let beamY = H * .45;
   let started = 0;
+  let under = null;   // when the hand went under the rim
   let raf = null;
   let context;
   const cues = {};
@@ -521,8 +523,10 @@
     const retreat = phase === "retreat" ? Math.min(1, (now - started) / timing.hand.travel) : 0;
     const lift = phase === "retreat" ? smooth(Math.max(0, 1 - 2 * reach / fullReach)) : 0;
     const tipDepth = reach - 7 * lift;
-    const behind = phase === "retreat" && tipDepth <= -5;
-    const tuck = 36 * smooth(Math.max(0, (retreat - tuckAt) / (1 - tuckAt)));
+    const behind = phase === "retreat" && tipDepth <= seam;
+    if (!behind) under = null;
+    else if (under === null) under = retreat;
+    const tuck = behind ? 40 * smooth(Math.min(1, (retreat - under) / (1 - under) / .45)) : 0;
     // Curl the fingers slightly ahead of the wrist on release, using the same
     // four-finger proportions in both directions.
     const curl = phase === "retreat" ? 4 * Math.sin(Math.PI * reach / fullReach) : 0;

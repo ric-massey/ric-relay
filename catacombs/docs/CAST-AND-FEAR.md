@@ -49,7 +49,7 @@ puzzles. But they stop being fear.
 | **The Borrowed** | yes | yes | yes | yes | yes | comes | wait him out |
 | **The man reading and the Mare** | mostly | yes | yes | yes | yes | place, then comes | keep a light on; turn and light it at the end |
 | **The wisp** | yes | yes | leads | yes | yes | comes | don't follow it |
-| **The red one** | yes | yes | yes | yes | some | comes | light him within 4 m |
+| **The red ones** (2026-12-24) | yes | shared | yes | yes | yes | comes | light him coming in, or hit him off |
 | **The small things** | yes | yes | no | yes | yes | comes | none: nothing happens |
 | **The one who hums** | yes | alone only | no | no | no | place | change batteries early (it warns you) |
 | **The thing** | no (500, dies for good) | no | follows first | yes | some | roams | light drives it; it can be killed |

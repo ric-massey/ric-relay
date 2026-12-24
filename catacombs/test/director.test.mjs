@@ -187,33 +187,17 @@ for (const [to, what] of [[0, 'up to the first floor'], [2, 'down to the third']
   for (let x = -100; x < 450 && !well; x += 40) for (let y = -100; y < 400 && !well; y += 40) for (const o of l.around(x, y, 40)) if (o.kind === 'well' && o.to === to) { well = o; break; }
   let spot = null; for (let r = 2; r < 8 && !spot; r += .5) for (let a = 0; a < 6.28; a += .3) if (l.dist(well.x + Math.cos(a) * r, well.y + Math.sin(a) * r) > .6) { spot = [well.x + Math.cos(a) * r, well.y + Math.sin(a) * r]; break; }
   Object.assign(p, { x: spot[0], y: spot[1] }); M.state.borrowed.push({ who: p.id, level: 1, x: p.x - 8, y: p.y, keep: 8, born: g.time, until: g.time + 900, prank: g.time + 900, busy: g.time + 900, path: [], gait: 0, steps: 0, seen: true, dir: 0, gone: 0, coat: 0 });
-  const ev = run(g, 4).filter(e => e.type === 'borrowedcall' && e.what === 'leave');
-  ok(ev.length === 1 && Math.hypot(ev[0].x - p.x, ev[0].y - p.y) >= 4, `by a way ${what} he yells "Don't leave me" from off, once`); }
+  const yells = ev => ev.filter(e => e.type === 'borrowedcall' && e.what === 'leave');
+  ok(!yells(run(g, 4)).length, `beside a way ${what} (or just come back by it) he says nothing`);
+  Object.assign(p, { climb: 3.2, climbTo: to, climbDown: to > 1 }); const ev = yells(run(g, 4));
+  ok(ev.length === 1 && Math.hypot(ev[0].x - p.x, ev[0].y - p.y) >= 3 && ev[0].level === 1 && p.level === to && !M.state.borrowed.length, `start ${what} and he yells "Don't leave me" from off, once, and is left behind`); }
 
 /* ---- a death lets everything go; the haunting is one player's ---- */
 { const { g, p, M } = at(1, 1); const q = g.join(); Object.assign(q, { level: 1, x: p.x + .5, y: p.y, out: false, off: 60, hp: 1, dead: 0 });
   redCandle(p); run(g, .2); ok(M.state.third.length === 1 && M.state.third[0].who === p.id, 'he comes to the one with the candle');
   M.forget(p); ok(!M.state.third.length, 'a death lets him go'); }
 
-/* ---- the red one: he waits for you to be busy, opens your pack, takes nothing you need, leaves a tooth ---- */
-{ const { g, p, M } = at(1, 1); p.bag.push({ id: 'cn', what: 'can' }, { id: 'ce', what: 'cells', n: 1 }, { id: 'mt', what: 'matches', n: 5 }, { id: 'ck', what: 'chalk' });
-  ok(M.visitUneasy(p, 'red') && M.state.reds[0].phase === 'near', 'he comes, and waits behind you');
-  for (let k = 0; k < 120 * 5; k++) g.tick(1 / 120, {}); ok(M.state.reds[0] && M.state.reds[0].phase === 'near', 'nothing while you are not busy');
-  p.busy = true; p.paper = 'notes'; let ev = []; for (let k = 0; k < 30; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
-  ok(ev.includes('redunzip') && M.state.reds[0].phase === 'pack', 'you read: your pack is unzipped behind you');
-  const B = C.create(map, { game: 4 }); B.load(g.save()); for (let k = 0; k < 120 * 3; k++) { g.tick(1 / 120, {}); B.tick(1 / 120, {}); } g.take(); B.take(); ok(B.save() === g.save(), 'a save at your pack goes on exactly as the original');
-  p.paper = 'pack'; ev = []; for (let k = 0; k < 10; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
-  ok(ev.includes('redhand') && !M.state.reds.length, 'open the pack while he is in it: his hand (first visit), and he is gone');
-  ok(has(p, 'tooth') && !has(p, 'can') && has(p, 'cells') && has(p, 'matches') && has(p, 'chalk'), 'a milk tooth in, one small thing out, never a battery, a match or your chalk');
-  ok(g.items(p.level, p.x, p.y, 7).some(o => o.what === 'can'), 'what he took is set down in the way ahead');
-  ok(p.hp === 1, 'he never hurts you');
-  p.busy = false; p.paper = null; M.visitUneasy(p, 'red'); ok(M.state.reds[0].n === 1, 'the second visit');
-  p.busy = true; p.paper = 'notes'; for (let k = 0; k < 30; k++) g.tick(1 / 120, {}); ev = g.take().map(e => e.type); ok(ev.includes('redrummage'), 'the second time: small hands in your pack');
-  p.busy = false; p.look += Math.PI; ev = []; for (let k = 0; k < 120 * 4; k++) { g.tick(1 / 120, {}); ev.push(...g.take().map(e => e.type)); }
-  ok(ev.includes('redbolt') && !M.state.reds.length, 'you stop and turn: crouched at your feet a moment, and he bolts');
-  ok(M.visitUneasy(p, 'red'), 'and he can come a third time (no cap since 2026-12-16)'); M.state.reds.length = 0;
-  const m = { who: p.id, level: p.level, x: p.x + .6, y: p.y, dir: 0, phase: 'near', n: 0, t: 0, gait: 0, foot: 0 }; M.state.reds.push(m);
-  ok(!M.struck(p, (x, y) => Math.hypot(x - m.x, y - m.y) < .3, { harm: .1 }).includes('red') && M.state.reds.includes(m), 'he cannot be hit'); }
+/* The red ones are in reds.test.mjs since 2026-12-24. */
 
 /* ---- the four of the ground never come on top of a haunting ---- */
 ok(/mine\(p\)\) continue;/.test(require('node:fs').readFileSync(new URL('../rules/mobs.js', import.meta.url), 'utf8')), 'the scare clock waits while a haunting is on you');

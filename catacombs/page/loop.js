@@ -233,7 +233,7 @@ function frame(now) {
     else if (e.type === "prank" && e.what === "notes") papers.scrawl(e.text);
     // HORROR-2 2b: the red one's hand or face in your open pack, and the wisp's white
     else if (e.type === "redhand" || e.type === "redface") papers.redOne(e.type === "redhand" ? "hand" : "face");
-    else if (e.type === "redtooth" && papers.showing === "pack") papers.fill();
+    else if ((e.type === "redtooth" || e.type === "redtook") && papers.showing === "pack") papers.fill();
     else if (e.type === "wispwhite") {
       const w = $("white");
       w.classList.remove("on");

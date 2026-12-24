@@ -10,6 +10,13 @@ On 2026-12-02 Ric played it and said everything he thought in one go; his words 
 
 How to add one: a short line in plain words, then anything Ric said about it in quotes, with the date.
 
+## The red ones (2026-12-24)
+
+- [x] **Many, not one** (Ric: "there are hundreds down there"): laughing on floor 3, one on everybody's back at once, hit off, a hand
+  or face in the pack with none near, none in the crypt, and 20 to 30 after you at a way up with the crown. README, "The red ones".
+- [x] **Bug: the hand sliding out of the pack** left its fingertips hanging outside. Fixed in the game and the preview.
+- [ ] **Ric to play the way out**: how many get to you and how hard it is to outrun them is all in `MOBS.red.rush`.
+
 ## No director; the monsters are the prize's (2026-12-16)
 
 Ric: "removing the director might be the good choice because the borrowed and red one are suppose to be the scary
@@ -503,7 +510,7 @@ player run playable early, even with placeholder notes, and play it, so the rest
      lies at the edge of where it is**, so a friend who sees can get your things back. (This replaces "two things" and
      "put on the floor above".) **Changed 2026-12-16: two of each kind at most, not all of each** (Ric: "it cant take
      every battery it should take it in 2s"; `MOBS.swallower.most`).
-   - **The red one (37)**: **a hit makes him drop what he took**, and he runs. He cannot be killed. **Changed by HORROR-2 (2026-12-06): he cannot be hit at all** (`mobs.js` `struck`), takes one thing you aren't using and leaves a milk tooth.
+   - **The red one (37)**: **a hit makes him drop what he took**, and he runs. He cannot be killed. **Changed by HORROR-2 (2026-12-06): he cannot be hit at all** (`mobs.js` `struck`), takes one thing you aren't using and leaves a milk tooth. **Changed again 2026-12-24: a crowd, and they can be hit off** (README, "The red ones").
    - **The wisp (27)**: **as it is.**
    - **The Borrowed (34)**, **reworked**: **he is you going crazy** (Ric: "he is there to mess with you lagh at you
      and make you feel like your not alone"). **He looks like another wanderer, a normal man, except that he follows

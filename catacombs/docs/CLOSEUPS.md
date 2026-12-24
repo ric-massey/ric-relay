@@ -172,7 +172,7 @@ These have no pop-up screen today. If any of the new ones are for them, they are
 - **The Borrowed** (King's Crown cast): **never a face**, by rule (AGENTS.md). His moment is the light going out 1.3 s
   and "I'm behind you". Giving him a close-up needs Ric to change that rule first.
 - **The red one**: no full-screen close-up. His pop-up is **inside your pack**: his hand reaching in (seven poses,
-  `draw/red-hand-poses.png`), and on his second visit his smiling face (`draw/red-face.png`); reacts to the
+  `draw/red-hand-poses.png`), or his smiling face (`draw/red-face.png`); reacts to the
   flashlight. Ric's approved preview is `docs/mockups/catacombs/red-one-preview.html`, and the game must match it
   (`papers.redOne`); change the preview first. Handoff: `docs/RED-ONE-HANDOFF.md`.
 - **Cataphiles**: their card says "if they kill you, or shoot you unseen", but none was ever drawn and none is fired.

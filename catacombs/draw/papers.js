@@ -2653,7 +2653,8 @@
         faceNotice = 0.65,
         handNotice = 0.53,
         fullReach = 50,
-        tuckAt = 0.74;
+        tuckAt = 0.84,
+        seam = 6; // px inside the rim: fingertips this near it are over the seam, and go under the pack
       const smooth = t => t * t * (3 - 2 * t);
       let ready = null;
       function setup() {
@@ -2894,6 +2895,7 @@
           lastGrip = null,
           lastRimSide = null,
           lastTug = null,
+          under = null,
           raf = 0;
         const still = how === "still";
         // the light: the game's own (world.lightOf, the smoothed beam the papers already draw), on the preview's stage
@@ -2972,8 +2974,11 @@
           // the fingertips clear the rim before the whole pose slides in under the pack, whose fabric hides it
           const lift = phase === "retreat" ? smooth(Math.max(0, 1 - (2 * reach) / fullReach)) : 0,
             tipDepth = reach - 7 * lift,
-            behind = phase === "retreat" && tipDepth <= -5;
-          const tuck = 36 * smooth(Math.max(0, (retreat - tuckAt) / (1 - tuckAt))),
+            behind = phase === "retreat" && tipDepth <= seam;
+          /* Under the pack from the moment the fingertips are over the seam (2026-12-24, Ric: "the hand sliding has a
+             bug"): it used to wait outside the rim until `tuckAt`, and its cut-off fingertips hung there in the air. */
+          if (behind && under == null) under = retreat;
+          const tuck = behind ? 40 * smooth(Math.min(1, (retreat - under) / (1 - under) / 0.45)) : 0,
             curl = phase === "retreat" ? 4 * Math.sin((Math.PI * reach) / fullReach) : 0,
             poseReach = reach - curl;
           const reachCrest = 16 * (1 - smooth(Math.max(0, Math.min(1, (reach - 10) / 27)))),

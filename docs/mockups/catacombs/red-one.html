@@ -27,8 +27,8 @@
 <script src="../../../catacombs/draw/papers.js"></script>
 <script>
 (async () => {
-  const html = await (await fetch("../../../catacombs/index.html")).text();
-  const css = html.match(/<style>([\s\S]*?)<\/style>/)[1]; const st = document.createElement("style"); st.textContent = css; document.head.prepend(st);
+  const st = document.createElement("link"); st.rel = "stylesheet"; st.href = "../../../catacombs/page/page.css"; document.head.prepend(st);
+  await new Promise(r => { st.onload = st.onerror = r; });
   let light = 1, cups = "full", slow = 1, edge = "";   // the face only takes left or right
   const me = { id: 0, bag: [{ id: "a", what: "can" }, { id: "b", what: "cells", n: 2 }, { id: "c", what: "chalk" }, { id: "d", what: "candle", left: 1 }], level: 1, x: 0, y: 0, look: 0, use: null, lamp: true, charge: 1 };
   const world = { me, players: [me], lightOf: () => light, RULES: { stack: ["cells", "candle", "chalk", "can"], tucked: [] }, time: 0, scale: 1, levels: [{ downs: [] }], power: () => 1, events: [], entrances: [], game: 1, offMap: () => false, box: () => null, held: () => null, crown: null };

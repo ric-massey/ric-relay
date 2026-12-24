@@ -36,9 +36,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/HORROR.md` and `docs/HORROR-2.md`: built, all of it (2b and 1d on 2026-12-06). HORROR-2's
     third pass is newest where they differ; its director is gone and the wisp and the Court are switched off since
     2026-12-16 ("There is no director", below). The wisp is a friend's light, your own steps in step with
-    you, no reward, ending in white; the red one opens your pack while you are busy, takes nothing you
-    need, leaves a milk tooth; opening the pack shows his hand (Ric chose the hand over the tail), then
-    on his second visit his smiling face. **"Made well" is the bar.** The hand and face in the pack are
+    you, no reward, ending in white; the red one is now many ("The red ones", below); opening the pack shows his hand (Ric chose the hand over the tail)
+    or his smiling face. **"Made well" is the bar.** The hand and face in the pack are
     Ric's approved preview, ported whole into `papers.redOne` (2026-12-06, Ric: "i want the prievew ...
     put in how they move how they react"): his sprites, edges, timings, beam thresholds and layering.
     Change them in the preview first, and keep the two the same.
@@ -225,7 +224,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   anybody; "I'm behind you" (it was "I got you" until 2026-12-16) only after his sprinting steps arrive to nobody
   (`ghost`), then a note (`slip`); the light goes out 1.3 s, **never a face**. He comes again 10 to 15 minutes after a
   visit ends, on floor 2 (`gap`; no more "once a game" since 2026-12-16). **He stays on floor 2** (Ric, 2026-12-17): any
-  way off it, up or down, ends his visit, and he yells "Don't leave me" from far off when you are near any of them (Ric:
+  way off it, up or down, ends his visit, and he yells "Don't leave me" from far off as you start to climb, never as you arrive (Ric:
   "This needs to be any exit"). As you step in through the Rue d'Enfer plaque to the gravediggers' way his steps run up
   behind you to its mouth and he whispers "Don't go in there" (Ric, 2026-12-16: "right as you walk in. its the runnup
   sounds with the dont go in there"; 2026-12-17, it was the crypt: "It's suppose to be the one with the chest. The rue
@@ -283,8 +282,13 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   where the red candle's light truly falls and you can see it (`redSeen`, `inSight`: the shader's own candle falloff and
   field of view; Ric, 2026-12-17: "It should only be lighting up if it's in eyesight and the red candle"); the bony
   prints beside them are gone (Ric, 2026-12-17).
+- **The red ones** (2026-12-24, Ric: "there are hundreds down there. they go in groups so when one person gets one everyone gets
+  one"; README, "The red ones"; `test/reds.test.mjs`): floor 3, everybody on it at once, one on each back. Hit off, he drops what he took
+  and is gone a minute or two. **They never take chalk, papers, the crown, the third man's skull or the red candle, and never
+  go in the crypt.** A visit never hurts; only the 20 to 30 at a way up once the crown is lifted do, 5 a hit, and one or two
+  follow to floor 2. They run on your own trail (`p.haunt.trail`): never search the ground for them.
 - **First arrivals are timed** (Ric, 2026-12-07): the Borrowed five continuous minutes into floor 2,
-  the red one five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
+  the red ones five into floor 3, per player and once per game (`p.floorIntro`, saved). Leaving early
   resets that floor's timer; completed arrivals survive death. After the first, each comes again only by its gap.
   They do not dismiss an existing Borrowed. Tight ground may delay placement until there is room.
 
@@ -434,7 +438,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   fourth book in the sleeve, spine out, right of the sketchbook, sliding out on a hover (`papers.js`, `open === "guide"`); its notes are the page's own, never acted. **It flips as fast as he
   clicks** (Ric, 2026-12-22): a click while a page is turning lands it and turns the next, pages are made once and kept, and
   clicks are read where they end (`press`), never on the page's own elements. Every date in its
-  accounts is real, and the red one's page never says he can be hurt (Ric, 2026-12-10).
+  accounts is real, and the red ones' page never says they can be hurt (Ric, 2026-12-10), though they can.
 - The pack is drawn as a pack (loops, floor, sleeve, side pocket for the light in use, strap for the
   weapon). A candle, lantern or headlamp in use takes the pocket and the flashlight goes in the pack (Ric, 2026-12-24;
   `inHand`), but the flashlight is still outside the twelve (`torch`): never let it make the pack full.

@@ -251,9 +251,9 @@
       k: "red",
       no: 37,
       s: "alone",
-      name: "The red one",
-      at: "Below the first floor",
-      acc: "Small, red, quick. He goes through your bag while you are busy with something else and takes little things. Sometimes he leaves something.",
+      name: "The red ones",
+      at: "Third floor",
+      acc: "Small, red, quick, and never only one. You hear them laughing a long way off. They get into your bag and take things. Sometimes they leave something.",
       notes: [{ by: "a", on: "entry", at: "after", t: "a milk tooth??" }]
     },
     { k: "hums", no: 53, s: "alone", name: "The one who hums", at: "Every floor below the first" },

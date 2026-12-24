@@ -2,7 +2,8 @@
 
 > **Since 2026-12-16 the director is gone, the Court and the wisp are switched off, and the third man is the red
 > candle's** (Ric: "removing the director might be the good choice"). What is built now is in the README, "No
-> director"; this file is the research and the plan as they were.
+> director"; this file is the research and the plan as they were. **Since 2026-12-24 the red one
+> is a crowd that can be hit off** (README, "The red ones").
 
 Research and plan, 2026-12-06. Ric: "Court of mericals on the third floor. And then build out the director plan please
 for both. Call it horror two make sure to stud the best way to impliment it to be scary. When sounds should play look

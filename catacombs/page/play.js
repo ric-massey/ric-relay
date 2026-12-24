@@ -28,7 +28,8 @@ const KILLED = {
   poison: "La Voisin's poison reached your heart.",
   voisin: "La Voisin took you.",
   lady: "The White Lady threw you.",
-  operator: "The operator touched you."
+  operator: "The operator touched you.",
+  reds: "The red ones pulled you down."
 };
 function killedBy(by) {
   if (by && by.startsWith("player:")) {

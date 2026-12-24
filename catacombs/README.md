@@ -204,8 +204,9 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/crown.test.mjs` | the complete crown run, walkable puzzle places, three wrong skulls releasing three real skeletons, saved/shared attempts, multiplayer chase parity and the actual screen markup |
 | `test/meet.mjs` | a measurement, run by hand and not in the checks: how long a walker goes on each floor before meeting somebody who lives there (TODO "In order" 3). About four minutes |
 | `test/playtest.mjs` | a playtest, run by hand and not in the checks (2026-12-05, Ric: "do a playtest yourself and follow the goals ... tell me how scary it is"): two players take the King's Crown on the real ground, the lead hearing through the game's own sound system and seeing what is in their lights, and it prints the timeline, deaths, close-ups, what was seen and heard, and a minute-by-minute table. `node test/playtest.mjs [game]`, about three minutes. The bot cannot work a squeeze, so it is carried 3 m past one and says so; it knows every answer and never gets lost, so real play is longer. It runs `sounds.js` on the game's clock, `setInterval` included, and hooks its `play`; if the hook's line in `sounds.js` changes it stops with an error rather than hearing nothing (both broke silently until 2026-12-15) |
-| `test/arrivals.test.mjs` | the five-minute Borrowed on floor 2 and red one on floor 3: exact boundaries, separate player clocks, returning, no repeats, and save/load parity. Seconds |
-| `test/director.test.mjs` | what comes to you since the director went (2026-12-16): the Borrowed and the red one again after 10 to 15 minutes, the third man with the red candle and his scare when it burns out, the red candle's 4 minutes, the wisp and the Court off, the Borrowed's two lines, the red one at your pack, a save in the middle. About a minute |
+| `test/arrivals.test.mjs` | the five-minute Borrowed on floor 2 and red ones on floor 3: exact boundaries, separate player clocks, returning, no repeats, and save/load parity. Seconds |
+| `test/director.test.mjs` | what comes to you since the director went (2026-12-16): the Borrowed and the red one again after 10 to 15 minutes, the third man with the red candle and his scare when it burns out, the red candle's 4 minutes, the wisp and the Court off, the Borrowed's two lines, a save in the middle. About a minute |
+| `test/reds.test.mjs` | the red ones: a visit for everybody, hit off, what they never take, the pack, the laughing, the crypt, the twenty or thirty on the way out, and saves in the middle. About ten seconds |
 | `test/monsters.test.mjs` | the cast's health and what each leaves, the thing's 500, the priest, the red one, the Choir, the Borrowed's pranks, the Cata Guide, and a swing that reaches nothing changes nothing. Seconds |
 | `test/guide.test.mjs` | the Cata Guide: a page for every line of GUIDE, none for a monster switched off (`off: true`), a photograph for every page with a line |
 | `test/dmath.test.mjs` | the same maths on every device (`rules/dmath.js`): sin, cos, atan2, exp, log, pow and hypot within an ulp or so of the engine's, and no engine maths, `**` or sorting by dice left in the rules. Seconds |
@@ -1031,7 +1032,7 @@ otherwise, this wins.** Health is a share of 1, so the living have 100 (`hp: 1`)
   seconds later it shuts on him and is busy a minute, and 1 to 3 kinds of what he carried lie at its edge (`gulp`). He is
   not seen again. Nothing tells you: you hear it shut, and walk over to find his things (Ric, 2026-12-03: "it shouldnt
   tell you what happened you should hear it and then you should walk over to it and see the stuff").
-- **The red one**: cannot be hit (since 2026-12-06, HORROR-2 2b: he has nothing of yours on him to drop).
+- **The red ones**: hit one off your back and he drops what he took and runs (since 2026-12-24; "The red ones", below).
 - **The Choir**: a hit on a singer is a touch, and they sing louder. Inside with the cross up you are left alone
   (`blessed`). A note on the floor of their hall, read with E: "They love Jesus, and they are thankful he died for our
   sins." The key and its prize wait on TODO 15.
@@ -1110,8 +1111,8 @@ the book to look phenominallyy good can be kinda relatable to the notebook". `dr
   the red one may go through your pack while you read). What you write in it is this browser's own, kept with the
   notebook's (`catacombs:notebook`, `guide`), never acted or saved. The dead keep it and the swallower never takes it
   (`RULES.kept`, `keep`), as the other books.
-- **The red one's page says nothing about hurting him** (Ric, 2026-12-10: "don't say anything about hurting the red
-  one"), though a blow does send him off. Keep it so.
+- **The red ones' page says nothing about hurting them** (Ric, 2026-12-10: "don't say anything about hurting the red
+  one"), though a blow does send one off. Keep it so.
 - **Not yet**: the items' half.
 
 The new sounds (an acolyte crying, the wire cut, the Lady's scream and steps, the Mare riding and shattering, the
@@ -1339,7 +1340,7 @@ The ones who come to you alone, each seen by nobody else:
 - **The looser clock** (until 2026-12-06): the wisp, the Borrowed and the red one came one at a time, every 20 to 40
   minutes, never the same one twice running (`tickUneasy`). Each player's director brought them from 2026-12-06 (below, "HORROR-2"); since 2026-12-16 the Borrowed and the
   red one come on a fixed gap and the wisp is switched off (below, "No director").
-- **The red one** (37): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. Remade
+- **The red ones** (37; many since 2026-12-24, "The red ones", below): knee-high, red all over, big ears, two stubs of horn, yellow eyes, a thin tail. Remade
   2026-12-06 (below, "HORROR-2", the wisp and the red one): he opens your pack while you are busy.
 - **The wisp** (27): remade 2026-12-06 as a friend's light that is not a friend (below, "HORROR-2"); switched off
   since 2026-12-16, kept for another prize's story (below, "No director"). Not to be confused
@@ -2844,6 +2845,29 @@ things drawn on the map", and "make it so borrowed only latches onto 50% of the 
 - **The areas you have been keep their names through a save**: `p.been` is a record, not an array, so the first-time
   notices no longer repeat after rejoining. An old save's array loads as an empty record.
 
+## The red ones (2026-12-24)
+
+Ric: "you hear laughs from a distance when you first go down. here and there. everyone who goes to the third floor gets
+one. but there are hundreds down there. they go in groups so when one person gets one everyone gets one they can be hit
+off and they will run a way for a bit." This replaces the lone red one of HORROR-2 (below). Numbers are `MOBS.red`, the
+rules are the red ones' part of `rules/mobs.js`, and `test/reds.test.mjs` holds all of it. Floor 3 only, but for the last lines.
+
+- **Laughing** far off, the first 6 to 14 s after you come down, then every 40 to 110 s; now and then a few run across the end of your light.
+- **A visit** is everybody's on the floor at once: five minutes in, then 10 to 15 minutes after the last (`gap`). Each runs
+  in and climbs on a back, and takes up to two things (`takes`; never chalk, papers, the crown, the third man's skull or
+  the red candle). Left alone he goes, with a milk tooth in your pack for it. A visit never hurts.
+- **Hit off**: any swing, bare hands too, while he is on you. He drops what he took, bolts, and is back in 1 to 2 minutes, twice
+  at most. Your light on him on his way in sends him off the same way.
+- **In your pack with none near** (Ric: "sometimes they will apear in your backpack even when they arent close to you"): three
+  openings in ten, at least a minute apart, show the hand or the face (`peek`, `papers.redOne`).
+- **None in the crypt** (Ric: "when you go into the kings crown they dont follow you in"): one on your back lets go at its door.
+- **The way out** (Ric: "when you are 20m away from going up you can hear a bunch of them running at you"): once the crown is
+  lifted, 20 to 30 come up behind you within 20 m of a way to floor 2. They run along the ground you walked (`trail`), so
+  they are never in the stone, and their eyes shine back past the end of your light. 5 a hit, at most one every 1.1 s from the
+  whole crowd, and they grab from the pack. One or two climb after you and claw for up to 90 s on floor 2, until hit off.
+- **The hand's bug** (Ric: "the hand sliding has a bug"): cut-off fingertips hung outside the pack for half a second after it let go.
+  It now goes under the rim once its tips are within 6 px of it, in the game and the preview alike.
+
 ## No director: the Crown's own monsters, from their own places (2026-12-16)
 
 Ric: "removing the director might be the good choice because the borrowed and red one are suppose to be the scary
@@ -2885,7 +2909,8 @@ monsters are made for specific prizes (docs/CAST-AND-FEAR.md, "stories, not floo
   "It wasn't suppose to be the crypt. It's suppose to be the one with the chest. The rue room"). **He never goes in
   there** (Ric: "he doesnt follow them in there right?"): while you are in it his visit waits outside, its clock stopped,
   and if he was over the threshold behind you he is put back just outside the plaque; "Don't leave me", yelled from
-  about 22 m off, not coming, when you are within 12 m of any way off floor 2, up or down, once a visit
+  about 22 m off, not coming, as you start up or down any way off floor 2 (since 2026-12-24; it was within 12 m of one, so
+  coming back up set it off and leaving did not)
   (`borrowedcall`; Ric, 2026-12-17: "This needs to be any exit", "He stays on floor 2"). Three takes of each
   were made the same day (docs/AI-SOUND-BRIEF.md, batch K; `borrowed-behind`, `borrowed-crypt`, `borrowed-leave`) and
   play at random; "I got you" (`borrowed-got`) stays only in the listening room.
@@ -2937,7 +2962,8 @@ winning where the passes differ. Its "As built" says what was measured and what 
 - **The sounds** are AI-SOUND-BRIEF.md's batch I, generated (credits in `sounds/CREDITS.md`). The signs are placed by
   distance like any sound; what haunts you plays only for you.
 
-- **The wisp and the red one, remade** (2b, built 2026-12-06; docs/HORROR-2.md's last section). Each comes after a sign
+- **The wisp and the red one, remade** (2b, built 2026-12-06; docs/HORROR-2.md's last section). *How the red one behaves was
+  replaced on 2026-12-24 ("The red ones", above); his hand and face in the pack are still these.* Each comes after a sign
   of its own, shared: a flashlight clicked on ahead, or small bare feet behind (sometimes a giggle cut short).
   *The wisp* is a beam drawn as a player's, seen only by you, walking when you walk and away from you and your friends;
   its footsteps are your own step sound at the same instant (`sounds.js`, "step"). Follow it 45 s and it turns its light

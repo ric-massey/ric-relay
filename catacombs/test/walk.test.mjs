@@ -460,13 +460,7 @@ ok(w.me.speed < R.walk, 'nobody runs backwards');
     stand(...spot); p.charge = .0014; run(.5); g.stow(p, 'cells'); g.change(p); run(4); ok(!p.dead && g.power(p) > 0, 'start putting a battery in and it has to wait, and then it is gone');   // a set to change: the death just before left his pack where he fell (2026-12-05)
     stand(...spot); p.lamp = false; run(4); ok(!p.dead && !p.hum, 'switching your own light off is safe');
     stand(...spot); p.charge = .0014; const c = g.stow(p, 'candle', { left: 1, lit: false }); g.light(p, c.id); g.toggle(p); p.use = null; run(.4); const q = g.join(); Object.assign(q, { level: 1, x: p.x + 3, y: p.y, out: false }); p.use = null; run(4); ok(!p.dead, 'with somebody within 12 m, nothing'); g.players.pop(); }
-  // the red one
-  // the red one, remade (HORROR-2 2b; the whole of him is in director.test.mjs): he waits for you to be busy
-  { stand(...(spot || [0, 0])); for (const w2 of ['cells', 'can']) g.stow(p, w2); M.visitUneasy(p, 'red'); p.lamp = false; g.take(); run(2);
-    p.busy = true; p.paper = 'notes'; run(10); p.busy = false; p.paper = null; run(.2); const ev = g.take();
-    ok(ev.some(e => e.type === 'redunzip') && p.bag.some(t => t.what === 'tooth') && p.bag.some(t => t.what === 'cells') && !M.state.reds.length, 'the red one opens your pack while you read: a tooth in, never a battery out, and he goes');
-    ok(g.prints.some(f => f.small && f.bare), 'tiny bare footprints beside yours'); }
-  { stand(...(spot || [0, 0])); aim(); M.visitUneasy(p, 'red'); const m = M.state.reds[0]; m.x = p.x + Math.cos(p.look) * 2; m.y = p.y + Math.sin(p.look) * 2; m.next = 1e9; const lx = [m.x, m.y]; for (let k = 0; k < 30 && M.state.reds.length; k++) { m.x = lx[0]; m.y = lx[1]; g.tick(1 / 60, { look: p.look }); } ok(!M.state.reds.length, 'a real look at him in your light, and he is gone'); }
+  // the red ones: reds.test.mjs since 2026-12-24
   // the wisp: switched off since 2026-12-16 (Ric), switched on here so its code still works when a story takes it back
   MB.wisp.off = false;
   { stand(...(spot || [0, 0])); p.director = null;   // a fresh director: the hum's death above leaves its intensity high, and it would send the wisp away

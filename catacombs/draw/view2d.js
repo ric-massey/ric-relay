@@ -2200,13 +2200,39 @@ void main(){
             const b = lit(d.x, d.y, 0.25);
             put(crew.demon(d, b, t), d.x, d.y, d.phase === "lying" && d.t < 1 ? actx : ctx);
           }
-        // batch 5, only for the one they came to: the red one at the edge of the light, the wisp turned round, the Borrowed
+        /* The red ones, real for everybody. Past the end of your light their eyes shine back at it, two and two, for as far
+           as you can see down the way (Ric, 2026-12-24: "you can see like 20 or 30 chasing you if you look back with a
+           flashlight on full"): brighter for a fuller battery, none with it off. One on somebody's back is drawn over him,
+           after the players. */
+        const beam = world.lightOf(p);
         for (const m of MS.reds)
-          if (m.level === p.level) {
-            // real for everybody: a friend may see him at your back (2b)
-            const b = lit(m.x, m.y, 0);
+          if (m.level === p.level && m.phase !== "climb" && m.phase !== "on") {
+            const b = lit(m.x, m.y, 0),
+              d = Math.hypot(m.x - p.x, m.y - p.y);
             if (b > 0.03) put(crew.redone(m, b, t), m.x, m.y);
+            if (
+              b < 0.3 &&
+              beam > 0 &&
+              m.phase !== "bolt" &&
+              d < 14 &&
+              world.facing(m.x, m.y, p) > 0.2 &&
+              sees(m.x, m.y, p)
+            ) {
+              const c = Math.cos(m.dir),
+                s2 = Math.sin(m.dir);
+              ctx.fillStyle = "rgb(255,206,70)";
+              ctx.globalAlpha = Math.min(1, beam * (1.05 - d / 15)) * shut;
+              for (const e of [-1, 1])
+                ctx.fillRect(
+                  Math.round((m.x + c * 0.13 - s2 * e * 0.06) / MM) - gx,
+                  Math.round((m.y + s2 * 0.13 + c * e * 0.06) / MM) - gy,
+                  1,
+                  1
+                );
+              ctx.globalAlpha = 1;
+            }
           }
+        // batch 5, only for the one they came to: the wisp turned round, the Borrowed
         for (const m of MS.wisps)
           if (
             m.who === p.id &&
@@ -2321,6 +2347,12 @@ void main(){
               o.y,
               size(o)
             );
+        }
+      // the red one on somebody's back: over him, as lit as that spot is, so you hardly see your own and a friend's light finds him
+      for (const m of (world.mobs && world.mobs.state.reds) || [])
+        if (m.phase === "on" && m.level === p.level) {
+          const b = m.who === p.id ? Math.max(0.12, 0.45 * bright(p, m.x, m.y, li)) : bright(p, m.x, m.y, li);
+          if (b > 0.03 && (m.who === p.id || sees(m.x, m.y, p))) put(paint.redone(m, b * shut, t), m.x, m.y);
         }
       /* With a gun out, a line from you to where a round would go: the first thing in the way, or the wall (Ric, 2026-12-02:
          "if you have a weapon out it should have a line to as far as you can see of where the bullet will hit"). It is
