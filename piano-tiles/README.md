@@ -23,7 +23,8 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 - **A race glides** (Ric, 2026-12-25: "make it move smoother"): `glide` is a spring that keeps its speed between
   taps, and `shove` starts it moving in the frame after a tap. A touch counts by where the rows are going or where they look to be, so two fast thumbs aren't marked wrong.
 - Each tile plays the next note of a tune: Twinkle Twinkle, Ode to Joy, Für Elise, Canon in D, and all of
-  them in Speed and Endless. The piano is made with Web Audio; nothing is downloaded. Sound starts on.
+  them in Speed and Endless. The piano is made with Web Audio; nothing is downloaded. Sound is off unless it
+  is turned on in Settings, which is its only switch (Ric, 2026-12-25: "have it in settings with it normally off").
 - **Keep it cheap** (Ric, 2026-12-25: "it needs to be uber efficient"): nothing is redrawn while a race is still,
   the clock is rewritten twenty times a second, and each note is worked out once so a tap adds one audio node.
 - Leaving the page pauses Speed and Endless until you tap the next tile. A race's clock keeps running.
