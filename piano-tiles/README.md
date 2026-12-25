@@ -39,7 +39,7 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
   when signed in). Migration `20261225190000_piano_tiles_settings.sql`; without it they stay on the device.
 - Bests, initials and the sound setting are kept under the classics' `classics:` keys, so initials carry over.
 - The menu is a board: the modes are black tiles stepping diagonally all the way down, and **your best** and the
-  **record** have a gray tile each beside them (Ric, 2026-12-25: "i want them to have their own tiles"; scores written
+  **record** have a white tile each beside them (Ric, 2026-12-25: "i want them to have their own tiles", then "remove the grey"; scores written
   on the mode's own tile was tried and wasn't it). The strip under Start and the results show both too. The record is the best score anyone has saved,
   with their initials. A better time that was never saved is still only your best.
 - Scores go to `tiles-<id>` in `worker/arcade.mjs`. Offline, scores are
