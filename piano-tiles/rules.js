@@ -12,18 +12,21 @@
      look at white tiles 4"), then three was "a little long". The next tile waits REST of a
      row up, so three rows from it upward show. */
   const COLS = 4, ROWS = 3.5, REST = 0.5;
+  /* Speed was called Endless until Ric renamed it the same day and asked for an Endless that is
+     "slow but not too slow and its consistant … its suppose to be relaxing". `rate` is rows a
+     second after t seconds: Speed starts at a walk and never stops climbing. */
   const MODES = {
     20: { goal: 20, song: 'twinkle' },
     50: { goal: 50, song: 'ode' },
     100: { goal: 100, song: 'elise' },
     200: { goal: 200, song: 'canon' },
-    endless: { goal: 0, song: 'all' },
+    speed: { goal: 0, song: 'all', rate: (t) => 2.4 + t * 0.06 },
+    endless: { goal: 0, song: 'all', rate: () => 3 },
   };
   /* A thumb lands a little high or low. This much of a row either side of the next tile
      still counts, so long as it is in the right column. */
   const SLOP = 0.3;
-  /* Endless: rows a second. It starts at a walk and never stops climbing. */
-  const speed = (t) => 2.4 + t * 0.06;
+  const speed = (s) => MODES[s.mode].rate(s.t);
 
   function create(mode, random) {
     return { mode, goal: MODES[mode].goal, random: random || Math.random, cols: [], next: 0, scroll: -REST, t: 0, started: false, over: false, won: false, wrong: null };
@@ -76,10 +79,10 @@
     if (col === column(s, s.next)) return s.next < s.scroll + ROWS ? hit(s) : '';
     return s.started ? lose(s, col, s.next) : '';
   }
-  /* Endless only: move on by dt seconds. A tile that leaves the bottom ends the run. */
+  /* Speed and Endless: move on by dt seconds. A tile that leaves the bottom ends the run. */
   function advance(s, dt) {
     if (s.goal || !s.started || s.over) return;
-    s.scroll += speed(s.t + dt / 2) * dt;
+    s.scroll += MODES[s.mode].rate(s.t + dt / 2) * dt;
     s.t += dt;
     if (s.scroll >= s.next + 1) lose(s, column(s, s.next), s.next);
   }

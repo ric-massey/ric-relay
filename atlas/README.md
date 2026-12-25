@@ -125,8 +125,8 @@ Site URL and Redirect URLs must include both `https://ricmassey.com/atlas/` and
 **An open page needs no approval** (2026-12-10, migration `20261210120000_catacombs_accounts.sql`). A
 `site_pages` row with `open = true` is any account's: `has_page_access` answers yes to anybody signed in and not
 banned, asking for it (`account/?for=catacombs`) files no request and sends you no email, and the account page lists
-it as already theirs. Catacombs is the only one, for its settings and prizes (`catacombs/docs/ACCOUNTS.md`); its
-prizes are written only by the `catacombs-claims` Action with the service role, as the repository secret
+it as already theirs. There are two: Piano Tiles, for its settings (2026-12-25, `piano-tiles/README.md`), and Catacombs,
+for its settings and prizes (`catacombs/docs/ACCOUNTS.md`); its prizes are written only by the `catacombs-claims` Action with the service role, as the repository secret
 `CATACOMBS_SERVICE_KEY`. ATLAS, HERMISCUS and Studies stay closed.
 
 **Adding a page later** is one row: `insert into site_pages (key, label, blurb,

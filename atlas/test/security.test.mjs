@@ -178,6 +178,7 @@ const OTHER_PAGE = new Map([
   ['public.catacombs_players', 'catacombs'], ['public.catacombs_prizes', 'catacombs'],
   ['public.catacombs_games', 'catacombs'], ['public.catacombs_trail', 'catacombs'], ['public.catacombs_claims', 'catacombs'],
   ['public.catacombs_saves', 'catacombs'], ['public.catacombs_resumes', 'catacombs'], // saved games (2026-12-16)
+  ['public.piano_tiles_settings', 'piano-tiles'],                        // colours and sound (2026-12-25), an open page too
 ]);
 
 const locked = (body, page) => /\bas restrictive\b/.test(body)

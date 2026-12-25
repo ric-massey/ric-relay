@@ -3,10 +3,11 @@
    published. Separate D1 tables: this handler never reads visitor records. */
 /* 2026-11-21: mines-expert (30 × 16, 99 mines), and dated boards for the daily
    Sudoku puzzle and Solitaire deal beside the daily word. */
-/* 2026-12-25: Piano Tiles, one board a mode. The races are in milliseconds. */
-const TILES = /^tiles-(20|50|100|200|endless)$/;
-const MOST_WINS = new Set(['snake','tetris','tetris-timed','tiles-endless']);
-const FIXED = new Set(['tiles-20','tiles-50','tiles-100','tiles-200','tiles-endless','solitaire','snake','tetris','tetris-sprint','tetris-timed','wordle-practice','mines-expert','sudoku-expert',...['easy','medium','hard'].flatMap(d=>['sudoku-'+d,'mines-'+d])]);
+/* 2026-12-25: Piano Tiles, one board a mode. The races are in milliseconds. tiles-endless is the
+   mode now called Speed, renamed after its first scores were in; tiles-calm is the steady Endless. */
+const TILES = /^tiles-(20|50|100|200)$/;
+const MOST_WINS = new Set(['snake','tetris','tetris-timed','tiles-endless','tiles-calm']);
+const FIXED = new Set(['tiles-20','tiles-50','tiles-100','tiles-200','tiles-endless','tiles-calm','solitaire','snake','tetris','tetris-sprint','tetris-timed','wordle-practice','mines-expert','sudoku-expert',...['easy','medium','hard'].flatMap(d=>['sudoku-'+d,'mines-'+d])]);
 const DATED = /^(wordle|sudoku-daily|solitaire-daily)-(\d{4}-\d{2}-\d{2})$/;
 const dateOf = board => DATED.exec(board || '')?.[2] || null;
 const ORIGIN = /^(https:\/\/(www\.)?ricmassey\.com|https:\/\/ric-massey\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
@@ -22,7 +23,7 @@ export function validScore(board, score) {
   if (!Number.isSafeInteger(score) || score < 1) return false;
   if (board === 'snake') return score <= 3970 && score % 10 === 0;
   if (board === 'tetris' || board === 'tetris-timed') return score <= 10000000;
-  if (board === 'tiles-endless') return score <= 100000;
+  if (board === 'tiles-endless' || board === 'tiles-calm') return score <= 100000;
   // Nobody taps twenty tiles a second, and nobody takes an hour.
   const tiles = TILES.exec(board); if (tiles) return score >= (tiles[1] - 1) * 50 && score <= 3600000;
   if (board.startsWith('wordle-')) return score <= 6;

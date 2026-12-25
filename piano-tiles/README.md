@@ -6,7 +6,11 @@ tile in each row. Tap the black ones from the bottom up; touch a white one and y
 | Mode | How it moves | Score |
 |---|---|---|
 | 20, 50, 100, 200 | One row for each right tap, never by itself | Time from the first tile to the last |
-| Endless | By itself, faster the longer you last, with no top speed | Tiles |
+| Speed | By itself, faster the longer you last, with no top speed; tiles a second shown at the top | Tiles |
+| Endless | By itself, a steady 3 tiles a second, no speed shown: "its suppose to be relaxing" | Tiles |
+
+Speed was called Endless for its first few hours, and people had scores on it. So **Speed's scores are kept under
+`endless` and Endless's under `calm`**, on the boards (`tiles-endless`, `tiles-calm`) and on the device (`id()` in `index.html`).
 
 Ric's rules, in his words: "1-4 only moves when you click the right one", "endless moves faster
 throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
@@ -19,16 +23,23 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 - **A race glides** (Ric, 2026-12-25: "make it move smoother"): `glide` is a spring that keeps its speed between
   taps, and `shove` starts it moving in the frame after a tap. A touch counts by where the rows are going or where they look to be, so two fast thumbs aren't marked wrong.
 - Each tile plays the next note of a tune: Twinkle Twinkle, Ode to Joy, Für Elise, Canon in D, and all of
-  them in Endless. The piano is made with Web Audio; nothing is downloaded. Sound starts on.
+  them in Speed and Endless. The piano is made with Web Audio; nothing is downloaded. Sound starts on.
 - **Keep it cheap** (Ric, 2026-12-25: "it needs to be uber efficient"): nothing is redrawn while a race is still,
   the clock is rewritten twenty times a second, and each note is worked out once so a tap adds one audio node.
-- Leaving the page pauses Endless until you tap the next tile. A race's clock keeps running.
+- Leaving the page pauses Speed and Endless until you tap the next tile. A race's clock keeps running.
 - Keys on a computer: D F J K or 1 2 3 4; Escape goes back to the modes.
 - Everything fits one screen. "← Ric's Terminal" sits in the menu's foot and is hidden during play, as is
   Mochi, because the corner it usually has is a column of the board.
+- **Addresses** (Ric, 2026-12-25): `#20`, `#50`, `#100`, `#200`, `#speed`, `#endless` and `#settings` each open their own
+  screen, and Back goes to the modes. A shared link shows `assets/og/piano-tiles.jpg`.
+- **Font** (Ric: "pick a different font. one that i maybe already have"): Futura, which every Mac and iPhone has;
+  Poppins, already on the site, for everything else.
+- **Settings**: eight color sets or your own three colors, and sound. Colors too close to tell apart are refused.
+  They are kept on the device and, signed in to the site account, in `piano_tiles_settings` (`account.js`, loaded only
+  when signed in). Migration `20261225190000_piano_tiles_settings.sql`; without it they stay on the device.
 - Bests, initials and the sound setting are kept under the classics' `classics:` keys, so initials carry over.
 - The menu and the results show **your best** and the **record** (Ric, 2026-12-25): the best score anyone has saved,
   with their initials. A better time that was never saved is still only your best.
-- Scores go to `tiles-<mode>` in `worker/arcade.mjs`. Offline, scores are
+- Scores go to `tiles-<id>` in `worker/arcade.mjs`. Offline, scores are
   kept on the device and the page says so.
 - The cover, `assets/games/piano-tiles.jpg`, is real play on a computer.

@@ -6,24 +6,28 @@
   <script src="../assets/clean-address.js"></script>
   <meta name="theme-color" content="#ffffff">
   <title>Piano Tiles — RIC//NET</title>
-  <meta name="description" content="Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, or see how long you last in Endless. Made for your phone.">
+  <meta name="description" content="Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.">
   <meta property="og:site_name" content="RIC//NET">
   <meta property="og:title" content="Piano Tiles — RIC//NET">
-  <meta property="og:description" content="Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, or see how long you last in Endless.">
+  <meta property="og:description" content="Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://ricmassey.com/piano-tiles/">
-  <meta property="og:image" content="https://ricmassey.com/assets/games/piano-tiles.jpg">
-  <meta property="og:image:alt" content="Piano Tiles in play: four columns, one black tile in each row.">
+  <meta property="og:image" content="https://ricmassey.com/assets/og/piano-tiles.jpg">
+  <meta property="og:image:alt" content="Piano Tiles. Don’t touch the white. Long black tiles in four columns.">
   <link rel="canonical" href="https://ricmassey.com/piano-tiles/">
   <meta name="twitter:card" content="summary_large_image">
   <script src="../assets/visit.js" defer></script>
   <style>
 /* The menu is a board too: the black tiles are the modes, and two white cells beside
    each hold your best and the record, the best anyone has saved. Everything fits one screen; nothing here scrolls. */
+/* Futura is on every Mac and iPhone. Everything else gets Poppins, the closest the site has,
+   and only those devices download it. */
+@font-face{font-family:Tiles;src:url(../assets/gaming/fonts/poppins-500-latin.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Tiles;src:url(../assets/gaming/fonts/poppins-600-latin.woff2) format("woff2");font-weight:700;font-display:swap}
 *{box-sizing:border-box;margin:0}
 :root{--black:#111;--white:#fff;--line:#cfcfcf;--red:#c4211b;--green:#1b7a3a;--quiet:#5c5c5c}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
-body{background:#dcdcdc;color:var(--black);font:16px/1.3 "Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{background:#dcdcdc;color:var(--black);font:500 16px/1.3 Futura,Tiles,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:manipulation}
 [hidden]{display:none!important}
@@ -33,23 +37,23 @@ button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:mani
 .screen{flex:1;min-height:0;display:flex;flex-direction:column}
 
 .menu header{padding:18px 16px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
-h1{white-space:nowrap;font-size:clamp(24px,8vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+h1{white-space:nowrap;font-size:clamp(22px,7.4vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .menu header p{color:var(--quiet);font-size:14px;text-align:right;white-space:nowrap}
-.modes{flex:1;min-height:0;display:grid;grid-template:repeat(5,1fr)/repeat(4,1fr)}
+.modes{flex:1;min-height:0;display:grid;grid-template:repeat(6,1fr)/repeat(4,1fr)}
 .modes>*{border-right:1px solid var(--line);border-bottom:1px solid var(--line);min-width:0;padding:8px}
 .modes>:nth-child(4n){border-right:0}
 .modes button{background:var(--black);color:var(--white);text-align:left;display:flex;flex-direction:column;justify-content:flex-end;font-size:clamp(28px,5.2vh,42px);font-weight:700;line-height:1;letter-spacing:-.03em}
-.modes button small{font-size:14px;font-weight:400;letter-spacing:0;margin-top:3px}
-.modes button[data-mode=endless]{font-size:clamp(19px,2.9vh,24px)}
+.modes button small{font-size:14px;font-weight:500;letter-spacing:0;margin-top:3px}
+.modes button:is([data-mode=speed],[data-mode=endless]){font-size:clamp(14px,min(4.5vw,2.5vh),20px)}
 .modes button:active{background:#444}
 .modes .best{display:flex;flex-direction:column;justify-content:flex-end;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
-.modes .best{padding:8px 0 8px 8px;font-size:clamp(14px,4.5vw,17px);white-space:nowrap}
-.modes .best small{font-size:12px;font-weight:400;color:var(--quiet)}
+.modes .best{padding:8px 0 8px 7px;font-size:clamp(12px,3.9vw,15px);letter-spacing:-.01em;white-space:nowrap}
+.modes .best small{font-size:12px;font-weight:500;color:var(--quiet)}
 .modes .oops{background:var(--red)}
 .foot{height:48px;flex:none;border-bottom:0}
 /* relay-return.js pins its control to the bottom-left corner, which is a column of the
    board. Here it is plain text in the menu's foot, and gone while you play. */
-body .relay-return{position:fixed;left:max(8px,calc(50vw - max(27vh,150px) + 8px));bottom:calc(env(safe-area-inset-bottom) + 2px);height:44px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--black);box-shadow:none;backdrop-filter:none;font:14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;transition:none}
+body .relay-return{position:fixed;left:max(8px,calc(50vw - max(27vh,150px) + 8px));bottom:calc(env(safe-area-inset-bottom) + 2px);height:44px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--black);box-shadow:none;backdrop-filter:none;font:500 14px/1 Futura,Tiles,sans-serif;letter-spacing:0;text-transform:none;transition:none}
 body .relay-return:hover,body .relay-return:focus-visible{transform:none;background:none;color:var(--black);box-shadow:none;text-decoration:underline}
 .foot{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 8px}
 .foot a,.foot button{font-size:14px;color:var(--black);text-decoration:none;padding:0 8px;min-height:44px;display:inline-flex;align-items:center}
@@ -60,22 +64,27 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 .bar{height:52px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--line)}
 .bar button{height:52px;padding:0 16px;font-size:15px;justify-self:start}
 .bar button:last-child{justify-self:end}
-.bar output{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;width:8ch;text-align:center;contain:layout paint}
+.bar output{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;width:6em;text-align:center;contain:layout paint}
+#play{background:var(--back,#fff);color:var(--on,#111)}
+#play .bar{border-color:var(--grid,var(--line))}
+.bar output small{font-size:13px;font-weight:500;letter-spacing:0}
+.bar output .n{display:block;line-height:1}
+.bar output:has(.n){line-height:1.05}
 #board{flex:1;min-height:0;width:100%;display:block;touch-action:none;outline:0}
 
 .result{color:#fff;padding:22px 20px 0;background:var(--black)}
 .result.won{background:var(--green)}
 .result.lost{background:var(--red)}
-.result h2{font-size:17px;font-weight:400}
-.big{font-size:clamp(52px,17vw,84px);font-weight:700;line-height:1.02;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:2px 0 4px}
-@media(min-width:500px){.big{font-size:min(84px,11vh)}}
+.result h2{font-size:17px;font-weight:500}
+.big{font-size:clamp(44px,14vw,72px);font-weight:700;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+@media(min-width:500px){.big{font-size:min(68px,9vh)}}
 .result>p:not(.big){font-size:16px}
 .bests{display:flex;gap:32px;margin-top:10px;font-variant-numeric:tabular-nums}
 .bests dt{font-size:14px}
 .bests dd{margin:0;font-size:20px;font-weight:700}
 .save{display:flex;margin-top:16px;border:2px solid #fff;height:52px;flex:none}
 .save input{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:0 14px;font-size:20px;font-weight:700;text-transform:uppercase;user-select:text;-webkit-user-select:text}
-.save input::placeholder{color:#fff;opacity:.85;font-weight:400;text-transform:none;font-size:16px}
+.save input::placeholder{color:#fff;opacity:.85;font-weight:500;text-transform:none;font-size:16px}
 .save button{background:#fff;color:#111;padding:0 20px;font-weight:700}
 .result :focus-visible{outline-color:#fff}
 .note{min-height:21px;margin-top:8px;font-size:14px!important}
@@ -86,15 +95,36 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 .go button{height:76px;font-size:20px;font-weight:700;background:#fff;color:#111;border-top:1px solid var(--line)}
 .go #again{background:#111;color:#fff}
 @media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.modes button{font-size:20px}.modes>*{padding:4px 8px}.modes button small{display:none}.modes .best{font-size:14px}.modes .best small{display:none}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
+
+.settings{padding:0 16px}
+.settings header{display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:0 0 0 16px;border-bottom:1px solid var(--line)}
+.settings h2{font-size:22px;font-weight:700}
+.settings header button{height:56px;padding:0 18px;font-weight:700}
+/* a bit of the board, in the colors as they are */
+.try{flex:1;min-height:90px;max-height:320px;margin:0 -16px;display:grid;grid-template:repeat(2,1fr)/repeat(4,1fr);gap:1px;background:var(--grid);border-bottom:1px solid var(--line)}
+.try i{background:var(--back)}
+.try .t{background:var(--tile);margin:0 -1px}
+.try .h{background:var(--hit);margin:0 -1px}
+.sets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0}
+.sets button{height:48px;display:grid;grid-template-columns:1fr 1fr;border:1px solid #8a8a8a;padding:0}
+.sets button[aria-pressed=true]{outline:3px solid #1769d2;outline-offset:1px}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-top:1px solid var(--line)}
+.row input{width:76px;height:34px;padding:0;border:1px solid #8a8a8a;border-radius:0;background:none;cursor:pointer}
+.row input::-webkit-color-swatch-wrapper{padding:0}
+.row input::-webkit-color-swatch{border:0;border-radius:0}
+.row button{min-height:44px;font-weight:700}
+.settings .where{min-height:44px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.settings .where a{color:inherit}
+@media(max-height:520px){.settings{overflow:auto}}
   </style>
-  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Piano Tiles","url":"https://ricmassey.com/piano-tiles/","description":"Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, or see how long you last in Endless. Made for your phone.","image":"https://ricmassey.com/assets/games/piano-tiles.jpg","inLanguage":"en","@type":"VideoGame","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true}</script>
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Piano Tiles","url":"https://ricmassey.com/piano-tiles/","description":"Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.","image":"https://ricmassey.com/assets/og/piano-tiles.jpg","inLanguage":"en","@type":"VideoGame","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true}</script>
 </head>
 <body data-at="menu">
   <main class="app">
     <section id="menu" class="screen menu" aria-label="Choose a mode">
       <header><h1>Piano Tiles</h1><p>Don’t touch the white.</p></header>
       <div class="modes" id="modes"></div>
-      <div class="foot"><a href="../arcade.html">Arcade</a><button type="button" class="sound"></button></div>
+      <div class="foot"><a href="../arcade.html">Arcade</a><button type="button" id="toset">Settings</button></div>
     </section>
     <section id="play" class="screen" aria-label="Piano Tiles" hidden>
       <div class="bar"><button type="button" id="quit">Modes</button><output id="count" aria-live="off"></output><button type="button" class="sound"></button></div>
@@ -110,6 +140,16 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
       <ol class="scores" id="scores"></ol>
       <div class="go"><button type="button" id="again">Again</button><button type="button" id="modesagain">Modes</button></div>
     </section>
+    <section id="settings" class="screen settings" aria-labelledby="settitle" hidden>
+      <header><h2 id="settitle">Settings</h2><button type="button" id="done">Done</button></header>
+      <div class="try" aria-hidden="true"><i></i><i class="t"></i><i></i><i></i><i></i><i></i><i></i><i class="h"></i></div>
+      <div class="sets" id="sets" role="group" aria-label="Color sets"></div>
+      <label class="row">Tiles <input type="color" id="c-tile"></label>
+      <label class="row">Background <input type="color" id="c-back"></label>
+      <label class="row">Tiles you’ve hit <input type="color" id="c-hit"></label>
+      <div class="row"><span>Sound</span><button type="button" class="sound"></button></div>
+      <p class="where" id="where" role="status"></p>
+    </section>
     <noscript><p style="padding:20px">Piano Tiles needs JavaScript. <a href="../arcade.html">Back to the Arcade.</a></p></noscript>
   </main>
   <script src="rules.js"></script>
@@ -117,7 +157,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 (function () {
   'use strict';
   const P = PianoTiles, $ = (id) => document.getElementById(id);
-  const ORDER = ['20', '50', '100', '200', 'endless'];
+  const ORDER = ['20', '50', '100', '200', 'speed', 'endless'];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let s = null, mode = '20', shown = 0, dpr = 1, roll = { x: 0, v: 0 }, began = 0, took = 0, last = 0, ended = 0, paused = false, frame = 0, pending = null, turn = 0;
 
@@ -126,17 +166,22 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     get(k, or) { try { const v = localStorage.getItem('classics:' + k); return v === null ? or : JSON.parse(v); } catch { return or; } },
     set(k, v) { try { localStorage.setItem('classics:' + k, JSON.stringify(v)); return true; } catch { return false; } },
   };
-  const boardKey = (m) => 'tiles-' + m;
-  const title = (m) => (m === 'endless' ? 'Endless' : m + ' tiles');
+  const remote = location.protocol === 'file:' ? null : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : 'https://training-log.rmbuster82.workers.dev';
+  const free = (m) => !P.MODES[m].goal;   /* Speed and Endless: no finish, scored in tiles */
+  /* What a mode's scores are kept under, here and on the shared boards. Speed was called Endless
+     when its first scores were saved, so it keeps that name underneath and today's Endless has a new one. */
+  const id = (m) => ({ speed: 'endless', endless: 'calm' })[m] || m;
+  const boardKey = (m) => 'tiles-' + id(m);
+  const title = (m) => ({ speed: 'Speed', endless: 'Endless' })[m] || m + ' tiles';
   const secs = (ms) => (ms / 1000).toFixed(3);
-  const show = (m, n) => (m === 'endless' ? n.toLocaleString() : secs(n) + ' s');
-  const better = (m, a, b) => (m === 'endless' ? a > b : a < b);
+  const show = (m, n) => (free(m) ? n.toLocaleString() : secs(n) + ' s');
+  const better = (m, a, b) => (free(m) ? a > b : a < b);
 
   /* ---- a small piano ---- */
   let ctx = null, sound = store.get('tiles:sound', true);
   function wake() {
     if (!sound) return;
-    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (ctx.state !== 'running') ctx.resume(); } catch { ctx = null; }
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (ctx.state !== 'running') ctx.resume(); if (s && !notes.size) practise(mode); } catch { ctx = null; }
   }
   function string(f, gain, ring, type) {
     const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
@@ -167,33 +212,33 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     if (notes.has(f)) { const n = ctx.createBufferSource(); n.buffer = notes.get(f); n.connect(ctx.destination); n.start(); return; } string(f, .22, 1.3, 'triangle'); string(f * 2.001, .07, .7); string(f * 3.003, .03, .35); string(f * 5.01, .012, .12); }
   function thud() { if (!sound || !ctx || ctx.state !== 'running') return; [98, 103.8, 146.8].forEach((f) => string(f, .13, .7, 'sawtooth')); }
   const soundButtons = document.querySelectorAll('.sound');
-  function label() { soundButtons.forEach((b) => { b.textContent = sound ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', sound); }); }
-  soundButtons.forEach((b) => b.addEventListener('click', () => { sound = !sound; store.set('tiles:sound', sound); label(); wake(); }));
+  function label() { soundButtons.forEach((b) => { const alone = b.closest('.row'); b.textContent = alone ? (sound ? 'On' : 'Off') : sound ? 'Sound on' : 'Sound off'; if (alone) b.setAttribute('aria-label', 'Sound'); b.setAttribute('aria-pressed', sound); }); }
+  soundButtons.forEach((b) => b.addEventListener('click', () => { sound = !sound; store.set('tiles:sound', sound); label(); wake(); keep(); }));
   label();
 
   /* ---- screens ---- */
   function at(name) {
     document.body.dataset.at = name;
-    for (const id of ['menu', 'play', 'result']) $(id).hidden = id !== name;
+    for (const id of ['menu', 'play', 'result', 'settings']) $(id).hidden = id !== name;
   }
-  const BLACK = [1, 3, 0, 2, 1], BESIDE = [[1, 2], [2, 3], [0, 1], [1, 2]];   /* where your best and the record go */
+  const BLACK = [1, 3, 0, 2, 1, 3], BESIDE = [[1, 2], [2, 3], [0, 1], [1, 2]];   /* where your best and the record go */
   function fill(cell, value, ...names) { cell.className = 'best'; cell.replaceChildren(...names.map((n) => { const t = document.createElement('small'); t.textContent = n; return t; }), value); }
   function menu() {
     turn++; cancelAnimationFrame(frame); s = null;
     const grid = $('modes'); grid.replaceChildren();
     ORDER.forEach((m, r) => {
-      const best = store.get('tiles:best:' + m, null), [mine, theirs] = BESIDE[BLACK[r]];
+      const best = store.get('tiles:best:' + id(m), null), [mine, theirs] = BESIDE[BLACK[r]];
       for (let c = 0; c < 4; c++) {
         let cell;
         if (c === BLACK[r]) {
           cell = document.createElement('button'); cell.type = 'button'; cell.dataset.mode = m;
-          cell.append(m === 'endless' ? 'Endless' : m);
-          if (m !== 'endless') { const t = document.createElement('small'); t.textContent = 'tiles'; cell.append(t); }
-          cell.addEventListener('click', () => { wake(); start(m); });
+          cell.append(free(m) ? title(m) : m);
+          if (!free(m)) { const t = document.createElement('small'); t.textContent = 'tiles'; cell.append(t); }
+          cell.addEventListener('click', () => { wake(); open('#' + m); });
         } else {
           cell = document.createElement('div');
           if (c === mine && best !== null) fill(cell, show(m, best), 'Your best');
-          if (c === theirs) { cell.dataset.record = m; const r = records[m]; if (r) fill(cell, show(m, r.score), 'Record', r.initials); }
+          if (c === theirs) { cell.dataset.record = m; const r = records[id(m)]; if (r) fill(cell, show(m, r.score), 'Record', r.initials); }
           cell.addEventListener('click', () => { wake(); thud(); cell.classList.add('oops'); setTimeout(() => cell.classList.remove('oops'), 220); });
         }
         grid.append(cell);
@@ -212,7 +257,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 
   /* ---- the board ---- */
   const cv = $('board'), g = cv.getContext('2d', { alpha: false });
-  let W = 0, H = 0, R = null, still = false;   /* still: nothing on the board has changed since it was drawn */
+  let ink = {}, W = 0, H = 0, R = null, still = false;   /* still: nothing on the board has changed since it was drawn */
   function size() {
     const r = cv.getBoundingClientRect(), d = dpr = Math.min(3, devicePixelRatio || 1);
     if (!r.width) return;
@@ -230,26 +275,31 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     /* A tile covers the lines at both its sides and leaves the one above, which parts it from
        the next tile up. The lines go down first, so none ever crosses a tile. */
     const box = (c, r, fill) => { const y = top(r) + 1; g.fillStyle = fill; g.fillRect(left(c), y, left(c + 1) - left(c) + 1, top(r - 1) - y); };
-    g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
-    g.fillStyle = '#dedede';
+    g.fillStyle = ink.back; g.fillRect(0, 0, W, H);
+    g.fillStyle = ink.grid;
     for (let c = 1; c < P.COLS; c++) g.fillRect(left(c), 0, 1, H);
     for (let r = first; r <= shown + P.ROWS; r++) g.fillRect(0, top(r), W, 1);
     for (let r = first; r <= shown + P.ROWS; r++) {
-      if (r < 0) { g.fillStyle = '#efefef'; g.fillRect(0, top(r), W, h + 1); continue; }
+      if (r < 0) { g.fillStyle = ink.foot; g.fillRect(0, top(r), W, h + 1); continue; }
       if (s.goal && r >= s.goal) { g.fillStyle = '#1b7a3a'; g.fillRect(0, top(r), W, h + 1); continue; }
-      const c = P.column(s, r); box(c, r, r < s.next ? '#e6e6e6' : '#111');
+      const c = P.column(s, r); box(c, r, r < s.next ? ink.hit : ink.tile);
       if (r === s.next && !s.over && (!s.started || paused)) {
-        g.fillStyle = '#fff'; g.font = '700 ' + Math.min(22, W * .06) + 'px "Helvetica Neue",Helvetica,Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = ink.word; g.font = '700 ' + Math.min(22, W * .06) + 'px Futura,Tiles,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
         g.fillText(paused ? 'Go on' : 'Start', (c + .5) * W / P.COLS, top(r) + h / 2);
       }
     }
-    if (s.wrong && (calm || Math.floor((now - ended) / 170) % 2 === 0)) box(s.wrong.col, s.wrong.row, '#c4211b');
+    if (s.wrong && (calm || Math.floor((now - ended) / 170) % 2 === 0)) box(s.wrong.col, s.wrong.row, ink.wrong);
   }
   /* The clock is rewritten twenty times a second, not every frame: each rewrite is a layout. */
   let told = '', toldAt = 0;
   function count(now) {
     if (now && s.goal && !s.over && now - toldAt < 50) return;
     toldAt = now || 0;
+    if (mode === 'speed') {
+      const fast = P.speed(s).toFixed(1), n = s.next;
+      if (told !== fast + ' ' + n) { told = fast + ' ' + n; const a = document.createElement('small'), b = document.createElement('small'); a.textContent = ' tiles/s'; b.className = 'n'; b.textContent = n; $('count').replaceChildren(fast, a, b); }
+      return;
+    }
     const t = s.goal ? secs(!s.started ? 0 : s.over ? took : performance.now() - began) : String(s.next);
     if (t !== told) $('count').textContent = told = t;
   }
@@ -302,7 +352,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
     if (document.body.dataset.at !== 'play' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
-    if (e.key === 'Escape') { menu(); return; }
+    if (e.key === 'Escape') { home(); return; }
     let col = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(e.code);
     if (col < 0) col = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
     if (col < 0 || !s || s.over) return;
@@ -323,12 +373,13 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   function result(run) {
     cancelAnimationFrame(frame);
     const endless = !run.goal, counts = run.won || (endless && run.next > 0), score = endless ? run.next : took;
-    const old = store.get('tiles:best:' + mode, null), top = counts && (old === null || better(mode, score, old));
-    if (top) store.set('tiles:best:' + mode, score);
+    const old = store.get('tiles:best:' + id(mode), null), top = counts && (old === null || better(mode, score, old));
+    if (top) store.set('tiles:best:' + id(mode), score);
     const el = $('result'); el.className = 'screen result' + (endless ? '' : run.won ? ' won' : ' lost');
     $('what').textContent = title(mode);
     $('big').textContent = endless ? String(run.next) : run.won ? show(mode, took) : run.next + ' / ' + run.goal;
-    $('line').textContent = top ? 'Your best yet.' : endless || run.won ? 'Not your best.'
+    $('line').textContent = mode === 'speed' ? (top ? 'Your best yet. ' : '') + 'You got to ' + P.speed(run).toFixed(1) + ' tiles/s.'
+      : top ? 'Your best yet.' : endless || run.won ? 'Not your best.'
       : run.goal - run.next === 1 ? 'Out, one tile short.' : 'Out. You hit a white tile.';
     const best = top ? score : old;
     $('mybest').textContent = best === null ? 'None yet' : show(mode, best);
@@ -343,11 +394,96 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     load();
   }
   $('again').addEventListener('click', () => { wake(); start(mode); });
-  $('modesagain').addEventListener('click', menu);
-  $('quit').addEventListener('click', menu);
+  $('modesagain').addEventListener('click', home);
+  $('quit').addEventListener('click', home);
+  $('toset').addEventListener('click', () => open('#settings'));
+  $('done').addEventListener('click', home);
+  /* a link straight to a mode has had no tap yet, and iOS lets sound start only as a finger lifts */
+  cv.addEventListener('touchend', wake);
+
+  /* ---- every mode has its own address: piano-tiles/#speed, #20, #settings ----
+     so a link opens it, and a phone's Back goes to the modes. */
+  function route() {
+    const to = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    if (P.MODES[to]) start(to); else if (to === 'settings') settings(); else menu();
+  }
+  function open(hash) { history.pushState({ tiles: true }, '', hash); route(); }
+  function home() {
+    if (history.state && history.state.tiles) history.back();
+    else { history.replaceState(null, '', location.pathname + location.search); menu(); }
+  }
+  addEventListener('popstate', route);
+
+  /* ---- colors ---- */
+  const HEX = /^#[0-9a-f]{6}$/i;
+  /* tiles, background, tiles you've hit */
+  const SETS = [['Classic', '#111111', '#ffffff', '#e6e6e6'], ['Night', '#f4f4f4', '#15171c', '#2e323b'], ['Ocean', '#064c8c', '#dff3ff', '#a9d4ef'], ['Cherry', '#8f0f35', '#ffeef1', '#f2bcc9'],
+    ['Gold', '#ffc400', '#17130a', '#43370f'], ['Grape', '#6a1fd0', '#ffe14d', '#f0c419'], ['Lime', '#b6ff1a', '#10240f', '#28481f'], ['Hot pink', '#ff2d8a', '#fff7d6', '#ffd0dc']];
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, n) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * n).toString(16).padStart(2, '0')).join(''); };
+  const light = (h) => rgb(h).map((v) => ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i], 0);
+  const apart = (a, b) => { const x = light(a), y = light(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  const word = (h) => (apart(h, '#111111') > apart(h, '#ffffff') ? '#111111' : '#ffffff');
+  const good = (l) => l && [l.tile, l.back, l.hit].every((c) => HEX.test(c)) && apart(l.tile, l.back) >= 1.5 && far(l.tile, l.hit) >= 40;
+  const classic = () => ({ tile: SETS[0][1], back: SETS[0][2], hit: SETS[0][3] });
+  let look = store.get('tiles:look', null); if (!good(look)) look = classic();
+  let trying = { ...look };
+  function wear(l) {
+    const on = word(l.back);
+    /* the mistake is red, unless the board is already red there */
+    const wrong = ['#c4211b', '#ffb000', '#1769d2'].find((c) => far(c, l.back) > 120 && far(c, l.tile) > 120) || '#c4211b';
+    ink = { tile: l.tile, back: l.back, hit: l.hit, grid: mix(l.back, on, .14), foot: mix(l.back, on, .07), word: word(l.tile), wrong };
+    for (const [k, v] of Object.entries({ tile: l.tile, back: l.back, hit: l.hit, grid: ink.grid, on })) document.body.style.setProperty('--' + k, v);
+  }
+  function choose(l) {
+    trying = l; wear(l); paintSettings();
+    if (!good(l)) { $('where').textContent = 'Those are too close to tell apart, so they won’t be used.'; return; }
+    look = { ...l }; store.set('tiles:look', look); where(); keep();
+  }
+  function paintSettings() {
+    for (const k of ['tile', 'back', 'hit']) $('c-' + k).value = trying[k];
+    [...$('sets').children].forEach((b, i) => b.setAttribute('aria-pressed', ['tile', 'back', 'hit'].every((k, j) => trying[k].toLowerCase() === SETS[i][j + 1])));
+  }
+  $('sets').append(...SETS.map(([name, tile, back, hit]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', name); b.title = name;
+    b.style.background = 'linear-gradient(90deg,' + tile + ' 50%,' + back + ' 50%)';
+    b.addEventListener('click', () => choose({ tile, back, hit })); return b;
+  }));
+  for (const k of ['tile', 'back', 'hit']) $('c-' + k).addEventListener('input', (e) => {
+    const l = { ...trying, [k]: e.target.value };
+    /* the hit color follows the other two until it is picked itself */
+    if (k !== 'hit') l.hit = mix(l.back, l.tile, .14);
+    choose(l);
+  });
+  function settings() {
+    turn++; cancelAnimationFrame(frame); s = null;
+    trying = { ...look }; wear(look); paintSettings(); where(); at('settings');
+  }
+
+  /* ---- the account (account.js), fetched only if this browser is signed in ---- */
+  let account = null, said = '';
+  const signedIn = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } };
+  function where() {
+    const p = $('where');
+    if (said) { p.textContent = said; return; }
+    const a = document.createElement('a'); a.href = '../account/?for=piano-tiles'; a.textContent = 'Sign in';
+    p.replaceChildren(a, ' to save these to your account.');
+  }
+  function keep() { if (account) account.save(); }
+  function script(src) { return new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.append(t); }); }
+  if (signedIn() && remote) script('../atlas/config.js').then(() => script('account.js')).then(() => {
+    account = window.TilesAccount && TilesAccount.start({
+      get: () => ({ look, sound }),
+      set(o) {
+        if (good(o.look)) { look = { tile: o.look.tile, back: o.look.back, hit: o.look.hit }; store.set('tiles:look', look); trying = { ...look }; wear(look); paintSettings(); still = false; }
+        if (typeof o.sound === 'boolean') { sound = o.sound; store.set('tiles:sound', sound); label(); }
+      },
+      say(t) { said = t; if (good(trying)) where(); },
+    });
+  }).catch(() => {});
 
   /* ---- high scores: the Arcade's shared boards, worker/arcade.mjs ---- */
-  const remote = location.protocol === 'file:' ? null : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : 'https://training-log.rmbuster82.workers.dev';
   function newId() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); }
   async function ask(query, options) {
     if (!remote) throw Error('offline');
@@ -356,19 +492,19 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     return (await r.json()).scores;
   }
   /* The record is the best score anyone has saved. The last ones seen are kept on this
-     device, so the menu has them at once; the page asks for all five when it opens, and after
+     device, so the menu has them at once; the page asks for all six when it opens, and after
      that the board each run fetches anyway keeps them right. */
-  const records = store.get('tiles:records', {});
+  const records = store.get('tiles:records', {});   /* by id() */
   function learn(m, rows) {
-    const first = rows.slice().sort((a, b) => (m === 'endless' ? b.score - a.score : a.score - b.score))[0];
-    records[m] = first ? { initials: first.initials, score: first.score } : null;
+    const first = rows.slice().sort((a, b) => (better(m, a.score, b.score) ? -1 : 1))[0];
+    records[id(m)] = first ? { initials: first.initials, score: first.score } : null;
     store.set('tiles:records', records);
     const cell = document.querySelector('[data-record="' + m + '"]');
     if (cell) { if (first) fill(cell, show(m, first.score), 'Record', first.initials); else { cell.className = ''; cell.replaceChildren(); } }
     if (m === mode) record();
   }
   function record() {
-    const r = records[mode];
+    const r = records[id(mode)];
     $('holder').textContent = r ? 'Record, ' + r.initials : 'Record';
     $('record').textContent = r ? show(mode, r.score) : 'None yet';
   }
@@ -388,8 +524,8 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     let rows, note;
     try {
       rows = await ask('?board=' + key); learn(m, rows);
-      if (mine === turn && pending && (!rows.length || better(m, pending.score, records[m].score))) note = 'That’s a new record. Save it with your initials.';
-      else note = !rows.length ? 'No scores yet.' : m === 'endless' ? 'Longest, everyone' : 'Fastest, everyone';
+      if (mine === turn && pending && (!rows.length || better(m, pending.score, records[id(m)].score))) note = 'That’s a new record. Save it with your initials.';
+      else note = !rows.length ? 'No scores yet.' : free(m) ? 'Longest, everyone' : 'Fastest, everyone';
     }
     catch { rows = local(key); note = rows.length ? 'Scores on this device' : ''; }
     if (mine !== turn || (pending && pending.saved)) return;
@@ -397,22 +533,22 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   }
   $('save').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const initials = $('initials').value.trim().toUpperCase(), mine = turn, run = pending;
+    const initials = $('initials').value.trim().toUpperCase(), mine = turn, run = pending, m = mode;
     if (!run || run.saved || !/^[A-Z]{1,3}$/.test(initials)) return;
     const row = { ...run, initials }; run.saved = true;
     const button = $('save').querySelector('button'); button.disabled = true; $('initials').blur(); store.set('initials', initials);
     let rows, note = 'Saved for everyone.';
-    try { rows = await ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }); learn(row.board.slice(6), rows); }
+    try { rows = await ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }); learn(m, rows); }
     catch (err) {
       if (err.message === 'wait') { if (mine === turn) { run.saved = false; button.disabled = false; $('note').textContent = 'Too many scores. Try again in a minute.'; } return; }
-      rows = local(row.board).concat({ initials, score: row.score, at: Date.now() }).sort((a, b) => (row.board === 'tiles-endless' ? b.score - a.score : a.score - b.score)).slice(0, 10);
+      rows = local(row.board).concat({ initials, score: row.score, at: Date.now() }).sort((a, b) => (better(m, a.score, b.score) ? -1 : 1)).slice(0, 10);
       note = store.set('scores:' + row.board, rows) ? 'Saved on this device only.' : 'Couldn’t save.';
     }
     if (mine !== turn) return;
     $('save').hidden = true; list(rows, row); $('note').textContent = note;
   });
 
-  menu();
+  wear(look); route();
   ORDER.forEach((m) => ask('?board=' + boardKey(m)).then((rows) => learn(m, rows), () => {}));
 })();
   </script>

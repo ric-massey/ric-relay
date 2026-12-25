@@ -3,9 +3,9 @@ const P = require('../rules.js');
 const seeded = (n) => () => (n = (n * 16807) % 2147483647) / 2147483647;
 const mid = (s) => s.next + .5;
 
-test('the five modes Ric asked for, four columns wide', () => {
+test('the six modes Ric asked for, four columns wide', () => {
   assert.equal(P.COLS, 4);
-  assert.deepEqual(Object.values(P.MODES).map((m) => m.goal).sort((a, b) => a - b), [0, 20, 50, 100, 200]);
+  assert.deepEqual(Object.values(P.MODES).map((m) => m.goal).sort((a, b) => a - b), [0, 0, 20, 50, 100, 200]);
 });
 test('a race moves one row for each right tile, and only then', () => {
   for (const mode of ['20', '50', '100', '200']) {
@@ -35,9 +35,9 @@ test('a touch just outside the next tile still counts; one in the wrong column n
   const s = P.create('20', seeded(9)); P.tap(s, P.column(s, 0), .5);
   assert.equal(P.tap(s, P.column(s, 1), 1 - P.SLOP + .01), 'hit');
 });
-test('Endless waits for Start, keeps getting faster, and ends when a tile gets away', () => {
-  const s = P.create('endless', seeded(2)); P.advance(s, 10); assert.equal(s.scroll, -P.REST);
-  for (let t = 0; t < 600; t += 10) assert(P.speed(t + 10) > P.speed(t));
+test('Speed waits for Start, keeps getting faster, and ends when a tile gets away', () => {
+  const s = P.create('speed', seeded(2)), rate = P.MODES.speed.rate; P.advance(s, 10); assert.equal(s.scroll, -P.REST);
+  for (let t = 0; t < 600; t += 10) assert(rate(t + 10) > rate(t));
   P.tap(s, P.column(s, 0), .5);
   for (let i = 0; i < 60 * 60 && !s.over; i++) { P.advance(s, 1 / 60); while (s.next < s.scroll + 1) P.tap(s, P.column(s, s.next), mid(s)); }
   assert(!s.over && s.next > 200, 'a perfect minute is ' + s.next);
@@ -76,4 +76,11 @@ test('mid-glide, a touch on the tile where it is drawn counts, and a white one s
   const free = [0, 1, 2, 3].find((c) => ![1, 2, 3, 4].some((r) => P.column(s, r) === c));
   const w = free === undefined ? (P.column(s, 2) + 1) % 4 : free;
   assert.equal(P.tap(s, w, 2.5, 2.5), P.column(s, 2) === w ? 'hit' : 'miss');
+});
+/* Ric, 2026-12-25: "moves at like 3 tiles per sec … its consistant … its suppose to be relaxing". */
+test('Endless keeps one steady pace, three tiles a second, however long you last', () => {
+  const s = P.create('endless', seeded(4)); P.tap(s, P.column(s, 0), .5);
+  const at = []; for (let i = 0; i < 60 * 600; i++) { P.advance(s, 1 / 60); while (s.next < s.scroll + 1) P.tap(s, P.column(s, s.next), mid(s)); if (i % 3600 === 0) at.push(s.scroll); }
+  assert(!s.over); for (let i = 1; i < at.length; i++) assert(Math.abs(at[i] - at[i - 1] - 180) < 1e-6); assert.equal(P.speed(s), 3);
+  assert.equal(P.tap(s, (P.column(s, s.next) + 1) % 4, mid(s)), 'miss', 'a white tile still ends it');
 });

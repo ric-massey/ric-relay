@@ -33,7 +33,7 @@ window.RELAY_LATEST = [
     kind: "game",
     room: "arcade",
     title: "Piano Tiles",
-    description: "Tap the black tiles, never the white. Four races and an Endless that keeps getting faster.",
+    description: "Tap the black tiles, never the white. Four races, a Speed mode that never stops speeding up, and a relaxing Endless.",
     href: "piano-tiles/index.html",
   },
   {

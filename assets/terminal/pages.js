@@ -189,8 +189,8 @@ window.TERMINAL_PAGES = [
   "href": "piano-tiles/index.html",
   "title": "Piano Tiles",
   "keys": "RIC//NET",
-  "body": "Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, or see how long you last in Endless. Made for your phone.",
-  "text": "Piano Tiles",
+  "body": "Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.",
+  "text": "Piano Tiles · Settings",
   "room": "arcade"
  },
  {
