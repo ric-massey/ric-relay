@@ -242,7 +242,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   Read its `README.md` first.
 - **Every standalone project HTML page needs a visible route back to the terminal.** Use
   `projects/relay-return.js` with the correct relative `src` and `data-home` paths so the
-  fixed “← Ric's Terminal” control works from desktop and mobile. The optional `data-egg`
+  fixed “← Ric's Terminal” control works from desktop and mobile. Piano Tiles' goes to the Arcade (`data-to="arcade"`, Ric, 2026-12-25). The optional `data-egg`
   value may add a project-themed typed easter egg — but **the value has to exist in the
   `eggs` map inside `relay-return.js`**, or the page declares an egg that silently never
   fires. `offramp/index.html` declared `data-egg="offramp"` for months with no

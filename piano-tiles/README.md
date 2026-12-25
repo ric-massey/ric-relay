@@ -28,7 +28,7 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
   the clock is rewritten twenty times a second, and each note is worked out once so a tap adds one audio node.
 - Leaving the page pauses Speed and Endless until you tap the next tile. A race's clock keeps running.
 - Keys on a computer: D F J K or 1 2 3 4; Escape goes back to the modes.
-- Everything fits one screen. "← Ric's Terminal" sits in the menu's foot and is hidden during play, as is
+- Everything fits one screen. "← Arcade" (Ric, 2026-12-25: the menu's back button "should go back to the arcade") sits in the menu's foot and is hidden during play, as is
   Mochi, because the corner it usually has is a column of the board.
 - **Addresses** (Ric, 2026-12-25): `#20`, `#50`, `#100`, `#200`, `#speed`, `#endless` and `#settings` each open their own
   screen, and Back goes to the modes. A shared link shows `assets/og/piano-tiles.jpg`.

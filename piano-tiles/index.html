@@ -123,7 +123,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     <section id="menu" class="screen menu" aria-label="Choose a mode">
       <header><h1>Piano Tiles</h1></header>
       <div class="modes" id="modes"></div>
-      <div class="foot"><a href="../arcade.html">Arcade</a><button type="button" id="toset">Settings</button></div>
+      <div class="foot"><button type="button" id="toset">Settings</button></div>
     </section>
     <section id="play" class="screen" aria-label="Piano Tiles" hidden>
       <div class="bar"><button type="button" id="quit">Modes</button><output id="count" aria-live="off"></output><button type="button" class="sound"></button></div>
@@ -563,6 +563,6 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   ORDER.forEach((m) => ask('?board=' + boardKey(m)).then((rows) => learn(m, rows), () => {}));
 })();
   </script>
-  <script src="../projects/relay-return.js" data-home="../index.html"></script>
+  <script src="../projects/relay-return.js" data-home="../index.html" data-to="arcade"></script>
 </body>
 </html>
