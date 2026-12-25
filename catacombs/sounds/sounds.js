@@ -360,6 +360,11 @@
      voice "Catacombs - The Borrowed" saved to the ElevenLabs account that day. Drop a take Ric doesn't like from here. */
   for (const cue of ["borrowed-behind", "borrowed-crypt", "borrowed-leave"])
     GENERATED[cue] = [1, 2, 3].map(n => `generated/${cue}-${n}.wav`);
+  /* The washerwoman on the mechanic's job (Ric, 2026-12-25: "her humming needs to be when she is around", "sweet old
+     lady"): her hum, her five lines (rules/works.js `says` has how long each is), and what being taken sounds like. */
+  for (const cue of ["washer-hum", "washer-pull", "washer-under", "washer-glide"])
+    GENERATED[cue] = [`generated/${cue}-1.wav`];
+  for (let n = 1; n < 6; n++) GENERATED["washer-line-" + n] = [`generated/washer-line-${n}.wav`];
   // Asset names are generated from the source-time edit recipes, never hand copied.
   Object.assign(FILES, root.CatacombsSoundFiles || {});
   /* Generated takes to hear beside what plays now, not in the game (AI-SOUND-BRIEF.md batch E and the running
@@ -478,6 +483,7 @@
     "works-f-valve": ["item-metal-1", 0.7, 0.6],
     "works-f-pop": ["generated/hit-blunt-1", 0.6, 0.8],
     "works-f-clang": ["item-metal-1", 1, 0.4],
+    "works-f-sink": ["generated/washer-grab-1", 0.5, 1.15],
     "works-hum": ["operator-hum-1", 0.5, 1, 18],
     "works-below": ["generated/water-flow-1", 0.12, 0.6, 8],
     "works-jet": ["generated/water-flow-1", 0.4, 1.7, 10],
@@ -492,6 +498,27 @@
     FILES[cue] = [file + ".wav"];
     configure(cue, { gain, rate, loop: !!loop, far: loop || (cue === "works-g-bang" ? 40 : 16) });
   }
+  configure("washer-hum", {
+    loop: true,
+    far: 45,
+    gain: 0.75,
+    critical: true,
+    about: "The washerwoman humming in the floodgate's water: louder to whoever she has picked, and then it stops."
+  });
+  configure("washer-glide", { loop: true, far: 14, gain: 0.7, about: "The washerwoman swimming past you." });
+  configure("washer-pull washer-under", {
+    own: true,
+    critical: true,
+    tail: true,
+    gain: 0.95,
+    about: "The washerwoman has your legs, and then the water over your ears."
+  });
+  configure("washer-line-1 washer-line-2 washer-line-3 washer-line-4 washer-line-5", {
+    own: true,
+    critical: true,
+    gain: 0.95,
+    about: "The washerwoman at your ear, sweet and wet, before she takes you. Only you hear it."
+  });
   const floorMusic = root.CatacombsFloorMusic || [];
   // Full songs stream rather than retaining minutes of stereo PCM per track.
   for (const track of floorMusic)
@@ -1211,6 +1238,23 @@
       // the mechanic's machines: everybody near one hears what is done to it (rules/works.js)
       if (e.type === "work") {
         play(`works-${"gpf"[e.m]}-${e.s}`, e.x, e.y, e.level, e.k == null ? 1 : e.k);
+        return;
+      }
+      // the washerwoman (rules/works.js, `her`): what she says and what it is like are his alone, the splash is everybody's
+      if (e.type === "hersays") {
+        if (e.who === p.id) play("washer-line-" + e.n);
+        return;
+      }
+      if (e.type === "hertugs" || e.type === "herlets") {
+        play("washer-grab", e.x, e.y, e.level, 1);
+        if (e.type === "herlets" && e.who === p.id) play("gasp");
+        return;
+      }
+      if (e.type === "hertakes") {
+        if (e.who === p.id) {
+          play("washer-pull");
+          later(500, () => play("washer-under"));
+        } else play("washer-grab", e.x, e.y, e.level, 1.6);
         return;
       }
       // "I'm behind you" (it was "I got you" until 2026-12-16), then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)

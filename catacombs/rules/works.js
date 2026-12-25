@@ -115,6 +115,33 @@
      strongest to nothing in `feet` s, about half a metre by the gate and a hand's breadth at the edge. It never carries
      anybody off, and nobody drowns (Ric, 2026-12-24). Once the gate is down it is gone in `drain` s. */
   const WATER = { reach: 28, edge: 0.15, most: 0.82, held: 0.62, drain: 75, slide: 1.7, feet: 0.9 };
+  /* The washerwoman, this prize's horror (Ric, 2026-12-25; docs/MECHANIC.md "The washerwoman"). One build-up and one big
+     scare, tied to what the team does and never to a clock: a floor 2 visit is short. She only scares and separates:
+     nobody is hurt, and nobody's work is undone but a turned pipe. */
+  const HER = {
+    seen: 15, // m of water from the gate at which she swims by the first to come so near
+    behind: 8, // m behind him she starts
+    swim: 3.1, // m/s, against the current as if it were not there
+    beside: 0.75, // m she passes him at
+    tug: 0.9, // m a hand on your leg takes you back
+    tugs: 2,
+    far: 0.16, // how loud she hums, 0 to 1: far off,
+    by: 0.4, // about the gate,
+    loud: 1, // and to the one she has picked
+    rest: [14, 26], // s between one trick at the gate and the next
+    sunk: 2.6, // s a loose pipe is under
+    hand: 1.9, // s her hand is up, turning a pipe
+    turn: 0.9, // and when in that it turns
+    peek: 3, // s her face is at the edge
+    shy: 70, // of the screen's 320: a hand nearer her than this and she is gone
+    start: [0.3, 0.5], // how far the gate is down when she picks somebody
+    swell: 4.5, // s it gets louder,
+    hush: 2, // s of nothing but water,
+    says: [2.9, 2, 1.9, 1.8, 3.2], // s of each of her lines, at his ear (sounds/generated/washer-line-1 to -5),
+    drag: 10, // and m she pulls him away
+    pull: 4.2, // m/s
+    reach: 30 // m from the gate she will take somebody
+  };
   const EXTRA_CELLS = 1; // four sets of batteries going in, as for the crown (Ric: "also 4 batteries again")
   const STEP = 1.7, // m from it you can step up to one
     STAND = 0.5; // m out from its front you stand
@@ -242,9 +269,9 @@
   }
 
   function create(w) {
-    // w: { players, events, now, h32, game, fresh, room, pack, lay, crown }
+    // w: { players, events, now, h32, game, fresh, room, pack, lay, crown, settle, ring, dark, face }
     const { players, events } = w;
-    const blank = () => ({ n: 0, m: [null, null, null], fixed: [0, 0, 0], given: [] });
+    const blank = () => ({ n: 0, m: [null, null, null], fixed: [0, 0, 0], given: [], her: null });
     let st = blank();
     /* Its own dice, hashes off a count of how many it has thrown, so no die of the world's is spent and nothing else in a
        game changes for being on this prize. */
@@ -1352,6 +1379,18 @@
       const deep = M.level * 31,
         run = M.level < 0.06 ? 0 : M.level;
       for (const l of M.lost) {
+        // pulled under, and up again on the other side: the washerwoman (`her`)
+        if (l.sunk > 0) {
+          l.sunk = Math.max(0, l.sunk - dt);
+          if (l.sunk < HER.sunk / 2 && !l.over) {
+            l.over = 1;
+            l.x = l.x < 160 ? 215 + R(80) : 25 + R(80);
+          }
+          l.vy = 0;
+          l.y = Math.min(205, l.y + 90 * dt);
+          if (l.sunk) continue;
+          l.y = 184;
+        }
         const low = Math.min(Math.max(180 - deep + 5 + l.f * Math.max(0, deep - 14), 152), 172);
         if (l.y < low - 2) {
           l.vy += 260 * dt;
@@ -1584,6 +1623,319 @@
         if (q) [m.x, m.y] = q;
       }
     }
+    /* ==== the washerwoman ==== `st.her`, from when somebody first wades in till the water has gone. `ph`: "far" (one hum,
+       a long way off), "by" (swimming past somebody and on to the gate), "lurk" (under it, playing: `do` is the trick she
+       is at), then the one big scare: "swell" (louder, to `prey`), "hush", "says" (a line at his ear), "drag", and
+       "gone". `hum` is how loud she hums, by the ear of whoever it is for (sounds/sound-scene.js). Her dice are `R`. */
+    const inWater = p => {
+      if (!p || p.out || p.dead || p.gone || p.climb || p.level !== 1) return false;
+      const d = metres(p.x, p.y);
+      return d >= 0 && d <= WATER.reach * left();
+    };
+    const byGate = (p, r) => Math.hypot(p.x - PLACES[GATE].x, p.y - PLACES[GATE].y) < r;
+    const besides = side => {
+      // the floor beside the gate, at the end her face is at on the screen, out from the wall
+      const q = PLACES[GATE],
+        c = Math.cos(q.a),
+        s = Math.sin(q.a),
+        u = side * 1.35,
+        v = 0.75;
+      return w.settle(q.x + c * v + s * u, q.y + s * v - c * u, 0.12) || [q.x + c, q.y + s];
+    };
+    /* `n` m of a way through the water, down the current (`up` false) or up it, a metre a step: for where she starts, and
+       where she pulls somebody. Tries the ways round a dead end; a handful of squares, once or twice a game. */
+    function way(x, y, n, up) {
+      let best = [];
+      const been = new Set(),
+        go = (i, j, path) => {
+          been.add(i + "," + j);
+          if (path.length > best.length) best = path;
+          if (best.length >= n) return;
+          const d = metres(i, j);
+          for (const [a, b] of [
+            [1, 0],
+            [0, 1],
+            [-1, 0],
+            [0, -1],
+            [1, 1],
+            [-1, 1],
+            [-1, -1],
+            [1, -1]
+          ]) {
+            const e = metres(i + a, j + b);
+            if (e < 0 || (up ? e >= d : e <= d) || been.has(i + a + "," + (j + b))) continue;
+            if (a && b && (metres(i + a, j) < 0 || metres(i, j + b) < 0)) continue; // never through a corner
+            go(i + a, j + b, [...path, [i + a + 0.5, j + b + 0.5]]);
+            if (best.length >= n) return;
+          }
+        };
+      go(Math.floor(x), Math.floor(y), []);
+      return best;
+    }
+    const phase = (H, ph) => {
+      H.ph = ph;
+      H.t = 0;
+    };
+    const under = () => {
+      const q = PLACES[GATE]; // in front of the gate, where she keeps
+      return [q.x + Math.cos(q.a), q.y + Math.sin(q.a)];
+    };
+    const wait = () => HER.rest[0] + R(HER.rest[1] - HER.rest[0]);
+    function herStep(dt) {
+      if (!(left() > 0)) {
+        if (st.her && st.her.ph !== "gone") leave(st.her);
+        return;
+      }
+      const wet = players.filter(inWater);
+      let H = st.her;
+      if (!H) {
+        if (!wet.length) return;
+        const at = way(wet[0].x, wet[0].y, 14, true).pop() || [wet[0].x, wet[0].y];
+        H = st.her = {
+          ph: "far",
+          t: 0,
+          x: at[0],
+          y: at[1],
+          dir: 0,
+          up: false, // out of the water, to be seen
+          hum: HER.far,
+          prey: null,
+          told: [], // whose legs she has had hold of
+          do: null,
+          next: 0,
+          tricks: 0,
+          peeks: 0,
+          start: HER.start[0] + R(HER.start[1] - HER.start[0]),
+          line: Math.floor(R(HER.says.length)),
+          path: null
+        };
+      }
+      H.t += dt;
+      const M = st.m[GATE],
+        still = running(GEN) && running(PUMP); // she plays once the gate can be worked, not while you go and look
+      if (H.ph === "far") {
+        // one hum, and then nothing till she goes by
+        H.hum = H.t < 7 ? HER.far : 0;
+        const p = wet.find(q => !q.fix && q.speed > 0.05 && metres(q.x, q.y) <= HER.seen && metres(q.x, q.y) > 5);
+        if (still && p) {
+          const at = way(p.x, p.y, HER.behind, false).pop();
+          if (at) {
+            Object.assign(H, { x: at[0], y: at[1], prey: p.id, side: R() < 0.5 ? 1 : -1, hum: HER.by });
+            const c = current(1, H.x, H.y);
+            H.dir = c ? Math.atan2(c.y, c.x) : 0;
+            phase(H, "by");
+            events.push({ type: "herby", who: p.id, level: 1, x: H.x, y: H.y });
+          }
+        } else if (still && at(GATE).length) lurk(H); // nobody waded: they were at it already
+        return;
+      }
+      if (H.ph === "by") {
+        const c = current(1, H.x, H.y);
+        if (!c || c.d < 2 || H.t > 14) return lurk(H);
+        // up the current, turning no faster than a body does, and round whoever is in her way
+        let vx = c.x,
+          vy = c.y;
+        for (const q of wet) {
+          const dx = H.x - q.x,
+            dy = H.y - q.y,
+            d = Math.hypot(dx, dy);
+          if (d > 2.6 || dx * c.x + dy * c.y > 0.6) continue;
+          const side = -dx * c.y + dy * c.x,
+            s = Math.abs(side) > 0.08 ? Math.sign(side) : H.side;
+          if (Math.abs(side) < HER.beside) {
+            vx -= c.y * s * 0.9;
+            vy += c.x * s * 0.9;
+          }
+        }
+        H.dir += wrap(Math.atan2(vy, vx) - H.dir) * (1 - Math.exp(-dt * 5));
+        const q = w.settle(H.x + Math.cos(H.dir) * HER.swim * dt, H.y + Math.sin(H.dir) * HER.swim * dt, 0.16);
+        if (q) [H.x, H.y] = q;
+        if (Math.floor(H.t / 0.4) !== Math.floor((H.t - dt) / 0.4)) w.ring(H.x, H.y);
+        return;
+      }
+      if (H.ph === "lurk") {
+        tease(H, M, dt, wet);
+        const g = M ? M.gate : 0;
+        if ((g >= H.start || running(GATE)) && !H.do) {
+          const them = wet.filter(p => able(p) && byGate(p, HER.reach) && !(p.cross > w.now()));
+          if (them.length) {
+            const p = them[Math.floor(R(them.length))];
+            H.prey = p.id;
+            phase(H, "swell");
+          }
+        }
+        return;
+      }
+      if (H.ph === "gone") return;
+      const p = players.find(q => q && q.id === H.prey);
+      if (!p || (H.ph !== "drag" && !inWater(p))) {
+        // he got out of the water, or died, or left: she looks for somebody else
+        if (H.ph === "drag") return leave(H);
+        H.prey = null;
+        H.hum = HER.by;
+        return phase(H, "lurk");
+      }
+      if (H.ph !== "drag") {
+        H.x = p.x;
+        H.y = p.y;
+      }
+      if (H.ph === "swell") {
+        H.hum = HER.by + (HER.loud - HER.by) * clamp(H.t / HER.swell);
+        if (H.t < HER.swell) return;
+        H.hum = 0;
+        phase(H, "hush");
+      } else if (H.ph === "hush") {
+        if (H.t < HER.hush) return;
+        phase(H, "says");
+        events.push({ type: "hersays", who: p.id, n: H.line + 1, level: 1, x: p.x, y: p.y });
+      } else if (H.ph === "says") {
+        if (H.t < HER.says[H.line]) return;
+        off(p);
+        const path = way(p.x, p.y, HER.drag, false);
+        H.path = path;
+        p.held = { by: "her", struggle: 0 };
+        p.vx = p.vy = p.speed = 0;
+        w.dark(p); // his light is out, to be put on again
+        H.hum = HER.by;
+        phase(H, "drag");
+        events.push({ type: "hertakes", who: p.id, level: 1, x: p.x, y: p.y });
+        w.face(p);
+      } else if (H.ph === "drag") {
+        if (!p.held || p.held.by !== "her") return leave(H);
+        let go = H.t > 0.5 ? HER.pull * dt : 0;
+        while (go > 0 && H.path.length) {
+          const [x, y] = H.path[0],
+            d = Math.hypot(x - p.x, y - p.y);
+          if (d < 0.15) {
+            H.path.shift();
+            continue;
+          }
+          const s = Math.min(go, d),
+            q = w.settle(p.x + ((x - p.x) / d) * s, p.y + ((y - p.y) / d) * s);
+          H.dir = Math.atan2(y - p.y, x - p.x);
+          if (!q) {
+            H.path.shift();
+            continue;
+          }
+          [p.x, p.y] = q;
+          go -= s;
+        }
+        H.x = p.x + Math.cos(H.dir) * 0.55;
+        H.y = p.y + Math.sin(H.dir) * 0.55;
+        if (!H.path.length || H.t > 0.5 + (HER.drag * 1.6) / HER.pull) leave(H);
+      }
+    }
+    // done with him, and with everybody: she is not met again
+    function leave(H) {
+      const p = players.find(q => q && q.id === H.prey);
+      if (p && p.held && p.held.by === "her") {
+        p.held = null;
+        events.push({ type: "herlets", who: p.id, level: 1, x: p.x, y: p.y });
+      }
+      Object.assign(H, { prey: null, hum: 0, up: false, do: null, path: null });
+      phase(H, "gone");
+    }
+    function lurk(H) {
+      const [x, y] = under();
+      Object.assign(H, { x, y, hum: HER.by, prey: null, next: 6 + R(6) });
+      phase(H, "lurk");
+    }
+    /* What she does for fun, one thing at a time. At the gate: a loose pipe pulled under and up on the other side, a hand
+       that turns a pipe you have set and not tightened, her face at one edge, once and sometimes twice. In the water: a
+       hand on a leg. */
+    function tease(H, M, dt, wet) {
+      const all = at(GATE);
+      // walking up to it, once each and `tugs` in a game
+      if (H.told.length < HER.tugs && !H.do && H.t > 4)
+        for (const p of wet) {
+          const d = metres(p.x, p.y);
+          if (p.fix || p.speed < 0.05 || d < 4 || d > 12 || H.told.includes(p.id)) continue;
+          H.told.push(p.id);
+          H.do = { k: "tug", t: 0, who: p.id };
+          Object.assign(H, { x: p.x, y: p.y });
+          events.push({ type: "hertugs", who: p.id, level: 1, x: p.x, y: p.y });
+          break;
+        }
+      const o = H.do;
+      if (o) {
+        o.t += dt;
+        if (o.k === "tug") {
+          const p = players.find(q => q && q.id === o.who),
+            c = p && inWater(p) && current(1, p.x, p.y);
+          if (c && !p.fix) {
+            const v = (HER.tug / 0.35) * dt,
+              q = w.settle(p.x - c.x * v, p.y - c.y * v);
+            if (q) [p.x, p.y] = q;
+          }
+          if (o.t > 0.35) H.do = null;
+        } else if (o.k === "turn") {
+          const q = M && M.at[o.at];
+          if (!o.did && o.t > HER.turn) {
+            o.did = true;
+            if (q && q.tight < 1 && !q.spin && !all.some(p => p.fix.on === o.at)) {
+              q.rot = (q.rot + 1) % 4;
+              q.tight = q.rattle = 0;
+              q.spin = 1;
+              snd(GATE, "turn");
+            }
+          }
+          if (o.t > HER.hand) H.do = null;
+        } else if (o.k === "peek") {
+          // shy: a hand near her and she is gone, and she never comes all the way
+          const x = o.side < 0 ? 0 : 320;
+          if (o.t > 0.4 && o.t < HER.peek - 0.35 && all.some(p => Math.abs(p.fix.x - x) < HER.shy))
+            o.t = HER.peek - 0.35;
+          H.up = o.t > 0.2 && o.t < HER.peek - 0.2;
+          if (o.t > HER.peek) {
+            H.do = null;
+            H.up = false;
+          }
+        } else if (o.t > HER.sunk) H.do = null;
+        if (!H.do) {
+          H.next = wait();
+          [H.x, H.y] = under();
+        }
+        return;
+      }
+      if (!all.length || !M || running(GATE)) return;
+      H.next -= dt;
+      const g = M.gate / H.start;
+      // the face before she picks anybody, whatever else there was time for
+      if (H.next > 0 && !(H.peeks === 0 && g > 0.3)) return;
+      const loose = M.lost.filter(l => !l.sunk && !l.vy && l.x > 20 && l.x < 300),
+        set = M.at
+          .map((q, k) => k)
+          .filter(k => M.at[k] && M.at[k].tight < 1 && !M.at[k].spin && !all.some(p => p.fix.on === k));
+      const can = [];
+      if (H.peeks < 1 || (H.peeks < 2 && H.tricks > 2)) can.push("peek");
+      if (loose.length && M.level > 0.4 && H.last !== "sink") can.push("sink");
+      if (set.length && H.last !== "turn") can.push("turn");
+      const k = H.peeks === 0 && (g > 0.3 || H.tricks > 1) ? "peek" : pick(can.length ? can : ["none"]);
+      if (k === "none") {
+        H.next = 4;
+        return;
+      }
+      H.last = k;
+      H.tricks++;
+      if (k === "sink") {
+        const l = pick(loose);
+        l.sunk = HER.sunk;
+        l.over = 0;
+        H.do = { k, t: 0 };
+        snd(GATE, "sink");
+      } else if (k === "turn") {
+        H.do = { k, t: 0, at: pick(set), did: false };
+      } else {
+        // the side nobody's hand is at, if there is one
+        const sides = [-1, 1].filter(s => !all.some(p => Math.abs(p.fix.x - (s < 0 ? 0 : 320)) < HER.shy)),
+          side = pick(sides.length ? sides : [-1, 1]);
+        H.peeks++;
+        H.do = { k, t: 0, side, y: 84 + R(26) };
+        const q = PLACES[GATE],
+          a = besides(side);
+        Object.assign(H, { x: a[0], y: a[1], dir: q.a + (side * Math.PI) / 2 });
+      }
+    }
     /* The lamps on the machines, red until what they stand for runs and green after: the pump's own, and on the floodgate
        one for the power and one for the pump, so both green is when it can be worked (Ric, 2026-12-25). Asked by the
        drawing alone: nothing in the rules sees by them. `u` along the machine, `v` out from its wall. */
@@ -1636,6 +1988,7 @@
         if (!able(p) || p.level !== q.level || Math.hypot(p.x - q.x, p.y - q.y) > STEP + 1.2) off(p);
       }
       for (const m of [GEN, PUMP, GATE]) if (st.m[m] && dt > 0) STEPS[m](st.m[m], dt);
+      if (dt > 0) herStep(dt);
     }
 
     return {
@@ -1644,6 +1997,7 @@
       PAPERS,
       GEO: { G, P, F },
       WATER,
+      HER,
       get state() {
         return st;
       },
@@ -1665,6 +2019,7 @@
       wading,
       wash,
       lamps,
+      way,
       round,
       left,
       follow: any => (st.m[GATE] ? follow(st.m[GATE].at, any) : null),
@@ -1688,6 +2043,7 @@
     FLOOD,
     GEO: { G, P, F },
     WATER,
+    HER,
     follow,
     mid,
     opens,

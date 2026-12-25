@@ -386,6 +386,22 @@ to -16 LUFS, faded in 10 ms and out 60 ms; every take's words checked back with 
 of each at random. The source MP3s and the three voice previews are kept, uncommitted, in
 `sound-sources/files/elevenlabs/borrowed/k/`.
 
+### The washerwoman on the mechanic's job (2026-12-25)
+
+`washer-line-1` to `-5.wav`, her five lines (docs/MECHANIC.md "The washerwoman"), in a voice made with Voice Design and saved as
+"Catacombs - The Washerwoman" (voice id `d8ASXE6gX29ZFCbwfMif`), spoken with Eleven v3 behind a tag each (`[softly, sweetly]`,
+`[whispers sweetly, slowly]`, `[kindly, coaxing, slowly]`, `[pleased, low, tender]`, `[delighted, whispering slowly]`). Under each, quietly, the
+same take about six semitones lower and shaken at 46 Hz, for the growl. Mono 22.05 kHz, -16 LUFS, the words checked back with speech-to-text.
+Voice description: A very old, sweet, tender grandmother, in her late eighties, speaking softly and slowly, right at the
+listener's ear. Thin, kind, crooning and quietly pleased, but her throat is full of water: a low wet gurgle and a faint gravelly
+growl sit under the sweet words. Gentle, intimate, never shouting, no witch cackle, no theatrical villain.
+
+The rest are Sound Effects: `washer-hum-1` (16.9 s, three takes end to end: a very old woman humming a slow, sweet lullaby with her
+mouth closed, alone in a stone tunnel standing in water, thin, frail, slightly off key, a wet gurgle now and then), `washer-pull-1`
+(1.9 s: a violent grab from under water, a harsh rattling shriek from a drowned throat, yanked under), `washer-under-1` (3.5 s: dragged by the
+legs under water, heard from inside your own head, breaking the surface at the end) and `washer-glide-1` (3.1 s: a long body gliding
+through waist-deep water close past you). The sources are kept, uncommitted, in `sound-sources/files/elevenlabs/washer/`.
+
 ### HORROR-2: the third man and the Court of Miracles (2026-12-06)
 
 docs/AI-SOUND-BRIEF.md's batch I, for docs/HORROR-2.md (Ric: "good sound which will need to be generated"). The same

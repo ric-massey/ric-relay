@@ -4030,6 +4030,29 @@
             );
           return stamp();
         }
+        /* going by in the floodgate's current: long and pale, arms back along her, her hair and shift trailing after */
+        if (m.phase === "glide") {
+          const q = Math.sin(t * 3.2);
+          for (const e of [-1, 1]) cap(-0.4, e * 0.06, -0.95, e * (0.12 + 0.06 * q), 0.055, WSKIN, false);
+          cloth(-0.2, 0, 0.42, 0.19, 9, 0.1, t * 2.4, ramp(150, 168, 156));
+          for (const e of [-1, 1]) {
+            cap(0.14, e * 0.16, -0.1, e * (0.36 + 0.03 * q), 0.045, WSKIN, false);
+            cap(-0.1, e * (0.36 + 0.03 * q), -0.45, e * (0.3 + 0.05 * q), 0.036, WNAIL, false);
+          }
+          oval(0.36, 0, 0.13, 0.115, ramp(170, 186, 174));
+          oval(0.29, 0, 0.12, 0.11, WHAIR, false);
+          for (let n = 0; n < 7; n++)
+            cap(
+              0.3,
+              (n - 3) * 0.026,
+              -0.2 - 0.13 * ((n * 5) % 3),
+              (n - 3) * 0.05 + 0.06 * Math.sin(t * 2.8 + n * 0.9),
+              0.017,
+              WHAIR,
+              false
+            );
+          return stamp();
+        }
         if (m.phase === "swim") {
           const q = Math.sin(t * 2.4);
           at(0, 0.1 * q, 0.15 * q);

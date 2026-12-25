@@ -2234,6 +2234,20 @@ void main(){
             const b = lit(m.x, m.y, 0) * (m.phase === "swim" || m.phase === "under" ? 0.6 : 1);
             if (b > 0.012) put(crew.washer(m, b, t), m.x, m.y, m.phase === "swim" || m.phase === "under" ? actx : ctx);
           }
+        // and on the mechanic's job, in the floodgate's water (rules/works.js, `her`): going by under it, up beside the gate
+        // while her face is at the edge of the screen, and with her hands on whoever she has
+        const her = world.works && world.works.live() && p.level === 1 ? world.works.state.her : null;
+        if (her && (her.ph === "by" || her.ph === "drag" || her.up)) {
+          const by = her.ph === "by",
+            b = lit(her.x, her.y, 0);
+          if (b > 0.012 && sees(her.x, her.y, p)) {
+            const what = her.ph === "drag" ? "hold" : by ? "glide" : "watch";
+            // just under: the running water is drawn by the light itself, so she goes over it, let through a little
+            ctx.globalAlpha = by ? 0.8 : 1;
+            put(crew.washer({ phase: what, dir: her.dir + (what === "hold" ? Math.PI : 0) }, b, t), her.x, her.y);
+            ctx.globalAlpha = 1;
+          }
+        }
         for (const m of MS.hooded)
           if (m.level === p.level && !m.dead) {
             const b = lit(m.x, m.y, 0);

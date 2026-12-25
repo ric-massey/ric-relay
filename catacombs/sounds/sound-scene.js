@@ -16,6 +16,8 @@
       rattleAt = -Infinity,
       swarmAt = -Infinity,
       dripAt = null;
+    // the washerwoman's copying of your steps: how long you have waded, what is still to be heard, and how often she has
+    let mock = { walked: 0, due: [], at: null, n: 0 };
     const signals = new Set();
     let song = null,
       songAt = null,
@@ -280,7 +282,13 @@
         if (floor === "water") local("water-flow", 1);
         // Ric (2026-12-02): songs sometimes at random; silence is good; fit floors only.
         // This local listening state never changes the world or spends its seeded dice.
-        const pool = day || carried || sevenMix > 0 ? [] : music.filter(t => t.floors.includes(p.level));
+        const hers = p.level === 1 && world.works && world.works.live() && world.works.state.her;
+        const humming = !!hers && hers.ph !== "gone" && !(hers.ph === "far" && !hers.hum); // no song over the washerwoman's
+        if (humming && song) {
+          song = null;
+          songAt = time + 60 + random() * 120;
+        }
+        const pool = day || carried || humming || sevenMix > 0 ? [] : music.filter(t => t.floors.includes(p.level));
         if (pool.length) {
           if (songAt == null) songAt = time + 30 + random() * 60;
           if (song && time >= song.until) {
@@ -626,6 +634,27 @@
             hear(pump.speed > 0.3 && pump.gears.some(q => !q.stuck && q.oil < 0.25), "works-squeal", P);
             hear(pump.work > 0.2, "works-creak", P, 0.8);
             hear(pump.press > 0.8, "works-roar", P);
+          }
+        }
+        /* The washerwoman's humming (Ric, 2026-12-25): always from where she is. The swell is for the one she has picked;
+           the others go on hearing what they heard, and it stops for everybody at once. Now and then, wading, your own
+           splashing goes on a moment after you stop. */
+        const her = works.state.her;
+        if (her && p.level === 1) {
+          const by = works.HER.by;
+          if (her.hum > 0) loop("washer-hum", her, "her:hum", her.prey === p.id ? her.hum : Math.min(by, her.hum));
+          if (her.ph === "by") loop("washer-glide", her, "her:by");
+          const wading = !p.fix && !p.held && works.current(1, p.x, p.y);
+          if (wading && p.speed > 0.15) mock.walked += step;
+          else if (mock.walked > 2.5 && wading && her.ph === "lurk" && mock.n < 2) {
+            mock.n++;
+            mock.walked = 0;
+            mock.due = [time + 0.8, time + 1.4];
+            mock.at = { x: p.x - wading.x * 1.6, y: p.y - wading.y * 1.6, level: 1 };
+          } else mock.walked = 0;
+          while (mock.due.length && time >= mock.due[0]) {
+            mock.due.shift();
+            point("water-walk", mock.at, 0.9);
           }
         }
         if (near(F)) {

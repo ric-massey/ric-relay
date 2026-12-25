@@ -30,8 +30,7 @@ fixed ends it for the whole team**, as with the crown.
 - **The monsters are in the current too** (Ric, 2026-12-25: "also mobs should be pushed back"): slower against it and slid back on
   stopping, by the same numbers as you (`ON_FOOT`, `wading`, `wash`). The washerwoman and what floats are not.
 - **Nobody else:** no Borrowed and no red ones, "those are the kings crown only", and **no Thing** (Ric, 2026-12-25; `place` in `core.js`). The rest of the cast is as it was; **the washerwoman is this
-  prize's horror** (Ric, 2026-12-25: "the washerwoman is going to be the horror of this one. we will need to work on her"). Not built:
-  she lives on floor 3, which is shut on this job, so today she is never met on it. Design her with Ric first.
+  prize's horror** ("The washerwoman", below).
 - **The bag:** three spare fuses, lantern oil, four batteries. No toolbox. The one wrench hangs on the floodgate's wall.
 - **Alone or as a team:** no step needs two people; more hands are faster. Everybody at a machine sees everybody's
   hand, each its own colour, yours in a circle. All of it goes through one action (`fix`), and the hands are in the save.
@@ -70,3 +69,29 @@ locked the lobby says "coming soon" next to it (Ric, same day). Take its line ou
 - Where the water reaches is worked out offline: run `node tools/build-flood.mjs` when floor 2's ground changes (`--check`).
 - `?test=generator`, `?test=pump` and `?test=floodgate` stand you at that machine with the ones before it fixed.
 - `test/works.test.mjs` plays the whole job alone, and three hands at once.
+
+## The washerwoman
+
+Built 2026-12-25 (Ric: "the washerwoman is going to be the horror of this one"). She lives in the floodgate's water, apart from the
+two on floor 3, which is shut on this job. Rules: `st.her`, `herStep`, `tease` and `HER` (every number) in `rules/works.js`; it is all in
+the save and her dice are the machines' own. **A visit to floor 2 is short** (Ric: "not long so how do we make it scaryier"), so it is one
+build-up and one big scare, set off by what the team does and never by a clock:
+
+1. **Wading in:** one hum, far off, then nothing (`far`).
+2. **Walking up to the gate**, once both machines run: she swims past somebody, against the current as if it were not there, on to the
+   gate (`by`; Ric: "what if you see her swim by when you are getting to it?", "i like her swimming"). Later a hand on a leg drags one or two
+   of them back 0.9 m, and your own splashing goes on after you stop (the sound alone, `sound-scene.js` `mock`).
+3. **At the gate** she hums beside you and plays (`lurk`; Ric: "she also should kinda mess with you no?"): a loose pipe goes under and comes up on the
+   other side; her hand turns a pipe that is set and not tightened, never a tight one; and **her face comes in at the left or right edge**,
+   always once and at most twice, her eyes on your hand. Bring a hand near and she is gone. Anybody standing behind sees her come up
+   beside the gate.
+4. **The gate 30 to 50% down:** she picks one of them at random. The hum swells for that one alone, stops dead, two seconds of only water.
+5. **A line at that one's ear**, a sweet old lady with water in her throat (Ric chose them): "You're soaked. Let me wring you out",
+   "Hold still, dear", "Take the other end" (the legend's: the night washers ask you to help wring), "This one's mine", "Ohh. I like these".
+6. **She takes them:** close-up 21, their light out, and about **10 m down the current** (Ric: "not too far just like 10m away"). The others hear a splash.
+7. Then she is gone for good, and the walk out is quiet.
+
+**She hurts nobody**: it scares and separates. Out of the water she cannot take you, a raised cross keeps her off, and if the one she
+picked leaves the water she picks again. Alone, it is you. No standing on the dry floor after the water has gone: she likes the water (Ric).
+Her sounds are `washer-hum`, `-line-1` to `-5`, `-pull`, `-under` and `-glide`; `HER.says` holds how long each line lasts, so change it with a take.
+With the sound at zero the line is shown as words. **Still to do:** her new close-up, from Ric's picture (the prompts are in `CLOSEUPS.md`).

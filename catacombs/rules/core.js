@@ -3603,7 +3603,16 @@
           room,
           pack,
           lay,
-          crown: () => crown
+          crown: () => crown,
+          settle: (x, y, r) => settle(levels[1], x, y, r),
+          ring: (x, y) => ripples.push({ level: 1, x, y, t: time, s: 0 }),
+          // the washerwoman has him: every light he has goes out, his own to be switched on again, and her face
+          dark: p => {
+            putOut(p);
+            beamOff(p);
+            p.lamp = false;
+          },
+          face: p => events.push({ type: "closeup", who: p.id, n: 21 })
         })
       : null;
     /* The world as it stands, as plain data, and put back (multiplayer, 2026-12-01). Everybody in a game runs the same

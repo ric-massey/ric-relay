@@ -34,6 +34,7 @@ function fixPump(g, p, watch = 200) {
 }
 function fixGate(g, p) {
   const M = g.T.state.m[2];
+  g.T.state.her = { ph: 'gone', t: 0 }; // the washerwoman has tests of her own, below: here she has been
   // make a straight-forward line out of whatever is there: along the bottom row and up the last column
   const way = [10, 11, 12, 13, 14, 9, 4], want = way.map((k, i) => (i === 4 ? { bend: true, rot: 2 } : i === 6 ? { bend: true, rot: 0 } : { bend: false, rot: i < 4 ? 0 : 1 }));
   way.forEach((k, i) => { M.at[k] = { ...want[i], tight: 0, spin: 0, rattle: 0 }; });
@@ -126,6 +127,39 @@ test('the Thing never comes on this job, and one in an old save goes', () => {
   const g = game(), p = g.all[0]; calm(g); Object.assign(p, { out: false, climb: 0, level: 1, x: 217.8, y: 188 }); assert.equal(g.w.thing.mode, 'gone');
   for (let i = 0; i < 40; i++) assert(!g.w.place(p)); g.w.thing.mode = 'stalk'; Object.assign(g.w.thing, { level: 1, x: 214, y: 190, after: 0 }); g.run(0.1); assert.equal(g.w.thing.mode, 'gone');
   const c = C.create(map, { above: true, game: 777 }); Object.assign(c.me, { out: false, climb: 0, level: 1, x: 217.8, y: 188 }); let came = false; for (let i = 0; i < 40 && !came; i++) came = !!c.place(c.me); assert(came, 'it still does on the crown');
+});
+// ready for the floodgate, everybody `m` metres down the current from it
+function wade(g, m) {
+  calm(g); g.T.state.fixed[0] = g.T.state.fixed[1] = 0.001; const [x, y] = g.T.stand(2), to = g.T.way(x, y, m, false).pop();
+  g.all.forEach(p => { Object.assign(p, { out: false, climb: 0, level: 1, x: to[0], y: to[1], vx: 0, vy: 0, hp: 1, lamp: true }); }); return to;
+}
+const until = (g, f, s, ins) => { for (let t = 0; t < s; t += 0.05) { if (f()) return true; g.run(0.05, ins); calm(g); } return f(); };
+test('the washerwoman: a hum far off, by you against the current, tricks, then one of them taken 10 m away, once', () => {
+  for (const n of [1, 3]) {
+    const g = game(n, 40 + n), T = g.T, [a] = g.all; wade(g, 14); g.w.take(); g.run(0.1); const H = () => T.state.her; assert.equal(H().ph, 'far'); assert(H().hum > 0 && H().hum < 0.3);
+    const go = () => { const c = T.current(1, a.x, a.y); return [{ mx: c.x, my: c.y }]; }; let near = 9, by = null;
+    for (let t = 0; t < 20 && H().ph !== 'lurk'; t += 0.05) { g.run(0.05, go()); calm(g); if (H().ph === 'by') { by = by || [H().x, H().y]; near = Math.min(near, Math.hypot(H().x - a.x, H().y - a.y)); } }
+    assert(by && near < 1.6 && near > 0.3, 'she swims by him, ' + near.toFixed(2) + ' m off');
+    g.all.forEach(p => step(g, p, 2)); const M = T.state.m[2], tight = M.at.map(q => q && q.tight >= 1 && JSON.stringify(q)); assert(until(g, () => H().peeks > 0, 150), 'her face, before anybody is taken');
+    M.at.forEach((q, k) => { if (tight[k]) assert.equal(JSON.stringify(q), tight[k], 'a tight pipe is never touched'); });
+    M.gate = 0.6; assert(until(g, () => H().ph === 'swell', 60)); g.w.take(); const prey = g.all.find(p => p.id === H().prey); assert(prey);
+    assert(until(g, () => H().ph === 'hush', 6)); assert.equal(H().hum, 0, 'the humming stops first'); assert(until(g, () => H().ph === 'says', 3)); assert(until(g, () => H().ph === 'drag', 4));
+    const from = [prey.x, prey.y]; assert(prey.held && !prey.fix && !prey.lamp, 'off the gate, his light out'); assert(until(g, () => H().ph === 'gone', 6)); const far = Math.hypot(prey.x - from[0], prey.y - from[1]);
+    assert(far > 5 && far < 12, 'taken ' + far.toFixed(1) + ' m'); assert(!prey.held && prey.hp === 1 && !prey.dead, 'and let go, not hurt'); assert(g.all.every(p => p === prey || (p.fix && !p.held)), 'only one of them');
+    const e = g.w.take(); for (const k of ['hersays', 'hertakes', 'herlets', 'closeup']) assert.deepEqual(e.filter(q => q.type === k).map(q => q.who), [prey.id], k); const line = e.find(q => q.type === 'hersays').n; assert(line >= 1 && line <= Works.HER.says.length);
+    g.run(30); assert.equal(H().ph, 'gone'); assert(!g.w.take().some(q => /^her/.test(q.type)), 'and never again');
+    if (n === 1) { step(g, prey, 2); M.gate = 0; M.next = M.wash = 0; fixGate(g, prey); assert(T.running(2), 'and he goes back and finishes it'); }
+  }
+});
+test('she is shy of a hand, she lets go of the dead, goes with the water, and is on no other prize', () => {
+  const g = game(1, 41), p = g.all[0], T = g.T; wade(g, 6); g.run(0.1); step(g, p, 2); assert(until(g, () => T.state.her.do && T.state.her.do.k === 'peek' && T.state.her.do.t > 0.6, 200)); const o = T.state.her.do; hand(g, p, 'm', o.side < 0 ? 10 : 310, 90); g.run(0.5); assert.notEqual(T.state.her.do, o, 'gone from a hand');
+  T.state.m[2].gate = 0.6; assert(until(g, () => T.state.her.ph === 'drag', 60)); g.w.hurt(p, 2, 0, 'bones'); g.run(0.2); assert.equal(T.state.her.ph, 'gone'); assert(!p.held);
+  const d = game(1, 42); wade(d, 6); d.run(0.1); assert(d.T.state.her); d.T.state.fixed[2] = d.w.time - 80; d.run(0.1); assert.equal(d.T.state.her.ph, 'gone', 'the water is hers');
+  const c = C.create(map, { above: true, game: 777 }); Object.assign(c.me, { out: false, climb: 0, level: 1, x: 217.8, y: 188 }); for (let i = 0; i < 60; i++) c.tick(DT, []); assert.equal(c.works.state.her, null);
+});
+test('a world saved while she has somebody goes on the same', () => {
+  const g = game(2, 43); wade(g, 6); g.run(0.1); g.all.forEach(p => step(g, p, 2));
+  for (const ph of ['lurk', 'swell', 'drag']) { if (ph === 'swell') g.T.state.m[2].gate = 0.6; assert(until(g, () => g.T.state.her.ph === ph, 60), ph); g.run(0.7); const w2 = C.create(map, { above: true, game: 43 }); w2.load(g.w.save()); for (let i = 0; i < 120; i++) { g.w.tick(DT, []); w2.tick(DT, []); } assert.equal(w2.save(), g.w.save(), ph); }
 });
 test('a machine is something you walk round', () => { const g = game(), p = g.all[0]; calm(g); for (const m of [0, 1, 2]) { put(g, p, m); const q = Works.PLACES[m]; g.run(2, [{ mx: -Math.cos(q.a), my: -Math.sin(q.a), look: q.a, pace: 'walk' }]); assert((p.x - q.x) * Math.cos(q.a) + (p.y - q.y) * Math.sin(q.a) > q.d, 'into ' + q.key); } });
 test('saved in the middle and put back, it goes on the same; and a save opens on today\'s rules', () => {

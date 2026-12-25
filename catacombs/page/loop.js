@@ -91,6 +91,14 @@ const FIXED = [
   "The floodgate's down.",
   "That's all three."
 ];
+// what the washerwoman says at your ear, for somebody playing with the sound at zero (sounds/generated/washer-line-1 to -5)
+const HERS = [
+  '"You\'re soaked. Let me wring you out."',
+  '"Hold still, dear."',
+  '"Take the other end."',
+  '"This one\'s mine."',
+  '"Ohh. I like these."'
+];
 let drawnAt = 0; // when the last frame ran (multi.js keeps a server going without them)
 let btnAt = 0;
 function frame(now) {
@@ -200,6 +208,7 @@ function frame(now) {
       papers.open(null);
       say("Three skeletons tear out of the wall!", 4);
     } else if (e.type === "closeup") closeups.play(e.n);
+    else if (e.type === "hersays" && set.volume === 0) say(HERS[e.n - 1], 3);
     else if (e.type === "in") {
       view.clearBlood();
       closeups.load();

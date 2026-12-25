@@ -2079,6 +2079,178 @@
 
         let drops = [],
           due = 0;
+        /* ---- the washerwoman (rules/works.js, `her`) ---- after her close-up's colours, but her mouth shut and kind: the
+           teeth are for when she has you. Her face comes in at an edge with her hair first and her eye on your hand; her
+           arm comes up out of the water to turn a pipe. */
+        const SKIN = ["#21403f", "#56807a", "#a9c7b6"],
+          HAIR = ["#0d0b12", "#231f2c", "#3f384c"];
+        const FACE = art(84, 150, ({ r, solid, flat }) => {
+          const strand = (x0, y0, y1, w, k) => {
+            const f = (i, j) => {
+              const u = (j - y0) / (y1 - y0),
+                c = x0 + 9 * Math.sin(u * 2.2 + k) * u + (k % 3) * u * 2;
+              return j >= y0 && j < y1 && Math.abs(i - c) < w * (1 - 0.55 * u * u);
+            };
+            f.at = [0, y0, 84, y1 - y0];
+            return f;
+          };
+          for (let k = 0; k < 7; k++) solid(strand(6 + k * 8, 16, 128 + ((k * 37) % 22), 5, k), HAIR);
+          // the long thin face, narrowing to the chin, leaning in
+          const face = (i, j) => {
+            const v = (j - 58) / (j < 58 ? 34 : 42),
+              c = 24 + (58 - j) * 0.13;
+            return Math.abs(v) < 1 && Math.abs(i - c) < 25 * Math.sqrt(1 - v * v) * (j > 70 ? 1 - (j - 70) * 0.006 : 1);
+          };
+          face.at = [0, 22, 60, 80];
+          solid(face, SKIN, "#0d1716", 0.06);
+          // hollow cheek, the socket, the nose, and the small shut smile
+          const oval = (x, y, a, b) => {
+            const f = (i, j) => ((i - x) / a) ** 2 + ((j - y) / b) ** 2 < 1;
+            f.at = [x - a - 1, y - b - 1, 2 * a + 3, 2 * b + 3];
+            return f;
+          };
+          flat(oval(37, 74, 5, 9), "#3d625e");
+          flat(oval(35, 53, 8.5, 7), "#152626");
+          flat(oval(11, 54, 7, 6), "#152626");
+          r(26, 44, 16, 2, "#2f5450");
+          for (let j = 50; j < 68; j++) r(21 + ((j - 50) >> 3), j, 2, 1, j < 60 ? "#7ba096" : "#a9c7b6");
+          r(20, 68, 7, 2, "#21403f");
+          for (let i = 8; i < 38; i++)
+            r(i, 82 - Math.round(((i - 23) / 15) ** 2 * 5), 1, 2, i < 11 || i > 34 ? "#152626" : "#2a1a22");
+          for (let i = 13; i < 33; i++) r(i, 85 - Math.round(((i - 23) / 15) ** 2 * 5), 1, 1, "#86a89c");
+          for (const [x, y] of [
+            [43, 62],
+            [44, 66],
+            [32, 38],
+            [28, 36]
+          ])
+            r(x, y, 2, 1, "#3d625e");
+          // from a parting, down over the brow and past the eyes, in uneven locks: never a cap
+          const lock = (x0, x1, y1, w) => {
+            const f = (i, j) => {
+              const v = (j - 8) / (y1 - 8),
+                c = 25 + (x0 - 25) * Math.min(1, v * 3) + (x1 - x0) * v + 1.5 * Math.sin(v * 7 + x0);
+              return v >= 0 && v < 1 && Math.abs(i - c) < w * (1 - v * v * 0.85);
+            };
+            f.at = [0, 8, 84, y1 - 8];
+            return f;
+          };
+          const dome = (i, j) => ((i - 26) / 31) ** 2 + ((j - 34) / 27) ** 2 < 1 && j < 24 + Math.abs(i - 26) * 0.75;
+          dome.at = [0, 6, 64, 44];
+          flat(dome, HAIR[1]);
+          for (const [a, b, y, w] of [
+            [2, -2, 112, 5],
+            [54, 62, 148, 5.5],
+            [49, 54, 132, 5],
+            [7, 4, 84, 4],
+            [45, 50, 104, 4],
+            [12, 9, 58, 3.4],
+            [41, 45, 74, 3.2],
+            [18, 17, 47, 3],
+            [34, 38, 52, 2.8],
+            [28, 30, 44, 2.4],
+            [23, 22, 40, 2.4]
+          ])
+            solid(lock(a, b, y, w), HAIR);
+        });
+        const LEFTY = (() => {
+          const c = document.createElement("canvas"),
+            q = c.getContext("2d");
+          c.width = FACE.width;
+          c.height = FACE.height;
+          q.scale(-1, 1);
+          q.drawImage(FACE, -FACE.width, 0);
+          return c;
+        })();
+        const ease = u => u * u * (3 - 2 * u);
+        // how far in she is, 0 to 1: slow in, stock still, and quick out
+        const peeping = o => {
+          const K = works().HER;
+          return o && o.k === "peek" ? Math.min(ease(clamp(o.t / 0.9)), clamp((K.peek - o.t) / 0.3)) : 0;
+        };
+        function peek(r, o, hands) {
+          const u = peeping(o);
+          if (!(u > 0)) return;
+          const right = o.side > 0,
+            out = Math.round((1 - u) * 72),
+            x = right ? PW - FACE.width + 6 + out : -6 - out,
+            y = Math.round(o.y - 58 + Math.sin(clock * 0.9));
+          g.drawImage(right ? LEFTY : FACE, x, y);
+          // her eyes go after the nearest hand
+          const h = hands.find(q => q.me) || hands[0] || { x: 160, y: 90 };
+          for (const [ex, ey, w] of [
+            [35, 53, 4],
+            [11, 54, 3]
+          ]) {
+            const cx = right ? x + FACE.width - 1 - ex : x + ex,
+              cy = y + ey,
+              a = Math.atan2(h.y - cy, h.x - cx);
+            for (let j = -w; j <= w; j++) {
+              const n = Math.floor(Math.sqrt(w * w + 1 - j * j));
+              r(cx - n, cy + j, 2 * n + 1, 1, j < -w + 2 ? "#a7a18e" : "#ece7d6");
+            }
+            r(
+              Math.round(cx + Math.cos(a) * (w - 1.6)) - 1,
+              Math.round(cy + Math.sin(a) * (w - 1.6)) - 1,
+              2,
+              2,
+              "#0a0808"
+            );
+          }
+          // and four long fingers round the edge, under her face
+          for (let k = 0; k < 4; k++) {
+            const n = Math.round(ease(clamp(u * 1.6 - 0.5 - k * 0.05)) * (17 - Math.abs(k - 1) * 2)),
+              fy = y + 104 + k * 6;
+            if (n < 2) continue;
+            const at = i => (right ? PW - 1 - i : i);
+            for (let i = 0; i < n; i++) {
+              const bend = i > n - 5 ? 1 : 0;
+              r(at(i), fy + bend - 1, 1, 6, "#0d1716");
+              r(at(i), fy + bend, 1, 4, SKIN[1]);
+              r(at(i), fy + bend, 1, 1, SKIN[2]);
+              r(at(i), fy + bend + 3, 1, 1, SKIN[0]);
+            }
+            r(right ? PW - n - 2 : n - 1, fy + 1, 3, 3, "#c9d2bd");
+          }
+        }
+        function reach(r, o) {
+          if (!o || o.k !== "turn") return;
+          const K = works().HER,
+            u = Math.min(ease(clamp(o.t / 0.65)), ease(clamp((K.hand - o.t) / 0.5))),
+            m = mid(o.at),
+            twist = ease(clamp((o.t - K.turn + 0.15) / 0.3)),
+            hx = m.x + 3 - twist * 5,
+            hy = Math.round(182 - u * (182 - m.y - 3));
+          if (u <= 0) return;
+          for (let y = hy + 5; y < PH; y++) {
+            const v = (y - hy) / Math.max(30, PH - hy),
+              c = Math.round(hx + 13 * v * v + 1.5 * Math.sin(y * 0.09)),
+              w = Math.round(3 + 2.4 * v + (y - hy < 9 ? 1 : 0));
+            r(c - w - 1, y, 2 * w + 3, 1, "#0d1716");
+            r(c - w, y, 2 * w + 1, 1, SKIN[1]);
+            r(c - w, y, Math.max(1, w - 1), 1, SKIN[2]);
+            r(c + w - 1, y, 2, 1, SKIN[0]);
+            if (hash(y >> 1, 9) > 0.86) r(c - 1, y, 2, 1, SKIN[0]);
+          }
+          // the hand over it, four fingers and a thumb, long nails
+          for (let k = 0; k < 4; k++) {
+            const x = Math.round(hx - 7 + k * 4),
+              n = [9, 12, 12, 9][k];
+            r(x - 1, hy - n, 5, n + 3, "#0d1716");
+            r(x, hy - n + 1, 3, n + 1, SKIN[1]);
+            r(x, hy - n + 1, 1, n, SKIN[2]);
+            r(x, hy - n - 2, 2, 4, "#c9d2bd");
+          }
+          r(Math.round(hx) - 8, hy, 17, 8, "#0d1716");
+          r(Math.round(hx) - 7, hy, 15, 7, SKIN[1]);
+          r(Math.round(hx) - 7, hy, 9, 2, SKIN[2]);
+          r(Math.round(hx) + 8, hy + 1, 5, 4, "#0d1716");
+          r(Math.round(hx) + 7, hy + 2, 5, 2, SKIN[2]);
+          for (let k = 0; k < 5; k++) {
+            const y = hy + 6 + ((clock * 70 + k * 31) % 46);
+            if (y < PH) r(Math.round(hx) - 6 + k * 3, Math.round(y), 1, 2, WATER[4]);
+          }
+        }
         const knob = () => ({ x: CRANK.x + Math.cos(M.ang) * 8, y: CRANK.y + Math.sin(M.ang) * 8 }),
           has = h => M.tool.by === h.id;
         function drawHand(h) {
@@ -2240,10 +2412,16 @@
               if (wet) foam(x, y + 2, 13);
             }
             for (const d of drops) r(Math.round(d.x), Math.round(d.y), d.w, d.w, WATER[2 + d.c]);
+            const her = state().her,
+              trick = her && her.do,
+              face = peeping(trick);
+            reach(r, trick);
+            peek(r, trick, hands);
             g.drawImage(LAMP[1], LAMPAT[0] - 9, LAMPAT[1] - 9);
             dark(
               [
                 [LAMPAT[0], LAMPAT[1] + 30, 190],
+                ...(face > 0 ? [[trick.side < 0 ? 26 : PW - 26, trick.y - 4, 62]] : []),
                 ...NEEDS.map(([x]) => [x, 8, 26]),
                 ...hands.map(h => [h.x, h.y, h.me ? 110 : 55])
               ],
