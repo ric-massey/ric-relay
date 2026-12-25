@@ -18,10 +18,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <script src="../assets/visit.js" defer></script>
   <style>
-/* The menu: the modes as black tiles corner to corner down the left (Ric, 2026-12-25: "diagnal of
-   each other"), your best and the record in two columns beside them, each named once at the top. Ric wanted the scores kept and the design cleaned
-   (2026-12-25: "i liked the records and stuff i meant the designs"). Everything fits one
-   screen; nothing here scrolls. */
+/* The menu: one black tile a mode, stepping from the top left corner to the bottom right, with
+   your best and the record written on it (Ric, 2026-12-25: "make it so best and record are on the
+   tile. and then make it diagnal all the way"). Everything fits one screen; nothing here scrolls. */
 /* Futura is on every Mac and iPhone. Everything else gets Poppins, the closest the site has,
    and only those devices download it. */
 @font-face{font-family:Tiles;src:url(../assets/gaming/fonts/poppins-500-latin.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -40,20 +39,12 @@ button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:mani
 
 .menu header{padding:18px 16px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{white-space:nowrap;font-size:clamp(22px,7.4vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
-.cols,.modes button{display:grid;grid-template-columns:22% 22% minmax(0,1fr) minmax(0,1fr);align-items:center}
-.cols{padding:0 0 8px;font-size:14px;color:var(--quiet)}
-.cols span:first-child{grid-column:3}
-.cols span,.modes .n{padding-left:min(3.4vw,14px)}
-.modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr)}
-.modes button{padding:0;min-height:0;text-align:left;color:var(--black)}
-.modes b{align-self:stretch;display:flex;align-items:center;justify-content:center;grid-area:1/1;background:var(--black);color:var(--white);font-size:clamp(24px,4.6vh,36px);line-height:1;letter-spacing:-.02em}
-.modes button:nth-child(even) b{grid-column:2}
-.modes .n{grid-row:1;grid-column:3}
-.modes .n:last-child{grid-column:4}
-.modes b.w{font-size:clamp(15px,4.7vw,21px)}
-.modes button:active b{background:#444}
-.modes .n{font-size:clamp(14px,4.3vw,19px);font-weight:700;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
-.modes .n small{display:block;font-size:13px;font-weight:500;color:var(--quiet)}
+.modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr);gap:3px;--w:54%}
+.modes button{width:var(--w);margin-left:calc((100% - var(--w)) / 5 * var(--i));min-height:0;padding:0 0 0 12px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:var(--black);color:var(--white)}
+.modes button:active{background:#444}
+.modes b{font-size:clamp(20px,3.7vh,32px);line-height:1.1;letter-spacing:-.02em}
+.modes .n{font-size:clamp(13px,3.9vw,16px);font-weight:700;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
+.modes .n small{font-size:.88em;font-weight:500;color:#c4c4c4}
 .foot{height:48px;flex:none;border-bottom:0}
 /* relay-return.js pins its control to the bottom-left corner, which is a column of the
    board. Here it is plain text in the menu's foot, and gone while you play. */
@@ -98,7 +89,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 .go{display:grid;grid-template-columns:2fr 1fr;margin:12px -20px 0;flex:none}
 .go button{height:76px;font-size:20px;font-weight:700;background:#fff;color:#111;border-top:1px solid var(--line)}
 .go #again{background:#111;color:#fff}
-@media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.cols{padding-bottom:2px}.modes b{font-size:20px}.modes .n small{display:inline;margin-left:6px}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
+@media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.modes b{font-size:16px}.modes .n{font-size:12px;line-height:1.1}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
 
 .settings{padding:0 16px}
 .settings header{display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:0 0 0 16px;border-bottom:1px solid var(--line)}
@@ -127,7 +118,6 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   <main class="app">
     <section id="menu" class="screen menu" aria-label="Choose a mode">
       <header><h1>Piano Tiles</h1></header>
-      <div class="cols" aria-hidden="true"><span>Your best</span><span>Record</span></div>
       <div class="modes" id="modes"></div>
       <div class="foot"><button type="button" id="toset">Settings</button></div>
     </section>
@@ -228,19 +218,19 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   }
   /* a score on the menu, a dash until there is one */
   function fill(cell, m, score, who) {
-    cell.replaceChildren(score === null ? '–' : show(m, score));
-    if (who) { const t = document.createElement('small'); t.textContent = who; cell.append(t); }
-    cell.setAttribute('aria-label', (cell.dataset.record ? 'Record ' : 'Your best ') + (score === null ? 'none yet' : show(m, score) + (who ? ' by ' + who : '')));
+    const small = (text) => { const t = document.createElement('small'); t.textContent = text; return t; };
+    cell.replaceChildren(small(cell.dataset.record ? 'Record ' : 'Best '), score === null ? '–' : show(m, score));
+    if (who) cell.append(small(' ' + who));
   }
   function menu() {
     turn++; cancelAnimationFrame(frame); s = null;
-    $('modes').replaceChildren(...ORDER.map((m) => {
+    $('modes').replaceChildren(...ORDER.map((m, i) => {
       const key = document.createElement('button'), name = document.createElement('b'), mine = document.createElement('span'), theirs = document.createElement('span');
-      key.type = 'button'; key.dataset.mode = m; name.textContent = free(m) ? title(m) : m; if (free(m)) name.className = 'w';
+      key.type = 'button'; key.dataset.mode = m; key.style.setProperty('--i', i); name.textContent = title(m);
       mine.className = theirs.className = 'n'; theirs.dataset.record = m;
       const best = store.get('tiles:best:' + id(m), null), r = records[id(m)];
       fill(mine, m, best); fill(theirs, m, r ? r.score : null, r && r.initials);
-      name.setAttribute('aria-label', title(m));
+      
       key.append(name, mine, theirs);
       key.addEventListener('click', () => { wake(); open('#' + m); });
       return key;
