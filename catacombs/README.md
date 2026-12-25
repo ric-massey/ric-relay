@@ -196,7 +196,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/weak-line.test.mjs` | a pretend 5G line: steps played out evenly, missing ones asked for again, a slow phone drawing itself ahead. Seconds |
 | `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
-| `test/works.test.mjs` | the Mechanic's Cap: all three machines fixed alone, three hands at once, the current, floors 3 and 4 shut, a save in the middle, and a hand that is not one refused. Seconds |
+| `test/works.test.mjs` | the Mechanic's Cap: all three machines fixed alone, three hands at once, the current (on you and on monsters), the lamps, no Thing, floors 3 and 4 shut, a save in the middle, and a hand that is not one refused. Seconds |
 | `test/lobby.test.mjs` | the lobby's servers and saves stay put when the list is heard again (`settle` in `page/servers.js`). Seconds |
 | `test/bell.test.mjs` | a page with a crown or a save waiting asks for its check at once (`ring` in `account.js`), a few times and no more. Seconds |
 | `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |

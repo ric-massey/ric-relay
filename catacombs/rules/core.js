@@ -1589,8 +1589,10 @@
         sp = p.crawl && p.prone >= 1 ? Math.min(sp, RULES.crawl) : 0;
       }
       const ease = 1 - Math.exp(-dt * 9);
-      p.vx += (mx * sp - p.vx) * ease;
-      p.vy += (my * sp - p.vy) * ease;
+      // stopped in the current from the floodgate: it slides him back a bit (works.js)
+      const slid = works && len <= 0.05 && !p.crawl && !p.squeeze ? works.drift(p) : null;
+      p.vx += ((slid ? slid.x : mx * sp) - p.vx) * ease;
+      p.vy += ((slid ? slid.y : my * sp) - p.vy) * ease;
       const fx = p.x,
         fy = p.y,
         n = Math.max(1, Math.ceil((Math.hypot(p.vx, p.vy) * dt) / 0.08)),
@@ -1676,13 +1678,15 @@
       }
       p.body += wrap((p.squeeze ? p.face : p.look) - p.body) * (1 - Math.exp(-dt * 9));
       const went = Math.hypot(p.x - fx, p.y - fy);
-      if (went > 1e-5) {
+      if (went > 1e-5 && !slid) {
         p.wx = p.x - fx;
         p.wy = p.y - fy;
       }
-      p.speed = dt ? went / dt : 0;
-      p.walked += went;
-      p.gait += went;
+      p.speed = dt && !slid ? went / dt : 0; // slid along by the water is not walking: no steps, no prints
+      if (!slid) {
+        p.walked += went;
+        p.gait += went;
+      }
       if (p.gait >= RULES.step) {
         p.gait -= RULES.step;
         p.steps++;
@@ -1987,6 +1991,7 @@
       return o;
     }
     function place(p) {
+      if (works && works.live()) return false; // never on the mechanic's job (Ric, 2026-12-25)
       if (p.thingDead || thing.dead) return false; // killed: never again for whoever killed it (TODO 2)
       const l = levels[p.level];
       for (let n = 0; n < 24; n++) {
@@ -2183,6 +2188,7 @@
        A light on it ends the encounter. After a blow it runs off and cannot strike again for 25 s. */
     function haunt(dt) {
       if (thing.mode === "gone") return;
+      if (works && works.live()) return leave(60); // from a save made before it was kept off the job
       const p = players[thing.after],
         l = levels[thing.level],
         d = Math.hypot(p.x - thing.x, p.y - thing.y);
@@ -3396,7 +3402,11 @@
       if (opts.calm !== true) {
         haunt(dt);
         lure(dt);
-        if (mobs) mobs.tick(dt);
+        if (mobs) {
+          const was = works && works.wading(mobs.state); // those standing in the current from the floodgate (works.js)
+          mobs.tick(dt);
+          if (was && was.size) works.wash(was, dt, (x, y) => settle(levels[1], x, y, 0.2));
+        }
         if (crown) crown.tick();
       }
       // dead this step: everything after him lets him go (mobs.js `forget`), once nothing is in the middle of its turn

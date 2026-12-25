@@ -421,8 +421,11 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Pushed 2026-12-24 but not open** (Ric: "u can push"; opening it waits on him): **behind a password** in the lobby (`LOCKS` in page/servers.js, same
   day), asked making or joining a server after it; the lobby says "coming soon" by it while its line is in `LOCKS` (Ric). It is in public code, so it only keeps out people who don't look.
 - Generator, pump, floodgate, in that order. **Floor 1 is dry, floor 2 floods round the gate, floors 3 and 4 are shut.** The current
-  slows you and never drowns you or moves you (Ric).
-- **No Borrowed and no red ones on this job** (Ric: "those are the kings crown only"). Its other monsters wait on Ric.
+  slows you, slides you back a bit when you stop (Ric, 2026-12-25) and never drowns you or carries you off. **It is drawn by the
+  floor shader as the water itself moving, never as marks over still water**, and comes out of the gate's opening (Ric, same day).
+- **The pump and floodgate have red and green lamps that light the tunnel without a flashlight** (Ric, 2026-12-25): the gate's are
+  POWER and PUMP, both green when it can be worked. Keep a machine's mark clear of the names on the map you go in by.
+- **No Borrowed, no red ones and no Thing on this job** (Ric: "those are the kings crown only"; the Thing 2026-12-25). Monsters on foot are held and slid back by the current as you are. **The washerwoman is to be its horror** (Ric, 2026-12-25): not built, design her with him first.
 - It is a plain work order, 1920, all in English: no twist, no Garnier. No toolbox; the one wrench hangs on the gate's wall.
 - **Blue and gold (shimmering) if you never died on the job, blue with a black edge if you did**; the brim stays blue (Ric).
   `dress`'s fourth number: 1 and 2 the crown, 3 and 4 the cap. The next wearable takes 5 and 6.

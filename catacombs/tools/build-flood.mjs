@@ -15,8 +15,8 @@ const q = W.PLACES[W.PLACES.length - 1],
   l = C.create(map, { above: true, game: 1 }).levels[q.level];
 const key = (i, j) => i + "," + j,
   open = (i, j) => l.dist((i + 0.5) * S, (j + 0.5) * S) >= 0.15;
-const si = Math.floor((q.x + Math.cos(q.a)) / S),
-  sj = Math.floor((q.y + Math.sin(q.a)) / S);
+const si = Math.floor((q.x + Math.cos(q.a) - Math.sin(q.a) * q.mouth) / S),
+  sj = Math.floor((q.y + Math.sin(q.a) + Math.cos(q.a) * q.mouth) / S);
 if (!open(si, sj)) throw new Error("the floodgate faces rock");
 // Dijkstra, in buckets of a quarter of a metre
 const D = new Map([[key(si, sj), 0]]),
@@ -53,7 +53,9 @@ const letter = d => {
   return String.fromCharCode(n < 26 ? 65 + n : 97 + n - 26);
 };
 const rows = Array.from({ length: h }, (_, j) =>
-  Array.from({ length: w }, (_, i) => (cell.has(key(x + i, y + j)) ? letter(cell.get(key(x + i, y + j))) : ".")).join("")
+  Array.from({ length: w }, (_, i) => (cell.has(key(x + i, y + j)) ? letter(cell.get(key(x + i, y + j))) : ".")).join(
+    ""
+  )
 );
 const text = `  const FLOOD = {
     x: ${x},

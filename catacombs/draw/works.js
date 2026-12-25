@@ -376,6 +376,26 @@
         g.drawImage(shade, 0, 0);
       }
 
+      /* a small lamp in a brass rim, red or green, lit or not: the pump's two and the floodgate's (Ric, 2026-12-24 and 25) */
+      const BULB = [
+        [
+          ["#2a0d09", "#43150e", "#5c2318"],
+          ["#8e1d12", "#d8391f", "#ff8a5c"]
+        ],
+        [
+          ["#0c2212", "#14351c", "#22492a"],
+          ["#1f7a34", "#46c258", "#b4f59a"]
+        ]
+      ];
+      function bulb(r, x, y, lit, green) {
+        const c = BULB[green ? 1 : 0][lit ? 1 : 0];
+        r(x - 1, y - 3, 3, 7, c[0]);
+        r(x - 3, y - 1, 7, 3, c[0]);
+        r(x - 2, y - 2, 5, 5, c[0]);
+        r(x - 2, y - 2, 4, 4, c[1]);
+        r(x - 1, y - 2, 2, 2, c[2]);
+      }
+
       let big = 1; // twice as big on a phone, or it is too small to see
       const now = () => host.world().time;
 
@@ -1735,17 +1755,8 @@
             for (const d of drops) r(Math.round(d.x), Math.round(d.y), 1, 1, d.c);
             dark([[160, 74, 205], [run ? 253 : 243, 79, 24], ...hands.map(h => [h.x, h.y, h.me ? 110 : 55])], 0.3);
             // the lamps over the dark, because the lit one makes its own light
-            for (const [x, lit, on, off] of [
-              [243, !run, ["#8e1d12", "#d8391f", "#ff8a5c"], ["#2a0d09", "#43150e", "#5c2318"]],
-              [253, run, ["#1f7a34", "#46c258", "#b4f59a"], ["#0c2212", "#14351c", "#22492a"]]
-            ]) {
-              const c = lit ? on : off;
-              r(x - 1, 76, 3, 7, c[0]);
-              r(x - 3, 78, 7, 3, c[0]);
-              r(x - 2, 77, 5, 5, c[0]);
-              r(x - 2, 77, 4, 4, c[1]);
-              r(x - 1, 77, 2, 2, c[2]);
-            }
+            bulb(r, 243, 79, !run, false);
+            bulb(r, 253, 79, run, true);
             for (const h of hands) if (!h.me) drawHand(M, h);
             const me = hands.find(h => h.me);
             if (me) {
@@ -1762,7 +1773,13 @@
           { nx: NX, ny: NY, gate: GATE, valve: VALVE, crank: CRANK, peg: PEG } = F,
           DIAL = { x: 208, y: 74 },
           LAMPAT = [127, 14],
-          ARM = 19;
+          ARM = 19,
+          /* what it needs running before it can be worked, a lamp to each, red till it is and then green (Ric, 2026-12-25:
+             "add in lights at the gate but for power and pump ... when they are green you can work on it") */
+          NEEDS = [
+            [47, 0, "POWER"],
+            [92, 1, "PUMP"]
+          ];
         const DX = [1, 0, -1, 0],
           DY = [0, 1, 0, -1],
           mid = k => ({ x: F.gx + 13 + F.cell * (k % NX), y: F.gy + 13 + F.cell * Math.floor(k / NX) }),
@@ -1900,8 +1917,20 @@
             r(207, 16, 2, 2, BRASS[2]);
           })
         );
-        const ROOM = art(PW, PH, ({ r, solid, flat, cast, bolt, crack }) => {
+        const ROOM = art(PW, PH, ({ r, solid, flat, cast, words, bolt, crack }) => {
           wall(r);
+          for (const [x, , s] of NEEDS) {
+            const w = s.length * 6 + 5,
+              p = box(x - (w >> 1), 15, w, 11, 1);
+            r(x - 1, 0, 3, 5, "#17100b");
+            r(x - 1, 0, 1, 5, STEEL[2]);
+            cast(box(x - 7, 1, 15, 14, 2), 2, 2);
+            solid(box(x - 7, 1, 15, 14, 2), IRON, undefined, 0.07);
+            solid(round(x, 8, 4.4), BRASS);
+            cast(p, 2, 2);
+            solid(p, ["#8a6a2c", "#b08d42", "#c9a859"], "#2a1e0a", 0.06);
+            words(s, x - (w >> 1) + 3, 17, "#2a1c0c");
+          }
           // the lamp's lead, and the water main up the left with its flanges
           r(LAMPAT[0] - 1, 0, 3, 8, "#17100b");
           r(LAMPAT[0] - 1, 0, 1, 8, STEEL[2]);
@@ -2000,44 +2029,50 @@
           }
         });
         let M = null;
-        /* The water, in four flat tones and white, a dozen pictures a second: dashes carried along, so it reads as fast */
+        /* The water, in four flat tones and white, a dozen pictures a second. It comes out of the gate and nowhere else: down
+           through the opening, then away from its foot over the floor every way at once (Ric, 2026-12-25: "the water should
+           flow like water and it should be coming from where the gate is"). Ripples drawn out along the way it runs. */
+        const vn = (a, b) => {
+          const i = Math.floor(a),
+            j = Math.floor(b),
+            u = (a - i) * (a - i) * (3 - 2 * (a - i)),
+            v = (b - j) * (b - j) * (3 - 2 * (b - j)),
+            p = hash(i, j) + (hash(i + 1, j) - hash(i, j)) * u;
+          return p + (hash(i, j + 1) + (hash(i + 1, j + 1) - hash(i, j + 1)) * u - p) * v;
+        };
+        const tone = q => WATER[q < 0.36 ? 1 : q < 0.56 ? 2 : q < 0.7 ? 3 : 4];
         function flood(r, t) {
           const top = Math.round(GATE.y + GATE.up + M.gate * (GATE.h - GATE.up)),
             foot = GATE.y + GATE.h,
-            tall = foot - top;
-          if (tall > 0)
-            for (let x = GATE.x; x < GATE.x + GATE.w; x++) {
-              // through the gate, down and at you
-              const sp = 70 + hash(x >> 1, 7) * 50;
-              for (let y = top; y < foot; y += 1) {
-                const q = hash(x >> 1, Math.floor((y - t * sp) / 6)),
-                  f = (y - top) / Math.max(12, tall);
-                let n = q < 0.25 ? 1 : q < 0.72 ? 2 : q < 0.93 ? 3 : 4;
-                if (f < 0.12) n = Math.min(n, 1);
-                else if (f > 0.86 && hash(x, y + Math.floor(t * 12)) < 0.5) n = 4;
-                r(x, y, 1, 1, WATER[n]);
-              }
+            tall = foot - top,
+            pool = PH - Math.round(M.level * 31),
+            mid = GATE.x + GATE.w / 2;
+          for (let x = GATE.x; x < GATE.x + GATE.w; x++)
+            for (let y = top; y < foot; y++) {
+              // through the gate, down and at you, faster as it falls
+              const f = (y - top) / Math.max(12, tall),
+                d = y - t * 105 - f * f * 10;
+              let q = 0.62 * vn(x * 0.42, d / 13) + 0.38 * vn(x * 0.95 + 40, d / 7);
+              if (f < 0.12) q = Math.min(q, 0.5);
+              else if (f > 0.82) q += (f - 0.82) * 2.2 * vn(x * 0.7, y * 0.7 - t * 30); // breaking at the foot
+              r(x, y, 1, 1, tone(q));
             }
-          const deep = Math.round(M.level * 31);
-          if (tall > 0)
-            for (let y = foot; y < PH - deep; y++) {
-              const w = Math.round((y - foot) * 1.3);
-              for (let x = GATE.x - w * 2; x < GATE.x + GATE.w + w; x += 2) {
-                const q = hash(Math.floor((x + t * 90) / 7), y) + 0.3 * hash(x >> 1, y + Math.floor(t * 12));
-                r(x, y, 2, 1, WATER[q < 0.3 ? 1 : q < 0.75 ? 2 : q < 1.05 ? 3 : 4]);
-              }
-            } // from its foot to the pool
-          if (deep <= 0) return;
-          for (let j = 0; j < deep; j++) {
-            const y = PH - deep + j,
-              sp = 60 + (y - 149) * 3.2;
-            for (let x = 0; x < PW; x += 2) {
-              // away across the floor to the left
-              const near = clamp(1 - Math.abs(x - 266) / 60) * clamp(1 - (y - 149) / 16),
-                q =
-                  hash(Math.floor((x + t * sp + hash(y, 3) * 90) / 9), y) +
-                  near * 0.35 * hash(x >> 1, y + Math.floor(t * 12));
-              r(x, y, 2, 1, WATER[j === 0 ? (q > 0.45 ? 4 : 3) : q < 0.3 ? 1 : q < 0.8 ? 2 : q < 0.95 ? 3 : 4]);
+          for (let y = foot; y < PH; y++) {
+            if (y < pool && tall <= 0) continue;
+            const w = y < pool ? GATE.w / 2 + (y - foot) * 2 : PW;
+            for (let x = Math.max(0, Math.round((mid - w) / 2) * 2); x < Math.min(PW, mid + w); x += 2) {
+              // away from its foot: how far, and which way, on a floor seen low
+              const side = Math.max(0, Math.abs(x - mid) - GATE.w * 0.4) * Math.sign(x - mid),
+                z = (y - foot + 3) * 2.1,
+                far = Math.hypot(side, z),
+                way = Math.atan2(side, z) + (vn(far * 0.03 - t * 0.7, 3) - 0.5) * 0.22 + (side ? 0 : (x - mid) * 0.02),
+                k = far - t * (tall > 0 ? 78 : 14),
+                boil = tall > 0 ? clamp(1 - far / 46) : 0;
+              const q =
+                0.6 * vn(way * 13 + 60, k / 24) +
+                0.4 * vn(way * 29 + 90, k / 12) +
+                boil * 0.42 * (vn(x * 0.45, y * 0.8 - t * 16) - 0.15);
+              r(x, y, 2, 1, y === pool && q < 0.56 ? WATER[3] : tone(q));
             }
           }
         }
@@ -2206,7 +2241,16 @@
             }
             for (const d of drops) r(Math.round(d.x), Math.round(d.y), d.w, d.w, WATER[2 + d.c]);
             g.drawImage(LAMP[1], LAMPAT[0] - 9, LAMPAT[1] - 9);
-            dark([[LAMPAT[0], LAMPAT[1] + 30, 190], ...hands.map(h => [h.x, h.y, h.me ? 110 : 55])], 0.3);
+            dark(
+              [
+                [LAMPAT[0], LAMPAT[1] + 30, 190],
+                ...NEEDS.map(([x]) => [x, 8, 26]),
+                ...hands.map(h => [h.x, h.y, h.me ? 110 : 55])
+              ],
+              0.3
+            );
+            // over the dark, because they make their own light
+            for (const [x, m] of NEEDS) bulb(r, x, 8, true, works().running(m));
             for (const h of hands) if (!h.me) drawHand(h);
             const me = hands.find(h => h.me);
             if (me) {
@@ -2588,43 +2632,84 @@
     above.set(key, c);
     return c;
   }
-  /* The three of them, and the water on floor 2: streaks carried away from the floodgate, thicker and faster the nearer you
-   are to it, wherever the rules say there is a current (`current`). `put(canvas, x, y)` and `dot(x, y, colour)` are the view's. */
-  function lay(world, p, reach, t, mm, put, dot) {
+  /* The three of them on the floor, lit with it. `put(canvas, x, y)` is the view's. */
+  function lay(world, p, reach, t, mm, put) {
     const w = world.works;
     if (!w || !w.live()) return;
     for (const q of w.PLACES)
       if (q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < reach + 1.5)
         put(fromAbove(q.m, q.a, mm, q.m < 2 && w.running(q.m) ? Math.floor(t * 12) % 4 : 0), q.x, q.y);
-    if (p.level !== 1 || !w.left()) return;
-    const S = 0.42,
-      i0 = Math.floor((p.x - reach) / S),
-      i1 = Math.ceil((p.x + reach) / S),
-      j0 = Math.floor((p.y - reach) / S),
-      j1 = Math.ceil((p.y + reach) / S),
-      l = world.levels[1];
-    const die = (i, j, k) => {
-      let n = (Math.imul(i, 374761393) + Math.imul(j, 668265263) + Math.imul(k, 2147483647)) | 0;
-      n = Math.imul(n ^ (n >>> 13), 1274126177);
-      return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
-    };
-    for (let j = j0; j <= j1; j++)
-      for (let i = i0; i <= i1; i++) {
-        const x = (i + die(i, j, 1)) * S,
-          y = (j + die(i, j, 2)) * S,
-          c = w.current(1, x, y);
-        if (!c || die(i, j, 3) > 0.35 + c.s) continue;
-        const far = 0.5 + 1.1 * c.s,
-          u = ((t * (0.7 + 2.6 * c.s)) / far + die(i, j, 4)) % 1,
-          bold = Math.sin(u * Math.PI),
-          long = Math.round((2 + 9 * c.s) * bold);
-        const sway = Math.sin(t * 3 + die(i, j, 5) * 6.28) * 0.03,
-          x1 = x - c.x * (u - 0.5) * far - c.y * sway,
-          y1 = y - c.y * (u - 0.5) * far + c.x * sway;
-        if (long < 1 || l.dist(x1, y1) < 0.1 || l.dist(x1 + c.x * long * mm, y1 + c.y * long * mm) < 0.06) continue;
-        const col = die(i, j, 6) < 0.3 + c.s * 0.4 ? "#b9cdc8" : die(i, j, 6) < 0.8 ? "#7f9f9d" : "#5a7b7c";
-        for (let k = 0; k < long; k++) dot(x1 + c.x * k * mm, y1 + c.y * k * mm, col);
-      }
   }
-  root.CatacombsWorksProps = { lay };
+  /* The lamps on them, seen from above and lit from inside, so they show with no flashlight (Ric, 2026-12-25). The light
+     they throw is the floor shader's (`lantern`, colours 6 and 7 in view2d.js). */
+  const bulbs = [false, true].map(on => {
+    if (!root.document) return null;
+    const c = root.document.createElement("canvas"),
+      g = (c.width = c.height = 6) && c.getContext("2d"),
+      [low, mid, top] = on ? ["#1f7a34", "#46d264", "#d6ffc4"] : ["#8e1d12", "#e8432a", "#ffc0a0"];
+    for (const [col, x, y, w, h] of [
+      ["#14100c", 1, 0, 4, 6],
+      ["#14100c", 0, 1, 6, 4],
+      [low, 1, 1, 4, 4],
+      [mid, 1, 1, 3, 3],
+      [top, 2, 2, 1, 1]
+    ]) {
+      g.fillStyle = col;
+      g.fillRect(x, y, w, h);
+    }
+    return c;
+  });
+  const lamps = (world, p, reach) =>
+    ((world.works && world.works.lamps(p.level)) || [])
+      .filter(o => Math.hypot(o.x - p.x, o.y - p.y) < reach + 2.5)
+      // the light a little off the wall, or the wall would hide half of it
+      .map(o => ({ ...o, art: bulbs[o.on ? 1 : 0], lx: o.x + Math.cos(o.a) * 0.22, ly: o.y + Math.sin(o.a) * 0.22 }));
+  /* The current on floor 2 for the floor's shader, a metre to a pixel: red and green the way it runs, blue how hard. Rock is
+     filled from the floor beside it and the whole softened once, so it turns with a tunnel instead of a metre at a time.
+     Made again only when the water has changed. */
+  let flowed = null,
+    flowKey = "";
+  function flow(world, level) {
+    const w = world.works;
+    if (level !== 1 || !w || !w.live() || !(w.left() > 0)) return null;
+    const key = Math.ceil(w.left() * 60) + ":" + w.running(1);
+    if (key === flowKey) return flowed;
+    flowKey = key;
+    const F = root.CatacombsWorks.FLOOD,
+      W = F.w,
+      H = F.rows.length / W,
+      N = W * H;
+    let v = Array.from({ length: N }, (_, k) => {
+      const c = w.current(1, F.x + (k % W) + 0.5, F.y + Math.floor(k / W) + 0.5);
+      return c ? [-c.x * c.s, -c.y * c.s, c.s, 1] : [0, 0, 0, 0];
+    });
+    const open = v.map(q => q[3]);
+    for (let n = 0; n < 3; n++)
+      v = v.map((q, k) => {
+        if (n < 2 && q[3]) return q; // twice out into the rock, then softened
+        const o = [0, 0, 0, 0],
+          i = k % W,
+          j = Math.floor(k / W);
+        for (let b = Math.max(0, j - 1); b <= Math.min(H - 1, j + 1); b++)
+          for (let a = Math.max(0, i - 1); a <= Math.min(W - 1, i + 1); a++) {
+            const u = v[b * W + a],
+              z = u[3] * (a === i && b === j ? 3 : 1) * (open[b * W + a] ? 2 : 1);
+            for (let c = 0; c < 3; c++) o[c] += u[c] * z;
+            o[3] += z;
+          }
+        return o[3] ? [o[0] / o[3], o[1] / o[3], o[2] / o[3], 1] : q;
+      });
+    const px = new Uint8Array(N * 4);
+    v.forEach(([x, y, s], k) => {
+      const l = Math.hypot(x, y) || 1;
+      px.set([127.5 + (127.5 * x) / l, 127.5 + (127.5 * y) / l, 255 * s, 255], k * 4);
+    });
+    // where it comes out, between the gate's two piers, and the way that faces
+    const G = w.PLACES[2],
+      c = Math.cos(G.a),
+      n = Math.sin(G.a);
+    const mouth = [G.x + c * 0.2 - n * G.mouth, G.y + n * 0.2 + c * G.mouth, c, n];
+    return (flowed = { px, key, x: F.x, y: F.y, w: W, h: H, mouth });
+  }
+  root.CatacombsWorksProps = { lay, lamps, flow };
 })(typeof self !== "undefined" ? self : this);

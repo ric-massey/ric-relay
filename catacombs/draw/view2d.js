@@ -22,6 +22,9 @@ const float home=0.; /* only the house's own light draws the house */
 uniform vec2 house; uniform vec2 at0, me, org, res; uniform float M, win, look, lamp, up, time, gain, shut, steady, tagd, boneTags; uniform vec4 R, Q, TG; uniform float hot;
 uniform vec4 ZN[64]; uniform vec2 ZO; uniform vec4 L[4]; uniform vec4 OB[4]; uniform vec4 OR; uniform vec4 LC, LS; uniform vec4 DP[8]; uniform vec4 DI, DJ;
 uniform vec3 RM[4]; uniform vec4 SP[6]; uniform sampler2D field, kindT, art, things;
+#ifndef FIRST
+uniform sampler2D flow; uniform vec4 FL, GT; /* the current from the floodgate (draw/works.js, flow), where it lies, and the gate's mouth: the spot, and the way it faces */
+#endif
 const float FAR=4.;
 #ifdef FIRST
 const float floorK=0.;
@@ -61,9 +64,10 @@ float beam2(vec4 o,float reach,vec2 p,vec2 g,bool wall,float fl){if(o.w<=0.)retu
   float b=(.62*(1.-smoothstep(R.x,R.y,off))+.55*exp(-off*off/(hot*hot)))*(1.-smoothstep(reach*.42,reach,L))/(1.+pow(L/1.9,2.));if(b<.004)return 0.;
   float s=shade(o.xy,p,wall?min(.5,L*.5):.05);if(wall)s*=smoothstep(-.12,.0,dot(g,(o.xy-p)/max(L,.01)));return o.w*b*1.75*fl*s;}
 float lantern(vec4 l,float c,float sd,vec2 p,vec2 g,bool wall,float fl){if(l.w<=0.)return 0.;float r=length(p-l.xy);if(r>l.z)return 0.;
-  float f=c>4.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>3.5?.87+.13*ns(vec2(time*4.+sd*40.,sd)):c>1.5&&c<2.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>.5&&c<1.5?.7+.3*step(.45,h1(vec2(floor(time*9.),sd))):fl;
+  float f=c>5.5?1.:c>4.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>3.5?.87+.13*ns(vec2(time*4.+sd*40.,sd)):c>1.5&&c<2.5?.78+.22*ns(vec2(time*7.+sd*40.,sd)):c>.5&&c<1.5?.7+.3*step(.45,h1(vec2(floor(time*9.),sd))):fl;
   float k=l.w*f*(1.-smoothstep(l.z*.25,l.z,r))/(1.+r*r*.45);if(wall)k*=smoothstep(-.12,.05,dot(g,(l.xy-p)/max(r,.01)));return k>.002?k*shade(l.xy,p,wall?min(.5,r*.5):.05):0.;}
-vec3 tint(float c){return c>4.5?vec3(1.55,.42,.30):c<.5?vec3(1.25,.80,.42):c<1.5?vec3(.62,.82,1.30):c<2.5?vec3(1.32,.70,.30):c<3.5?vec3(1.15,1.02,.84):vec3(1.30,.88,.50);}
+/* 6 and 7: the lamps on the mechanic's machines, red and green, which do not flicker */
+vec3 tint(float c){return c>6.5?vec3(.34,1.45,.48):c>5.5?vec3(1.75,.30,.20):c>4.5?vec3(1.55,.42,.30):c<.5?vec3(1.25,.80,.42):c<1.5?vec3(.62,.82,1.30):c<2.5?vec3(1.32,.70,.30):c<3.5?vec3(1.15,1.02,.84):vec3(1.30,.88,.50);}
 /* four tones of a colour, darkest first, chosen by t */
 vec3 ramp(vec3 a,vec3 b,vec3 c,vec3 e,float t){return t<.25?a:t<.5?b:t<.75?c:e;}
 /* writing and pictures, out of one sheet of paint: x,y in pixels of it */
@@ -80,6 +84,11 @@ vec2 slab(vec2 p,out vec2 c,out vec2 nb){ vec2 i=floor(p),f=fract(p),mr=vec2(0.)
   float e=9.; for(int y=-2;y<=2;y++)for(int x=-2;x<=2;x++){ vec2 g=mg+vec2(x,y); if(x==0&&y==0)continue; vec2 r=g+h2(i+g)*.8+.1-f; float q=dot(.5*(mr+r),normalize(r-mr)); if(q<e){ e=q; nb=p+r; } }
   c=p+mr; return vec2(e,id); }
 #ifndef FIRST
+/* Running water, how high it stands at p: ripples drawn out along the way it runs (v), carried down it. They are carried a
+   short way, let go and begun again, two sets in turn, so where a tunnel bends they never wind up. */
+float drawn(vec2 p,vec2 v){vec2 s=v*.10;return (ns((p-s*1.5)*13.)+ns((p-s*.5)*13.)+ns((p+s*.5)*13.)+ns((p+s*1.5)*13.))*.25;}
+float runs(vec2 p,vec2 v,float sp){float t=time*1.25+ns(p*.6)*.8,a=fract(t),b=fract(t+.5),k=abs(a*2.-1.);
+  float x=drawn(p-v*sp*(a-.5)*.8+floor(t)*vec2(3.7,1.9),v)-.5, y=drawn(p-v*sp*(b-.5)*.8+floor(t+.5)*vec2(2.3,5.1)+40.,v)-.5; return .5+(x*(1.-k)+y*k)/sqrt(k*k+(1.-k)*(1.-k));}
 /* how far it is to the middle of the nearest trodden way across open ground: one width all along, whatever the noise does */
 float walk(vec2 w){ vec2 e=vec2(.12,0.); float a=ns(w*.17+21.), gx=ns((w+e.xy)*.17+21.)-a, gy=ns((w+e.yx)*.17+21.)-a; return abs(a-.5)/max(length(vec2(gx,gy))/.12,.035); }
 /* floor 4's heaps: where the nearest one is, how big, and which way it was dragged from */
@@ -343,7 +352,26 @@ void main(){
       float gust=smoothstep(.42,.70,ns(w*.55+vec2(time*.05,-time*.03)));
       float rip=ns(w*vec2(3.2,7.)+vec2(time*.22,time*.35))*.75+ns(w*vec2(9.,15.)-vec2(time*.4,time*.2))*.25; float crest=smoothstep(.61,.63,rip)-smoothstep(.645,.67,rip);
       float shore=step(.10,d)*step(d,.10+.05*ns(w*4.+time*.1));
-      spec=e*(crest*(.10+.90*gust)*(.42+.16*dp)+shore*.12+.06*b)*exp(-L0*.22); }
+      spec=e*(crest*(.10+.90*gust)*(.42+.16*dp)+shore*.12+.06*b)*exp(-L0*.22);
+#ifndef FIRST
+      /* the water running from the floodgate: this water itself moving, not marks laid over it (Ric, 2026-12-25: "make the water
+         flowing actually look like the watter flowing not just pixels over the normal water"). Nothing stands dry in it. */
+      if(FL.z>0.){ vec4 fw=texture2D(flow,(w-FL.xy)/FL.zw); float fs=fw.b, on=smoothstep(.03,.20,fs); if(on>0.){
+        /* it pours out of the gate's mouth and opens as it goes; the water either side of that is slacker (Ric, 2026-12-25: "it should
+           be coming from where the gate is on the machine"). Then it wanders as it runs, or it is spokes and not water */
+        vec2 gp=w-GT.xy; float go=max(dot(gp,GT.zw),0.), ga=abs(dot(gp,vec2(-GT.w,GT.z))), gr=length(gp);
+        float pour=exp(-go*.8)*smoothstep(.36+.42*go,.16+.24*go,ga), slack=smoothstep(.40+.7*go,.85+1.1*go,ga)*smoothstep(3.2,1.4,gr);
+        vec2 fv=normalize(mix(fw.rg*2.-1.,normalize(gp+GT.zw*.42),smoothstep(4.,1.6,gr))+1e-4);
+        float turn=((ns(w*.75+vec2(time*.13,-time*.09))-.5)*1.5+(ns(w*2.1+vec2(-time*.31,time*.27)+30.)-.5)*1.1)*(1.-.7*pour); fv=vec2(fv.x*cos(turn)-fv.y*sin(turn),fv.x*sin(turn)+fv.y*cos(turn));
+        fs=min(1.,fs*(1.-.6*slack)+.3*pour); float fh=runs(w,fv,.7+2.9*fs)+.09*pour, hard=smoothstep(.15,.75,fs), swell=ns(w*1.1+vec2(time*.31,-time*.23));
+        float lev=floor(clamp((fh-.5)*3.2+.5+(swell-.5)*.35+.10*(grain-.5),0.,1.)*5.+.5)/5.;
+        vec3 body=mix(vec3(.018,.034,.038),vec3(.115,.185,.185),lev); body=mix(shal,body,.55+.35*hard);
+        float top=.665-.055*hard-.10*(swell-.5)-.05*hard*smoothstep(.32,.08,d); /* it breaks white where it runs hardest, in gusts, and along the walls: thin at a ripple's edge, thinner over its back */
+        float foam=(smoothstep(top,top+.012,fh)-.72*smoothstep(top+.03,top+.055,fh))*(.45+.55*step(.38,ns(w*17.+fh*9.)));
+        col=mix(col,mix(body,vec3(.36,.44,.43),foam*(.35+.55*hard)),on*smoothstep(.0,.10,d));
+        spec=mix(spec,(smoothstep(.55,.60,fh)*.05+foam*(.05+.15*hard)+.04*b)*exp(-L0*.22),on); } }
+#endif
+    }
     /* puddles and mud. WHERE they are is floorAt in core.js (wet over .70 is water, over rim mud): change one, change both. Clean
        water over stone in one place, a mud hole in another, and every step between; P says which */
     else if(wet>.53&&d>.12&&floorK<2.5&&zn.y<.5){
@@ -483,6 +511,9 @@ void main(){
       tk,
       ta,
       tt,
+      tw, // the current on floor 2
+      twKey = "",
+      stream = null, // its picture while there is any: only the whole light draws running water
       lost = false,
       win = null;
     const fb = new Uint8Array(W0 * W0),
@@ -540,7 +571,10 @@ void main(){
       "DI",
       "DJ",
       "RM",
-      "SP"
+      "SP",
+      "flow",
+      "FL",
+      "GT"
     ];
     /* Three lights (2026-12-22, Ric: "I want their first experience to be good almost not matter what", "I want it to look
        and work the same way"). The whole floor took Windows' compiler over a minute, and nothing could be drawn until it was
@@ -584,6 +618,8 @@ void main(){
       tk = tex(gl.NEAREST);
       ta = tex(gl.NEAREST);
       tt = tex(gl.NEAREST);
+      tw = tex(gl.LINEAR);
+      twKey = "";
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.bindTexture(gl.TEXTURE_2D, ta);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas);
@@ -634,12 +670,13 @@ void main(){
       gl.uniform1i(u.field, 0);
       gl.uniform1i(u.kindT, 1);
       gl.uniform1i(u.art, 2);
+      gl.uniform1i(u.flow, 4);
       /* One pixel by it now. A graphics card leaves its last work on a light until the first time it draws, and the page stops
          for it: on 2026-12-23 the tutorial stopped over half a second on Start and a second going down the ladder, the first
          time the house's and the cellar's were used. This puts that behind the loading page, or the title for the whole one. */
       const a = gl.getAttribLocation(p, "p"),
         was = gl.getParameter(gl.VIEWPORT);
-      [tf, tk, ta, tt].forEach((t, i) => {
+      [tf, tk, ta, tt, tw].forEach((t, i) => {
         gl.activeTexture(gl.TEXTURE0 + i);
         gl.bindTexture(gl.TEXTURE_2D, t);
       });
@@ -655,7 +692,7 @@ void main(){
        (0.7 in `KIND`, the tutorial's cellar too), the ways down and the Innocents (SP 1 and 2) */
     function covers(small, st) {
       const home = small === "house";
-      if (st.look || stone.some(k => !KNOWS[small].includes(k))) return false;
+      if (stream || st.look || stone.some(k => !KNOWS[small].includes(k))) return false;
       for (let i = 0; i < 256; i += 4)
         if (home ? ZN[i + 1] || ZN[i + 3] : ZN[i + 3] && !(ZN[i + 3] > 0.69 && ZN[i + 3] < 0.79)) return false;
       for (let i = 2; i < 24; i += 4) if (SPOTS[i] > (home ? 1 : 2)) return false;
@@ -1894,10 +1931,16 @@ void main(){
           ZN.set([z.tg, z.wet, z.old, grounds(l, p.level, zx, zy, z.floor)], (j * 8 + i) * 4);
         }
       nearPlaces(l, p.level, p.x, p.y);
+      const WP = root.CatacombsWorksProps;
+      stream = WP ? WP.flow(world, p.level) : null;
       light(st);
+      const lamps = WP ? WP.lamps(world, p, R.sight) : []; // on the mechanic's machines
+      const from = o => Math.hypot(o.x - p.x, o.y - p.y) - o.r * 0.5;
       const li = world
         .lights(p, 8)
         .map(o => (o.head != null ? { ...o, r: 1.1, i: 0.2 } : o))
+        .concat(lamps.map(o => ({ x: o.lx, y: o.ly, r: 2.4, i: 0.5, c: o.on ? 7 : 6, s: 0 })))
+        .sort((a, b) => from(a) - from(b))
         .slice(0, 4); // a headlamp is a beam (beamsBy), and only spills a little round its wearer
       const reach = (Math.hypot(W, H) * MM) / 2 + 1,
         near = l.around(p.x, p.y, reach + 2);
@@ -1941,6 +1984,17 @@ void main(){
       gl.bindTexture(gl.TEXTURE_2D, tk);
       gl.activeTexture(gl.TEXTURE2);
       gl.bindTexture(gl.TEXTURE_2D, ta);
+      {
+        const F = stream;
+        gl.activeTexture(gl.TEXTURE4);
+        gl.bindTexture(gl.TEXTURE_2D, tw);
+        if (F && F.key !== twKey) {
+          gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, F.w, F.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, F.px);
+          twKey = F.key;
+        }
+        gl.uniform4f(U.GT, ...(F ? F.mouth : [0, 0, 0, 0]));
+        gl.uniform4f(U.FL, F ? F.x : 0, F ? F.y : 0, F ? F.w : 0, F ? F.h : 0);
+      }
       gl.activeTexture(gl.TEXTURE0);
       gl.uniform2f(U.at0, gx * MM, gy * MM);
       gl.uniform2f(U.org, win.x, win.y);
@@ -2010,20 +2064,10 @@ void main(){
           if (b > 0.02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([() => way.well(b, o.kind), o.x, o.y]);
         } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx);
       }
-      // the mechanic's machines, and the water rushing on floor 2 (draw/works.js)
+      // the mechanic's machines (draw/works.js), and their lamps, which are lit whatever he holds
       if (root.CatacombsWorksProps)
-        root.CatacombsWorksProps.lay(
-          world,
-          p,
-          reach,
-          t,
-          MM,
-          (c, x, y) => put(c, x, y, actx),
-          (x, y, col) => {
-            actx.fillStyle = col;
-            actx.fillRect(Math.round(x / MM) - gx, Math.round(y / MM) - gy, 1, 1);
-          }
-        );
+        root.CatacombsWorksProps.lay(world, p, reach, t, MM, (c, x, y) => put(c, x, y, actx));
+      for (const o of lamps) if (shut > 0.5 && sees(o.lx, o.ly, p)) glow.push([() => o.art, o.x, o.y]);
       steps(actx, p, gx, gy, reach);
       stains(actx, p, gx, gy, reach);
       chalked(actx, p, gx, gy, reach);

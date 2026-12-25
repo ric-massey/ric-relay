@@ -19,14 +19,26 @@ They are fixed in that order: each needs the one before it running. Then climb o
 fixed ends it for the whole team**, as with the crown.
 
 - **The water:** floor 2 is flooded within 28 m of the floodgate, and the current is harder to walk against the nearer you are
-  (`WATER`; less once the pump runs). **It never drowns anybody or carries them back** (Ric). It drains once the gate is down.
+  (`WATER`; less once the pump runs). **It never drowns anybody or carries them off** (Ric), but **stop walking and it slides you back a bit** before you find your
+  feet (Ric, 2026-12-25; `drift`): about half a metre near the gate, a hand's breadth at the edge, nothing within reach of the gate. It drains once the gate is down.
   Floors 3 and 4 are under water and shut.
-- **Nobody else:** no Borrowed and no red ones, "those are the kings crown only". The rest of the cast is as it was; which
-  monsters belong to this prize is undecided.
+- **The running water is the floor's own water moving** (Ric, 2026-12-25: "not just pixels over the normal water"): `runs` in the
+  floor shader (`draw/view2d.js`), steered by a small picture of the current (`flow` in `draw/works.js`). Never lay streaks over it again.
+  It comes out of the gate's own opening, between the two stone piers (`mouth`), and so does the close-up's (Ric, same day).
+- **Where the pump is:** right over the floodgate, between the names on the map you go in by. It was under "Tombe-Issoire, south"
+  until 2026-12-25 (Ric). Move a machine and look at that map as well as the folded one.
+- **The monsters are in the current too** (Ric, 2026-12-25: "also mobs should be pushed back"): slower against it and slid back on
+  stopping, by the same numbers as you (`ON_FOOT`, `wading`, `wash`). The washerwoman and what floats are not.
+- **Nobody else:** no Borrowed and no red ones, "those are the kings crown only", and **no Thing** (Ric, 2026-12-25; `place` in `core.js`). The rest of the cast is as it was; **the washerwoman is this
+  prize's horror** (Ric, 2026-12-25: "the washerwoman is going to be the horror of this one. we will need to work on her"). Not built:
+  she lives on floor 3, which is shut on this job, so today she is never met on it. Design her with Ric first.
 - **The bag:** three spare fuses, lantern oil, four batteries. No toolbox. The one wrench hangs on the floodgate's wall.
 - **Alone or as a team:** no step needs two people; more hands are faster. Everybody at a machine sees everybody's
   hand, each its own colour, yours in a circle. All of it goes through one action (`fix`), and the hands are in the save.
 - **The pump's lamps:** red until it is finished, green once it runs without you (Ric). Red stays on while you are still keeping it going.
+- **The floodgate's lamps:** POWER and PUMP, each red until that machine runs and then green; both green, it can be worked (Ric, 2026-12-25).
+- **The lamps are on the machines in the tunnels too, and light the ground round them with no flashlight** (Ric, same day; `lamps` in
+  `rules/works.js`, colours 6 and 7 of the shader's lights). Only the drawing knows of them: no monster minds their light.
 - **A gear that breaks loose stays in your hand** (Ric: "it should keep ahold and start spinning not let go"). It gives as far as the
   next stuck one lets it; with none stuck the whole train spins with your hand and runs on a little after it.
 - **Fixed machines are marked on the papers** (Ric): scratched off the work order in pencil, and a green check in a box stamped on their

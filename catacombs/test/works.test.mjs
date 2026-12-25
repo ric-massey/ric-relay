@@ -81,12 +81,15 @@ test('dropped breaks, set down does not, too big bumps', () => {
   const g = game(), p = g.all[0]; calm(g); step(g, p, 0); const M = g.T.state.m[0]; click(g, p, 100, 200); g.run(0.6);
   click(g, p, G.box.x + 24, G.box.y + 40); click(g, p, 420, 200); assert.equal(M.bits.length, 1); click(g, p, G.box.x + 120, G.box.y + 40); const small = M.slots.findIndex(s => s.s === 0); M.slots[small].f = null; click(g, p, G.slot(small).x, 196); assert(p.fix.hold, 'too big'); click(g, p, 420, 320); assert.equal(M.bits.length, 1); assert(M.loose.some(o => o.x === 420));
 });
-test('the current: harder the nearer, nothing going with it or standing, wet underfoot, gone after', () => {
+test('the current: harder the nearer, nothing going with it, a bit of a slide on stopping, wet underfoot, gone after', () => {
   const g = game(), p = g.all[0], T = g.T; calm(g); const near = [], F2 = Works.FLOOD; let found = null;
   for (let j = 0; j < F2.rows.length / F2.w; j++) for (let i = 0; i < F2.w; i++) { const c = T.current(1, F2.x + i + 0.5, F2.y + j + 0.5); if (c) near.push(c); if (c && c.d === 6 && g.w.levels[1].dist(F2.x + i + .5, F2.y + j + .5) > 0.5) found = [F2.x + i + .5, F2.y + j + .5, c]; }
   assert(near.length > 800); const s = d => near.filter(c => c.d === d)[0].s; assert(s(2) > s(12) && s(12) > s(25), 'nearer is harder'); assert(s(1) < 0.9, 'never a wall');
   const [x, y, c] = found; Object.assign(p, { out: false, climb: 0, level: 1, x, y }); assert(T.against(p, c.x, c.y) < 0.4); assert.equal(T.against(p, -c.x, -c.y), 1);
-  const was = [p.x, p.y]; g.run(1); assert(Math.hypot(p.x - was[0], p.y - was[1]) < 0.01, 'never swept back');
+  const was = [p.x, p.y], steps = p.steps; p.idle = 0; g.run(2); const slid = [p.x - was[0], p.y - was[1]], far = Math.hypot(...slid);
+  assert(far > 0.2 && far < 0.8 && slid[0] * c.x + slid[1] * c.y < 0, 'stopping slides him back a bit, ' + far.toFixed(2) + ' m'); assert.equal(p.steps, steps, 'and it is not walking');
+  const still = [p.x, p.y]; g.run(5); assert(Math.hypot(p.x - still[0], p.y - still[1]) < 0.01, 'then he has his feet: never carried off');
+  { const at = T.stand(2); [p.x, p.y] = at; p.idle = 0; g.run(2); assert(Math.hypot(p.x - at[0], p.y - at[1]) < 0.01, 'at the gate he has hold of it'); [p.x, p.y] = [x, y]; }
   assert.equal(g.w.floorAt(g.w.levels[1], x, y) === 'water' || g.w.floorAt(g.w.levels[1], x, y) === 'mud', true); assert.equal(T.current(0, x, y), null);
   T.state.fixed = [1, 1, g.w.players[0] && 0.001]; g.run(80); assert.equal(T.current(1, x, y), null);
 });
@@ -104,6 +107,25 @@ test('floors 3 and 4 are shut, and only on this prize', () => {
 test('no Borrowed and no red ones on this job', () => {
   const g = game(), p = g.all[0]; Object.assign(p, { out: false, climb: 0, level: 1 }); const at = g.w.places.find(o => o.level === 1) || { x: 214, y: 77 }; [p.x, p.y] = g.w.settle(g.w.levels[1], at.x, at.y) || [214.2, 76.5];
   for (let i = 0; i < 60 * 8 * 30; i++) { g.w.tick(1 / 30, []); p.hp = 1; p.dead = 0; if (p.held) p.held = null; } assert.equal(g.w.mobs.state.borrowed.length, 0); assert.equal(g.w.mobs.state.reds.length, 0);
+});
+test('the lamps: red till what they stand for runs, the gate\'s two green when it can be worked', () => {
+  const g = game(), T = g.T, on = l => T.lamps(l).map(o => o.on); assert.deepEqual([on(0), on(1)], [[false], [false, false]]);
+  T.state.fixed = [1, 0, 0]; assert.deepEqual([on(0), on(1)], [[false], [true, false]]); T.state.fixed = [1, 1, 0]; assert.deepEqual([on(0), on(1)], [[true], [true, true]]);
+  for (const l of [0, 1]) for (const o of T.lamps(l)) assert(g.w.levels[l].dist(o.x + Math.cos(o.a) * 0.22, o.y + Math.sin(o.a) * 0.22) > 0.05, 'its light is out of the wall');
+  const c = C.create(map, { above: true, game: 777 }); assert.equal(c.works.lamps(1).length, 0, 'none on another prize');
+});
+test('monsters in the current: slower against it, slid back a bit on stopping, not on another prize', () => {
+  const g = game(), p = g.all[0], T = g.T; calm(g); Object.assign(p, { out: false, climb: 0, level: 1 }); const l = g.w.levels[1], F2 = Works.FLOOD; let at = null;
+  for (let j = 0; j < F2.rows.length / F2.w && !at; j++) for (let i = 0; i < F2.w; i++) { const X = F2.x + i + .5, Y = F2.y + j + .5, c = T.current(1, X, Y); if (c && c.d === 6 && l.dist(X, Y) > 0.9) { at = [X, Y, c]; break; } }
+  const [x, y, c] = at, settle = (a, b) => g.w.settle(l, a, b, 0.2), one = { level: 1, x, y }, st = { bones: [one] };
+  let was = T.wading(st); assert.equal(was.size, 1); one.x += c.x * 0.05; one.y += c.y * 0.05; T.wash(was, DT, settle); const up = (one.x - x) * c.x + (one.y - y) * c.y; assert(up > 0 && up < 0.03, 'held back, ' + up.toFixed(3) + ' of 0.05 m');
+  const from = [one.x, one.y]; for (let i = 0; i < 240; i++) { was = T.wading(st); T.wash(was, DT, settle); } const back = -((one.x - from[0]) * c.x + (one.y - from[1]) * c.y); assert(back > 0.2 && back < 0.9, 'slid back ' + back.toFixed(2) + ' m, then stands');
+  const c2 = C.create(map, { above: true, game: 777 }); assert.equal(c2.works.wading({ bones: [{ level: 1, x, y }] }), null);
+});
+test('the Thing never comes on this job, and one in an old save goes', () => {
+  const g = game(), p = g.all[0]; calm(g); Object.assign(p, { out: false, climb: 0, level: 1, x: 217.8, y: 188 }); assert.equal(g.w.thing.mode, 'gone');
+  for (let i = 0; i < 40; i++) assert(!g.w.place(p)); g.w.thing.mode = 'stalk'; Object.assign(g.w.thing, { level: 1, x: 214, y: 190, after: 0 }); g.run(0.1); assert.equal(g.w.thing.mode, 'gone');
+  const c = C.create(map, { above: true, game: 777 }); Object.assign(c.me, { out: false, climb: 0, level: 1, x: 217.8, y: 188 }); let came = false; for (let i = 0; i < 40 && !came; i++) came = !!c.place(c.me); assert(came, 'it still does on the crown');
 });
 test('a machine is something you walk round', () => { const g = game(), p = g.all[0]; calm(g); for (const m of [0, 1, 2]) { put(g, p, m); const q = Works.PLACES[m]; g.run(2, [{ mx: -Math.cos(q.a), my: -Math.sin(q.a), look: q.a, pace: 'walk' }]); assert((p.x - q.x) * Math.cos(q.a) + (p.y - q.y) * Math.sin(q.a) > q.d, 'into ' + q.key); } });
 test('saved in the middle and put back, it goes on the same; and a save opens on today\'s rules', () => {

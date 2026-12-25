@@ -24,12 +24,13 @@
     PUMP = 1,
     GATE = 2;
   /* Where each stands: the foot of a straight stretch of wall with room in front of it, and the way it faces, found on the
-     ground as it is dug (nothing is dug for them). The pump is over the floodgate, near enough for its pipe to go down to
-     it, and by the way down. `w` along the wall and `d` out from it are the ground it takes up. */
+     ground as it is dug (nothing is dug for them). The pump is right over the floodgate, for its pipe to go down to
+     it, and on the map between two of the ways in's names: it was under "Tombe-Issoire, south" (Ric, 2026-12-25). `w` along the wall and `d` out from it are the ground it takes up;
+     `mouth` is how far along the floodgate its opening is, between the two piers, which is where the water comes from. */
   const PLACES = [
     { m: GEN, key: "generator", level: 0, x: 142, y: 110, a: -2.5, w: 1.9, d: 0.62 },
-    { m: PUMP, key: "pump", level: 0, x: 221.7, y: 198.9, a: 0.5, w: 1.9, d: 0.62 },
-    { m: GATE, key: "gate", level: 1, x: 217.7, y: 183.4, a: 1.5, w: 1.9, d: 0.5 }
+    { m: PUMP, key: "pump", level: 0, x: 217, y: 173.4, a: 1.57, w: 1.9, d: 0.62 },
+    { m: GATE, key: "gate", level: 1, x: 217.7, y: 183.4, a: 1.5, w: 1.9, d: 0.5, mouth: 0.54 }
   ];
   /* How far each metre of floor 2 is from the floodgate, on foot: "A" is at it, one letter a metre, "." is rock or too
      far. Written by tools/build-flood.mjs, because the rules never search the ground while the game runs; run it again if
@@ -37,82 +38,83 @@
   /* flood:start (tools/build-flood.mjs writes this; never by hand) */
   const FLOOD = {
     x: 187,
-    y: 152,
+    y: 153,
     w: 64,
     rows: [
-      "..............................hh................................",
-      ".........................h....gg................................",
-      ".........................g.....f.....hh.........................",
-      ".........................f.....e....ggghh.......................",
-      ".....................hgfee.....d..effffghhh.....................",
-      "......................gfedd....ccdefeee..gg.....................",
-      "...................hhhgf.cc....bb...dde..fff....................",
-      "...................gg.....b...baa...cc...eee...hh...............",
-      "...................ff.....aabbaZZ...bbbccdddeefgghh.............",
-      "....................e.....ZZ....YYZaaaabbcccdefffgh.............",
-      "..............h.....d.....Y.....XXYZZZZaabbb...ee...............",
-      "..............g.....c.....XW....W...YYYZZaaa...dd...............",
-      "............hgf.....b.....WV...VU...XXXYYZZZ...ccd...h..........",
-      "............hge.....aa....VU...UT...WWWXXYYYZZabcdeefgh.........",
-      "..............dd....ZZ.....T...TSTTUVVVWWXXXYYZabcdefgh.........",
-      "..............cc.....Y.....S...SRSSTUUUVWXWWXYZabb...gg.........",
-      ".........h.....b.....X.....R...RQRSTUTT...VV....aa...ff.........",
-      ".........g.....a.....W.....Q...QP....SS...UU....ZZ...eef........",
-      ".........f.....Z.....V.....PPQQPOP...RR...TTU...YZabcdefgh......",
-      ".........ee....Y.....UTTSQPOO..ONO...QQRRSSTUVWWXYZabcdefgh.....",
-      ".........dd....XX....TST...NN..NMNNOPPPQQRRSTUVWXYZabdef........",
-      ".........dc....WW....SR.....M..MLMMNPOOPPQRSTUVWXY...eee........",
-      "..........b.....V..SRRQ.....L..LKL...NNOOPQRSTUVWX....dd........",
-      "..........a.....U..RQRQPONMLK..KJK...MMNOPQRSTUVWXY...cdefgh....",
-      "....h.....Z.....T...P.QPO...JJKJIJJ..LMNOPPQRSTUVWXYZabcdefgh...",
-      "....g.....YY....S...O.O....JIJ..HIIIJKLMNOPQRSTUVWXYZabcdefhh...",
-      "....ff....XX.UTSRQPONNOP.IHIHHIHGHHIJKLMMNOPQSTUWWW...bb....gh..",
-      "....ee....XWVUT.RR..MMPQ.HGGGGHHFGHI.KLLMNOPQ....VV...aa....fg..",
-      ".....d..ZYYX....SS..LL.R.GFFF...EF....KK..PPP....UU...ZZa...efgh",
-      ".....cbaZYXW.....R..LK.S..FED...DEE...JJ...OOP...TUVWXYZabcdefgh",
-      "hgfedcba...V.....Q...JIT...DC...CDE...IJKLMNOPQRSTUVWXYZabcdefgh",
-      "hgg..d.....U.....PO..JIH...DCBAABCDEFGHIJKLMNOPQRSTUV.YZa...ff..",
-      ".....dc....UTSRQPON...IHGFEDCBAABCDEFGHIJK.NNO...TU....aa...gg..",
-      "......b....TSRQPONMLKJIHGFEDCBBBBCD...IIK...OP...UVV...bb...hh..",
-      "......a....TSRQP..MM.JIHG..DCCCCCDE...JJK...PQ...VWW...bcdefgh..",
-      "......ZYXWVUT.....N.LKJIHI.EDDDDDEE...KKL...PQRSTUVWXYZabcdefgh.",
-      "......ZZ....U.....OPLKJJIIHFEEEEEFFGHIJKLMNOPQRSTUVWXYZabcd.ggh.",
-      "h....baa....V.....PPMLKKJHGGFFFFFGGGHIJKLMNOPQRS.VVWXYZab....h..",
-      "gfedcbbb....WX....QPMMLKJIHHGGGGGHHHI.KKL...QQ....WWXYZab.......",
-      "hg.....c....XY.....ONMLKJJI.HH...III...LM...RRS...XXYZabcd..h...",
-      "hh.....d....YZ.....OO.MLL...II...JJJ...MN...SST..XYYZZabcdefgh..",
-      ".......e.....a.....P..MMM...JJ...KKK..ONOPQRSTUUVWXYZabcdefgh...",
-      ".......f.....b.....Q..NNN...KKLMMLLLMNOOPPQRSTUVWXYZa..dde......",
-      ".......gh....c.....RSQOOOONMLLLMMMMMNNOPQQ..TTU...ZZ....ef......",
-      ".......hh....dd....STQPPPONNMMMNONNN...QRS...UV...aab...ff......",
-      ".............ee....TURQQQ..PNNNOOOOO...RSS...VV...bbb..fggh.....",
-      "..............f.....VSRRRRQPOOOPP.PP...STT..XWWXYZabcdefgh......",
-      "..............g.....WTSSSRQ.PPP...QQRSTTUUVWXXXYYZabcdefgh......",
-      "..............h.....WUTTTTSRQQQRSRRRSSTUVVVWXYYZ..bcd...h.......",
-      "..............h.....WVUUUTSSRRRSSSSSTTUVWW...ZZ....dd...........",
-      "..............gg...XWWVVVUTTSSS...TTUUVVWX...aab...ee...........",
-      "............hgff...YXX.WVVUUTTT...UUVVWWXY...bbc.ffffgh.........",
-      "..............fe..ZZY..XWWVVUUU...VVWWXXXYZabccddefgggh.........",
-      "...............dcbaaZ..XXXWWVVVWXXWWXXYYYZabcddeefghhh..........",
-      "...............dcbbbbaZYYYXXWWWXXYXXYYZZZaabcdef................",
-      "...............edccccbaZZZYYXXXYYZYYZ...bbbccdef................",
-      "...............eedddc...aa...YYZZZZZa..ccccddefg................",
-      "..............hfffedd...bb...ZZaaaaab..ddddeeffgh...............",
-      "..............hgg.fee...cc...aabbbbbcdeeeeeffggh................",
-      "...............h..gff..eddddcbbcccccddeffffgghhh................",
-      ".................hhgggfeeeedcccdddddee..ggg.....................",
-      "...................hhhgffff...de...ffg..hhh.....................",
-      ".....................hhgggg...ef...ggg..........................",
-      ".......................hhhh...fg...hhh..........................",
-      ".............................hghh...............................",
-      ".............................hh................................."
+      ".........................h....hh................................",
+      ".........................g.....g................................",
+      ".........................f.....e....ghhh........................",
+      ".....................hgfee.....d..fgfggghhh.....................",
+      ".....................hfeddc....cdeffeff..gg.....................",
+      "..................hhhgfe.cb....bb...dee..ffg....................",
+      "..................hgg.....a...baa...cd...eef...h................",
+      "...................ff.....ZZabbaZ...bcccdddeefghhh..............",
+      "....................e.....YZ....YZZaabbbcccdefgggh..............",
+      ".............hh.....d.....X.....XYZaZaaabbbc...ff...............",
+      "..............g.....c.....WW....W...YZZZaaab...ee...............",
+      "............gff.....b.....VV...VV...XYYYZZaa...dde...h..........",
+      "...........hgfe.....aZ....VU...UU...WXXXYYZZZaabcdefgh..........",
+      "..............dd....ZY.....T...TTTUUVWWWXYYYYZabcddefgh.........",
+      "..............cc.....X.....S...SSSTUVVVVWXXXYZabbc...gh.........",
+      "........hh.....b.....W.....R...RRSTUUUU...WW....ab...fg.........",
+      ".........g.....a.....V.....Q...QQ....TT...VV....Za...efg........",
+      ".........f.....Z.....U.....PPPQPPP...SS...UUV...YZabcdefgh......",
+      ".........ee....Y.....TTSRQPOO..OOO...RRRSSSTUVWXYZabcdefgh......",
+      ".........dd....XW....SSS...NN..NNNOOPQQQRRSTUVVWXYabceef........",
+      ".........cc....WV....SR.....M..MMMNOPPPPQQRSTUVWXY...fef........",
+      "..........b.....U..RRQQ.....K..MLL...OOOPQRSTUVWXY....de........",
+      "....h.....a.....T..RQQPONMLKJ..KKK...NNNOPQRSTUVWXY...cdefgh....",
+      "....g.....Z.....S...P.PON...IJJKJJK..MMNOPQRSTUVWXYZabcdefgh....",
+      "....f.....YX....R...O.O....IHI..IIJJKLMNOOPQRSTUVWXYZbcdefgh....",
+      "....ee....XW.TSRQPONNNOP.HHHGHHHHHIIJKLMNOPQRSTUWXX...cc....hh..",
+      "....dd....XWVUT.RQ..MMPP.GGGFGHHGGHI.LLMNOPQR....WW...bb....gg..",
+      ".....c..ZYXX....RR..LL.Q.GFEE...FF....KL..PPQ....VV...aab...fgh.",
+      ".....baZYXWW.....Q..KJ.R..EDD...EEF...JK...OPQ...UVWXYZabcdefgh.",
+      "hgfdcbaZ...V.....P...JIS...DC...DDE...IJKLMNOPQRSTUVWXYZabcdefgh",
+      "hgf..c.....U.....OO..IHH...CBAABCDEFGHIJKLMNOPQRSTUVW.ZZa...fg..",
+      ".....cb....TTRQPONN...HGFEDCBAABCDEFGHIJKL.NOP...UU....ab...gg..",
+      "......a....TSRQPONMLKIHGFEDCBBBBCDE...IJK...PP...VVW...bb...hh..",
+      "......Z....TSRQP..ML.JIHG..DCCCCCDE...JKK...QQ...WWW...bcdefgh..",
+      "......YXWVUTT.....N.KJIHHH.EDDDDDEF...KLL...QRSTUVWXYZabcdefgh..",
+      "......ZY....U.....OOLKJIIHGFEEEEEFFGHIJKLMNOPQRSTUVWXYZabde.gh..",
+      "h....bZa....V.....PPLKKJIHGGFFFFFGGHIJKLMNOPQRST.VWXYZabc.......",
+      "gfedcbab....WX....QPLLLKJIHHGGGGGHHII.KLM...QR....WXYZabc.......",
+      "gg.....c....XX.....OMMLKJII.HH...IIJ...MM...RSS...XYYZabcd......",
+      "hh.....d....YY.....OO.LLL...II...JJK...NN...STT..YYZZabcdefgh...",
+      ".......e.....Z.....P..MMM...JJ...KKL..OOOPQRSTUVWXYZabbcdefgh...",
+      ".......f.....a.....Q..NNN...KKKLMLLMMNOPPQQRSTUVWXYZa..def......",
+      ".......gg....b.....RSPOOOONMLLLMMMMNNOPQQR..TUV...Za....ef......",
+      ".......hh....cd....SSQPPPONNMMMMONNO...RRS...UV...aab...fg......",
+      ".............de....TTRQQP..ONNNOOOOP...SST...VW...bbc..ggh......",
+      "..............f.....USRRQRQPOOOOP.PQ...TTT..XWXYZabcddefgh......",
+      "..............g.....VTSSRRQ.PPP...QRRSTUUUVWXXYYZabcdefgh.......",
+      "..............h.....WUTTSTSRQQQRSRRSSTUVVVWWXYZZ..ccd...........",
+      "..............h.....VVUUTTSSRRRRSSSTTTUVWW...aa....de...........",
+      "..............gg...XWWVVUUTTSSS...TUUUVWXX...bbb...ee...........",
+      "............hgff...XXX.WVUUUTTT...UVVVWWXY...ccc.ggffgh.........",
+      "..............fe..ZYY..WWVVVUUU...VWWWXXYYabcdddefgggh..........",
+      "...............dcbaZZ..XXWWWVVVWXXWXXXYYZZabcdeeffghh...........",
+      "...............dcbbabaZYYXXXWWWWXYXYYYZZaaabcdef................",
+      "...............edccbbaaZZYYYXXXXYYYZZ...bbbcdefg................",
+      "...............eeddcc...aZ...YYYZZZaa..ccccddefg................",
+      "..............gffeedd...ba...ZZZaaabb..ddddeeffg................",
+      "..............hgg.fee...cb...aaabbbccdeeeeeffggh................",
+      "...............h..gff..edcddbbbbcccdddeffffgghh.................",
+      ".................hhgggfeededccccdddeee..ggg.....................",
+      "...................hhggffef...dd...ffg..hhh.....................",
+      ".....................hhggfg...ee...ggg..........................",
+      ".......................hhgh...ff...hhh..........................",
+      ".........................h...hggh...............................",
+      ".............................hhh................................"
     ].join("")
   };
   /* flood:end */
   /* The water. `reach` m of floor 2 are under it; walking toward the gate against it is slower the nearer you are, from
-     `edge` to `most` of your speed taken, `held` once the pump is drawing it down. It never moves anybody, and nobody
-     drowns (Ric: "no drowning or being swept back"). Once the gate is down it is gone in `drain` s. */
-  const WATER = { reach: 28, edge: 0.15, most: 0.82, held: 0.62, drain: 75 };
+     `edge` to `most` of your speed taken, `held` once the pump is drawing it down. Stop, and it slides you back a bit before
+     you find your feet (Ric, 2026-12-25: "if you stop moving you should slid back a bit"): from `slide` m/s where it is
+     strongest to nothing in `feet` s, about half a metre by the gate and a hand's breadth at the edge. It never carries
+     anybody off, and nobody drowns (Ric, 2026-12-24). Once the gate is down it is gone in `drain` s. */
+  const WATER = { reach: 28, edge: 0.15, most: 0.82, held: 0.62, drain: 75, slide: 1.7, feet: 0.9 };
   const EXTRA_CELLS = 1; // four sets of batteries going in, as for the crown (Ric: "also 4 batteries again")
   const STEP = 1.7, // m from it you can step up to one
     STAND = 0.5; // m out from its front you stand
@@ -1534,6 +1536,71 @@
       if (!c || l < 0.05) return 1;
       return 1 - c.s * Math.max(0, (mx * c.x + my * c.y) / l);
     }
+    /* Which way and how fast it slides somebody who has just stopped, m/s, or null: not at the gate, where there is
+       something to hold on to, so it never takes you off the work. `idle` is how long he has stood still. */
+    function drift(p) {
+      if (!(p.idle < WATER.feet)) return null;
+      const c = current(p.level, p.x, p.y),
+        q = PLACES[GATE];
+      if (!c || Math.hypot(p.x - q.x, p.y - q.y) < STEP + 0.6) return null;
+      const v = WATER.slide * c.s * (1 - p.idle / WATER.feet);
+      return { x: -c.x * v, y: -c.y * v };
+    }
+    /* What is on foot in the current goes as you do: slower against it, and slid back a bit on stopping (Ric, 2026-12-25:
+       "also mobs should be pushed back"). core.js `tick` asks before they move (`wading`) and puts it right after (`wash`). */
+    const ON_FOOT = [
+      "bones",
+      "seven",
+      "cataphiles",
+      "acolytes",
+      "hooded",
+      "priest",
+      "demon",
+      "ankou",
+      "lady",
+      "wax",
+      "buried"
+    ];
+    function wading(state) {
+      if (!(left() > 0)) return null;
+      const was = new Map();
+      for (const k of ON_FOOT)
+        for (const m of state[k] || []) if (m.level === 1 && current(1, m.x, m.y)) was.set(m, [m.x, m.y]);
+      return was;
+    }
+    function wash(was, dt, settle) {
+      for (const [m, [x, y]] of was) {
+        const c = m.level === 1 && current(1, x, y),
+          mx = m.x - x,
+          my = m.y - y,
+          went = Math.hypot(mx, my);
+        if (!c || went > 0.5) continue; // put somewhere else, not walked there
+        m.stood = went > 1e-5 ? 0 : (m.stood == null ? WATER.feet : m.stood) + dt;
+        const back = m.stood
+          ? WATER.slide * c.s * Math.max(0, 1 - m.stood / WATER.feet) * dt
+          : c.s * Math.max(0, mx * c.x + my * c.y);
+        if (!(back > 0)) continue;
+        const q = settle(m.x - c.x * back, m.y - c.y * back);
+        if (q) [m.x, m.y] = q;
+      }
+    }
+    /* The lamps on the machines, red until what they stand for runs and green after: the pump's own, and on the floodgate
+       one for the power and one for the pump, so both green is when it can be worked (Ric, 2026-12-25). Asked by the
+       drawing alone: nothing in the rules sees by them. `u` along the machine, `v` out from its wall. */
+    const LAMPS = [
+      { m: PUMP, of: PUMP, u: 0.7, v: 0.12 },
+      { m: GATE, of: GEN, u: -0.28, v: 0.1 },
+      { m: GATE, of: PUMP, u: -0.78, v: 0.1 }
+    ];
+    const lamps = level =>
+      live()
+        ? LAMPS.filter(o => PLACES[o.m].level === level).map(o => {
+            const q = PLACES[o.m],
+              c = Math.cos(q.a),
+              s = Math.sin(q.a);
+            return { x: q.x + c * o.v - s * o.u, y: q.y + s * o.v + c * o.u, a: q.a, on: running(o.of) };
+          })
+        : [];
     /* A machine is a thing you walk round: anybody on its ground is put back out in front of it, or at its end. */
     function round(p) {
       if (!live()) return;
@@ -1594,6 +1661,10 @@
       flooded,
       current,
       against,
+      drift,
+      wading,
+      wash,
+      lamps,
       round,
       left,
       follow: any => (st.m[GATE] ? follow(st.m[GATE].at, any) : null),
