@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <script src="../assets/visit.js" defer></script>
   <style>
-/* The menu: the modes down the left as black keys, your best and the record in two columns
-   beside them, each named once at the top. Ric wanted the scores kept and the design cleaned
+/* The menu: the modes as black tiles corner to corner down the left (Ric, 2026-12-25: "diagnal of
+   each other"), your best and the record in two columns beside them, each named once at the top. Ric wanted the scores kept and the design cleaned
    (2026-12-25: "i liked the records and stuff i meant the designs"). Everything fits one
    screen; nothing here scrolls. */
 /* Futura is on every Mac and iPhone. Everything else gets Poppins, the closest the site has,
@@ -40,16 +40,19 @@ button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:mani
 
 .menu header{padding:18px 16px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{white-space:nowrap;font-size:clamp(22px,7.4vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
-.cols,.modes button{display:grid;grid-template-columns:34% 1fr 1fr;align-items:center}
+.cols,.modes button{display:grid;grid-template-columns:22% 22% minmax(0,1fr) minmax(0,1fr);align-items:center}
 .cols{padding:0 0 8px;font-size:14px;color:var(--quiet)}
-.cols span:first-child{grid-column:2}
-.cols span,.modes .n{padding-left:16px}
-.modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr);gap:3px}
+.cols span:first-child{grid-column:3}
+.cols span,.modes .n{padding-left:min(3.4vw,14px)}
+.modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr)}
 .modes button{padding:0;min-height:0;text-align:left;color:var(--black)}
-.modes b{align-self:stretch;display:flex;align-items:center;gap:6px;padding-left:16px;background:var(--black);color:var(--white);font-size:clamp(24px,4.6vh,36px);line-height:1;letter-spacing:-.02em}
-.modes b.w{font-size:clamp(20px,3.2vh,25px)}
+.modes b{align-self:stretch;display:flex;align-items:center;justify-content:center;grid-area:1/1;background:var(--black);color:var(--white);font-size:clamp(24px,4.6vh,36px);line-height:1;letter-spacing:-.02em}
+.modes button:nth-child(even) b{grid-column:2}
+.modes .n{grid-row:1;grid-column:3}
+.modes .n:last-child{grid-column:4}
+.modes b.w{font-size:clamp(15px,4.7vw,21px)}
 .modes button:active b{background:#444}
-.modes .n{font-size:clamp(15px,4.6vw,19px);font-weight:700;line-height:1.2;white-space:nowrap}
+.modes .n{font-size:clamp(14px,4.3vw,19px);font-weight:700;letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
 .modes .n small{display:block;font-size:13px;font-weight:500;color:var(--quiet)}
 .foot{height:48px;flex:none;border-bottom:0}
 /* relay-return.js pins its control to the bottom-left corner, which is a column of the
