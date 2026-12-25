@@ -18,9 +18,9 @@
   <meta name="twitter:card" content="summary_large_image">
   <script src="../assets/visit.js" defer></script>
   <style>
-/* The menu: one black tile a mode, stepping from the top left corner to the bottom right, with
-   your best and the record written on it (Ric, 2026-12-25: "make it so best and record are on the
-   tile. and then make it diagnal all the way"). Everything fits one screen; nothing here scrolls. */
+/* The menu is the board: the modes are the black tiles, one step sideways each row, and your best
+   and the record have a gray tile each beside them (Ric, 2026-12-25: "i want them to have their own
+   tiles", "diagnal all the way"). A tap anywhere on a row opens it. One screen; nothing scrolls. */
 /* Futura is on every Mac and iPhone. Everything else gets Poppins, the closest the site has,
    and only those devices download it. */
 @font-face{font-family:Tiles;src:url(../assets/gaming/fonts/poppins-500-latin.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -39,12 +39,16 @@ button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:mani
 
 .menu header{padding:18px 16px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{white-space:nowrap;font-size:clamp(22px,7.4vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
-.modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr);gap:3px;--w:54%}
-.modes button{width:var(--w);margin-left:calc((100% - var(--w)) / 5 * var(--i));min-height:0;padding:0 0 0 12px;display:flex;flex-direction:column;justify-content:center;text-align:left;background:var(--black);color:var(--white)}
-.modes button:active{background:#444}
-.modes b{font-size:clamp(20px,3.7vh,32px);line-height:1.1;letter-spacing:-.02em}
-.modes .n{font-size:clamp(13px,3.9vw,16px);font-weight:700;letter-spacing:-.01em;line-height:1.25;white-space:nowrap}
-.modes .n small{font-size:.88em;font-weight:500;color:#c4c4c4}
+.modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr);border-top:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.modes button{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:0;padding:0;text-align:left;border-bottom:1px solid var(--line)}
+.modes button>*{grid-row:1;display:flex;flex-direction:column;justify-content:center;padding-left:min(2.6vw,12px);white-space:nowrap}
+.modes b{background:var(--black);color:var(--white);font-size:clamp(26px,4.6vh,38px);line-height:1;letter-spacing:-.03em}
+.modes b.w{font-size:clamp(15px,4.8vw,21px);letter-spacing:-.02em}
+.modes b small{font-size:14px;font-weight:500;letter-spacing:0;margin-top:3px}
+.modes button:active b{background:#444}
+.modes .n{margin-right:1px;background:#ededed;font-size:clamp(13px,4vw,17px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.modes .n small{font-size:12px;font-weight:500;letter-spacing:0;color:#555}
+.modes .n:not(:has(small+small))::after{content:"\00a0";font-size:12px}   /* no initials: keep the labels level */
 .foot{height:48px;flex:none;border-bottom:0}
 /* relay-return.js pins its control to the bottom-left corner, which is a column of the
    board. Here it is plain text in the menu's foot, and gone while you play. */
@@ -89,7 +93,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 .go{display:grid;grid-template-columns:2fr 1fr;margin:12px -20px 0;flex:none}
 .go button{height:76px;font-size:20px;font-weight:700;background:#fff;color:#111;border-top:1px solid var(--line)}
 .go #again{background:#111;color:#fff}
-@media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.modes b{font-size:16px}.modes .n{font-size:12px;line-height:1.1}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
+@media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.modes b{font-size:18px}.modes b small{display:none}.modes .n{font-size:12px;line-height:1.05}.modes .n small{font-size:11px}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
 
 .settings{padding:0 16px}
 .settings header{display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:0 0 0 16px;border-bottom:1px solid var(--line)}
@@ -219,14 +223,18 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   /* a score on the menu, a dash until there is one */
   function fill(cell, m, score, who) {
     const small = (text) => { const t = document.createElement('small'); t.textContent = text; return t; };
-    cell.replaceChildren(small(cell.dataset.record ? 'Record ' : 'Best '), score === null ? '–' : show(m, score));
-    if (who) cell.append(small(' ' + who));
+    cell.replaceChildren(small(cell.dataset.record ? 'Record' : 'Your best'), score === null ? '–' : show(m, score));
+    if (who) cell.append(small(who));
   }
+  /* the column of each black tile, and of the best and the record beside it */
+  const STEPS = [[0, 1, 2], [1, 2, 3], [2, 0, 1], [3, 1, 2], [2, 0, 1], [1, 2, 3]];
   function menu() {
     turn++; cancelAnimationFrame(frame); s = null;
     $('modes').replaceChildren(...ORDER.map((m, i) => {
       const key = document.createElement('button'), name = document.createElement('b'), mine = document.createElement('span'), theirs = document.createElement('span');
-      key.type = 'button'; key.dataset.mode = m; key.style.setProperty('--i', i); name.textContent = title(m);
+      key.type = 'button'; key.dataset.mode = m; name.textContent = free(m) ? title(m) : m;
+      if (free(m)) name.className = 'w'; else { const t = document.createElement('small'); t.textContent = 'tiles'; name.append(t); }
+      [name, mine, theirs].forEach((cell, k) => { cell.style.gridColumn = STEPS[i][k] + 1; });
       mine.className = theirs.className = 'n'; theirs.dataset.record = m;
       const best = store.get('tiles:best:' + id(m), null), r = records[id(m)];
       fill(mine, m, best); fill(theirs, m, r ? r.score : null, r && r.initials);
