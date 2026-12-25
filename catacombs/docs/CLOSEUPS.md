@@ -31,7 +31,7 @@ pictures (2026-12-19): 50 the buried man, 15 the wall dead, 55 the third man**; 
 | `catacombs/draw/closeup.js` | plays one |
 | `catacombs/rules/mobs.js` | `closeup(p, n)` is where each is fired |
 
-The rule (AGENTS.md): **change `closeups.js` first, then bake and copy**, except the drawn ones (50, 15, 55), which come from their
+The rule (AGENTS.md): **change `closeups.js` first, then bake and copy**, except the drawn ones (50, 15, 55, 21), which come from their
 pictures ("Making new ones", 5). Drafts for them go through
 `catacombs/tools/pixelate-closeup.py` ("Making new ones", below).
 
@@ -84,6 +84,12 @@ Ric is making new close-ups with Gemini and wants them in the game's own style, 
    **Smooth** (Ric, the same day: "its pretty choopy all of them are"): 60 frames a second, every movement one flowing
    curve (`at`), shakes that wander (`wander`) and never jump frame to frame, and no second shake from the player
    (`own` in `meta.js`).
+
+   **The washerwoman came from a video** (21, 2026-12-25). Ric liked her in it and said it "looks ai", "like the motion": she slid up at one
+   speed and then stood in one pose for eight seconds. So **only a frame is used, never the video's movement**: `drawn/21.webp` is one
+   frame, with the top of her cap from an earlier one (the frame cuts it off) and the drops that hung still in the air painted out. The
+   puppet does the rest: she overshoots and settles, her hair is late to everything, her hands come one after the other, her jaw shuts to
+   a grin. All the water (`drops`, `flood`) is drawn by the tool, not hers. Every place that moves is in `W21`.
 
 **Gemini's first answer is the one to use** (Ric, 2026-12-19): asked to fix the hands, it made them worse. Change the
 prompt and start again rather than correcting a picture.
@@ -141,6 +147,8 @@ like that that are really updated"). Attach `docs/mockups/catacombs/drawn/50.web
 their own style block, written from how those three came out. The hands are whole and clear of the face because
 `drawn-closeup.py` cuts them out to move them. For 21, make the calm portrait first and attach it to the second.
 
+(Ric had made a video of her by then, and 21 is made from it; her prompts are kept in case.)
+
 21, the washerwoman, calm (what she looks like; her face at the edge of the floodgate's screen is drawn from the same colours):
 
 > Pixel art portrait for a dark 2D horror game set in the Paris catacombs in the 1780s. Match the three attached pictures exactly in style: same pixel size, same amount of detail, same shading. Richly detailed, realistic, grim pixel art, like an 18th-century engraving turned into pixels: small hard square pixels, about 320 pixels across, shading in hatching and dithered dots, never smooth gradients. About 8 shades per material, cold ink-black shadows, warm lamplit highlights, one hard light from one side. No glow, no blur, no airbrush, not 3D, not plastic, not cartoonish, not cute, not perfectly symmetrical. Real wrinkled skin with pores, veins and cracks. The background is flat solid black (#000000) right to the edges: no wall, no fog, no border, no paper. Wide picture, 16:9. No text, no signature, no watermark.
@@ -176,7 +184,7 @@ background must be flat #000000, no paper."
 | 45 | **The Seven** | On (floors 3 and 4) | The moment you touch him (every time he is woken). | No head, no face: a black knot in the middle and seven long jointed black legs, thorned, reaching out to grip the screen's edges. Wet blue-black. |
 | 15 | **The wall dead** | On (King's Crown cast) | When they come out of the wall at you; not when they hit or kill you. **Also the King**, every time you inspect him after taking the crown. | **Ric's own picture since 2026-12-19**: a big brown skull with a loose jaw and a point of light in each eye, in front of a wall of skulls and bones; two whole bone hands. |
 | 47 | **The Mare** | On (with the man reading, floor 2) | Never since 2026-12-24 (her haunting is switched off); was when it reached you at the end of it. | A long bare horse's skull on a too-long neck, bone-yellow, small pale eyes, long teeth; a dark hairy body; dark three-fingered hands. |
-| 21 | **The washerwoman** | On (flooded part of floor 3) | When she grabs you to pull you under; on the mechanic's job, when she takes one of you from the floodgate (floor 2). | Grey-green drowned skin, long wet black hair hanging over the face, colourless eyes, a wide mouth of long thin teeth; green drowned hands on the edges. |
+| 21 | **The washerwoman** | On (flooded part of floor 3) | When she grabs you to pull you under; on the mechanic's job, when she takes one of you from the floodgate (floor 2). | **From Ric's own video since 2026-12-25**: an old drowned woman in a torn washing cap, grey-green, staring pale eyes, screaming; both hands held out at you. Up through the water, a scream, then a grin with her head on one side, then the water closes over you. |
 | 8 | **The hooded men** | On (bunkers, floor 3) | When they kill you, or shoot you and you never knew they were there. | A black hood with the point fallen back, two eye-holes with real eyes in them, a submachine gun's muzzle pointed at you, a brown coat at the bottom. No hands on the edges. |
 | 46 | **The demon** | On (the priest's, floor 4) | If it catches you. | Ash-grey, cracked all over with glowing yellow-orange cracks, forward horns, orange eyes, a fanged mouth; long grey arms with big hands on the edges. |
 | 53 | **The one who hums** | On (floors 2 to 4) | When it has you. You only ever see it once. | Grey-teal, bald, too thin; two huge round eyes with bright rims; the mouth sewn shut with red stitches, straining open behind them; long thin arms and hands on the edges. |

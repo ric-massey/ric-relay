@@ -94,4 +94,4 @@ build-up and one big scare, set off by what the team does and never by a clock:
 **She hurts nobody**: it scares and separates. Out of the water she cannot take you, a raised cross keeps her off, and if the one she
 picked leaves the water she picks again. Alone, it is you. No standing on the dry floor after the water has gone: she likes the water (Ric).
 Her sounds are `washer-hum`, `-line-1` to `-5`, `-pull`, `-under` and `-glide`; `HER.says` holds how long each line lasts, so change it with a take.
-With the sound at zero the line is shown as words. **Still to do:** her new close-up, from Ric's picture (the prompts are in `CLOSEUPS.md`).
+With the sound at zero the line is shown as words. Her close-up is from Ric's own video of her (`CLOSEUPS.md`).

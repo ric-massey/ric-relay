@@ -7,7 +7,7 @@ Each monster has its own performance, a function below. Every one is there at on
 strongest pose by 0.3 s, the moment "Still picture" shows. Each frame is laid out from the full-size picture and only
 then put through pixelate-closeup.py, so its pixels never turn or stretch.
 
-    python3 catacombs/tools/drawn-closeup.py [50 15 55]   writes drawn/<n>-0/1/2.webp (phone, computer, phone on its
+    python3 catacombs/tools/drawn-closeup.py [50 15 55 21]   writes drawn/<n>-0/1/2.webp (phone, computer, phone on its
                                                           side) and drawn/meta.json (lengths, frame times, and `own`: they shake
                                                           themselves, so the player must not shake them again)
     python3 catacombs/tools/drawn-closeup.py --look 50    a sheet of every other frame, to look at (drawn/look-50.png)
@@ -406,10 +406,172 @@ def play55(out, p, k, w, h, t, z):
         out *= at(t, (HIT, 1), (HIT + 0.05, 1), (1.70, 0.0))
 
 
+# ---- 21, the washerwoman: up through the water, screams, shuts her mouth and tilts her head at you, and takes you under ----
+# From one frame of a video Ric made (2026-12-25: "it looks ai. like the motion"): her face and hands are the video's, no
+# movement is. 80 pixels are added on top, her cap from an earlier frame, so it is whole when she drops or tilts.
+W21 = {"mouth": (690, 200, 130, 522, 606, -0.04), "eyes": [(564, 357, 62), (751, 317, 62)], "mid": 680, "hair": (190, 330), "neck": (690, 780), "chin": 700,
+       "left": [(0, 500), (45, 505), (52, 425), (90, 412), (135, 420), (165, 455), (163, 400), (205, 366), (268, 372), (266, 412), (236, 438),
+                (244, 530), (272, 598), (312, 588), (400, 584), (428, 612), (412, 645), (378, 676), (355, 676), (300, 668), (272, 706), (268, 752),
+                (246, 752), (236, 722), (205, 740), (150, 836), (30, 836), (82, 740), (0, 690)],
+       "right": [(1078, 326), (1098, 318), (1155, 348), (1168, 455), (1180, 440), (1200, 394), (1262, 398), (1268, 480), (1300, 482), (1322, 505),
+                 (1316, 580), (1344, 588), (1344, 640), (1290, 702), (1262, 702), (1320, 836), (1200, 836), (1140, 700), (1100, 690), (1092, 738),
+                 (1066, 738), (1068, 684), (1000, 654), (968, 664), (948, 664), (942, 632), (902, 606), (902, 572), (960, 562), (1050, 566),
+                 (1086, 520), (1096, 470), (1090, 392), (1076, 370)]}
+WATER = np.array([[8, 12, 16], [28, 48, 54], [72, 104, 100], [148, 178, 160], [200, 220, 196]], np.float32)
+
+
+def cut21(im):
+    z = im.size
+    L, R = poly(z, W21["left"]), poly(z, W21["right"])
+    face = np.asarray(without(im, L, R), np.float32).copy()
+    y, x = np.mgrid[0:z[1], 0:z[0]].astype(np.float32)
+    face *= (np.clip((z[1] - 14 - y) / 90, 0, 1) * np.clip((x - 200) / 130, 0, 1) * np.clip((1160 - x) / 130, 0, 1))[..., None]  # her shoulders into the dark: the water is drawn, not hers
+    arms = np.asarray(im, np.float32) * np.clip((z[1] - 10 - y) / 90, 0, 1)[..., None]
+    arms = Image.fromarray(arms.astype(np.uint8))
+    return {"face": Part(Image.fromarray(face.astype(np.uint8)), Image.new("L", z, 255)), "left": Part(arms, lit(im, L, 20, 9)), "right": Part(arms, lit(im, R, 20, 9))}
+
+
+def jaw21(shut):
+    """Her mouth shut (1), as drawn (0) or wider (below 0). Unlike `mouth`, her whole lower face goes with the jaw and her
+    cheeks take it up over their whole height: with only the mouth moving, the skin beside it bunched into a fold (Ric,
+    2026-12-25). Her neck stays where it is."""
+    cx, half, soft, top, low, slope = W21["mouth"]
+    ease = lambda v: np.clip(v, 0, 1) ** 2 * (3 - 2 * np.clip(v, 0, 1))
+
+    def f(x, y):
+        d = np.abs(x - cx)
+        g = (low - top) * 0.9 * shut * ease((half + soft - d) / soft)
+        out = ease((d - 60) / 90)
+        a, b = top + slope * (x - cx) - 150 * out, low + slope * (x - cx) + 70 * out
+        inside = a + (y - a) * (b - a) / np.maximum(b - a - g, 1)
+        q = ease((y - W21["chin"]) / 130)
+        return x, np.where(y <= a, y, np.where(y >= b - g, y + g * (1 - q), inside))
+    return f
+
+
+def reach(out, cam, part, wrist, to, s, turn, curl, tips):
+    """A hand held out at you, turning on its wrist. `curl` pulls the fingertips in to the palm."""
+    (px, py) = tips[-1]
+    bends = [nudge(x, y, 80, (px - x) * curl, (py - y) * curl) for x, y in tips[:-1]]
+    part.draw(out, cam, wrist, to, s, turn, bends)
+
+
+def drops(out, z, t, t0, seed, n, where, spread, speed, up, life, fall=900.0, fat=1.0):
+    """Water thrown or dripping: hard streaks that lengthen as they fall. In screen pixels."""
+    e = t - t0
+    if not 0 <= e <= life * 1.6:
+        return
+    r, (H, W) = random.Random(seed), out.shape[:2]
+    for _ in range(n):
+        x0, y0 = where[0] + r.uniform(-1, 1) * spread[0], where[1] + r.uniform(-1, 1) * spread[1]
+        vx, vy, own, big = r.uniform(-1, 1) * speed, -up * r.uniform(0.25, 1), life * r.uniform(0.6, 1.6), r.random() ** 2
+        shade = WATER[r.choice([2, 2, 3, 3, 4])]
+        if e > own:
+            continue
+        x, y, v = x0 + vx * e, y0 + vy * e + fall * e * e / 2, vy + fall * e
+        size = (1 + 2.2 * big * (0.4 + e / own)) * fat
+        tail = min(26, abs(v) * 0.022) + size
+        for q in range(int(tail)):  # the head round, the tail one pixel and thinning
+            f = q / tail
+            a, b = x - vx * 0.022 * f * (tail > 3), y - math.copysign(q, v)
+            wide = max(1.0, size * (1 - f))
+            X0, X1, Y0, Y1 = int((a - wide / 2) * z), int((a + wide / 2) * z) + 1, int(b * z), int((b + 1) * z) + 1
+            if X1 > 0 and Y1 > 0 and X0 < W and Y0 < H:
+                out[max(0, Y0):Y1, max(0, X0):X1] = shade * (1 - 0.55 * f)
+
+
+def flood(out, z, t, level, deep):
+    """Everything under `level` (0 the top of the screen, 1 the bottom) is seen through moving water, its edge broken."""
+    H, W = out.shape[:2]
+    if level >= 1.06:
+        return
+    x = np.arange(W, dtype=np.float32) / z
+    edge = level * H / z + 4 * np.sin(x * 0.061 + t * 17) + 2.6 * np.sin(x * 0.143 - t * 23) + 1.4 * np.sin(x * 0.37 + t * 31)
+    Y, X = np.mgrid[0:H, 0:W]
+    d = Y / z - edge[None, :]
+    wob = (5 * np.sin(Y / z * 0.13 + t * 13) + 2.5 * np.sin(Y / z * 0.31 - t * 19 + X / z * 0.05)) * z * np.clip(d / 12, 0, 1)
+    seen = out[Y, np.clip(X + wob.astype(np.int32), 0, W - 1)]
+    lum = seen.mean(-1, keepdims=True) / 255
+    see = np.clip(1 - d / (deep * H / z), 0, 1)[..., None]
+    wet = (WATER[0] + (WATER[3] - WATER[0]) * lum) * 0.75 * see
+    band = np.sin(X / z * 0.05 + 5 * np.sin(Y / z * 0.09 + t * 7) + t * 9) * np.sin(Y / z * 0.33 - t * 15)
+    wet = np.where(((band > 0.86) & (d > 5))[..., None], np.maximum(wet, WATER[1] * see), wet)
+    under = (d > 0)[..., None]
+    foam = (d > -1.2) & (d < 1.6 + 1.8 * np.sin(X / z * 0.21 + t * 20))
+    out[:] = np.where(under, wet, out)
+    out[foam] = WATER[3]
+
+
+def play21(out, p, k, w, h, t, z):
+    t = slow(t)
+    s, c = [(0.36, (680, 440)), (0.2515, (672, 450)), (0.27, (672, 455))][k]
+    to, (mx, half, soft, top, low, slope) = (w / 2, h / 2), W21["mouth"]
+    m = (to[0] + (mx - c[0]) * s, to[1] + ((top + low) / 2 - c[1]) * s)
+    HUSH, TAKE = 0.74, 1.02
+    e = min(1.0, max(0, (t - TAKE) / 0.30))
+    rise = at(t, (0, 0.34), (0.055, -0.07), (0.13, 0.015), (0.22, 0)) * h  # out of the water past where she stops, and settles
+    near = at(t, (0, 0.95), (0.06, 1.22), (0.16, 1.08), (HUSH - 0.06, 1.2), (HUSH + 0.08, 1.06), (TAKE, 1.05)) * (1 + 1.5 * e ** 1.6)
+    j = jolts(t, (0.04, 6), (0.14, 4), (TAKE + 0.03, 6))
+    loud = at(t, (0.05, 0), (0.12, 1), (HUSH - 0.05, 1), (HUSH, 0), (TAKE, 0), (TAKE + 0.06, 1))
+    cam = (near, m, (j[0] + 1.4 * loud * wander(t, 2, 14) + (w / 2 - m[0]) * e, rise + j[1] + 1.4 * loud * wander(t, 9, 14) + (h * 0.42 - m[1]) * e), z)
+    # a scream, then the kind face again with its head on one side, then all of it at once
+    shut = at(t, (0, 0.75), (0.05, 0.55), (0.13, -0.75), (0.45, -0.5), (HUSH - 0.08, -0.65), (HUSH + 0.03, 0.92), (TAKE - 0.03, 0.96), (TAKE + 0.10, -1.2)) + 0.10 * loud * wander(t, 1, 12)
+    nod = at(t, (0, 0.20), (0.06, -0.10), (0.15, 0.09), (0.26, 0.05), (0.33, -0.09), (0.45, -0.05), (0.52, 0.10), (HUSH - 0.06, 0.06), (HUSH + 0.11, -0.19), (TAKE - 0.02, -0.22), (TAKE + 0.09, 0.06))
+    nod *= 0.7 if k == 0 else 1
+    fly = at(t, (0, -0.8), (0.07, 0.2), (0.15, 1), (0.30, 0.25), (0.42, 0.45), (HUSH, 0.05), (TAKE, 0), (TAKE + 0.2, 1.1))  # her hair, late to everything
+    h0, h1 = W21["hair"]
+    (nx, ny), mid = W21["neck"], W21["mid"]
+
+    def head(x, y):
+        co, si = math.cos(nod), math.sin(nod)
+        return nx + (x - nx) * co + (y - ny) * si, ny - (x - nx) * si + (y - ny) * co
+
+    def hair(x, y):
+        d = np.abs(x - mid)
+        q = np.clip((d - h0) / (h1 - h0), 0, 1)
+        g = q * q * (3 - 2 * q) * np.clip(y / 420, 0.15, 1.3)
+        lash = np.sin(y * 0.013 - t * 15 + d * 0.006) * (10 + 16 * abs(fly))
+        return x - np.sign(x - mid) * g * 85 * fly - g * lash, y + g * 95 * fly
+
+    def strands(x, y):  # the hair over her face
+        return x - 3.5 * np.sin(y * 0.021 - t * 13) * np.clip((y - 60) / 250, 0, 1), y
+    a, b = W21["eyes"]
+    bug = at(t, (0.05, 0), (0.12, 0.42), (HUSH - 0.05, 0.3), (HUSH + 0.05, 0.05), (TAKE, 0.05), (TAKE + 0.08, 0.5))
+    roll = at(t, (0, -16), (0.10, -16), (0.19, 0), (0.44, 0), (0.50, 9), (0.60, -7), (HUSH, 0))
+    big = w / 320 if k else 0.8
+    # the water she brings up with her, behind her so none of it is on her face
+    for i, (t0, n) in enumerate([(-0.03, 70), (0.02, 60), (0.06, 34)]):
+        drops(out, z, t, t0, 30 + i, n, (w / 2, h * 0.62), (w * 0.34, h * 0.06), 330 * big, 560 * (h / 190) ** 0.5, 0.34, 1500, 1.4)
+    p["face"].draw(out, cam, c, to, s, 0, [head, hair, jaw21(shut), strands,
+                                         swell(*a, bug), swell(*b, bug), nudge(a[0], a[1], 40, roll * 0.7, roll), nudge(b[0], b[1], 40, roll * 0.5, roll)])
+    # Her hands come up after her, one and then the other, and close on you as she takes you under.
+    hc = (1, (w / 2, h / 2), (j[0] * 0.6, j[1] * 0.6), z)
+    hs = [0.24, 0.2515, 0.27][k]
+    for side, name, wrist, t0, tips in ((-1, "left", (110, 790), 0.03, [(110, 520), (70, 620), (60, 710), (215, 400), (390, 625), (190, 650)]),
+                                        (1, "right", (1250, 790), 0.11, [(1210, 495), (1250, 600), (1290, 660), (1115, 350), (930, 590), (1140, 640)])):
+        up = at(t, (t0 - 0.05, 1), (t0 + 0.03, -0.13), (t0 + 0.11, 0.03), (t0 + 0.2, 0))
+        big = at(t, (t0, 0.8), (t0 + 0.05, 1.22), (t0 + 0.16, 1), (HUSH - 0.05, 1.08), (HUSH + 0.1, 0.97), (TAKE, 0.95), (TAKE + 0.16, 1.9))
+        curl = at(t, (t0, -0.10), (t0 + 0.05, -0.12), (0.3, 0.05), (HUSH - 0.05, -0.06), (HUSH + 0.12, 0.12), (TAKE, 0.02), (TAKE + 0.05, -0.12), (TAKE + 0.18, 0.4))
+        curl += 0.04 * loud * wander(t, 4 + side, 11)
+        lean = side * at(t, (t0, 0.35), (t0 + 0.06, -0.08), (HUSH, 0.03), (TAKE, 0.05), (TAKE + 0.16, -0.32)) + 0.025 * wander(t, 6 + side, 6)
+        x = w / 2 + side * (w * [0.40, 0.42, 0.40][k] - w * 0.12 * e)
+        y = h * [0.93, 0.99, 1.02][k] + (h * 0.75 * up if k else h * 0.4 * up)
+        reach(out, hc, p[name], wrist, (x, y), hs * big, lean, curl, tips)
+    # what runs off her chin, and the water closing over
+    chin = m[1] + (W21["chin"] - (top + low) / 2) * s * near
+    for i in range(34):
+        t0 = 0.10 + i * 0.027
+        drops(out, z, t, t0, 90 + i, 3 if t0 < 0.5 else 1, (m[0], chin - 0.02 * h), (0.17 * w if k else 0.3 * w, 0.03 * h), 12, 20, 0.26, 1500, 1.2)
+    lvl = at(t, (0, 0.40), (0.05, 0.72), (0.13, 1.12)) if t < 0.2 else at(t, (TAKE + 0.02, 1.12), (TAKE + 0.12, 0.80), (TAKE + 0.30, -0.12))
+    flood(out, z, t, lvl, 0.75)
+    out *= at(t, (TAKE + 0.24, 1), (TAKE + 0.36, 0))
+
+
 BLUR = {55: (1.20, 1.37)}  # the swing: each frame is several moments laid together, as a camera's would be
 
 # n: (cut, play, length, ramps)
-CAST = {50: (cut50, play50, 1.57, [1, 12, 4, 5]), 15: (cut15, play15, 1.44, [3, 12]), 55: (cut55, play55, 1.72, [13, 6, 12, 4])}
+CAST = {50: (cut50, play50, 1.57, [1, 12, 4, 5]), 15: (cut15, play15, 1.44, [3, 12]), 55: (cut55, play55, 1.72, [13, 6, 12, 4]),
+        21: (cut21, play21, 1.58, [13, 7, 3, 5, 6])}
 
 
 def times(d):

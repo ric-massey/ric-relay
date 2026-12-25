@@ -215,6 +215,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
 - **The cast is drawn with the mockup's own code** (`MK` in `draw/person2d.js`, Ric 2026-12-08: "I do not want
   simplified interpretations"): its shapes, ramps and figures copied as written, the game adding only the pose (phase,
   gait, the rules' timers). Don't simplify a figure or redraw one by hand; change the mockup first, then `MK` to match.
+- **The washerwoman's close-up (21) is one frame of Ric's own video**, moved by the same tool, never by the video (he said its motion looks AI, 2026-12-25).
 - **The close-ups of the buried man (50), the wall dead (15) and the third man (55) are Ric's own pictures, moving**
   (2026-12-19: "full on movement"), not `closeups.js`'s: remake them with `tools/drawn-closeup.py`, never by the mockup's
   tracing. 60 frames a second and flowing ("pretty choopy" at 24), with no shake added by
