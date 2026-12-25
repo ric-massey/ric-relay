@@ -142,7 +142,6 @@ button.scrap:active:not(.full):not([aria-busy=true]){translate:1px 2px;scale:.99
 /* what the server is after: the five prizes written as a list, the chosen one ringed in pencil */
 .chase{display:flex;align-items:flex-start;gap:10px;margin:8px 0 6px}.chase .k{font-style:italic;font-size:15px;color:#6d5d4c;flex:none;width:5.6em;padding-top:8px}
 .cw{flex:1;min-width:0}.pzs{display:grid;gap:0}
-.soon{margin:2px 0 0 10px;font-style:italic;font-size:13px;color:#7d6d5b}
 .mk{margin:0 0 14px;padding:0 0 10px;border-bottom:1px dashed rgba(109,93,76,.35)}
 .pzs button{position:relative;display:flex;align-items:baseline;gap:8px;min-height:38px;padding:2px 10px;justify-self:start;flex-wrap:wrap}
 .pzs .nm{font-size:18px;white-space:nowrap;line-height:1.2;color:var(--pencil)}
@@ -238,7 +237,7 @@ button.scrap:active:not(.full):not([aria-busy=true]){translate:1px 2px;scale:.99
       <div id="mk" class="mk" hidden>
           <div class="line"><span class="k">Its name</span><input id="sname" maxlength="24" placeholder="the way down" autocomplete="off"></div>
           <div class="line"><span class="k">Password</span><input id="spass" maxlength="24" placeholder="none" autocomplete="off"></div>
-          <div class="chase"><span class="k" id="chaseK">Chasing</span><div class="cw"><div class="pzs" id="pzs" role="radiogroup" aria-labelledby="chaseK"></div><p class="soon" id="soon"></p></div></div>
+          <div class="chase"><span class="k" id="chaseK">Chasing</span><div class="cw"><div class="pzs" id="pzs" role="radiogroup" aria-labelledby="chaseK"></div></div></div>
         </div>
       <div class="me">
         <div class="line" id="pwl" hidden><span class="k">Password</span><input id="jpass" maxlength="24" placeholder="ask them" autocomplete="off"></div>
@@ -365,7 +364,7 @@ function tape(el) { const p = el.querySelector(":scope > .p"), c = p && p.queryS
 function lay(el, o) { if (!scraps.has(el)) { scraps.set(el, o); ro.observe(el.querySelector(":scope > .p")); } paper(el, o); tape(el); }
 
 /* ---- the servers -------------------------------------------------------------------------------------------- */
-/* The prizes, as rules/crown.js has them (PRIZES): only the Crown is built; the others say "not ready yet", as the
+/* The prizes, as rules/crown.js has them (PRIZES): only the Crown is built; the others are not shown, as the
    game's prize cards do, and can't be chosen. The made-up servers below chase all five, to show how the list reads
    once they are (Ric, 2026-12-10: "When making the server. They should choose which item they are chasing. And it
    should show on the server list which item."). */
@@ -565,8 +564,7 @@ function paintChase() {
     b.onclick = () => { chase = z.id; paintChase(); L.querySelector("[aria-checked=true]").focus(); };
     L.append(b);
   });
-  const soon = PRIZES.filter(z => !z.built).map(z => z.name);
-  $("soon").textContent = soon.length ? `Not ready yet: ${soon.join(", ")}.` : "";
+  // the ones not built yet are not named (Ric, 2026-12-24: "hide the not ready yet options")
 }
 paintChase();
 

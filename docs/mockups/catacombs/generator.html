@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/clean-address.js"></script>
+<meta name="robots" content="noindex">
+<title>Catacombs: the generator</title>
+<!--
+  A mockup, to find out whether the repair is fun before any of it goes in the game (Ric, 2026-12-24: "Make the test page").
+
+  The prize it is for: the city pays you to go down and fix three machines that hold the water back, two on floor 1 and
+  one on floor 2 (Ric: "its just a work order"). In order: this one and pump.html on floor 1, which is dry, the pump's
+  pipe going down to floor 2; then floodgate.html on floor 2, which is wet. Floors 3 and 4 are flooded to the roof. "each machine needs a different fix": the generator's is fuses, the
+  floodgate's the wrench (one, on the wall there; nobody carries one down), the pump's lantern oil. This is the generator only.
+
+  Ric's rules for it: "you can work on it by yourself or you can work on it with a team   the team speeds it up. so
+  everyones wrenches apear on your screen. n anything anyone does apears on your screen." So every hand is drawn, in a
+  colour of its own, one hand to a part, and no step ever needs two people. The others here are pretend: they go
+  through the same take, put, grab and pull as you do, so a real player's hand could drive one instead.
+
+  The job: open the iron door (it shuts again, too), pull the burnt fuses, put in good ones that fit, crank, and pull the switch while the
+  needle is in the green. Early and it dies; late and it backfires and burns a fuse. The needle does not move until every
+  fuse is good.
+
+  Everything is drawn here in code, in the game's own pixels and with the routine that draws what is in the pack ("the
+  drawing", below). A dropped fuse breaks, one set down doesn't, and one on its side is the same picture turned (Ric, the same day).
+
+  The sounds are ones the game already has, standing in for a generator's own.
+-->
+<link rel="stylesheet" href="machines.css">
+</head><body>
+<div class="pick">
+  <a href="index.html">← The mockups</a>
+  <span id="mates">Friends helping
+    <button data-n="0">0</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button>
+  </span>
+  <button id="restart">Start over</button>
+  <button id="sound" aria-pressed="true">Sound</button>
+</div>
+<main>
+  <canvas id="cv" width="640" height="360" role="img" aria-label="A generator in a stone room: a board of fuses behind an iron door, a gauge, a switch, and an engine with a crank wheel."></canvas>
+  <p id="say" aria-live="polite"><span id="line"></span><button id="again" hidden>Do it again</button></p>
+</main>
+<script src="machines.js"></script>
+<script>
+(() => {
+"use strict";
+/* ---- the numbers to tune ---- */
+const T = {
+  burnt: 4,          // of the six fuses, how many are burnt at the start
+  full: 11,          // hand speed (radians a second) that puts the needle at the very end
+  heavy: 1.3,        // how fast the engine comes up to the wheel. The wheel itself goes with your hand at once
+  coast: 0.13,       // how fast it runs down when let go: slow enough to get to the switch (Ric, 2026-12-24)
+  green: [0.56, 0.75],
+  over: 0.96, overFor: 0.7, // held against the end this long, it backfires by itself
+};
+
+/* ---- where things are, for the rules: twice the picture's own pixels ---- */
+const SLOT = i => ({ x: 76 + i * 34, y: 196 });
+const DOOR = { x: 56, y: 150, w: 208, h: 92 };
+const GAUGE = { x: 112, y: 90 };
+const SW = { x: 222, top: 58, bot: 122 };
+const WHEEL = { x: 500, y: 208, r: 60, arm: 44 };
+const BOX = { x: 452, y: 40, w: 142, h: 72 };
+const LAMPS = [[314, 156], [608, 150]]; // the left one hangs below the leaking joint, so its smoke never crosses it
+const inBox = s => ({ x: BOX.x + 24 + s * 47.3, y: BOX.y + 40 });
+const BED = s => ({ x: [122, 170, 232][s], y: 322 });
+const inTray = p => p.x > 88 && p.x < 280 && p.y > 298 && p.y < 346;
+
+
+/* ---- sounds: the game's own, until these machines have theirs ---- */
+FILES = {
+  pull: ["battery-open-1", 0.5, 1], fit: ["item-metal-2", 0.7, 1], clunk: ["item-metal-1", 0.5, 0.8], drop: ["bottle-smash-1", 0.35, 1.5],
+  box: ["item-metal-2", 0.35, 1.3], door: ["item-metal-1", 0.7, 0.6], tick: ["light-switch-1", 0.3, 0.55],
+  pull2: ["light-switch-1", 0.8, 0.45], bang: ["gunshot-1", 0.55, 0.6], cough: ["generated/hit-blunt-1", 0.5, 0.7], run: ["operator-hum-1", 0.55, 1],
+};
+let hum = null;
+function humming(on) {
+  if (on && loud) { hum = hum || new Audio(S + "operator-hum-1.wav"); hum.loop = true; hum.volume = 0.5; const p = hum.play(); if (p) p.catch(() => {}); }
+  else if (hum) hum.pause();
+}
+
+/* ---- smoke ----
+   Drawn as the rest is: round puffs in three flat greys with a dark line about the whole cloud, moved a dozen times a
+   second. A puff swells, then is bitten away from underneath till a rind of it is left, then nothing. No see-through
+   (Ric, 2026-12-24: "the smoke coming out needs to look less ai", "why not pixelate the smoke?"). */
+const smoke = (() => {
+  const m = new Uint8Array(PW * PH), c = document.createElement("canvas"), q = c.getContext("2d"); c.width = PW; c.height = PH;
+  const im = q.createImageData(PW, PH), px = new Uint32Array(im.data.buffer);
+  const ink = a => a.map(v => (0xff000000 | ((v & 255) << 16) | (v & 0xff00) | (v >> 16)) >>> 0), GREY = ink([0x2b2927, 0x5f5c57, 0x8b8780, 0xb9b4a8]), BLACK = ink([0x080706, 0x1d1a17, 0x302b27, 0x4a433c]);
+  let puffs = [], t = 0, due = 0, dirty = false;
+  const add = (x, y, vx, vy, r, life, black) => { puffs.push({ x: x / 2, y: y / 2, vx: vx / 2, vy: vy / 2, r, life: life * (0.8 + R(0.4)), t: 0, black }); if (puffs.length > 40) puffs.shift(); };
+  function move(dt) {
+    t += dt; dirty = true; const slow = Math.exp(-2.6 * dt);
+    for (const p of puffs) { p.t += dt; p.vx = p.vx * slow + Math.sin(p.y * 0.12 + t * 1.3) * 16 * dt; p.vy = p.vy * slow - 36 * dt; p.x += p.vx * dt; p.y += p.vy * dt; }
+    puffs = puffs.filter(p => p.t < p.life && p.y > -10);
+  }
+  function picture() {
+    dirty = false; px.fill(0); if (!puffs.length) return q.clearRect(0, 0, PW, PH); m.fill(0);
+    for (const p of puffs) { // the newest over the older
+      const a = p.t / p.life, r = p.r * (a < 0.45 ? 0.7 + a * 2.2 : 1.7 - (a - 0.45) * 0.7), x = Math.round(p.x), y = Math.round(p.y), bite = a > 0.4 ? r * (a - 0.4) * 2.3 : 0, s = p.black ? 4 : 0;
+      for (let j = Math.floor(-r); j <= r; j++) for (let i = Math.floor(-r); i <= r; i++) { const k = (y + j) * PW + x + i; if (x + i < 0 || x + i >= PW || y + j < 0 || y + j >= PH || i * i + j * j > r * r + r * 0.6 || (bite && Math.hypot(i - r * 0.45, j - r * 0.75) < bite)) continue;
+        const d = Math.hypot(i + r * 0.35, j + r * 0.4) + ((x + i + y + j) & 1 ? 0.55 : -0.55); m[k] = s + (d < r * 0.5 ? 3 : d < r * 1.02 ? 2 : 1); } }
+    for (let y = 0; y < PH; y++) for (let x = 0; x < PW; x++) { const k = y * PW + x, v = m[k]; if (!v) continue; const edge = (x > 0 && !m[k - 1]) || (x < PW - 1 && !m[k + 1]) || (y > 0 && !m[k - PW]) || (y < PH - 1 && !m[k + PW]);
+      px[k] = (v > 4 ? BLACK : GREY)[edge ? 0 : v > 4 ? v - 4 : v]; }
+    q.putImageData(im, 0, 0);
+  }
+  return { add, clear() { puffs = []; picture(); }, step(dt) { due += dt; while (due >= 1 / 12) { due -= 1 / 12; if (puffs.length) move(1 / 12); } }, draw(g) { if (dirty) picture(); g.drawImage(c, 0, 0); } };
+})();
+
+/* ---- the machine: everything that would be the world's, and what a hand can do to it ---- */
+let M, hands, me;
+function start() {
+  const sizes = shuffle([0, 0, 1, 1, 2, 2]), bad = new Set(shuffle([0, 1, 2, 3, 4, 5]).slice(0, T.burnt));
+  M = {
+    t: 0, began: null, door: 0, opened: false, slots: sizes.map((s, i) => ({ s, f: { s, burnt: bad.has(i) ? 1 + Math.floor(R(3)) : 0 }, soot: bad.has(i) })),
+    loose: [0, 1, 2].map(s => ({ s, burnt: 0, x: BED(s).x, y: BED(s).y })), falling: [], bits: [],
+    ang: 0.6, w: 0, run: 0, dir: 1, spin: 0, needle: 0, sw: 0, swTo: 0, hot: 0, won: 0, blown: 0, early: 0,
+    flash: 0, shake: 0, dark: 0, tick: 0, said: "", saidTill: 0,
+  };
+  hands = [];
+  me = hand(0, 330, 270); me.me = true;
+  for (let i = 0; i < mates; i++) hand(i + 1, [150, 440, 250, 560][i], 300);
+  smoke.clear(); humming(false); $("again").hidden = true;
+}
+function hand(i, x, y) {
+  const h = { i, x, y, tx: x, ty: y, home: { x, y }, hold: null, crank: false, aim: 0, bump: 0, wait: 0.8 + R(0.8), goal: null, grip: 0 };
+  hands.push(h); return h;
+}
+const cranker = () => hands.find(h => h.crank);
+const allGood = () => M.slots.every(s => s.f && !s.f.burnt);
+const v = () => M.run / T.full;
+const begin = () => { if (M.began === null) M.began = M.t; };
+const say = (s, secs = 2.4) => { M.said = s; M.saidTill = M.t + secs; };
+const knobAt = () => ({ x: WHEEL.x + Math.cos(M.ang) * WHEEL.arm, y: WHEEL.y + Math.sin(M.ang) * WHEEL.arm });
+const swAt = () => ({ x: SW.x, y: SW.top + (SW.bot - SW.top) * M.sw });
+// one hand to a part: somebody else is already on it
+const busy = (h, p, r = 15) => hands.some(o => o !== h && !o.me && near(o, p, r) && o.goal && near(o.goal, p, r)) || (h !== me && near(me, p, r) && me.grip > 0);
+
+function openDoor(h) { if (M.opened) return false; begin(); M.opened = true; play("door"); return true; }
+// it shuts again whenever you like (Ric, 2026-12-24); the machine runs with it shut, but nobody can get at the fuses
+function shutDoor() { if (!M.opened || M.door < 1) return false; M.opened = false; play("door"); return true; }
+const onDoor = p => p.y > DOOR.y - 4 && p.y < DOOR.y + DOOR.h + 4 && (M.opened ? p.x > DOOR.x - 22 && p.x < DOOR.x + 5 : p.x > DOOR.x && p.x < DOOR.x + DOOR.w);
+function pullFuse(h, i) {
+  const s = M.slots[i]; if (!M.opened || M.door < 0.6 || !s.f || h.hold || M.won) return false;
+  h.hold = s.f; s.f = null; play("pull"); return true;
+}
+function putFuse(h, i) {
+  const s = M.slots[i], f = h.hold; if (!f || s.f || M.door < 0.6) return false;
+  if (f.s > s.s) { h.bump = 0.25; play("clunk"); if (h.me) say("Too big for that one."); return false; }
+  h.hold = null;
+  if (f.s < s.s) { fall(f, SLOT(i).x, SLOT(i).y); play("clunk", 0.6); if (h.me) say("Too small. It fell out and broke."); return false; }
+  s.f = f; play("fit"); return true;
+}
+// dropped from any height, it breaks; set down in the tray or on the ground, it doesn't (Ric, 2026-12-24: "setting them on
+// the ground shouldnt break them")
+function fall(f, x, y) { M.falling.push({ s: f.s, burnt: f.burnt, x, y, vy: 20, to: clamp(Math.max(y + 10, 300 + R(44)), 300, 350) }); }
+function letGo(h) {
+  const f = h.hold; if (!f) return; h.hold = null;
+  if (inTray(h)) { const b = BED(f.s), free = !M.loose.some(q => near(q, b, 9)); M.loose.push({ s: f.s, burnt: f.burnt, x: free ? b.x : h.x, y: free ? b.y : clamp(h.y, 312, 332) }); play("fit", 0.5); }
+  else if (h.y > 284) { M.loose.push({ s: f.s, burnt: f.burnt, x: clamp(h.x, 32, W - 32), y: clamp(h.y, h.x > 300 && h.x < 640 ? 310 : 296, 348) }); play("fit", 0.4); } // the engine's timber foot is in the way on the right
+  else fall(f, h.x, h.y);
+}
+function takeLoose(h, q) { const k = M.loose.indexOf(q); if (h.hold || k < 0) return false; M.loose.splice(k, 1); h.hold = { s: q.s, burnt: q.burnt }; play("box"); return true; }
+function takeBox(h, s) { if (h.hold) return false; begin(); h.hold = { s, burnt: 0 }; play("box"); return true; }
+function grabWheel(h) { if (cranker() || M.won) return false; begin(); h.crank = true; return true; }
+function throwSwitch(h) {
+  if (M.swTo || M.sw > 0.05 || M.won) return false;
+  begin(); M.swTo = 1; play("pull2"); return true;
+}
+function contact() {
+  const n = M.needle, [lo, hi] = T.green;
+  if (!allGood()) { M.swTo = 0; say(M.slots.some(s => !s.f) ? "Dead. There's a fuse missing." : "Dead. There's still a burnt fuse in it."); return; }
+  if (n < lo) { M.swTo = 0; M.run *= 0.35; M.w *= 0.35; if (n > 0.08) { M.early++; play("cough"); puff(3); say("Too slow. It died."); } else say("Nothing. Crank it first."); return; }
+  if (n > hi) return backfire("Too fast. It backfired and burnt a fuse.");
+  M.won = M.t || 0.01; play("cough"); humming(true); puff(8); for (const h of hands) h.crank = false;
+  const secs = Math.round(M.t - M.began), m = Math.floor(secs / 60);
+  M.end = `It's running. ${m ? m + " min " : ""}${secs % 60} s${M.blown ? `, ${M.blown} ${M.blown > 1 ? "fuses" : "fuse"} burnt` : ""}.`;
+  $("again").hidden = false;
+}
+function backfire(words) {
+  M.swTo = 0; M.w = M.run = 0; M.hot = 0; M.blown++; M.flash = 1; M.shake = still ? 0 : 0.5; M.dark = 1.1;
+  const s = pickOne(M.slots.filter(q => q.f && !q.f.burnt)); if (s) { s.f.burnt = 1 + Math.floor(R(3)); s.soot = true; const p = SLOT(M.slots.indexOf(s)); M.burst = { x: p.x, y: p.y, left: 1.6 }; for (let i = 0; i < 6; i++) smoke.add(p.x + R(8) - 4, p.y - R(8), R(60) - 30, -20 - R(40), 3 + R(2), 1.5, true); }
+  for (const h of hands) h.crank = false;
+  play("bang"); puff(10); say(words, 3.2);
+}
+function puff(n) { for (let i = 0; i < n; i++) smoke.add(338 + R(4) - 2, 77 + R(6) - 3, -30 - R(70), 10 - R(50), 3 + R(3), 1.9, false); }
+
+/* ---- a pretend friend: picks a job nobody is on, goes there, does it ---- */
+function idea(h) {
+  const free = p => !busy(h, p) && !hands.some(o => o !== h && o.goal && near(o.goal, p, 12));
+  if (M.won) return { ...h.home, rest: true };
+  if (!M.opened && !allGood()) return M.t > 2.5 && free({ x: 246, y: 196 }) ? { x: 246, y: 196, act: () => openDoor(h) } : { ...h.home, rest: true };
+  if (M.door < 0.9 && !allGood()) return { ...h.home, rest: true };
+  const S6 = M.slots.map((s, i) => ({ s, i, p: SLOT(i) }));
+  if (h.hold) {
+    if (h.hold.burnt) return { x: h.x < 180 ? 40 + R(16) : 330 + R(90), y: 308 + R(34), act: () => letGo(h) };
+    const fits = S6.filter(q => !q.s.f && q.s.s === h.hold.s && free(q.p)), wrong = S6.filter(q => !q.s.f && q.s.s < h.hold.s && free(q.p));
+    if (wrong.length && !h.erred && R() < 0.15) { h.erred = true; const q = pickOne(wrong); return { ...q.p, act: () => putFuse(h, q.i) }; }
+    if (fits.length) { const q = pickOne(fits); return { ...q.p, act: () => putFuse(h, q.i) }; }
+    return { x: 440 + R(60), y: 310 + R(30), act: () => letGo(h) };
+  }
+  const burnt = S6.filter(q => q.s.f && q.s.f.burnt && free(q.p));
+  if (burnt.length) { const q = pickOne(burnt); return { ...q.p, act: () => { if (q.s.f && q.s.f.burnt) pullFuse(h, q.i); } }; }
+  // an empty slot nobody is already bringing a fuse to
+  const need = [0, 0, 0]; for (const q of S6) if (!q.s.f) need[q.s.s]++;
+  for (const o of hands) { if (o.hold && !o.hold.burnt) need[o.hold.s]--; if (o !== h && o.goal && o.goal.size !== undefined && !o.hold) need[o.goal.size]--; }
+  const size = need.findIndex(n => n > 0);
+  if (size >= 0) {
+    const l = M.loose.find(q => !q.burnt && q.s === size && free(q));
+    return l ? { x: l.x, y: l.y, size, act: () => takeLoose(h, l) } : { ...inBox(size), size, act: () => takeBox(h, size) };
+  }
+  if (allGood()) {
+    const c = cranker(), on = o => o !== h && !o.me && o.goal && o.goal.job;
+    if (!c && me.t0 < M.t - 2.2 && !hands.some(o => on(o) === "wheel")) return { ...knobAt(), job: "wheel", act: () => grabWheel(h) };
+    if (c && c !== h && !hands.some(o => on(o) === "switch") && (c.me || (mates > 1 && me.t0 < M.t - 6))) return { x: SW.x + 4, y: SW.top + 4, job: "switch", act: () => "watch" };
+  }
+  return { ...h.home, rest: true };
+}
+function mate(h, dt) {
+  if (h.crank) {
+    // it brings the needle to the middle of the green and holds it there, not perfectly
+    const mid = (T.green[0] + T.green[1]) / 2 + Math.sin(M.t * 1.3 + h.i) * 0.05;
+    h.goSpeed = T.full * (v() < mid - 0.06 ? 0.95 : mid);
+    if (!allGood()) { h.crank = false; h.goal = null; h.wait = 0.4; }
+    return;
+  }
+  if (h.wait > 0) { h.wait -= dt; return; }
+  if (!h.goal) { h.goal = idea(h); }
+  if (h.goal.job === "wheel") { if (cranker()) { h.goal = null; h.wait = 0.3; return; } Object.assign(h.goal, knobAt()); }
+  const d = Math.hypot(h.goal.x - h.x, h.goal.y - h.y), step = Math.min(d, (60 + d * 1.7) * dt);
+  if (d > 0.5) { h.x += (h.goal.x - h.x) / d * step; h.y += (h.goal.y - h.y) / d * step; }
+  if (d > 2) return;
+  if (h.goal.rest) { h.goal = null; h.wait = 0.25; return; }
+  if (h.goal.job === "switch") {
+    const c = cranker(), n = M.needle;
+    if (!allGood() || (!c && n < 0.2)) { h.goal = null; h.wait = 0.3; return; }
+    h.see = n > T.green[0] + 0.03 && n < T.green[1] - 0.03 ? (h.see || 0) + dt : 0;
+    if (h.see > 0.45) { throwSwitch(h); h.see = 0; h.goal = null; h.wait = 1; }
+    return;
+  }
+  h.goal.act(); h.goal = null; h.grip = 0.2; h.wait = 0.5 + R(0.7);
+}
+
+/* ---- your hand ---- */
+let stuck = false, pressAt = null, last = null;
+function slotNear(p) { let k = -1, d = reach(14); M.slots.forEach((s, i) => { const q = SLOT(i), e = Math.abs(p.x - q.x) + Math.max(0, Math.abs(p.y - q.y) - 34); if (e < d) { d = e; k = i; } }); return k; }
+function press(p) {
+  me.t0 = M.t; me.grip = 0.2;
+  if (onDoor(p)) return M.opened ? shutDoor() : openDoor(me); // with something in your hand too
+  if (me.hold) { place(p); stuck = false; return; }
+  if (Math.hypot(p.x - WHEEL.x, p.y - WHEEL.y) < WHEEL.r + reach(6)) {
+    if (cranker()) { me.bump = 0.2; return say("They've got it. Get the switch."); }
+    grabWheel(me); last = Math.atan2(p.y - WHEEL.y, p.x - WHEEL.x); me.aim = M.ang + wrap(last - M.ang); return;
+  }
+  if (Math.abs(p.x - SW.x) < reach(16) && p.y > SW.top - 18 && p.y < SW.bot + 16) return throwSwitch(me);
+  const i = M.opened ? slotNear(p) : -1;
+  if (i >= 0 && M.slots[i].f) { if (busy(me, SLOT(i))) { me.bump = 0.2; return; } return pullFuse(me, i); }
+  let best = null, bd = reach(17); for (const q of M.loose) { const d = Math.hypot(q.x - p.x, q.y - p.y); if (d < bd) { bd = d; best = q; } }
+  if (best) return takeLoose(me, best);
+  if (p.x > BOX.x && p.x < BOX.x + BOX.w && p.y > BOX.y && p.y < BOX.y + BOX.h) return takeBox(me, clamp(Math.floor((p.x - BOX.x) / (BOX.w / 3)), 0, 2));
+}
+function place(p) {
+  const i = slotNear(p);
+  if (i >= 0 && !M.slots[i].f) { putFuse(me, i); return; }
+  if (i >= 0) { me.bump = 0.2; return; }
+  letGo(me);
+}
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault(); touch = e.pointerType === "touch"; try { cv.setPointerCapture(e.pointerId); } catch {}
+  const p = at(e); me.x = p.x; me.y = p.y; pressAt = p; const had = !!me.hold; press(p); pressAt.took = !had && !!me.hold;
+});
+cv.addEventListener("pointermove", e => {
+  const p = at(e); me.t0 = M.t;
+  if (me.crank && last !== null && Math.hypot(p.x - WHEEL.x, p.y - WHEEL.y) > 9) { const a = Math.atan2(p.y - WHEEL.y, p.x - WHEEL.x); me.aim += wrap(a - last); last = a; }
+  me.x = clamp(p.x, 0, W); me.y = clamp(p.y, 0, H);
+});
+const up = e => {
+  me.crank = false; last = null; const p = at(e);
+  // dragged somewhere: it goes in where you let go. Only clicked: it stays in your hand till the next click
+  if (me.hold && pressAt && pressAt.took && Math.hypot(p.x - pressAt.x, p.y - pressAt.y) > 16) place(p);
+  pressAt = null;
+};
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+
+/* ---- the clock ---- */
+function step(dt) {
+  M.t += dt;
+  for (const h of hands) { if (!h.me) mate(h, dt); h.bump = Math.max(0, h.bump - dt); h.grip = Math.max(0, h.grip - dt); }
+  M.door = clamp(M.door + (M.opened ? dt : -dt) * 3);
+  // the wheel's handle goes with your hand, at once: the weight is all in the engine, which comes up to it slowly (`run`,
+  // what the needle shows) and carries the wheel on when you let go. Dragging a heavy wheel felt clunky (Ric, 2026-12-24)
+  const c = cranker(), was0 = M.ang;
+  if (M.won) { M.w += (M.dir * T.full * 1.3 - M.w) * dt; M.ang += M.w * dt; }
+  else if (c) {
+    if (c.me) { c.aim = M.ang + clamp(c.aim - M.ang, -1.5, 1.5); M.ang += (c.aim - M.ang) * (1 - Math.exp(-26 * dt)); }
+    else M.ang += (M.w += (M.dir * (c.goSpeed || 0) - M.w) * Math.min(1, dt * 3)) * dt;
+    M.spin += ((M.ang - was0) / dt - M.spin) * (1 - Math.exp(-7 * dt)); M.w = M.spin;
+    if (Math.abs(M.spin) > 0.5) M.dir = Math.sign(M.spin);
+    M.run += (Math.abs(M.spin) - M.run) * Math.min(1, dt * (Math.abs(M.spin) > M.run ? T.heavy : 0.9));
+  } else {
+    M.run *= Math.exp(-T.coast * dt); if (M.run < 0.12) M.run = 0;
+    M.w += (M.dir * M.run - M.w) * Math.min(1, dt * 5); M.spin = M.w; M.ang += M.w * dt;
+  }
+  M.tick += Math.abs(M.ang - was0); if (M.tick > TAU / 5) { M.tick = 0; if (!M.won) play("tick", 0.4 + v()); }
+  const live = allGood() ? (M.won ? 0.655 : v()) : 0;
+  M.needle += (clamp(live, 0, 1) - M.needle) * Math.min(1, dt * 9);
+  if (c && allGood() && !M.won && v() > T.over) { M.hot += dt; if (M.hot > T.overFor) backfire("Too fast. It backfired and burnt a fuse."); } else M.hot = 0;
+  const was = M.sw; M.sw = clamp(M.sw + Math.sign(M.swTo - M.sw) * dt * (M.swTo ? 8 : 4)); if (Math.abs(M.sw - M.swTo) < 0.02) M.sw = M.swTo;
+  if (was < 1 && M.sw >= 1 && !M.won) contact();
+  if (M.needle > 0.3 || M.won) { // it leaks all the time it turns, and harder each time it fires
+    const k = M.won ? 1 : M.needle, was = M.chug || 0; M.chug = (was + dt * (M.won ? 1.5 : 2.2 * k)) % 1;
+    if (M.chug < was) for (let i = 0; i < 3; i++) smoke.add(340, 76 + R(6) - 3, -30 - R(50), -R(20), 3 + R(2.4), 2.3, false);
+    else if (R() < dt * 3 * k) smoke.add(340, 76, -24, -4, 1.6 + R(0.8), 1.3, false);
+  }
+  if (M.burst && (M.burst.left -= dt) > 0) { if (R() < dt * 5) smoke.add(M.burst.x + R(4) - 2, M.burst.y - 6, R(8) - 4, -12, 1.8, 1.7, true); }
+  smoke.step(dt);
+  for (const q of M.falling) { q.vy += 760 * dt; q.y += q.vy * dt; if (q.y >= q.to) { q.gone = true; M.bits.push({ s: q.s, b: q.burnt ? 1 : 0, x: q.x, y: q.to }); if (M.bits.length > 14) M.bits.shift(); play("drop"); } }
+  M.falling = M.falling.filter(q => !q.gone); M.bits.sort((p, q) => p.y - q.y);
+  M.flash = Math.max(0, M.flash - dt * 5); M.shake = Math.max(0, M.shake - dt); M.dark = Math.max(0, M.dark - dt);
+}
+function words() {
+  if (M.won) return M.end;
+  if (M.t < M.saidTill) return M.said;
+  if (!M.opened && !allGood()) return "Open the iron door.";
+  const n = M.slots.filter(s => s.f && s.f.burnt).length, e = M.slots.filter(s => !s.f).length;
+  if (n) return "Pull out the burnt fuses.";
+  if (e) return "Put in good ones that fit. There are more in the box.";
+  const c = cranker(); if (c && !c.me) return "Pull the switch while the needle is in the green.";
+  return M.needle > 0.3 ? "In the green, let go and pull the switch." : "Grab the wheel and wind it round.";
+}
+
+/* ==== the drawing: every thing drawn straight into the picture's pixels, the way the game draws what is in the pack ====
+   It was sculpted, lit and shrunk, and it showed (Ric, 2026-12-24: "it seems like you rendered it then pixelated it.
+   thats my issue with it"). So no light is worked out and nothing is shrunk. `art`, `solid` and `box` are the game's own
+   (catacombs/draw/papers.js): a dark line round a shape, three flat tones, and marks put on by hand. The picture is 320
+   across, as the game's close-ups are; the rules above keep their 640, so everything here is halved on the way in. */
+const FW = [7, 9, 11], FL = [17, 23, 29], CAP = [4, 5, 6];
+
+// a fuse, whole or burnt three ways. Burnt, its white is black, holed right through, with the snapped wire showing
+function fuseArt(s, b) {
+  const w = FW[s], l = FL[s], c = CAP[s];
+  return art(w, l, ({ r, solid }) => {
+    solid(box(1, c - 1, w - 2, l - 2 * c + 2, 0), b ? ["#211b16", "#3a322a", "#6a5d4c"] : BONE);
+    if (!b) { const m = l >> 1; r(2, m - 1, w - 4, 2, "#a8362a"); }
+    else {
+      const top = c + 1, n = l - 2 * c - 2, m = w >> 1;
+      for (let j = 0; j < n; j++) { const e = j < 2 || j > n - 3 ? 1 : 0, q = hash(j + b * 7, s); r(2 + (e && q < 0.5 ? 1 : 0), top + j, w - 4 - (e ? 1 : 0), 1, "#0c0806"); }
+      r(1, top + b, 1, 2, "#0c0806"); r(w - 2, top + n - 2 - b, 1, 2, "#0c0806"); // through the wall of it, each side
+      r(m, top, 1, 2 + (b === 2 ? 1 : 0), "#d07a3e"); r(m + (b === 3 ? -1 : 1), top + n - 2, 1, 2, "#d07a3e");
+    }
+    const cap = b ? ["#40341a", "#75602f", "#a08a50"] : BRASS;
+    solid(box(0, 0, w, c + 1, 1), cap); solid(box(0, l - c - 1, w, c + 1, 1), cap);
+  });
+}
+const turned = c => { const o = document.createElement("canvas"), q = o.getContext("2d"); o.width = c.height; o.height = c.width; q.translate(o.width, 0); q.rotate(Math.PI / 2); q.drawImage(c, 0, 0); return o; };
+const FUSE = [0, 1, 2].map(s => [0, 1, 2, 3].map(b => fuseArt(s, b))), LYING = FUSE.map(a => a.map(turned));
+// snapped: its two ends, a gap with teeth, and three bits of the white
+const BROKEN = [0, 1, 2].map(s => [0, 1].map(b => { const f = LYING[s][0], w = FW[s], l = FL[s], n = (FL[s] >> 1) + 1;
+  const c = document.createElement("canvas"), q = c.getContext("2d"); c.width = l + 10; c.height = w + 9;
+  q.drawImage(f, 0, 0, n, w, 0, 1, n, w); q.drawImage(f, l - n, 0, n, w, c.width - n, 5, n, w);
+  for (let j = 0; j < w; j++) { const t = j % 3; q.clearRect(n - t, 1 + j, 3, 1); q.clearRect(c.width - n, 5 + j, 2 - t, 1); q.fillStyle = "#17100b"; q.fillRect(n - t - 1, 1 + j, 1, 1); q.fillRect(c.width - n + 2 - t, 5 + j, 1, 1); if (b && j && j < w - 1) { q.fillStyle = "#3a322a"; q.fillRect(n - t - 2, 1 + j, 1, 1); q.fillRect(c.width - n + 3 - t, 5 + j, 1, 1); } }
+  const p = pen(q, c.width, c.height), m = c.width >> 1; for (const [x, y, u] of [[m - 4, w + 3, 4], [m + 1, 1, 3], [m - 1, 5 + s, 3]]) { p.r(x, y, u, 3, "#17100b"); p.r(x, y, u - 1, 2, b ? "#8a7c62" : BONE[1]); p.r(x, y, 1, 1, BONE[2]); }
+  return c; }));
+const CLIPS = [0, 1, 2].map(s => art(FW[s] + 6, FL[s] + 2, ({ solid }) => { solid(box(0, 1, FW[s] + 6, 5, 1), COPPER); solid(box(0, FL[s] - 4, FW[s] + 6, 5, 1), COPPER); }));
+// where one burnt: black up the slate, in a few licks
+const SOOT = [0, 1, 2].map(k => art(15, 42, ({ r }) => { for (let j = 0; j < 42; j++) { const u = j < 14 ? 2 + (j >> 1) - (hash(j >> 1, k) < 0.4 ? 2 : 0) : 11 - (hash(j >> 2, k + 5) < 0.5 ? 3 : 0) - (j > 36 ? 3 : 0); r(7 - (u >> 1) + (j < 12 ? Math.round(Math.sin(j * 0.5 + k * 2)) : 0), j, u, 1, "#10100f"); } }));
+const DOORART = art(104, 46, ({ r, solid, words, bolt }) => {
+  solid(box(0, 0, 104, 46, 1), STEEL, undefined, 0.07); r(4, 4, 96, 1, STEEL[0]); r(4, 5, 1, 36, STEEL[0]); r(4, 41, 97, 1, STEEL[2]); r(100, 5, 1, 37, STEEL[2]);
+  for (const x of [8, 30, 72, 93]) for (const y of [7, 36]) bolt(x, y, RUSTY);
+  // rust, where wet gets in: under the bolts, along the foot
+  for (const [a, b, u, v] of [[8, 39, 2, 5], [30, 39, 3, 4], [72, 39, 2, 3], [14, 43, 20, 2], [20, 42, 9, 1], [60, 43, 34, 2], [66, 42, 14, 1], [94, 39, 2, 5], [1, 28, 2, 9]]) r(a, b, u, v, RUSTY[1]);
+  for (const [a, b, u] of [[22, 43, 6], [70, 43, 9], [95, 41, 1]]) r(a, b, u, 1, RUSTY[2]);
+  solid(box(14, 11, 43, 24, 1), ["#c9bb95", "#e6dbb8", "#e6dbb8"], "#7a2018"); r(15, 12, 41, 1, "#b04030"); r(15, 33, 41, 1, "#7a2018");
+  for (const [a, b, u] of [[36, 14, 3], [35, 15, 3], [34, 16, 3], [33, 17, 6], [36, 18, 2], [35, 19, 2], [34, 20, 2], [34, 21, 1]]) r(a, b, u, 1, "#b04030");
+  words("DANGER", 18, 24, "#2a1c12");
+  for (let j = 13; j < 33; j += 4) { r(64, j, 20, 2, "#120f0c"); r(64, j + 2, 20, 1, STEEL[2]); }
+  solid(box(89, 15, 9, 17, 2), STEEL); solid(box(91, 13, 5, 16, 2), BRASS);
+});
+// the same door stood open, nearly edge on, with its handle: what you take hold of to shut it
+const LEAF = art(11, 48, ({ r, solid }) => { solid(box(0, 0, 11, 48, 1), STEEL, undefined, 0.07); r(8, 2, 1, 44, STEEL[0]); for (const y of [6, 38]) { r(8, y, 3, 5, "#17100b"); r(9, y + 1, 2, 3, STEEL[2]); } solid(box(2, 17, 4, 14, 1), BRASS); });
+const WHEELS = Array.from({ length: 12 }, (_, n) => art(65, 65, ({ solid, flat, r }) => {
+  const f = (i, j) => { const x = i - 32, y = j - 32, d = Math.hypot(x, y); if (d <= 30.4 && d >= 25) return true; if (d > 26) return false;
+    for (let k = 0; k < 5; k++) { const a = (k + n / 12) / 5 * TAU, t = x * Math.cos(a) + y * Math.sin(a); if (t > 0 && Math.abs(y * Math.cos(a) - x * Math.sin(a)) < 2.1) return true; } return false; };
+  solid(f, RED, "#200a07", 0.08); solid(round(32, 32, 6), STEEL); r(31, 31, 3, 3, "#17100b"); r(31, 31, 2, 2, STEEL[2]);
+}));
+const KNOB = art(11, 11, ({ solid, r }) => { solid(round(5, 5, 4), WOOD); r(3, 3, 2, 1, "#c08a54"); });
+
+const ROOM = art(320, 180, ({ r, solid, flat, cast, words, bolt, crack }) => {
+  wall(r);
+  const ST = ["#17100b", "#2b2015", "#40301f", "#5a452d", "#77603f", "#94794f"];
+  for (const [x, y, u, v] of [[6, 144, 11, 7], [16, 149, 6, 4], [23, 147, 4, 3], [150, 145, 9, 6], [157, 150, 5, 4], [305, 149, 12, 8], [299, 154, 6, 4], [313, 157, 5, 3], [222, 170, 8, 5], [18, 172, 6, 4], [274, 173, 5, 3], [160, 170, 4, 3]]) { const f = box(x, y, u, v, 2); cast(f, 1, 2); solid(f, [ST[1], ST[3], ST[5]], "#0d0906", 0.1); }
+  // pipes and leads on the wall
+  for (const [x, y, v] of [[156, 0, 71], [303, 0, 68]]) { r(x, y, 3, v, "#17100b"); r(x, y, 2, v, STEEL[1]); r(x, y, 1, v, STEEL[2]); }
+  r(301, 30, 7, 3, "#17100b"); r(302, 30, 5, 2, STEEL[1]);
+  for (const [x, y] of LAMPS) { const a = h2(x), b = h2(y); cast(round(a, b, 8), 1, 2); }
+  // ---- the board
+  const frame = box(20, 12, 121, 118, 1); cast(frame, 3, 3); solid(frame, WOOD, undefined, "h"); solid(box(20, 12, 8, 118, 1), WOOD, undefined, "v"); solid(box(133, 12, 8, 118, 1), WOOD, undefined, "v");
+  solid(box(27, 19, 107, 104, 0), SLATE, "#0b0c0d", 0.03); crack(90, 23, 13, 0.7, 0.8, "#101215"); crack(125, 30, 9, -0.3, 0.9, "#101215");
+  for (const [a, b, u] of [[84, 25, 12], [90, 26, 9], [118, 34, 10], [30, 66, 8], [84, 64, 14], [88, 65, 8], [120, 67, 9]]) r(a, b, u, 1, SLATE[2]);
+  for (const x of [22, 136]) for (const y of [14, 125]) bolt(x, y);
+  // copper from the gauge to the switch, and from the switch along to the fuses
+  const bar = (a, b, u, v) => { r(a, b, u + 1, v + 1, "#0d1014"); r(a, b, u, v, COPPER[1]); r(a, b, u, 1, COPPER[2]); if (v > u) r(a, b, 1, v, COPPER[2]); };
+  bar(78, 45, 24, 3); bar(100, 45, 3, 14); bar(119, 60, 3, 13); bar(32, 70, 90, 3);
+  for (const x of [34, 76, 119]) bolt(x, 70);
+  for (const x of [105, 114]) { solid(box(x, 55, 6, 9, 0), COPPER); r(x + 2, 56, 2, 7, "#0d1014"); }
+  solid(box(100, 38, 23, 8, 1), BONE); // what the blades hinge on
+  // the gauge
+  cast(round(56, 45, 22), 2, 3); solid(round(56, 45, 22), BRASS); flat(round(56, 45, 18.4), "#17100b"); flat(round(56, 45, 17.4), "#e6dbb8");
+  flat(Object.assign((i, j) => (i - 56) ** 2 + (j - 45) ** 2 < 300 && (i - 58) ** 2 + (j - 47) ** 2 > 306, { at: [36, 25, 40, 40] }), "#b9ac86");
+  for (let k = 0; k <= 280; k++) { const n = k / 280, a = 0.8 * Math.PI + 1.4 * Math.PI * n, col = n >= T.green[0] && n <= T.green[1] ? "#3d7a4a" : n > T.green[1] ? "#b0372a" : null; if (col) for (const q of [13.5, 14.5, 15.5]) r(Math.round(56 + Math.cos(a) * q), Math.round(45 + Math.sin(a) * q), 1, 1, col); }
+  for (let k = 0; k <= 10; k++) { const a = 0.8 * Math.PI + 0.14 * Math.PI * k; for (const q of k % 5 ? [15] : [13, 14, 15]) r(Math.round(56 + Math.cos(a) * q), Math.round(45 + Math.sin(a) * q), 1, 1, "#2a1c12"); }
+  words("V", 54, 51, "#2a1c12");
+  // the well the fuses sit in
+  solid(box(28, 75, 104, 46, 0), ["#14181d", "#1b2027", "#101317"], "#07090b"); r(29, 119, 102, 1, SLATE[2]);
+  // ---- the lead from the board to the engine
+  const cable = (i, j) => { const u = (i - 138) / 38; if (u < 0 || u > 1) return false; return Math.abs(j - (116 + 26 * Math.sin(u * 2.3) - u * 3)) < 2.6 + Math.abs(Math.cos(u * 2.3)) * 1.6; }; cable.at = [138, 108, 40, 40];
+  cast(cable, 1, 3); solid(cable, ["#151210", "#262220", "#423c37"], "#0a0807"); solid(box(137, 112, 7, 9, 2), BRASS);
+  // ---- the exhaust: up the wall, with a joint that leaks
+  cast(box(170, 0, 10, 50, 0), 3, 0); solid(box(170, -3, 10, 48, 0), RUSTY, undefined, 0.12); solid((i, j) => { const d = Math.hypot(i - 186, j - 44); return j >= 42 && i <= 187 && d <= 16.4 && d >= 6.6; }, RUSTY, undefined, 0.12); solid(box(184, 50, 8, 11, 0), RUSTY);
+  solid(box(168, 15, 14, 5, 1), STEEL); solid(box(168, 36, 14, 6, 1), STEEL); for (const y of [16, 38]) r(174, y, 2, 2, STEEL[2]);
+  // ---- the engine
+  const body = box(172, 74, 71, 60, 3); cast(body, 3, 2);
+  cast(box(187, 34, 34, 42, 2), 3, 2); solid(box(190, 34, 28, 42, 2), RUSTY, undefined, 0.12);
+  for (let y = 41; y < 72; y += 5) { solid(box(185, y, 38, 4, 1), RUSTY); for (let x = 187; x < 218; x++) if (hash(x >> 1, y) > 0.35) r(x, y + 1, 1, 1, hash(x >> 2, y + 1) > 0.8 ? STEEL[2] : RUSTY[2]); }
+  solid(box(193, 29, 22, 8, 2), STEEL); solid(box(201, 17, 6, 13, 1), BONE); r(203, 14, 2, 4, "#17100b"); r(203, 14, 1, 3, BRASS[2]);
+  { const wire = [[205, 15], [212, 12], [220, 13], [226, 18], [229, 28], [229, 74]]; for (let k = 1; k < wire.length; k++) { const [a, b] = wire[k - 1], [c, d] = wire[k], n = Math.max(Math.abs(c - a), Math.abs(d - b)); for (let t = 0; t <= n; t++) r(Math.round(a + (c - a) * t / n), Math.round(b + (d - b) * t / n), 2, 2, "#17100b"); } }
+  solid(body, GREEN, "#0f1812", 0.05); solid(box(178, 71, 50, 7, 1), GREEN, "#0f1812", 0.05); for (const x of [181, 191, 212, 222]) bolt(x, 73, STEEL);
+  r(176, 129, 34, 1, GREEN[2]); for (const [a, b, u, v] of [[174, 126, 4, 5], [178, 129, 8, 2], [214, 130, 12, 2], [174, 78, 2, 7], [232, 77, 7, 2], [237, 79, 3, 5]]) { r(a, b, u, v, RUSTY[1]); r(a, b, Math.ceil(u / 2), 1, RUSTY[2]); r(a + u - 1, b + v - 1, 1, 1, RUSTY[0]); } // paint gone at the corners
+  for (const [a, b, n] of [[176, 80, 9], [207, 113, 7], [221, 84, 11], [225, 100, 13], [190, 126, 5]]) crack(a, b, n, 0.4, 0.7, "#1a281f");
+  for (const [x, v] of [[180, 9], [182, 13], [183, 6]]) r(x, 125, 1, v - 4, "#17130c"); // oil, from the tap
+  solid(box(234, 60, 9, 5, 1), BRASS); solid(box(235, 64, 7, 12, 1), ["#6f8078", "#a9b8ac", "#d8e0d4"]); r(236, 70, 4, 4, "#a5762c");
+  bar(184, 121, 52, 2); bar(234, 78, 2, 45); solid(box(178, 118, 8, 7, 1), BRASS); r(181, 114, 2, 14, BRASS[1]); r(180, 114, 4, 1, BRASS[2]);
+  solid(box(176, 85, 43, 27, 1), ["#8a6a2c", "#b08d42", "#c9a859"], "#2a1e0a", 0.06); words("MOTOR", 183, 89, "#2a1c0c"); words("No", 180, 100, "#2a1c0c"); words("317", 198, 100, "#2a1c0c");
+  const foot = box(164, 139, 142, 11, 1); cast(foot, 2, 3); solid(foot, WOOD, undefined, "h"); crack(166, 144, 16, 1, 0, "#1f120a"); crack(286, 145, 18, 1, 0, "#1f120a");
+  solid(box(168, 133, 134, 7, 1), STEEL, undefined, 0.1); for (const x of [171, 210, 256, 294]) bolt(x, 135, STEEL);
+  solid(box(240, 98, 14, 36, 1), STEEL); // what the wheel turns on
+  cast(round(250, 104, 30), 3, 3);
+  // ---- the box of spares
+  const tin = box(224, 18, 74, 39, 1); cast(tin, 3, 3); solid(box(224, 6, 74, 13, 1), RED, undefined, 0.07); for (const [a, b, u, v] of [[286, 7, 6, 2], [292, 9, 4, 3], [226, 14, 3, 3], [250, 16, 9, 1]]) r(a, b, u, v, RUSTY[1]); r(228, 9, 40, 1, RED[2]); for (const x of [232, 284]) { r(x, 16, 7, 4, "#17100b"); r(x, 16, 6, 3, BRASS[1]); r(x, 16, 6, 1, BRASS[2]); }
+  solid(tin, STEEL, undefined, 0.08); r(227, 21, 68, 33, "#15100c"); r(249, 21, 2, 33, STEEL[1]); r(272, 21, 2, 33, STEEL[1]);
+});
+{ // the spares standing in their box, and the tray your own lie in
+  const q = ROOM.getContext("2d"), p = pen(q, 320, 180); for (const [s, xs] of [[0, [227, 234, 241]], [1, [252, 262]], [2, [274, 285]]]) for (const x of xs) q.drawImage(FUSE[s][0], x, 54 - FL[s]);
+  const tray = box(43, 148, 98, 26, 1); p.cast(tray, 2, 3); p.solid(tray, WOOD, undefined, "h"); p.r(47, 152, 90, 18, "#17100b"); p.r(48, 153, 89, 17, GREEN[0]); p.r(48, 169, 89, 1, GREEN[1]);
+  [0, 1, 2].forEach(s => { const b = BED(s), u = FL[s] + 4, v = FW[s] + 2; p.r(h2(b.x) - (u >> 1), h2(b.y) - (v >> 1), u, v, "#14201a"); });
+}
+
+function drawHand(h) {
+  const sh = h.bump > 0 ? Math.round(Math.sin(M.t * 70)) : 0, p = h.crank ? knobAt() : h, x = h2(p.x) + sh, y = h2(p.y), shut = h.hold || h.crank || h.grip > 0;
+  if (h.hold) put(FUSE[h.hold.s][h.hold.burnt], x, y);
+  g.drawImage(GRABS[h.i][big][shut ? 1 : 0], x - 6 * big, y - 6 * big);
+}
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
+  const jx = M.shake > 0 ? Math.round((R(4) - 2) * M.shake * 2) : 0, { r, solid } = pen(g, PW, PH);
+  if (jx) r(0, 0, PW, PH, "#0b0907");
+  g.setTransform(1, 0, 0, 1, jx, 0); g.drawImage(ROOM, 0, 0);
+  { // the needle
+    const x = h2(GAUGE.x), y = h2(GAUGE.y), a = 0.8 * Math.PI + 1.4 * Math.PI * clamp(M.needle + (M.needle > 0.04 ? (R(1) - 0.5) * 0.03 : 0));
+    for (let q = -2; q <= 13; q++) r(Math.round(x + Math.cos(a) * q), Math.round(y + Math.sin(a) * q), q < 8 ? 2 : 1, q < 8 ? 2 : 1, "#17100b"); solid(round(x, y, 2), BRASS); }
+  M.slots.forEach((s, i) => { const p = SLOT(i), x = p.x / 2, y = p.y / 2; if (s.soot) g.drawImage(SOOT[i % 3], x - 7, y - 22); put(CLIPS[s.s], x + 0.5, y + 0.5); if (s.f) put(FUSE[s.f.s][s.f.burnt], x + 0.5, y + 0.5); });
+  { const w = Math.round(104 * (1 - M.door)); if (w > 9) g.drawImage(DOORART, 28, 75, w, 46); else g.drawImage(LEAF, 18, 74); }
+  { // the switch: two blades on a hinge, and the bar you pull
+    const x = h2(SW.x), y = h2(SW.top + (SW.bot - SW.top) * M.sw), a = Math.min(y, 42), b = Math.max(y, 42); for (const q of [x - 4, x + 5]) { r(q - 1, a, 4, b - a, "#17100b"); r(q, a, 2, b - a, COPPER[1]); r(q, a, 1, b - a, COPPER[2]); }
+    solid(box(x - 9, y - 3, 20, 7, 2), WOOD); r(x - 6, y - 1, 12, 1, "#c08a54"); }
+  for (const q of M.bits) put(BROKEN[q.s][q.b], h2(q.x), h2(q.y));
+  for (const q of M.loose) put(LYING[q.s][q.burnt], h2(q.x) + 0.5, h2(q.y) + 0.5);
+  { const f = TAU / 5; put(WHEELS[Math.floor((((M.ang % f) + f) % f) / f * 12) % 12], 250.5, 104.5); const k = knobAt(); put(KNOB, h2(k.x) + 0.5, h2(k.y) + 0.5); }
+  for (const q of M.falling) put(FUSE[q.s][q.burnt], h2(q.x), h2(q.y));
+  const on = M.won ? clamp((M.t - M.won) * 1.6 - 0.2) : 0, blink = M.won && M.t - M.won < 1.6 && Math.sin((M.t - M.won) * 34) > 0.2 ? 0.35 : 0, lit = on > 0 && !blink;
+  for (const [x, y] of LAMPS) g.drawImage(LAMP[lit ? 1 : 0], h2(x) - 9, h2(y) - 9);
+  smoke.draw(g);
+
+  // the dark, and the light each of you is holding: in steps on the grid, broken up where one meets the next, as the
+  // game's is when you walk about (view2d.js). Every step is a flat tone of black; the dots are where two meet
+  const all = M.dark > 0.75 ? [] : hands.map(h => { const p = h.crank ? knobAt() : h; return [p.x / 2, p.y / 2, h.me ? 120 : 62]; }), room = M.dark > 0.3 ? 0.02 : lit ? 0.62 : 0.2; if (lit) for (const [x, y] of LAMPS) all.push([x / 2, y / 2, 210]);
+  dark(all, room);
+  // the hands go over the dark: they are cursors, not things in the room
+  for (const h of hands) if (!h.me) drawHand(h);
+  drawHand(me); { const p = me.crank ? knobAt() : me; ring(h2(p.x), h2(p.y)); }
+  if (M.flash > 0) { g.globalAlpha = M.flash * (still ? 0.25 : 0.8); r(0, 0, PW, PH, "#ffe7b0"); g.globalAlpha = 1; }
+  present();
+}
+
+/* ---- the page's own ---- */
+let lastT = 0, shown = "";
+function show() { const s = words(); if (s !== shown) $("line").textContent = shown = s; }
+function loop(t) { let dt = Math.min(0.1, (t - lastT) / 1000 || 0); lastT = t; while (dt > 0) { step(Math.min(dt, 1 / 60)); dt -= 1 / 60; } draw(); show(); requestAnimationFrame(loop); }
+const restart = () => { start(); me.t0 = 0; mark(); };
+$("mates").addEventListener("click", e => { if (e.target.dataset.n) { mates = +e.target.dataset.n; restart(); } });
+$("restart").onclick = $("again").onclick = restart;
+$("sound").onclick = e => { loud = !loud; e.currentTarget.setAttribute("aria-pressed", loud); humming(loud && M.won); };
+restart(); fit();
+// for checking it by hand or from a test: the machine, and time run on without the screen
+window.generator = { pic, get M() { return M; }, get hands() { return hands; }, T, step, draw, show, words, SLOT, inBox, WHEEL, SW };
+requestAnimationFrame(loop);
+})();
+</script></body></html>

@@ -24,7 +24,7 @@ for (const [k, w, h, on] of [['close', 144, 128, 10959], ['small', 48, 44, 1091]
   const L = lit(art[k]); ok(L.maskBytes === Math.ceil(w * h / 8) && L.on === on && L.colours === on, `and has the mockup's ${on} lit pixels, each with its colour`); }
 
 ok(/crown: \(\) => unbake\(\.\.\.CROWN\.small\)/.test(PAPERS), 'the pack, its slots and the floor of a search show the 48 px crown');
-ok(/const CLOSE = \{ crown: \(\) => unbake\(\.\.\.CROWN\.close\) \}/.test(PAPERS), 'close-ups show the 144 px crown');
+ok(/const CLOSE = \{ crown: \(\) => unbake\(\.\.\.CROWN\.close\),/.test(PAPERS), 'close-ups show the 144 px crown');
 ok(/Papers\.picture = name => \(?CLOSE\[name\]/.test(PAPERS) && /\(CLOSE\[kind\(t\)\] \|\| pics\[kind\(t\)\]/.test(PAPERS), "the crown's screens and Inspect ask for the close-up");
 ok(/P\.picture\("crown"\)/.test(PERSON), 'the King in his coffin and the crown in a hand are made small from the close-up');
 ok(/crown: \(\) => crownAt\(0, 0, 10\)/.test(PERSON), 'a crown on the floor is drawn, from the same picture');

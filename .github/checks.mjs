@@ -100,6 +100,7 @@ const SUITES = [
   ['catacombs floor arrivals: five-minute Borrowed and red one, personal timers and saved games', ['catacombs/test/arrivals.test.mjs']],
   ["catacombs: the King's Crown: manual slot loot, two open items, cipher key, the plaque's stones, Jr. and chest room, the crawl to the cellar, puzzles and shared saves", ['catacombs/test/crown.test.mjs']],
   ["catacombs: who earns the King's Crown: within 40 m of a lock, and still on the server when it comes out", ['catacombs/test/earn.test.mjs']],
+  ["catacombs: the Mechanic's Cap: three machines fixed alone or together, the current, floors 3 and 4 shut", ['catacombs/test/works.test.mjs']],
   ['catacombs: the summary out with the crown: everybody\'s way, a pencil each in the order they came down, and what they used up', ['catacombs/test/summary.test.mjs']],
   ['physics-sandbox breakup keeps its books', ['physics-sandbox/test/breakup.test.mjs']],
   ['physics-sandbox shape and sequence', ['physics-sandbox/test/shape.test.mjs']],

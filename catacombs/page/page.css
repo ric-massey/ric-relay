@@ -987,7 +987,7 @@ input[type="checkbox"] {
   outline: 0;
   border-bottom-color: var(--blue);
 }
-/* what the server is after: the prizes that can be played, the chosen one ringed in pencil; the rest in one quiet line */
+/* what the server is after: the prizes that can be played, the chosen one ringed in pencil */
 #multi .mk {
   margin: 0 0 14px;
   padding: 0 0 10px;
@@ -1009,15 +1009,6 @@ input[type="checkbox"] {
 #multi .pzs {
   display: grid;
   gap: 0;
-}
-#multi .soon {
-  margin: 2px 0 0 10px;
-  font-style: italic;
-  font-size: 13px;
-  color: #7d6d5b;
-}
-#multi .soon:empty {
-  display: none;
 }
 #multi .pzs :is(button, .only) {
   position: relative;
@@ -1210,6 +1201,57 @@ input[type="checkbox"] {
 #mgo[aria-busy="true"] .lbl {
   color: #6d5d4c;
 }
+/* the page about you fits the window (servers.js `fitForm`): the way back is up beside the title, not under the paper, and
+   on a wide screen the server is on the left and you are on the right */
+#multi:has(#mform:not([hidden])) {
+  padding: max(3vh, 16px) max(5vw, 18px) 20px;
+}
+#multi #mform .head {
+  margin-bottom: 18px;
+}
+#mkeyl .k {
+  white-space: nowrap;
+  width: auto;
+}
+#mform #mtolist {
+  position: absolute;
+  top: 0;
+  right: 0;
+  margin: 0;
+  z-index: 4;
+}
+@media (min-width: 1000px), (min-width: 640px) and (max-height: 520px) {
+  #multi #mform:has(#mserver:not([hidden])) .you {
+    width: min(100%, 1060px);
+  }
+  #mform .you > .p:has(#mserver:not([hidden])) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    column-gap: 36px;
+    align-content: start;
+  }
+  #mform .you > .p:has(#mserver:not([hidden])) > :is(h2, .sub, .go, .also) {
+    grid-column: 1 / -1;
+  }
+  #multi #mform .mk {
+    border-bottom: 0;
+  }
+}
+/* a phone on its side: the four choices two and two */
+@media (min-width: 640px) and (max-height: 520px) {
+  #multi #mform .wear {
+    display: grid;
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 22px;
+  }
+  #multi #mform .head {
+    margin-bottom: 10px;
+  }
+  #multi #mform h1 {
+    font-size: 36px;
+  }
+}
 /* in your own server, or somebody else's: the ways out, quieter */
 #multi .also {
   display: flex;
@@ -1308,9 +1350,28 @@ input[type="checkbox"] {
     flex-wrap: wrap;
     padding-left: 2px;
   }
+  /* him in the paper's top corner: a phone has to hold it all */
+  #multi #mform .figure {
+    position: absolute;
+    top: 26px;
+    right: 24px;
+    margin: 0;
+  }
+  #multi #mform .figure small {
+    display: none;
+  }
+  #multi #mform :is(#mtitle, #msub) {
+    padding-right: 84px;
+  }
   #mman {
-    width: 112px;
-    height: 112px;
+    width: 72px;
+    height: 72px;
+  }
+  #multi #mform .chase {
+    margin: 2px 0;
+  }
+  #multi #mform .chase .k {
+    padding-top: 0;
   }
 }
 /* signing in (Ric, 2026-12-11; mockup signin-scraps.html): the title's fourth scrap, under Settings and Controls, and the
@@ -2327,6 +2388,37 @@ dd {
   transition: opacity 0.35s;
   white-space: pre-line;
 }
+/* a machine, close up (draw/works.js): the cave stays behind it, almost dark */
+#works {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) max(66px, calc(env(safe-area-inset-bottom) + 50px))
+    env(safe-area-inset-left);
+  background: rgba(8, 6, 4, 0.94);
+}
+#works[hidden] {
+  display: none;
+}
+#works canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  #works canvas {
+    cursor: none;
+  }
+}
+body.working #say {
+  opacity: 0;
+}
 #say.on {
   opacity: 1;
 }
@@ -3142,6 +3234,7 @@ body.uptalk #tv {
   transform: rotateY(180deg) translateZ(0.2px);
 }
 .out .pp-rise,
+.out :is(.pp-low, .pp-lay, .pp-rings, .pp-crease, .pp-ink),
 .out .pp-cover,
 .out .pp-bag {
   animation: drop 0.26s ease-in both;
@@ -4596,6 +4689,7 @@ body:has(#multi:not([hidden])) .relay-return {
   display: flex;
   flex-direction: column;
   background: #000;
+  padding-bottom: 22px; /* no button stands over these pages, so no room is kept for one */
 }
 .cr.award .cr-in {
   width: 100%;
@@ -5116,6 +5210,56 @@ body:has(#multi:not([hidden])) .relay-return {
    a folio. The map is everybody's way, drawn by draw/route-map.js. Ported from the mockup's (complete.html). */
 .cr.award .cr-paper.cr-sum {
   max-width: 900px;
+}
+/* too much for one small screen: the map on one page and what it took on the next (`fit` in draw/crown.js) */
+.cr.half :is(.cr-sec2, .took, .cr-time, .cr-after),
+.cr.half2 :is(.cr-sec:not(.cr-sec2), .cr-routes) {
+  display: none;
+}
+/* on a wide screen the map and what it took stand side by side, so the page fits without scrolling (Ric, 2026-12-24) */
+@media (min-width: 1000px) {
+  .cr.cr-aw3 .cr-in {
+    max-width: 1180px;
+  }
+  .cr.award .cr-paper.cr-sum {
+    max-width: 1180px;
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    column-gap: 40px;
+    align-content: start;
+  }
+  .cr-sum > :not(canvas, .cr-folio) {
+    grid-column: 1 / -1;
+  }
+  .cr-paper.cr-sum > .cr-sec,
+  .cr-paper.cr-sum > .cr-routes {
+    grid-column: 1;
+  }
+  .cr-sum > .cr-sec {
+    grid-row: 5;
+  }
+  .cr-sum > .cr-routes {
+    grid-row: 6 / span 3;
+  }
+  .cr-paper.cr-sum > .cr-sec.cr-sec2,
+  .cr-paper.cr-sum > .took,
+  .cr-paper.cr-sum > .cr-time {
+    grid-column: 2;
+  }
+  .cr-sum > .took {
+    grid-row: 6;
+    align-self: start;
+  }
+  .cr-sum > .cr-time {
+    grid-row: 7;
+  }
+  .cr-sum .took th {
+    letter-spacing: 0.02em;
+    padding: 0 4px 6px;
+  }
+  .cr-sum > .cr-sec2 {
+    margin-top: 0 !important;
+  }
 }
 /* read by your light like every paper, but the plate has to be seen whole: the dark starts further out */
 .cr-paper.cr-sum::after {
@@ -5778,6 +5922,33 @@ body.tremor #o {
   top: -13px;
   overflow: visible;
 }
+/* the mechanic's three machines, in pencil on the sheet itself; .m is each folding panel's own part of them */
+.pp-pan .m {
+  overflow: hidden;
+}
+.pp-jobs {
+  display: block;
+  overflow: visible;
+}
+.pp-job path {
+  fill: none;
+  stroke: #7a1f16;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+  opacity: 0.88;
+}
+.pp-job text {
+  font: 32px var(--ha);
+  fill: #7a1f16;
+  stroke: #e6dabb;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+/* floor 1's are on the panels until the sheet lies flat */
+.pp-map:not(.flat) .pp-lay {
+  visibility: hidden;
+}
 .pp-inn path {
   stroke: #221d19;
   stroke-width: 3.2;
@@ -6429,6 +6600,185 @@ body.reading .pp-pack {
 .pp-nb .cr-cipher {
   --r: -1.1deg;
 }
+/* the mechanic's papers (draw/directions.js; mockup docs/mockups/catacombs/notebook.html?job, change it first): the city's
+   work order, and a sheet of directions for each kind of machine, a part or two drawn and then the steps */
+.cr-order,
+.cr-job {
+  container-type: inline-size;
+  max-width: 600px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.cr-job h2 {
+  font-weight: 400;
+  font-size: 1.75em;
+  line-height: 1.1;
+  margin: 0;
+  text-align: center;
+}
+.cr-paper.cr-job .where {
+  text-align: center;
+  font-style: italic;
+  color: #6a5038;
+  margin: 0.1em 0 0.5em;
+}
+.cr-job .plan {
+  display: block;
+  width: 100%;
+  height: auto;
+  mix-blend-mode: multiply;
+  margin: 0 0 0.6em;
+}
+.cr-job ol {
+  margin: 0;
+  padding: 0 0 0 1.5em;
+}
+.cr-job li {
+  margin: 0 0 0.28em;
+  padding-left: 0.2em;
+}
+.cr-paper.cr-job .foot {
+  margin: 0.5em 0 0;
+  font-style: italic;
+}
+.cr-order .head {
+  display: grid;
+  grid-template-columns: 34% 1fr;
+  gap: 0 4%;
+  text-align: center;
+  margin: 0 0 0.7em;
+  line-height: 1.2;
+}
+.cr-paper.cr-order .head p {
+  margin: 0;
+}
+.cr-order .rule {
+  display: block;
+  width: 62%;
+  margin: 0.28em auto 0.32em;
+}
+.cr-order h2 {
+  font-weight: 400;
+  font-size: 1.26em;
+  line-height: 1.1;
+  margin: 0;
+  white-space: nowrap;
+}
+.cr-order .motto {
+  font-style: italic;
+  font-size: max(11px, 0.88em);
+}
+.cr-paper.cr-order .head .date {
+  text-align: right;
+  font-style: italic;
+  margin-top: 0.55em;
+}
+.cr-paper.cr-order p {
+  margin: 0 0 0.55em;
+}
+.cr-order table {
+  border-collapse: collapse;
+  width: 84%;
+  margin: 0 auto 0.55em;
+}
+.cr-order td {
+  padding: 0.04em 0;
+}
+.cr-order td:first-child {
+  width: 1.7em;
+}
+.cr-order td:last-child {
+  text-align: right;
+}
+.cr-paper.cr-order .for {
+  margin: 2em 26cqi 1em 0;
+  text-align: right;
+  font-style: italic;
+}
+.cr-order .stamp {
+  position: absolute;
+  right: 5cqi;
+  bottom: 1.8cqi;
+  width: 20cqi;
+  rotate: -13deg;
+  opacity: 0.8;
+  mix-blend-mode: multiply;
+}
+/* fixed: scratched off the order in pencil, and the directions stamped */
+.cr-order .mach {
+  position: relative;
+  display: inline-block;
+}
+.cr-order .mach s {
+  text-decoration: none;
+}
+.cr-order .scratch {
+  position: absolute;
+  left: -7%;
+  top: 4%;
+  width: 114%;
+  height: 100%;
+  overflow: visible;
+  -webkit-mask-image: var(--graphite);
+  mask-image: var(--graphite);
+  -webkit-mask-size: 140px 140px;
+  mask-size: 140px 140px;
+}
+.cr-order .scratch path {
+  fill: none;
+  stroke: #2b2724;
+  stroke-width: 1.9px;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cr-job .done {
+  position: absolute;
+  right: 5cqi;
+  top: 3cqi;
+  width: 13cqi;
+  rotate: 8deg;
+  opacity: 0.82;
+  mix-blend-mode: multiply;
+}
+.cr-job[data-paper="job1"] .done {
+  rotate: -6deg;
+}
+.cr-job[data-paper="job2"] .done {
+  rotate: 4deg;
+}
+/* too narrow for two columns: the Prefecture first, then the office, as one heading */
+@container (max-width: 430px) {
+  .cr-order .head {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+  .cr-order .head > div:last-child {
+    margin-bottom: 0.7em;
+  }
+  .cr-paper.cr-order .head .date {
+    text-align: center;
+  }
+}
+.pp-nb .cr-job {
+  padding: 4.4cqi 6cqi 4cqi;
+  font-size: max(12px, 3.5cqi);
+  line-height: 1.35;
+}
+.pp-nb .cr-order {
+  padding: 4.6cqi 6.4cqi 4cqi;
+  font-size: max(12px, 3.15cqi);
+  line-height: 1.32;
+  --r: 0.5deg;
+}
+.pp-nb .cr-job[data-paper="job0"] {
+  --r: -0.7deg;
+}
+.pp-nb .cr-job[data-paper="job1"] {
+  --r: 0.6deg;
+}
+.pp-nb .cr-job[data-paper="job2"] {
+  --r: -0.4deg;
+}
 .pp-nb .cr-paper[data-paper="letterTop"] {
   --r: -0.6deg;
   padding-bottom: 9cqi;
@@ -7008,7 +7358,12 @@ body.reading .pp-pack {
 /* a narrow screen: one page at a time; held, the two are stacked */
 .nb-book.one {
   --tabw: 98px;
-  width: min(calc(100% - var(--tabw) + 14px), calc((100dvh - 210px) * 0.72));
+  --nbh: calc(100vh - 210px);
+  --nbh: calc(100dvh - 210px);
+  width: min(calc(100% - var(--tabw) + 14px), calc(var(--nbh) * var(--nba, 0.85)));
+}
+.nb-book.one.both {
+  --nba: 0.72;
 }
 .nb-book.one .nb-tab {
   font-size: 12px;
@@ -7026,9 +7381,12 @@ body.reading .pp-pack {
   height: 7px;
   margin-top: -3.5px;
 }
+/* the page takes the height there is, so that a paper fits on it (Ric, 2026-12-24: "im not a fan of scrolling") */
 .nb-book.one .nb-spread {
   grid-template-columns: 1fr;
-  aspect-ratio: 0.72;
+  width: 100%;
+  aspect-ratio: 0.52;
+  max-height: calc(var(--nbh) - 2 * var(--pad));
 }
 .nb-book.one .nb-spread::after,
 .nb-book.one .nb-spread::before,
@@ -7044,6 +7402,7 @@ body.reading .pp-pack {
 }
 .nb-book.one.both .nb-spread {
   aspect-ratio: auto;
+  max-height: none;
   grid-template-rows: auto auto;
   gap: 10px;
 }
@@ -7312,6 +7671,73 @@ body:has(.cr:not([hidden])) .relay-return {
   body:not(.reading) .nb-book {
     width: min(1060px, calc(100% - var(--tabw) + 14px), calc((100vh - 24px) * 1.42));
     width: min(1060px, calc(100% - var(--tabw) + 14px), calc((100dvh - 24px) * 1.42));
+  }
+  /* one page: wide rather than tall, and no taller than the screen (it ran off the bottom until 2026-12-24) */
+  body:not(.reading) .nb-book.one {
+    --nbh: calc(100vh - 24px);
+    --nbh: calc(100dvh - 24px);
+    width: min(calc(100% - var(--tabw) + 14px), calc(var(--nbh) * 1.4));
+  }
+  body:not(.reading) .nb-book.one .nb-page:not(.mine) {
+    padding: 8px 5cqi;
+  }
+  body:not(.reading) .nb-book.one .cr-paper {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+  body:not(.reading) .nb-book.one .nb-do.out {
+    margin-top: 8px;
+  }
+  body:not(.reading) .nb-book.one .cr-job .done {
+    width: 9cqi;
+    top: 2cqi;
+  }
+  /* the directions: the drawings beside the steps, not over them */
+  body:not(.reading) .nb-book.one .cr-job {
+    display: grid;
+    grid-template-columns: 34% 1fr;
+    grid-template-rows: auto auto 1fr auto;
+    column-gap: 4%;
+  }
+  body:not(.reading) .nb-book.one .cr-job > :is(h2, .where) {
+    grid-column: 1 / -1;
+  }
+  body:not(.reading) .nb-book.one .cr-job > .plan {
+    grid-area: 3 / 1;
+    align-self: center;
+    width: 100%;
+    margin: 0;
+  }
+  body:not(.reading) .nb-book.one .cr-job > ol {
+    grid-area: 3 / 2;
+  }
+  body:not(.reading) .nb-book.one .cr-job > .foot {
+    grid-area: 4 / 2;
+  }
+  /* under the drawings, where the sheet is empty */
+  body:not(.reading) .nb-book.one .nb-page:has(.cr-job) .nb-do.out {
+    position: absolute;
+    left: 10cqi;
+    bottom: 14px;
+    margin: 0;
+  }
+  /* two held open lie side by side, as there is no height to stack them */
+  body:not(.reading) .nb-book.one.both .nb-spread {
+    grid-template: 1fr / 1fr 1fr;
+  }
+  body:not(.reading) .nb-book.one.both .nb-slot {
+    aspect-ratio: auto;
+  }
+  /* half the width each: the words only, the drawings are there when it is on its own */
+  body:not(.reading) .nb-book.one.both .cr-job {
+    display: block;
+  }
+  body:not(.reading) .nb-book.one.both :is(.cr-job > .plan, .nb-do.out) {
+    display: none;
+  }
+  body:not(.reading) .nb-book.one .nb-spread {
+    aspect-ratio: auto;
+    height: calc(var(--nbh) - 2 * var(--pad));
   }
   /* the pack alone as big as the height allows, the button beside it: it was 163 px across, too small for a finger (2026-12-23) */
   body:not(.reading) .pp-pack:not(.finding) {

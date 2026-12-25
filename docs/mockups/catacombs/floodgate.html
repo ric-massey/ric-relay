@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/clean-address.js"></script>
+<meta name="robots" content="noindex">
+<title>Catacombs: the floodgate</title>
+<!--
+  The last of the three machines (Ric, 2026-12-24: "Start the floodgate"); generator.html is the first and says what the
+  prize is and Ric's rules for all three. This one's fix is the wrench. Floor 2, the wet one: the generator and
+  the pump are on floor 1, which is dry (Ric, same day).
+
+  The job: water is coming through a gate that is stuck up. The pipe that works it is in pieces. Take a piece by an
+  end and spin it by hand, until there is one line from the main to the gate; swing the wrench round its bolt to tighten it;
+  open the valve. The hand spins and the wrench tightens (Ric, same day). There is
+  one wrench, on the wall, and you click it to have it (Ric, same day: "there is only one. so the people wont need to come down
+  with it"); with it you can only do bolts, and turning to anything else sends it back to its pegs for the next person. What is
+  loose or the wrong way round sprays, and can be put right while it does. A tight one will not turn until it is loosened, the
+  wrench swung the other way (Ric, same day: "if its tightened it cant move and needs to be loosened"). The gate comes down with the pressure up, and
+  the shaking knocks bolts loose on the way, which is the part with something to do in a hurry. Nothing here can be lost,
+  only take longer. Any line that joins up will do, not only the one it was made from.
+
+  Five jobs at once, so that five people have one each (Ric, same day: "if there was 5 people what is everyone doing?", then
+  "Build all three"): spin, tighten, fish the missing pipes out of the water and hang them back, pull out what is jammed
+  under the gate, and turn the wheel that brings it down faster. The shaking keeps every one of them going to the end. Alone
+  you do them in turn, and with nobody on the wheel the gate still comes, slowly.
+
+  Nothing says what goes where, and a pipe can hang in any empty place on the board (Ric, same day: "so they can put them
+  anywhere?"). A loose one pulls off again. Friends have no answer of their own: they finish whatever line is nearest to
+  what is up already, yours first (`plan`).
+
+  One hand to a piece, every hand and whoever has the wrench on everybody's screen, and no step needs two. The drawing, the wall, the
+  hands and the light are machines.js, shared with the generator. The sounds are the game's own, standing in.
+-->
+<link rel="stylesheet" href="machines.css">
+</head><body>
+<div class="pick">
+  <a href="index.html">← The mockups</a>
+  <span id="mates">Friends helping
+    <button data-n="0">0</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button>
+  </span>
+  <button id="restart">Start over</button>
+  <button id="sound" aria-pressed="true">Sound</button>
+</div>
+<main>
+  <canvas id="cv" width="640" height="360" role="img" aria-label="An iron floodgate stuck half up with water pouring under it and wood jammed in it, a red wheel beside it, one wrench hanging on the wall, and a board of loose pipes on the wall that should join a water main to the gate. Some of the pipes are in the water."></canvas>
+  <p id="say" aria-live="polite"><span id="line"></span><button id="again" hidden>Do it again</button></p>
+</main>
+<script src="machines.js"></script>
+<script>
+(() => {
+"use strict";
+/* ---- the numbers to tune ---- */
+const T = {
+  length: [7, 9],     // how many pieces the line is made from
+  done: 3,            // how many of them are already right and tight
+  spare: 0.5,         // how many of the other places have a piece in that isn't needed
+  tighten: 2.4,       // how far round the wrench has to go, in radians, to tighten one
+  loosen: 1.6,        // and how far back the other way to loosen one that's tight
+  lost: n => (n > 3 ? 4 : 3), // how many of the line are in the water at the start, with n people (the work grows with the team)
+  fall: 26,           // seconds for the gate to come down by itself, with nothing leaking or in its way
+  cranked: 10,        // and with somebody turning the wheel well
+  jams: n => (n > 3 ? [0.12, 0.3, 0.45] : [0.2, 0.45]), // what is under the gate at the start: how far down each one stops it
+  wash: n => 2 * n,   // how many more wash in on its way down: bare hands' work, as there is only the one wrench
+  ahead: 0.3,         // and how far ahead of the gate each one is, so it can be out before it matters
+  tug: 0.9,           // seconds of pulling hard to get one out
+  shakes: n => 2 + n, // how many times it shudders on the way down
+  loosens: n => (n > 4 ? 2 : 1), // how many bolts that sets rattling
+  knocks: [1, 4],     // which of the shudders knock a pipe off the board
+  rattle: 6,          // seconds a rattling bolt holds before it goes
+  left: 0.45,         // how tight a shaken one still is
+};
+
+/* ---- where things are, in the picture's own pixels ---- */
+const NX = 5, NY = 3, CELL = 26, GX = 62, GY = 34;
+const mid = (c, r) => ({ x: GX + 13 + CELL * c, y: GY + 13 + CELL * r });
+const VALVE = { x: 41, y: 99 }, DIAL = { x: 208, y: 74 }, GATE = { x: 234, y: 44, w: 64, h: 99, up: 20 }, CRANK = { x: 209, y: 109 }, PEG = { x: 153, y: 14 }, LAMPAT = [127, 14], ARM = 19;
+const DX = [1, 0, -1, 0], DY = [0, 1, 0, -1]; // right, down, left, up
+
+FILES = {
+  turn: ["item-metal-1", 0.45, 1.25], tick: ["light-switch-1", 0.3, 0.7], tight: ["item-metal-2", 0.7, 0.75], valve: ["item-metal-1", 0.7, 0.6],
+  pop: ["generated/hit-blunt-1", 0.6, 0.8], clang: ["item-metal-1", 1, 0.4],
+};
+LOOPS = { rush: ["generated/water-flow-1", 0.45, 0.8], spray: ["generated/water-flow-1", 0.35, 1.7], grind: ["generated/stone-grind-1", 0.4, 0.8] };
+
+/* ---- the pipes ---- */
+let M, hands, me;
+const opens = p => (p.bend ? [p.rot, (p.rot + 1) % 4] : [p.rot, (p.rot + 2) % 4]);
+const pieceAt = (c, r) => (c < 0 || r < 0 || c >= NX || r >= NY ? null : M.at[r * NX + c]);
+function route() { // a way across the board from the main, bottom left, to the gate, top right
+  for (;;) {
+    const way = [[0, NY - 1]], seen = new Set([`0,${NY - 1}`]);
+    while (way.length < T.length[1]) {
+      const [c, r] = way.at(-1); if (c === NX - 1 && r === 0) break;
+      const on = shuffle([0, 1, 2, 3]).map(d => [c + DX[d], r + DY[d]]).find(([a, b]) => a >= 0 && b >= 0 && a < NX && b < NY && !seen.has(`${a},${b}`));
+      if (!on) break; way.push(on); seen.add(on.join());
+    }
+    const [c, r] = way.at(-1); if (c === NX - 1 && r === 0 && way.length >= T.length[0] && way.length <= T.length[1]) return way;
+  }
+}
+const toward = (a, b) => [0, 1, 2, 3].find(d => a[0] + DX[d] === b[0] && a[1] + DY[d] === b[1]);
+function start() {
+  const way = route(), at = Array(NX * NY).fill(null), good = new Set(shuffle(way.map((_, i) => i)).slice(0, way.length - Math.max(4, way.length - T.done)));
+  way.forEach(([c, r], i) => {
+    const a = i ? toward(way[i], way[i - 1]) : 2, b = i < way.length - 1 ? toward(way[i], way[i + 1]) : 0, bend = (a + 2) % 4 !== b;
+    const want = bend ? ((a + 1) % 4 === b ? a : b) : a, off = good.has(i) ? 0 : bend ? 1 + Math.floor(R(3)) : R() < 0.75 ? 1 : 0;
+    at[r * NX + c] = { c, r, bend, want, rot: (want + off) % 4, tight: good.has(i) ? 1 : 0, spin: 0 };
+  });
+  for (let k = 0; k < at.length; k++) if (!at[k] && R() < T.spare) at[k] = { c: k % NX, r: Math.floor(k / NX), bend: R() < 0.6, want: 0, rot: Math.floor(R(4)), tight: 0, spin: 0 };
+  const lost = shuffle(way.map((_, i) => i).filter(i => !good.has(i))).slice(0, T.lost(mates + 1)).map((i, n) => { const k = way[i][1] * NX + way[i][0], p = at[k]; at[k] = null; return { p, x: 60 + n * 105 + R(30), y: 176, f: R(), a: R(9) }; });
+  const n = mates + 1, spread = (k, a, b) => Array.from({ length: k }, (_, i) => a + (b - a) * (k > 1 ? i / (k - 1) : 0.5));
+  M = { n, tool: { x: PEG.x, y: PEG.y, by: null }, plan: null, lost, shakes: spread(T.shakes(n), 0.14, 0.86), washes: spread(T.wash(n), 0.2, 0.6), jams: T.jams(n).map((stop, i) => ({ stop, x: [246, 280, 263][i], in: 1, pull: 0, lean: [0.14, -0.12, 0.04][i] })), gone: [], wash: 0, wheel: 0, ang: 0.6, can: false, jammed: false,
+    t: 0, began: null, at, way: way.map(([c, r]) => r * NX + c), valve: 0, lever: 0, wet: 0, wetLine: [], leak: null, press: 0, gate: 0, level: 1, next: 0, won: 0, shook: 0, shake: 0, drops: [], due: 0, said: "", saidTill: 0, mine: {} };
+  hands = []; me = hand(0, 150, 136); me.me = true;
+  for (let i = 0; i < mates; i++) hand(i + 1, [80, 190, 40, 225][i], 156);
+  $("again").hidden = true;
+}
+function hand(i, x, y) { const h = { i, x, y, home: { x, y }, on: null, ang: 0.8, back: 0, wait: 1 + R(0.8), job: null, bump: 0 }; hands.push(h); return h; }
+const stopY = q => GATE.y + GATE.up + q * (GATE.h - GATE.up), cranker = () => hands.find(h => h.crank);
+const knob = () => ({ x: CRANK.x + Math.cos(M.ang) * 8, y: CRANK.y + Math.sin(M.ang) * 8 });
+const grabAt = j => ({ x: j.x + j.lean * 8, y: Math.max(stopY(j.stop) + 8, 128) });
+const placeAt = p => { const c = Math.floor((p.x - GX) / CELL), q = Math.floor((p.y - GY) / CELL); return c < 0 || q < 0 || c >= NX || q >= NY ? -1 : q * NX + c; };
+const midOf = k => mid(k % NX, Math.floor(k / NX));
+function fish(h, l) { const k = M.lost.indexOf(l); if (k < 0 || h.hold) return false; begin(); M.lost.splice(k, 1); h.hold = l; play("turn", 0.6); return true; }
+function drop(h, x, y) { const l = h.hold; h.hold = null; M.lost.push(Object.assign({ f: R(), a: R(9) }, l, { x, y, vy: 0 })); }
+function hang(h, k) { // anywhere there is nothing
+  if (!h.hold || k < 0 || M.at[k]) return false;
+  const p = h.hold.p; h.hold = null; Object.assign(p, { c: k % NX, r: Math.floor(k / NX), tight: 0, spin: 0, rattle: 0, yours: !!h.me }); M.at[k] = p; play("tight", 0.6); return true;
+}
+function lift(h, p) { if (p.tight >= 1 || h.hold) return false; begin(); M.at[p.r * NX + p.c] = null; p.tight = p.spin = p.rattle = 0; h.on = null; h.hold = { p }; play("turn", 0.6); return true; }
+function knockOff(p) { const k = p.r * NX + p.c, m = mid(p.c, p.r); M.at[k] = null; p.tight = p.rattle = 0; M.lost.push({ p, x: m.x, y: m.y, f: R(), a: R(9) }); }
+function tug(h, j, hard, dt) { // it gives a little at a time, and settles back if you let go
+  j.held = M.t; j.pull += hard * dt / T.tug; if (Math.floor(j.pull * 5) !== j.at) { j.at = Math.floor(j.pull * 5); play("tick", 1.2); }
+  if (j.pull < 1) return false; begin(); M.jams.splice(M.jams.indexOf(j), 1); M.gone.push({ j, x: j.x, y: 150, t: 0 }); play("pop", 0.6); return true;
+}
+const begin = () => { if (M.began === null) M.began = M.t; };
+const say = (s, secs = 2.4) => { M.said = s; M.saidTill = M.t + secs; };
+
+// follow the pipe from the main: what it goes through, and where it stops. `any` doesn't mind a loose bolt
+function follow(any) {
+  let c = 0, r = NY - 1, from = 2; const through = [];
+  for (;;) {
+    const p = pieceAt(c, r), m = mid(c, r), stop = why => ({ through, why, p, x: m.x + DX[from] * 13, y: m.y + DY[from] * 13, dir: (from + 2) % 4 });
+    if (!p || Math.abs(p.spin) > 0.02 || !opens(p).includes(from)) return stop("open");
+    if (!any && p.tight < 1 && !(p.rattle > 0)) return stop("loose");
+    through.push(p); const out = opens(p).find(d => d !== from);
+    if (c === NX - 1 && r === 0 && out === 0) return { through, why: "gate" };
+    c += DX[out]; r += DY[out]; from = (out + 2) % 4;
+    if (c < 0 || r < 0 || c >= NX || r >= NY) return { through, why: "open", p: null, x: mid(c, r).x + DX[from] * 13, y: mid(c, r).y + DY[from] * 13, dir: out };
+  }
+}
+// the one wrench: whoever has it, or on its way back to the pegs
+const has = h => M.tool.by === h;
+function take(h) { if (M.tool.by || h.hold) return false; begin(); M.tool.by = h; h.keep = 0; play("turn", 0.8); return true; }
+function giveUp(h) { if (!has(h)) return; Object.assign(M.tool, { by: null, x: h.x, y: h.y }); play("tick", 1.5); }
+function grip(h, p) { h.on = p; h.undoing = p.tight >= 1; h.undo = 0; } // whether you are tightening or loosening is settled as you take hold
+function turn(p) { if (p.tight >= 1) return false; begin(); p.rot = (p.rot + 1) % 4; p.tight = p.rattle = 0; p.spin += 1; play("turn"); return true; }
+function spinBy(p, d) { // by hand, as far as you take it; let go, it settles on the nearest quarter
+  begin(); p.spin -= d / (TAU / 4); for (; p.spin < -0.5; p.spin++) { p.rot = (p.rot + 1) % 4; play("turn", 0.7); } for (; p.spin > 0.5; p.spin--) { p.rot = (p.rot + 3) % 4; play("turn", 0.7); } p.tight = p.rattle = 0;
+}
+function swing(h, p, d) { // the wrench goes round by d: one way it bites, the other it only clicks
+  h.ang += d; h.clicks = (h.clicks || 0) + Math.abs(d); if (h.clicks > 0.45) { h.clicks = 0; play("tick", d > 0 ? 1 : 0.4); }
+  if (p.tight < 1) h.undoing = false;
+  if (h.undoing) { // so the back swing of a stroke never undoes what you are tightening, and one let go half way is still tight
+    h.undo = Math.max(0, h.undo - d); if (h.undo >= T.loosen) { begin(); p.tight = 0; h.undoing = false; play("tight", 0.8); }
+    return;
+  }
+  if (d <= 0 || p.tight >= 1 || p.spin) return;
+  begin(); p.tight = Math.min(1, p.tight + d / T.tighten); if (p.tight >= 1) play("tight");
+}
+function wind(h, d) { // the wheel on the gate; either way will do, and it is stiff unless the gate can move
+  if (!M.can) { if (h.me) { h.bump = 0.1; if (Math.abs(d) > 0.02 && M.t > M.saidTill) say(M.jammed ? "It won't turn. Something's under the gate." : "It won't turn until the water's pushing the gate."); } return; }
+  M.ang += d; M.wound = (M.wound || 0) + d; h.notch = (h.notch || 0) + Math.abs(d); if (h.notch > 1) { h.notch = 0; play("tick", 1.2); }
+}
+function pull() { begin(); M.valve = M.valve ? 0 : 1; play("valve"); }
+const pulled = (h, j) => hands.some(o => o !== h && (o.tugs === j || (o.job && o.job.jam === j)));
+const taken = (h, p) => hands.some(o => o !== h && (o.on === p || (o.job && (o.job.p === p || o.job.take === p || o.job.bolt === p) && !o.me)));
+
+/* ---- which line to make ---- every way across the board, and the one that takes least doing from here ---- */
+const WAYS = (() => {
+  const all = [], go = (way, seen) => {
+    const [c, r] = way.at(-1); if (c === NX - 1 && r === 0) { all.push(way); return; }
+    for (let d = 0; d < 4; d++) { const a = c + DX[d], b = r + DY[d]; if (a >= 0 && b >= 0 && a < NX && b < NY && !seen.has(b * NX + a)) go([...way, [a, b]], new Set([...seen, b * NX + a])); }
+  };
+  go([[0, NY - 1]], new Set([(NY - 1) * NX]));
+  return all.map(way => way.map(([c, r], i) => { const a = i ? toward(way[i], way[i - 1]) : 2, b = i < way.length - 1 ? toward(way[i], way[i + 1]) : 0, bend = (a + 2) % 4 !== b; return { k: r * NX + c, bend, want: bend && (a + 1) % 4 !== b ? b : a }; }));
+})();
+const sits = (p, w) => p.rot === w.want || (!p.bend && (p.rot + 2) % 4 === w.want);
+function plan() {
+  const have = [...M.at, ...M.lost.map(l => l.p), ...hands.map(h => h.hold && h.hold.p)].filter(Boolean), bends = have.filter(p => p.bend).length;
+  let best = null, least = 1e9;
+  for (const way of WAYS) {
+    const b = way.filter(w => w.bend).length; if (b > bends || way.length - b > have.length - bends) continue;
+    const on = new Set(way.map(w => w.k)); let cost = way === M.plan ? -2 : 0;
+    for (const w of way) { const p = M.at[w.k]; cost += !p ? 3 : p.bend !== w.bend ? (p.yours ? 12 : 7) : sits(p, w) ? (p.tight >= 1 ? 0 : 1) : p.tight >= 1 ? 4 : 2; }
+    for (const p of M.at) if (p && p.yours && !on.has(p.r * NX + p.c)) cost += 5;
+    if (cost < least) { least = cost; best = way; }
+  }
+  return (M.plan = best);
+}
+
+/* ---- a pretend friend ---- */
+function idea(h) {
+  if (M.won) return null;
+  const any = follow(true), ok = any.why === "gate", way = ok ? [] : plan() || [], jobs = [], busy = k => hands.filter(o => o !== h && (o.job ? o.job.kind === k : o.me && o.crank && k === "crank")).length;
+  const leave = p => taken(h, p) || M.mine[p.r * NX + p.c] > M.t - 1.5, want = new Map(way.map(w => [w.k, w])), right = p => { const w = want.get(p.r * NX + p.c); return !w || w.bend !== p.bend || sits(p, w); };
+  const left = (ok ? any.through : way.map(w => M.at[w.k]).filter((p, i) => p && p.bend === way[i].bend)).filter(p => (!right(p) || p.tight < 1) && !leave(p));
+  const mine = has(h) || (!M.tool.by && !hands.some(o => o !== h && o.job && o.job.bolt)), wrench = (p, off) => { if (mine) jobs.push({ kind: "bolt", bolt: p, off }); };
+  const loose = left.filter(p => right(p)), turned = left.filter(p => !right(p)), by = a => (M.valve ? a.sort((a, b) => (a.rattle || 0) - (b.rattle || 0))[0] : pickOne(a));
+  if (loose.length) wrench(by(loose), false);
+  { const p = turned.find(p => p.tight < 1), t = turned.find(p => p.tight >= 1); if (p) jobs.push({ kind: "spin", p, right: () => right(p) }); if (t) wrench(t, true); }
+  if (!ok) {
+    const wrong = way.map(w => M.at[w.k]).find((p, i) => p && p.bend !== way[i].bend && !leave(p)); // in the way: move it
+    if (wrong) wrong.tight < 1 ? jobs.push({ kind: "fish", take: wrong }) : wrench(wrong, true);
+    for (const bend of [false, true]) {
+      const coming = hands.filter(o => o !== h && ((o.hold && o.hold.p.bend === bend) || (!o.hold && o.job && ((o.job.lost && o.job.lost.p.bend === bend) || (o.job.take && o.job.take.bend === bend))))).length;
+      if (way.filter(w => w.bend === bend && !M.at[w.k]).length <= coming) continue;
+      const l = M.lost.find(l => l.p.bend === bend && l.x > 14 && l.x < 316 && !hands.some(o => o.job && o.job.lost === l)), spare = M.at.find(p => p && p.bend === bend && !want.has(p.r * NX + p.c) && !leave(p));
+      if (l) jobs.push({ kind: "fish", lost: l }); else if (spare && !M.lost.some(l => l.p.bend === bend)) spare.tight < 1 ? jobs.push({ kind: "fish", take: spare }) : wrench(spare, true);
+    }
+  }
+  if (has(h)) { const b = jobs.filter(j => j.bolt); if (b.length) return b.find(j => !j.off) || b[0]; if (h.keep < 2) return null; } // it stays on the bolts while there are any
+  const jam = [...M.jams].sort((a, b) => a.stop - b.stop).find(j => !pulled(h, j)); if (jam) jobs.push({ kind: "jam", jam });
+  if (M.can && !cranker() && !busy("crank")) jobs.push({ kind: "crank", crank: true });
+  if (!M.valve && follow().why === "gate" && mates > 1 && me.t0 < M.t - 5 && !busy("valve")) jobs.push({ kind: "valve", valve: true });
+  return shuffle(jobs).sort((a, b) => busy(a.kind) - busy(b.kind))[0] || null; // whatever fewest are doing, so they spread out
+}
+function mate(h, dt) {
+  const done = () => { h.on = h.tugs = null; h.crank = false; h.job = null; h.wait = 0.4 + R(0.6); };
+  if (h.wait > 0 && !h.job) h.wait -= dt; else if (!h.job) { h.job = idea(h); h.wait = h.job ? 0 : 0.3; }
+  const j = h.job; if (has(h)) { h.keep = j ? 0 : (h.keep || 0) + dt; if ((j && !j.bolt) || h.keep > 2 || M.won) giveUp(h); }
+  if (M.won) { if (h.hold) drop(h, h.x, h.y); if (j) return done(); }
+  if (j && !h.hold && ((j.lost && !M.lost.includes(j.lost)) || (j.jam && !M.jams.includes(j.jam)) || (j.jam && me.tugs === j.jam) || (j.crank && me.crank) || (j.p && !M.at.includes(j.p)) || (j.take && !M.at.includes(j.take)) || (j.bolt && (!M.at.includes(j.bolt) || (M.tool.by && !has(h)))))) return done();
+  let to = h.home;
+  if (j) { if (h.hold) { // to where the line wants one like it, or else out of the way
+      const free = k => !M.at[k] && !hands.some(q => q !== h && q.job && q.job.to === k);
+      if (j.to === undefined || !free(j.to)) { const way = plan() || [], w = way.find(w => w.bend === h.hold.p.bend && free(w.k)); j.to = w ? w.k : M.at.findIndex((p, k) => free(k) && !way.some(w => w.k === k)); }
+      if (j.to >= 0) to = midOf(j.to); else { drop(h, h.x, h.y); return done(); } }
+    else to = j.valve ? VALVE : j.lost ? j.lost : j.jam ? grabAt(j.jam) : j.crank ? knob() : j.bolt && !has(h) ? M.tool : (q => mid(q.c, q.r))(j.p || j.take || j.bolt); }
+  if (!h.on && !h.tugs && !h.crank) { const d = Math.hypot(to.x - h.x, to.y - h.y), go = Math.min(d, (34 + d * 1.6) * dt); if (d > 0.3) { h.x += (to.x - h.x) / d * go; h.y += (to.y - h.y) / d * go; } if (!j || d > (j.lost && !h.hold ? 4 : 1.2)) return; }
+  if (!j) { h.on = h.tugs = null; h.crank = false; return; }
+  if (j.valve) { if (!M.valve) pull(); return done(); }
+  if (h.hold) { hang(h, j.to); return done(); }
+  if (j.lost) { fish(h, j.lost); return; }
+  if (j.bolt && !has(h)) { take(h); return; }
+  if (j.take) { if (j.take.tight >= 1) return done(); if (me.on === j.take) return done(); h.on = null; lift(h, j.take); return; }
+  if (j.jam) { h.tugs = j.jam; const q = grabAt(j.jam); h.x = q.x - 10 * j.jam.pull; h.y = q.y + 6 * j.jam.pull; if (tug(h, j.jam, 0.75, dt)) done(); return; }
+  if (j.crank) { h.crank = true; const k = knob(); h.x = k.x; h.y = k.y; if (M.can) { wind(h, 7.5 * dt); h.idle = 0; } else if ((h.idle = (h.idle || 0) + dt) > 0.7) done(); return; }
+  const p = j.p || j.bolt; if (!h.on) { if (me.on === p) return done(); grip(h, p); h.pause = 0.25; h.back = h.gone = 0; }
+  if ((h.pause -= dt) > 0 || p.spin) return;
+  if (j.p) { if (p.tight >= 1 || j.right()) return done(); turn(p); h.pause = 0.35 + R(0.25); return; }
+  if (j.off ? p.tight < 1 : p.tight >= 1) { done(); h.wait = 0.15; return; } // on to the next bolt
+  if (j.off && !h.undoing) grip(h, p);
+  // strokes: round, and back for another
+  const w = j.off ? -1 : 1; if (h.back > 0) { if (j.off) h.ang += 7 * dt; else swing(h, p, -7 * dt); h.back -= 7 * dt; } else { swing(h, p, w * 3.4 * dt); h.gone += 3.4 * dt; if (h.gone > 1.4) { h.gone = 0; h.back = 1.4; } }
+}
+
+/* ---- your hand ---- the wrench's jaw is where you point ---- */
+let from = null, last = null, swept = 0, fresh = false; // fresh: just fished out, so letting go in the same place keeps hold of it
+function put(p) { fresh = false; const k = placeAt(p); if (hang(me, k)) return; if (k >= 0) { me.bump = 0.25; return say("There's one there already."); } drop(me, p.x, p.y); }
+const spot = e => { const p = at(e); return { x: p.x / 2, y: p.y / 2 }; };
+const cellAt = p => { const c = Math.floor((p.x - GX) / CELL), r = Math.floor((p.y - GY) / CELL); return pieceAt(c, r); };
+const locked = () => { me.bump = 0.25; play("tick"); say("It's tight. Take the wrench to it and swing it back the other way.", 3); };
+const onValve = p => Math.abs(p.x - VALVE.x) < 15 && p.y > VALVE.y - 24 && p.y < VALVE.y + 12;
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault(); touch = e.pointerType === "touch"; try { cv.setPointerCapture(e.pointerId); } catch {}
+  const p = spot(e); me.x = p.x; me.y = p.y; me.t0 = M.t; from = p; last = null; swept = 0; if (M.won) return;
+  if (me.hold) { fresh = false; return; } // put down when you let go
+  if (!M.tool.by && p.x > M.tool.x - 9 && p.x < M.tool.x + 32 && Math.abs(p.y - M.tool.y) < (touch ? 14 : 9)) { take(me); return; }
+  if (has(me) && !cellAt(p)) giveUp(me); // anything but a pipe wants a bare hand
+  if (onValve(p)) return pull();
+  if (Math.hypot(p.x - CRANK.x, p.y - CRANK.y) < 14) { if (cranker()) { me.bump = 0.25; return say("They've got the wheel."); } me.crank = true; last = Math.atan2(p.y - CRANK.y, p.x - CRANK.x); return; }
+  const far = touch ? 16 : 11, l = M.lost.filter(l => Math.hypot(l.x - p.x, l.y - p.y) < far).sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y))[0]; if (l) { fish(me, l); fresh = true; return; }
+  const jam = M.jams.find(j => { const y0 = stopY(j.stop); return p.y > y0 - 5 && p.y < 150 && Math.abs(p.x - (j.x + j.lean * (143 - p.y))) < (touch ? 13 : 9); });
+  if (jam) { if (pulled(me, jam)) { me.bump = 0.25; return say("They've got that one."); } me.tugs = jam; return; }
+  const q = cellAt(p); if (!q) return;
+  if (taken(me, q)) { me.bump = 0.25; return say("They've got that one."); }
+  grip(me, q); M.mine[q.r * NX + q.c] = M.t;
+});
+cv.addEventListener("pointermove", e => {
+  const p = spot(e); me.x = clamp(p.x, 0, PW); me.y = clamp(p.y, 0, PH); me.t0 = M.t; touch = e.pointerType === "touch";
+  if (me.crank) { const a = Math.atan2(p.y - CRANK.y, p.x - CRANK.x), d = wrap(a - last); last = a; if (Math.hypot(p.x - CRANK.x, p.y - CRANK.y) > 2) wind(me, d); return; }
+  if (!me.on) return;
+  const m = mid(me.on.c, me.on.r), x = p.x - m.x, y = p.y - m.y; if (Math.hypot(x, y) < 4) { last = null; return; }
+  const a = Math.atan2(y, x); if (last === null) { last = a; if (has(me)) me.ang = a; return; }
+  if (Math.hypot(x, y) > 18 && swept < 0.7 && !has(me)) { const q = me.on; if (lift(me, q)) fresh = false; else if (!me.told) { me.told = true; locked(); } return; } // pulled straight off
+  const d = wrap(a - last); swept += Math.abs(d); last = a; M.mine[me.on.r * NX + me.on.c] = M.t;
+  if (has(me)) { me.ang = a - d; swing(me, me.on, d); }
+  else if (me.on.tight < 1) spinBy(me.on, d); else if (swept > 0.35 && !me.told) { me.told = true; locked(); }
+});
+const up = e => {
+  if (me.crank || me.tugs) { me.crank = false; me.tugs = null; return; }
+  if (me.hold) { const p = spot(e); if (!fresh || Math.hypot(p.x - from.x, p.y - from.y) > 8) put(p); fresh = false; return; }
+  const p = spot(e), q = me.on, tapped = e.type === "pointerup" && swept < 0.35 && Math.hypot(p.x - from.x, p.y - from.y) < 5; me.on = null; me.told = false; if (!q || M.won) return;
+  if (tapped && has(me)) say("Hold it and swing the wrench round. Click off the pipes to hang the wrench up.", 3);
+  else if (tapped && !turn(q)) locked(); // a click is a quarter turn
+};
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+
+/* ---- the clock ---- */
+function step(dt) {
+  M.t += dt; M.shake = Math.max(0, M.shake - dt);
+  for (const h of hands) { h.bump = Math.max(0, h.bump - dt); if (!h.me) mate(h, dt); }
+  for (const p of M.at) if (p && p.spin && !(me.on === p && !has(me))) p.spin -= clamp(p.spin, -dt * 7, dt * 7);
+  for (const p of M.at) if (p && p.rattle > 0) p.rattle = p.tight >= 1 ? 0 : Math.max(0, p.rattle - dt);
+  M.lever += clamp(M.valve - M.lever, -dt * 6, dt * 6);
+  // the water goes along the line a piece at a time, as far as the line is good
+  const f = follow(), on = M.lever > 0.6 && !M.won; let same = 0; while (same < M.wetLine.length && M.wetLine[same] === f.through[same]) same++;
+  M.wet = Math.min(M.wet, same + 0.99); M.wet = on ? Math.min(f.through.length + (f.why === "gate" ? 1 : 0), M.wet + dt * 11) : Math.max(0, M.wet - dt * 25); M.wetLine = f.through.slice(0, Math.ceil(M.wet));
+  M.leak = on && f.why !== "gate" && M.wet >= f.through.length ? f : null;
+  const flows = on && f.why === "gate" && M.wet >= f.through.length;
+  M.press = clamp(M.press + (flows ? dt / 1.1 : -dt * 0.9));
+  if (me.tugs) { const q = grabAt(me.tugs), far = Math.hypot(me.x - q.x, me.y - q.y); if (tug(me, me.tugs, clamp((far - 4) / 18), dt)) me.tugs = null; }
+  for (const j of M.jams) { j.in = Math.min(1, j.in + dt * 2.5); if (!(j.held > M.t - 0.2)) j.pull = Math.max(0, j.pull - dt * 0.6); }
+  const deep = M.level * 31, run = M.level < 0.06 ? 0 : M.level; for (const l of M.lost) { // round and round: out at the left, and in again by the gate
+    const y = Math.max(PH - deep + 5 + l.f * Math.max(0, deep - 14), 152), low = Math.min(y, 172); if (l.y < low - 2) { l.vy = (l.vy || 0) + 260 * dt; l.y = Math.min(low, l.y + l.vy * dt); } else { l.vy = 0; l.y += (low - l.y) * Math.min(1, dt * 6); l.x -= 16 * run * dt; l.a += dt * Math.min(1, run * 2); // no water, no moving (Ric, same day)
+      if (l.x < -14) l.x = 334; }
+  }
+  for (const o of M.gone) { o.t += dt; const k = Math.min(1, run * 2); o.x -= 45 * k * dt; o.y = Math.min(172, o.y + 12 * k * dt); } M.gone = M.gone.filter(o => o.x > -40); // left lying where the water leaves them
+  if (!M.tool.by) { M.tool.x += (PEG.x - M.tool.x) * Math.min(1, dt * 9); M.tool.y += (PEG.y - M.tool.y) * Math.min(1, dt * 9); }
+  // the wheel runs on a moment after you let go
+  M.wheel += (Math.abs(M.wound || 0) / dt / 7 - M.wheel) * Math.min(1, dt * 5); M.wound = 0;
+  const limit = Math.min(1, ...M.jams.map(j => j.stop)); M.jammed = limit < 1 && M.gate >= limit - 1e-6;
+  M.moving = 0; M.can = !M.won && flows && M.press > 0.6 && !M.jammed;
+  if (M.can) { // it comes down in jerks
+    M.moving = Math.sin(M.t * 5.2) > -0.3 ? 1 : 0.15; M.gate = Math.min(limit, M.gate + dt * M.moving * 1.45 * (1 / T.fall + clamp(M.wheel) * (1 / T.cranked - 1 / T.fall)));
+    if (M.next < M.shakes.length && M.gate > M.shakes[M.next]) {
+      const hit = shuffle([...f.through]).filter(p => p.tight >= 1 && !hands.some(h => h.on === p)), off = T.knocks.includes(M.next) ? hit.pop() : null, n = T.loosens(M.n); M.next++;
+      if (off) knockOff(off); for (const p of hit.slice(0, n)) { p.tight = T.left; p.rattle = T.rattle + R(2); }
+      M.shook += n; M.shake = 0.45; play("pop"); say(off ? "One's been knocked off into the water." : n > 1 ? "Bolts are rattling loose. Tighten them before they go." : "A bolt's rattling loose. Tighten it before it goes.");
+    }
+    if (M.wash < M.washes.length && M.gate > M.washes[M.wash]) {
+      const x = shuffle([244, 254, 264, 274, 284]).sort((a, b) => Math.min(...M.jams.map(j => Math.abs(j.x - b)), 99) - Math.min(...M.jams.map(j => Math.abs(j.x - a)), 99))[0];
+      M.jams.push({ stop: Math.min(0.93, M.gate + T.ahead), x, in: 0, pull: 0, lean: (R() - 0.5) * 0.5 }); M.wash++; if (M.t > M.saidTill) say("Something's washed in under the gate.");
+    }
+    if (M.gate >= 1) {
+      M.won = M.t; M.shake = 0.6; play("clang"); for (const h of hands) { giveUp(h); h.on = h.tugs = null; h.crank = false; }
+      const s = Math.round(M.t - M.began), m = Math.floor(s / 60); M.end = `The gate's down. ${m ? m + " min " : ""}${s % 60} s.`; $("again").hidden = false;
+    }
+  }
+  M.level += clamp((1 - M.gate) - M.level, -dt * 0.35, dt);
+  if (M.leak) { M.due += dt * 230; const k = M.leak; while (M.due > 1) { M.due--; const s = R() < 0.5 ? 1 : -1, l = k.why === "loose"; // out of a loose joint sideways, out of an open end straight on
+    const a = 25 + R(70), b = (R() - 0.5) * 60, x = l ? -DY[k.dir] * s * a + DX[k.dir] * b * 0.5 : DX[k.dir] * a * 1.2 + DY[k.dir] * b, y = l ? DX[k.dir] * s * a + DY[k.dir] * b * 0.5 : DY[k.dir] * a * 1.2 + DX[k.dir] * b; M.drops.push({ x: k.x + R(4) - 2, y: k.y + R(4) - 2, vx: x, vy: y - 12, t: 0.35 + R(0.6), w: R() < 0.45 ? 2 : 1, c: Math.min(2, Math.floor(R(4))) }); } }
+  for (const d of M.drops) { d.t -= dt; d.vy += 190 * dt; d.x += d.vx * dt; d.y += d.vy * dt; } M.drops = M.drops.filter(d => d.t > 0 && d.y < 176);
+  sound("rush", M.level); sound("spray", M.leak ? 1 : 0); sound("grind", M.moving > 0.5 ? 1 : 0);
+}
+const wrenchWords = s => s + (has(me) ? " Hold it and swing the wrench round." : M.tool.by ? " Somebody has the wrench on it." : " Take the wrench off the wall.");
+function words() {
+  if (M.won) return M.end;
+  if (M.t < M.saidTill) return M.said;
+  if (M.leak) return M.leak.why === "loose" ? wrenchWords("That one's loose.") : !M.leak.p ? "It's pouring out there. The line needs a pipe." : M.leak.p && M.leak.p.tight >= 1 ? "It's spraying there. Loosen that piece, then turn it." : "It's spraying there. Turn that piece round.";
+  if (me.hold) return "Hang it anywhere on the board.";
+  if (M.valve) return M.jammed ? "Something's jammed under the gate. Pull it out." : cranker() ? "The gate's coming down." : "The gate's coming down. Turn the wheel to bring it faster.";
+  if (M.lost.length && follow(true).why !== "gate" && (M.t > 9 || mates)) return "Pipes are in the water. Hang them on the board, or pull a loose one off and move it.";
+  if (follow(true).why !== "gate") return has(me) ? "Click off the pipes to hang the wrench up. It takes a bare hand to spin them." : "Spin the pipes until they join the main to the gate.";
+  return follow().why === "gate" ? "Open the valve." : wrenchWords("Now the bolts.");
+}
+
+/* ==== the drawing ==== */
+const WET = ["#24424a", "#477079", "#86b0b2"];
+const both = fn => [COPPER, WET].map(fn);
+// a piece at any of sixteen angles, dry or wet: two arms with a collar on each, and a boss in the middle for the bolt
+const PIECE = [false, true].map(bend => both(col => Array.from({ length: 16 }, (_, n) => art(31, 31, ({ solid }) => {
+  const a = n / 16 * TAU, two = [a, a + (bend ? TAU / 4 : TAU / 2)], any = (t0, t1, w) => (i, j) => two.some(k => { const [t, u] = arm(i - 15, j - 15, k); return t >= t0 && t <= t1 && u <= w; });
+  solid(any(-1, 13.3, 3.4), col); solid(any(9.6, 13.4, 5.3), BRASS); solid(round(15, 15, 5.6), IRON);
+}))));
+const HANDWHEEL = Array.from({ length: 24 }, (_, n) => art(31, 31, ({ solid }) => { const a = n / 24 * TAU, d = (i, j) => Math.hypot(i - 15, j - 15);
+  solid((i, j) => d(i, j) < 10 && [0, 1, 2].some(k => { const [, u] = arm(i - 15, j - 15, a + k * TAU / 6); return u < 1.1; }), RED, "#200a07"); solid((i, j) => d(i, j) < 11.8 && d(i, j) > 8.9, RED, "#200a07"); solid(round(15, 15, 3), STEEL); solid(round(15 + Math.round(Math.cos(a) * 9), 15 + Math.round(Math.sin(a) * 9), 2.4), WOOD); }));
+const jamArt = j => j.art || (j.art = art(60, 100, ({ solid }) => { const long = GATE.y + GATE.h - stopY(j.stop), c = Math.cos(j.lean), q = Math.sin(j.lean), log = j.lean > 0; // a plank, or a branch with a stub
+  solid((x, y) => { const X = x - 30, Y = 97 - y, t = X * q + Y * c, u = X * c - Y * q; return (Y <= long && Y >= -3 && Math.abs(u) <= (log ? 3.4 : 5)) || (log && long > 30 && Math.abs(t - long * 0.55 - u * 0.8) < 2 && u > 0 && u < 12); }, log ? ["#2e2013", "#4c3821", "#6d5433"] : WOOD, "#120b06", 0.14); }));
+const BOLT = [RUSTY.map((c, i) => ["#5a2c14", "#a5552a", "#e08a4a"][i]), ["#55534e", "#9b978c", "#d8d4c6"]].map(c => art(7, 7, ({ solid }) => solid(box(0, 0, 7, 7, 2), c)));
+// a wrench with its jaw at the middle, at any of 32 angles
+const WRENCH = Array.from({ length: 32 }, (_, n) => art(57, 57, ({ solid }) => { const a = n / 32 * TAU;
+  solid((i, j) => { const x = i - 28, y = j - 28, [t, u] = arm(x, y, a), d = Math.hypot(x, y); return (d <= 6.4 && !(u < 2.5 && t < 2.4)) || (t > 4 && t < ARM + 4 && u <= 1.9) || Math.hypot(x - Math.cos(a) * (ARM + 3), y - Math.sin(a) * (ARM + 3)) < 2.9; }, ["#4b4a46", "#7d7a72", "#b9b5a8"], "#0d0b09"); }));
+const PLATE = art(GATE.w, 130, ({ r, solid, bolt }) => {
+  solid(box(0, 0, GATE.w, 130, 0), IRON, undefined, 0.09);
+  for (let y = 126; y > 0; y -= 22) { solid(box(0, y - 5, GATE.w, 8, 0), STEEL, undefined, 0.08); for (let x = 5; x < GATE.w; x += 13) bolt(x, y - 3, RUSTY); }
+  for (const x of [20, 41]) r(x, 0, 1, 130, IRON[0]);
+  for (const [x, y, v] of [[7, 82, 13], [33, 60, 9], [46, 104, 12], [20, 38, 11], [58, 82, 8]]) { r(x, y, 2, v, RUSTY[1]); r(x, y, 1, v - 3, RUSTY[2]); }
+  for (let x = 1; x < GATE.w - 1; x++) if (hash(x >> 1, 4) > 0.4) r(x, 126, 1, 3, "#33403a"); // slime along its foot
+});
+const IN = both(col => art(PW, PH, ({ solid }) => { solid(box(24, 95, 42, 9, 1), col); solid(box(58, 93, 5, 13, 1), BRASS); }));
+const OUT = both(col => art(PW, PH, ({ solid, r }) => {
+  solid(box(192, 43, 18, 9, 1), col); solid(box(204, 13, 9, 50, 1), col); solid(box(204, 13, 52, 9, 1), col); solid(box(191, 41, 5, 13, 1), BRASS);
+  for (const [x, y] of [[208, 47], [208, 17]]) solid(round(x, y, 6), BRASS); r(207, 46, 2, 2, BRASS[2]); r(207, 16, 2, 2, BRASS[2]);
+}));
+const ROOM = art(PW, PH, ({ r, solid, flat, cast, bolt, crack }) => {
+  wall(r);
+  // the lamp's lead, and the water main up the left with its flanges
+  r(LAMPAT[0] - 1, 0, 3, 8, "#17100b"); r(LAMPAT[0] - 1, 0, 1, 8, STEEL[2]);
+  const main = box(7, -3, 18, 150, 0); cast(main, 3, 0); solid(main, RUSTY, undefined, 0.12); for (const y of [18, 62, 122]) { solid(box(4, y, 24, 7, 1), STEEL, undefined, 0.08); for (const x of [6, 14, 22]) bolt(x, y + 2, RUSTY); }
+  solid(box(20, 92, 8, 15, 1), STEEL);
+  // the board the pipes are bolted to
+  const back = box(56, 28, 142, 90, 1); cast(back, 3, 3); solid(back, STEEL, undefined, 0.08); solid(box(60, 32, 134, 82, 0), SLATE, "#0b0c0d", 0.04);
+  for (const x of [57, 194]) for (const y of [29, 114]) bolt(x, y);
+  for (let c = 0; c < NX; c++) for (let q = 0; q < NY; q++) { const m = mid(c, q); r(m.x - 2, m.y - 2, 5, 5, "#0d0f10"); r(m.x - 2, m.y + 3, 5, 1, SLATE[2]); }
+  for (const [x, y, n] of [[70, 58, 12], [150, 84, 14], [176, 36, 9]]) crack(x, y, n, 0.6, 0.6, "#101215");
+  // the gate's opening: cut stone round it, iron runners down each side
+  cast(box(222, 32, 88, 111, 0), 3, 2);
+  for (const x of [222, 298]) for (let y = 44, k = 0; y < 143; k++) { const h = [19, 23, 17, 21, 19][k]; solid(box(x, y, 12, h, 1), [["#4d4334", "#6b5e49", "#8a7a5f"], ["#463d2f", "#625643", "#7f7058"]][k & 1], "#17100b", 0.07); y += h; }
+  for (let x = 218, k = 0; x < 314; k++) { solid(box(x, 31, 24, 14, 1), [["#4d4334", "#6b5e49", "#8a7a5f"], ["#544938", "#74664f", "#948467"]][k & 1], "#17100b", 0.07); x += 24; }
+  r(GATE.x, GATE.y, GATE.w, GATE.h, "#070a0a");
+  // what works it: a cylinder over the arch
+  cast(box(254, 3, 24, 28, 2), 3, 2); solid(box(254, 5, 24, 25, 1), BRASS, undefined, 0.05); solid(box(251, 2, 30, 6, 1), STEEL); solid(box(251, 25, 30, 6, 1), STEEL); for (const x of [253, 276]) { bolt(x, 3, STEEL); bolt(x, 26, STEEL); }
+  // the wheel's bearing, let into the stone
+  { const { x, y } = CRANK; cast(round(x, y, 11), 2, 3); solid(box(x - 4, y - 14, 9, 28, 1), STEEL, undefined, 0.08); solid(box(x + 2, y - 3, 13, 7, 0), IRON); bolt(x, y - 12, RUSTY); bolt(x, y + 11, RUSTY); }
+  // the pegs the wrench hangs on
+  { const b = box(PEG.x - 12, PEG.y - 8, 46, 17, 1); cast(b, 2, 2); solid(b, WOOD, undefined, 0.1); bolt(PEG.x - 10, PEG.y - 6, STEEL); bolt(PEG.x + 30, PEG.y + 5, STEEL); r(PEG.x - 5, PEG.y - 1, 26, 3, "#2c1a0e"); for (const x of [PEG.x + 9, PEG.x + 18]) solid(box(x, PEG.y + 3, 3, 3, 0), IRON); }
+  // the gauge
+  const { x, y } = DIAL; cast(round(x, y, 12), 2, 3); solid(round(x, y, 12), BRASS); flat(round(x, y, 9.2), "#17100b"); flat(round(x, y, 8.3), "#e6dbb8");
+  for (let k = 0; k <= 60; k++) { const a = 0.8 * Math.PI + 1.4 * Math.PI * k / 60; if (k > 35) r(Math.round(x + Math.cos(a) * 7), Math.round(y + Math.sin(a) * 7), 1, 1, "#3d7a4a"); else if (k % 10 === 0) r(Math.round(x + Math.cos(a) * 7), Math.round(y + Math.sin(a) * 7), 1, 1, "#2a1c12"); }
+});
+/* The water, in four flat tones and white, a dozen pictures a second: dashes carried along, so it reads as fast */
+function flood(r, t) {
+  const top = Math.round(GATE.y + GATE.up + M.gate * (GATE.h - GATE.up)), foot = GATE.y + GATE.h, tall = foot - top;
+  if (tall > 0) for (let x = GATE.x; x < GATE.x + GATE.w; x++) { // through the gate, down and at you
+    const sp = 70 + hash(x >> 1, 7) * 50; for (let y = top; y < foot; y += 1) { const q = hash(x >> 1, Math.floor((y - t * sp) / 6)), f = (y - top) / Math.max(12, tall); let n = q < 0.25 ? 1 : q < 0.72 ? 2 : q < 0.93 ? 3 : 4; if (f < 0.12) n = Math.min(n, 1); else if (f > 0.86 && hash(x, y + Math.floor(t * 12)) < 0.5) n = 4; r(x, y, 1, 1, WATER[n]); } }
+  const deep = Math.round(M.level * 31);
+  if (tall > 0) for (let y = foot; y < PH - deep; y++) { const w = Math.round((y - foot) * 1.3); for (let x = GATE.x - w * 2; x < GATE.x + GATE.w + w; x += 2) { const q = hash(Math.floor((x + t * 90) / 7), y) + 0.3 * hash(x >> 1, y + Math.floor(t * 12)); r(x, y, 2, 1, WATER[q < 0.3 ? 1 : q < 0.75 ? 2 : q < 1.05 ? 3 : 4]); } } // from its foot to the pool
+  if (deep <= 0) return;
+  for (let j = 0; j < deep; j++) { const y = PH - deep + j, sp = 60 + (y - 149) * 3.2; for (let x = 0; x < PW; x += 2) { // away across the floor to the left
+    const near = clamp(1 - Math.abs(x - 266) / 60) * clamp(1 - (y - 149) / 16), q = hash(Math.floor((x + t * sp + hash(y, 3) * 90) / 9), y) + near * 0.35 * hash(x >> 1, y + Math.floor(t * 12)); r(x, y, 2, 1, WATER[j === 0 ? (q > 0.45 ? 4 : 3) : q < 0.3 ? 1 : q < 0.8 ? 2 : q < 0.95 ? 3 : 4]); } }
+}
+function drawHand(h) {
+  if (h.hold || h.crank || h.tugs) { // carrying one, on the wheel, or pulling
+    const k = h.crank ? knob() : h, sh = (h.tugs && h.tugs.pull > 0) || h.bump > 0 ? Math.round(Math.sin(M.t * 60)) : 0; h.hx = Math.round(k.x) + sh; h.hy = Math.round(k.y);
+    if (h.hold) g.drawImage(PIECE[h.hold.p.bend ? 1 : 0][0][h.hold.p.rot * 4], h.hx - 15, h.hy - 15);
+    g.drawImage(GRABS[h.i][big][1], h.hx - 6 * big, h.hy - 6 * big); return;
+  }
+  if (!has(h)) { // bare, and shut on the end of the pipe it is spinning
+    const p = h.on, q = p && !h.me ? (p.rot - p.spin) * TAU / 4 : 0, m = p && !h.me ? mid(p.c, p.r) : h, sh = h.bump > 0 ? Math.round(Math.sin(M.t * 70)) : 0;
+    h.hx = Math.round(m.x + (p && !h.me ? Math.cos(q) * 10 : 0)) + sh; h.hy = Math.round(m.y + (p && !h.me ? Math.sin(q) * 10 : 0));
+    g.drawImage(GRABS[h.i][big][p ? 1 : 0], h.hx - 6 * big, h.hy - 6 * big); return;
+  }
+  const m = h.on ? mid(h.on.c, h.on.r) : h, sh = h.bump > 0 ? Math.round(Math.sin(M.t * 70)) : 0, x = Math.round(m.x) + sh, y = Math.round(m.y), a = h.on ? h.ang : (h.y > PH - 24 ? -1 : 1) * (h.x > PW - 24 ? 2.34 : 0.8);
+  g.drawImage(WRENCH[((Math.round(a / TAU * 32) % 32) + 32) % 32], x - 28, y - 28);
+  h.hx = Math.round(x + Math.cos(a) * ARM); h.hy = Math.round(y + Math.sin(a) * ARM);
+  g.drawImage(GRABS[h.i][big][1], h.hx - 6 * big, h.hy - 6 * big);
+}
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const { r, solid } = pen(g, PW, PH), t = Math.floor(M.t * 12) / 12;
+  const j = !still && (M.shake > 0 || M.moving > 0.5) ? Math.round((R(2) - 1) * (M.shake > 0 ? 2 : 0.6)) : 0; if (j) r(0, 0, PW, PH, "#0b0907"); g.setTransform(1, 0, 0, 1, 0, j);
+  g.drawImage(ROOM, 0, 0); flood(r, t);
+  for (const q of M.jams) { const a = jamArt(q), n = Math.round(97 * q.in), sh = q.pull > 0 ? Math.round(Math.sin(M.t * 45)) : 0; g.drawImage(a, 0, 0, 60, n, Math.round(q.x - 30 - q.pull * 5) + sh, 46 + 97 - n, 60, n);
+    for (let k = -6; k < 8; k++) if (hash(k + 20, Math.floor(M.t * 12) + q.x) > 0.35) r(q.x + k, 140 + (k & 1), 1, 2, WATER[4]); }
+  { const b = Math.round(GATE.y + GATE.up + M.gate * (GATE.h - GATE.up)), h = b - GATE.y; g.drawImage(PLATE, 0, 130 - h, GATE.w, h, GATE.x, GATE.y, GATE.w, h); r(GATE.x, GATE.y, 2, GATE.h, "#17100b"); r(GATE.x + GATE.w - 2, GATE.y, 2, GATE.h, "#17100b"); r(GATE.x, GATE.y, GATE.w, 2, "rgba(8,5,3,.6)"); }
+  g.drawImage(IN[M.lever > 0.6 && !M.won ? 1 : 0], 0, 0); g.drawImage(OUT[M.press > 0.05 ? 1 : 0], 0, 0);
+  g.drawImage(HANDWHEEL[((Math.round(M.ang / TAU * 24) % 24) + 24) % 24], CRANK.x - 15, CRANK.y - 15);
+  for (const p of M.at) if (p) { const m = mid(p.c, p.r), wet = M.wetLine.includes(p) ? 1 : 0, n = Math.round(p.rot * 4 - p.spin * 4), slack = p.rattle > 0 ? Math.floor(M.t * 16 + p.c) % 2 * (p.rattle < 2 ? 2 : 1) : p.tight < 1 ? 1 : 0; // a loose one hangs a little
+    g.drawImage(PIECE[p.bend ? 1 : 0][wet][((n % 16) + 16) % 16], m.x - 15, m.y - 15 + slack); g.drawImage(BOLT[p.tight >= 1 ? 1 : 0], m.x - 3, m.y - 3 + slack); }
+  { // the valve: across the pipe is shut, along it is open
+    solid(round(VALVE.x, VALVE.y, 7), BRASS); const a = -TAU / 4 * (1 - M.lever); const f = (i, k) => { const [q, u] = arm(i - VALVE.x, k - VALVE.y, a); return q > -4 && q < 18 && u <= 2.3; }; f.at = [VALVE.x - 21, VALVE.y - 21, 42, 42]; solid(f, RED, "#200a07"); solid(round(VALVE.x, VALVE.y, 3), STEEL); }
+  { const a = 0.8 * Math.PI + 1.4 * Math.PI * clamp(M.press * 0.86 + (M.press > 0.1 ? (R() - 0.5) * 0.05 : 0)); for (let q = -2; q <= 6; q++) r(Math.round(DIAL.x + Math.cos(a) * q), Math.round(DIAL.y + Math.sin(a) * q), 1, 1, "#17100b"); r(DIAL.x - 1, DIAL.y - 1, 3, 3, "#17100b"); r(DIAL.x - 1, DIAL.y - 1, 2, 2, BRASS[2]); }
+  if (!M.tool.by) g.drawImage(WRENCH[0], Math.round(M.tool.x) - 28, Math.round(M.tool.y) - 28);
+  const foam = (x, y, w) => { if (M.level > 0.1) for (let k = -w; k <= w; k++) if (hash(k + 40, t * 12 + Math.round(x)) > 0.3) r(Math.round(x) + k, Math.round(y) + (hash(k, t * 12) > 0.5 ? 1 : 0), 1, 1, WATER[hash(k, 3) > 0.4 ? 4 : 3]); };
+  for (const o of M.gone) { const v = Math.min(26, GATE.y + GATE.h - stopY(o.j.stop)); solid(box(Math.round(o.x - v / 2), Math.round(o.y - 3), Math.round(v), 5, 1), WOOD, "#120b06"); foam(o.x, o.y + 1, v >> 1); }
+  for (const l of [...M.lost].sort((a, b) => a.y - b.y)) { const x = Math.round(l.x), y = Math.round(l.y + Math.sin(l.a * 2.6) * 1.2), wet = !l.vy && M.level > 0.1, n = ((l.p.bend ? 10 : 0) + Math.round(Math.sin(l.a * 1.3) * 1.4) + 16) % 16; // half under
+    g.drawImage(PIECE[l.p.bend ? 1 : 0][0][n], 0, 0, 31, wet ? 18 : 31, x - 15, y - 15, 31, wet ? 18 : 31); if (wet) foam(x, y + 2, 13); }
+  for (const d of M.drops) r(Math.round(d.x), Math.round(d.y), d.w, d.w, WATER[2 + d.c]);
+  g.drawImage(LAMP[1], LAMPAT[0] - 9, LAMPAT[1] - 9);
+  dark([[LAMPAT[0], LAMPAT[1] + 30, 190], ...hands.map(h => [h.x, h.y, h.me ? 110 : 55])], 0.3);
+  for (const h of hands) if (!h.me) drawHand(h);
+  drawHand(me); ring(me.hx, me.hy);
+  present();
+}
+
+/* ---- the page's own ---- */
+let lastT = 0, shown = "";
+function show() { const s = words(); if (s !== shown) $("line").textContent = shown = s; }
+function loop(t) { let dt = Math.min(0.1, (t - lastT) / 1000 || 0); lastT = t; while (dt > 0) { step(Math.min(dt, 1 / 60)); dt -= 1 / 60; } draw(); show(); requestAnimationFrame(loop); }
+const restart = () => { start(); me.t0 = 0; mark(); };
+$("mates").addEventListener("click", e => { if (e.target.dataset.n) { mates = +e.target.dataset.n; restart(); } });
+$("restart").onclick = $("again").onclick = restart;
+$("sound").onclick = e => { loud = !loud; e.currentTarget.setAttribute("aria-pressed", loud); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) for (const k in running) running[k].pause(); });
+restart(); fit();
+// for checking it by hand or from a test: the machine, and time run on without the screen
+window.floodgate = { pic, get M() { return M; }, get hands() { return hands; }, T, step, draw, show, words, mid, follow, VALVE, CRANK, PEG, knob, grabAt, has };
+requestAnimationFrame(loop);
+})();
+</script></body></html>

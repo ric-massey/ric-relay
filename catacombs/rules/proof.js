@@ -35,6 +35,18 @@
       },
       last: "won",
       by: (s, pid) => !!(s.won && s.won.all.includes(pid))
+    },
+    // the Mechanic's Cap (works.js): each machine as it is fixed, then climbing out with all three done (crown.js `out`)
+    mechanic: {
+      state: w => w.works && w.crown && { fixed: w.works.state.fixed, won: w.crown.state.won },
+      moments: {
+        generator: s => s.fixed[0] > 0,
+        pump: s => s.fixed[1] > 0,
+        gate: s => s.fixed[2] > 0,
+        won: s => !!s.won && s.won.prize === "mechanic"
+      },
+      last: "won",
+      by: (s, pid) => !!(s.won && s.won.all.includes(pid))
     }
   };
   const EVERY = 30 * CHECK; // a save kept once a minute (CHECK is two seconds of steps)

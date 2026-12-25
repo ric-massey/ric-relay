@@ -165,6 +165,11 @@
     const u = ((t || 0) / 2.4) % 1;
     return u * 1.6 - 0.3;
   };
+  // the mechanic's cap (draw/cap.js) as a canvas, for the pages: blue and gold, or blue and black for one he died earning
+  const capCanvas = (size, angle, died) => {
+    const K = root.CatacombsCap;
+    return K ? K.canvas(K.worn(size, angle, died), null) : root.document.createElement("canvas");
+  };
   function crownSmall(w) {
     if (SMALL[w] !== undefined) return SMALL[w];
     const P = self.CatacombsPapers,
@@ -891,13 +896,15 @@
         box(hd + 0.12, 0, 0.04, 0.06, 0.015, C.lamp);
         box(hd + 0.158, 0, 0.014, 0.045, 0.006, on ? C.lit : C.glass, false);
       }
-      /* the crown, if he has earned it (the fourth of his `dress`: 1 still, 2 shimmering), on his cap, 14 of his 56 pixels
+      /* the crown, if he has earned it (the fourth of his `dress`: 1 still, 2 shimmering; 3 and 4 are the mechanic's cap,
+         black and gold, 20 across with its bill), on his cap, 14 of his 56 pixels
          across as crown.html draws it, turned with his head; under his own light like everything else on him */
       const wc = m.dress && m.dress[3];
       if (wc && !(m.hold === "head")) {
-        const sz = Math.round((14 * N) / N0),
-          q = worn(sz, a + Math.PI / 2),
-          g0 = wc === 2 ? glintAt(t) : null;
+        const job = wc > 2 && root.CatacombsCap,
+          sz = Math.round(((job ? job.SIZE : 14) * N) / N0),
+          q = job ? job.worn(sz, a + Math.PI / 2, wc === 3) : worn(sz, a + Math.PI / 2),
+          g0 = wc === 2 || wc === 4 ? glintAt(t) : null;
         const X = ca * hd,
           Y = sa * hd,
           i0 = Math.round(X / M + N / 2 - sz / 2),
@@ -1780,6 +1787,26 @@
           [68, 88, 74],
           [106, 128, 112]
         ]),
+      // the mechanic's spare fuses, one of each size: a paper tube with a red band and brass ends
+      fuses: () => {
+        const BRASS = [
+          [110, 76, 28],
+          [168, 124, 52],
+          [224, 188, 104]
+        ];
+        for (const [y, l, r] of [
+          [-0.06, 0.035, 0.014],
+          [-0.015, 0.05, 0.018],
+          [0.045, 0.065, 0.024]
+        ]) {
+          cap(-l, y, l, y, r, [
+            [168, 154, 128],
+            [211, 200, 176],
+            [239, 232, 214]
+          ]);
+          for (const s of [-1, 1]) box(s * l, y, 0.016, r + 0.004, 0.004, BRASS, false);
+        }
+      },
       rounds: () => {
         for (const y of [-0.012, 0.012])
           cap(
@@ -4510,5 +4537,16 @@
     })();
     return { person, thing, well, item, prop, beggar, other, faceless, phone, board, ...MK };
   }
-  root.CatacombsPerson = { Painter, size: N0 * M, pixels: N0, metre: M, DRESS, dressed, worn, wornCanvas, glintAt };
+  root.CatacombsPerson = {
+    Painter,
+    size: N0 * M,
+    pixels: N0,
+    metre: M,
+    DRESS,
+    dressed,
+    worn,
+    wornCanvas,
+    capCanvas,
+    glintAt
+  };
 })(self);

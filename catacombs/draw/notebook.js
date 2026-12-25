@@ -22,6 +22,11 @@
     { k: "notes", c: "#e6dcc4", short: "Notes" },
     { k: "letter", w: ["letter"], c: "#d2b27a", short: "Letter" },
     { k: "confession", w: ["confession"], c: "#bcc4a2", short: "Confession" },
+    // the mechanic's (draw/directions.js): the city's work order, then the directions for each kind of machine
+    { k: "order", w: ["order"], c: "#d9d2c2", short: "Order" },
+    { k: "dirgen", w: ["dirgen"], c: "#cdb98a", short: "Generators" },
+    { k: "dirpump", w: ["dirpump"], c: "#a9b89c", short: "Pumps" },
+    { k: "dirgate", w: ["dirgate"], c: "#a8b6c2", short: "Gates" },
     { k: "note", w: ["note"], c: "#cfa595", short: "Note" },
     { k: "scrap", w: ["scrap"], c: "#b2bccb", short: "Poem" },
     { k: "map", w: ["gmap", "piece"], c: "#d6c193", short: "Map" },
@@ -61,8 +66,8 @@
         const G = GROUPS[g],
           its = L.filter(t => G.w.includes(t.what));
         if (!its.length) continue;
-        if (G.k === "letter")
-          out.push({ g, t: its[0], half: 0 }, { g, t: its[0], half: 1 }); // always pages 3 and 4: a spread
+        if (G.k === "letter" || G.k === "order")
+          out.push({ g, t: its[0], half: 0 }, { g, t: its[0], half: 1 }); // each prize has one of them, always pages 3 and 4: a spread
         else if (G.k === "map") out.push({ g, ts: its });
         else for (const t of its) out.push({ g, t });
       }
@@ -77,7 +82,7 @@
           t =>
             `${t.id}:${t.what}:${(t.lines || []).length}:${t.done ? 1 : 0}:${t.lined ? 1 : 0}:${Object.keys(t.typed || {}).length}`
         )
-        .join(",");
+        .join(",") + (o.fixed ? o.fixed() : "");
     function label(g) {
       const G = GROUPS[g];
       if (G.k === "notes") return "Notes";
@@ -97,6 +102,9 @@
       letter0: ["tl", "tr"],
       letter1: ["bl", "br"],
       confession: ["tl", "br"],
+      dirgen: ["tl", "tr"],
+      dirpump: ["tl", "br"],
+      dirgate: ["tr", "bl"],
       note: ["tl", "r"],
       scrap: ["top"],
       slip: ["top"],
@@ -159,13 +167,14 @@
         if (paper && paper.classList) {
           paper.classList.add("nb-taped");
           if (D.half != null && paper.children) {
-            // the letter, torn between two paragraphs: this half's paragraphs only
-            const ps = [...paper.children].filter(n => n.tagName === "P"),
-              cut = Math.floor(ps.length / 2);
+            // the letter, torn between two paragraphs, or the work order under its list: this half's own only
+            const order = G.k === "order",
+              ps = [...paper.children].filter(n => order || n.tagName === "P"),
+              cut = order ? ps.findIndex(n => n.tagName === "TABLE") + 1 : Math.floor(ps.length / 2);
             ps.forEach((p, k) => {
               if (k < cut !== !D.half) p.remove();
             });
-            paper.dataset.paper = D.half ? "letterFoot" : "letterTop";
+            paper.dataset.paper = G.k + (D.half ? "Foot" : "Top");
             paper.dataset.id = D.t.id + ":" + D.half;
           }
           if (paper.insertAdjacentHTML)
@@ -187,7 +196,10 @@
     function dress(el) {
       if (!el || !el.offsetWidth || !Aged) return;
       const dirt = o.dirt(),
-        seed = o.seed();
+        seed = o.seed(),
+        paper = el.querySelector(".cr-paper");
+      // no scrolling to the foot of a paper (Ric, 2026-12-24): smaller till it is all on the page, words never under 11 px
+      if (paper && root.CatacombsShrink && !paper.querySelector("input")) root.CatacombsShrink(el, paper);
       Aged.dress(el, "book", Aged.hash(seed + ":nb:" + el.dataset.i), dirt);
       for (const t of el.querySelectorAll("[data-paper]"))
         Aged.dress(

@@ -9,6 +9,7 @@ function back() {
   if (padSelect) return closePadOptions();
   if (arranging) return arrange(false);
   if (screens.showing) screens.away();
+  else if (machine.showing && state === "play" && !papers.showing) machine.away();
   else if (papers.showing) papers.away();
   else if (!pick.hidden) drink(2);
   else if (!dialer.hidden) asked(false);
@@ -39,6 +40,13 @@ addEventListener("keydown", e => {
       if (!e.repeat) act("step", [k]);
       return;
     }
+  }
+  // at a machine: walking off, or Use again, steps back from it, and the pack stays on his back
+  if (machine.showing && !papers.showing) {
+    if (!a) return;
+    e.preventDefault();
+    if (!e.repeat && ["use", "fwd", "back", "left", "right", "pack", "map"].includes(a)) machine.away();
+    return;
   }
   if (!e.repeat) {
     if (a === "pack") {
@@ -178,7 +186,7 @@ const up = e => {
 c.addEventListener("pointerup", up);
 c.addEventListener("pointercancel", up);
 function input() {
-  if (state !== "play" || papers.showing || goingUp) return { mx: 0, my: 0, look: null }; // still going in (loop.js)
+  if (state !== "play" || papers.showing || goingUp || machine.showing) return { mx: 0, my: 0, look: null }; // still going in (loop.js)
   const k = a => (held(a) ? 1 : 0),
     fwd = k("fwd") - k("back"),
     side = k("right") - k("left");

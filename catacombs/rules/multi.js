@@ -125,6 +125,7 @@
       "Catacombs",
       "CatacombsMobs",
       "CatacombsCrown",
+      "CatacombsWorks",
       "CatacombsGround",
       "CatacombsMath",
       "CatacombsMulti"
@@ -182,6 +183,8 @@
       cipher: (p, id, c, l) => world.crown && world.crown.cipher(p, id, +c, l),
       fit: p => world.crown && world.crown.fit(p),
       unfit: (p, id) => world.crown && world.crown.unfit(p, id),
+      // a hand on one of the mechanic's machines (works.js): a press, a few points it moved through, a letting go
+      fix: (p, a) => world.works && world.works.hand(p, a),
       line: (p, id, x, y, q) => world.crown && world.crown.line(p, id, +x, +y, +q),
       // a connection lost is not a climb out: "gone" leaves the crown where he stood (crown.js `out`, 2026-12-09)
       // Up top already, he is only marked gone (2026-12-11: he was left looking present, leading the prize and counted
@@ -1071,7 +1074,7 @@
        say that it was already finished"): the list shows it finished and the service turns joins away. */
     const over = () => {
       const c = o.world().crown;
-      return !!(c && c.state && c.state.taken);
+      return !!(c && c.state && (c.state.taken || c.state.won)) || !!(o.world().works && o.world().works.over());
     };
     async function hostBeat() {
       if (M.role !== "host" || !room) return;
@@ -1261,7 +1264,10 @@
           d = await r.json();
         if (!r.ok)
           throw d.error === "finished"
-            ? fail(`“${s.title}” is already finished: the crown was lifted.`, "done")
+            ? fail(
+                `“${s.title}” is already finished: ${s.prize === "mechanic" ? "the job is done" : "the crown was lifted"}.`,
+                "done"
+              )
             : d.error === "wrong password"
               ? fail("That isn't their password. Check with whoever made it.", "pass")
               : r.status === 429
@@ -1293,7 +1299,10 @@
           now = ((await (await get("/rooms")).json()).rooms || []).find(x => x.id === s.id);
         } catch (e) {}
         throw now && now.done
-          ? fail(`“${s.title}” is already finished: the crown was lifted while you were getting ready.`, "done")
+          ? fail(
+              `“${s.title}” is already finished: ${s.prize === "mechanic" ? "the job was done" : "the crown was lifted"} while you were getting ready.`,
+              "done"
+            )
           : now && now.players >= now.max
             ? fail(`“${s.title}” filled up while you were getting ready.`, "full")
             : fail("That server isn't answering. They may have closed it.", "lost");

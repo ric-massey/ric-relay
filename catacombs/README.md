@@ -39,6 +39,7 @@ game is findable (Ric: "I want it findable"): no `noindex`, listed in the sitema
 - [The world](#the-world): the whole quarry, districts, things to search, paint and prints, four floors, floors 2
   and 4 made again, the build order and the edges
 - [Who is down there](#who-is-down-there): where they are and how often you meet them, every monster as Ric settled it, batches 1 to 6, the operator, the spiritists' table
+- The prizes: [the King's Crown](#the-kings-crown-built-2026-12-03) and [the Mechanic's Cap](docs/MECHANIC.md)
 - [Playing together](#playing-together-2026-12-01), and [saving a game](#saving-a-game-2026-12-16)
 - [Settings and Controls](#settings-and-controls-2026-12-06): keys, mouse, touch and a controller, every one changeable
 - [Sound](#sound)
@@ -76,6 +77,7 @@ test/               the suites .github/checks.mjs runs
 | `rules/core.js` | the rules: bodies, light, sight, ways in, wounds, batteries, the thing, `save`/`load` |
 | `rules/mobs.js` | who else is down there: the ways people walk, the four's ground, the residents, the small things. Draws nothing |
 | `rules/crown.js` | the King's Crown: who leads and who aids each prize, the answers drawn from the game number, every puzzle's check, the award. Draws nothing |
+| `rules/works.js` | the Mechanic's Cap: the three machines, what a hand can do to each, and the current on floor 2 (`docs/MECHANIC.md`). Where the water reaches is **generated** into it by `tools/build-flood.mjs`. Draws nothing |
 | `rules/multi.js` | playing together: the host's clock and order, a guest playing it, and the list. Lockstep part Node and browser |
 | `rules/proof.js` | proving a prize's moments for a site account: the page's recorder and the checker's replay (`docs/ACCOUNTS.md`), and a save's check |
 | `rules/keep.js` | a saved game: made from the world, opened into a fresh one on the rules of today, everybody but the host away until they come back |
@@ -96,6 +98,9 @@ test/               the suites .github/checks.mjs runs
 | `draw/skull-wall-13.webp` | the Innocents' wall under its 65 click targets: 13 by 5, the numbers on real human bones; baked by `tools/bake-skull-wall.py` |
 | `draw/scraps.js` | the title's and the lobby's torn notebook scraps: the paper, its pencil ring and marks, and the shadows away from the light (2026-12-10) |
 | `draw/crown.js` | the crown's screens: the letters, the skull wall, the niche, the plaque, Jacques's note, the pieces table, the award |
+| `draw/works.js` | the mechanic's three machine screens, everybody's hands on them, and the machines and rushing water as the walking view shows them |
+| `draw/directions.js` | the work order and the three sheets of directions; the notebook mockup runs it too |
+| `draw/cap.js` | the mechanic's cap, from the front and on a head at any angle; the mockup `mechanic-hat.html` runs it too |
 | `draw/skull-press.js`, `draw/skull-cuts.js` | a skull pressed in the Innocents' wall: into its socket, then home or shoved back out, on one canvas over the picture. The cuts (each skull's outline and jaw) are **generated** by `tools/bake-skull-wall.py` with the picture |
 | `draw/route-map.js` | the summary's map out with the crown: everybody's way on the carried maps, a pencil each, played back (2026-12-20); the mockup `complete.html` runs it too |
 | `draw/papers.js` | the backpack, its pictures, the folding map, choosing a way in, the books, searching |
@@ -191,6 +196,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/weak-line.test.mjs` | a pretend 5G line: steps played out evenly, missing ones asked for again, a slow phone drawing itself ahead. Seconds |
 | `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
+| `test/works.test.mjs` | the Mechanic's Cap: all three machines fixed alone, three hands at once, the current, floors 3 and 4 shut, a save in the middle, and a hand that is not one refused. Seconds |
 | `test/lobby.test.mjs` | the lobby's servers and saves stay put when the list is heard again (`settle` in `page/servers.js`). Seconds |
 | `test/bell.test.mjs` | a page with a crown or a save waiting asks for its check at once (`ring` in `account.js`), a few times and no more. Seconds |
 | `test/wear.test.mjs` | only an account's crown is worn, on any browser; never one the browser says it has, signed in or out. Seconds |

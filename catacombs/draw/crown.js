@@ -48,6 +48,33 @@
      skull-wall-13.webp: skull-wall.webp's skulls, 13 by 5, with photographed human bones between their rows.
      Transparent hit areas follow those exact cells. There are no separate icon pictures or button backgrounds. */
 
+  const DIRECTIONS = root.CatacombsDirections || { names: {} }; // the mechanic's papers
+
+  /* Make `box` smaller until `el`, which holds it, has nothing to scroll: never past six tenths, and no words under 11 px.
+     Whether it fits is the answer. The lobby's page about you uses it too (page/servers.js `fitForm`). */
+  function shrink(el, box) {
+    const words = [...box.querySelectorAll("*")].filter(q =>
+      [...q.childNodes].some(n => n.nodeType === 3 && n.data.trim())
+    );
+    const set = z => {
+      for (const q of words) q.style.fontSize = "";
+      box.style.zoom = z === 1 ? "" : z;
+      if (z < 1)
+        for (const [q, px] of words.map(q => [q, parseFloat(root.getComputedStyle(q).fontSize)]))
+          if (px * z < 11) q.style.fontSize = (11 / z).toFixed(2) + "px";
+      return el.scrollHeight <= el.clientHeight + 1;
+    };
+    if (set(1)) return true;
+    let a = 0.6,
+      b = 1;
+    if (!set(a)) return false;
+    for (let i = 0; i < 6; i++) {
+      const z = (a + b) / 2;
+      if (set(z)) a = z;
+      else b = z;
+    }
+    return set(a);
+  }
   function Screens(el, H) {
     // H: { world(), act(name, args, done), say(text, s), sound(name), closed() }
     let open = null,
@@ -66,12 +93,14 @@
       },
       scrap: "The Poem",
       slip: "A note in your pack",
-      rednote: "The Red Candle"
+      rednote: "The Red Candle",
+      ...DIRECTIONS.names
     };
     const W = () => H.world(),
       C = () => W().crown,
       S = () => C().state,
-      me = () => W().me;
+      me = () => W().me,
+      fixedOnes = () => (W().works ? W().works.state.fixed : []); // which of the mechanic's machines run: their papers are marked
     el.addEventListener("click", e => {
       const b = e.target.closest("button");
       if (!b || !open) return;
@@ -149,7 +178,31 @@
           const c = root.CatacombsPapers.picture(s.dataset.pic);
           if (c) s.append(c);
         }
+      fit();
     }
+    /* The work order and the pages at the end fit the screen, with nothing to scroll (Ric, 2026-12-24: "im not a fan of
+       scrolling"): made smaller until they do, though never past six tenths, and no words under 11 px. */
+    function fit() {
+      const box = el.querySelector && el.querySelector(".cr-in");
+      if (el.classList && el.classList.contains("cr-aw1")) return; // the prize on the dark: its rays run past the edges on purpose
+      if (!box || !box.style || !root.getComputedStyle || !(open === "award" || el.querySelector(".cr-order, .cr-job")))
+        return;
+      if (shrink(el, box)) return;
+      // the summary turns a page rather than scroll: the map first, then what it took
+      if (!el.classList.contains("cr-aw3") || el.classList.contains("half") || el.classList.contains("half2")) return;
+      const on = el.querySelector('[data-x="awend"]');
+      el.classList.add("half");
+      on.dataset.x = "awnext";
+      on.querySelector(".lbl").textContent = "Turn the page";
+      return fit();
+    }
+    let fitting = 0,
+      grown = null; // the map and its names come in after the page does
+    if (root.addEventListener)
+      root.addEventListener("resize", () => {
+        clearTimeout(fitting);
+        fitting = setTimeout(fit, 120);
+      });
     function away() {
       if (awMap) {
         awMap.stop();
@@ -1034,7 +1087,71 @@
       awAt = null,
       awSpin = 0,
       awFace = null;
-    const LOCKS = { wall: "the skull wall", plaque: "the plaque", bone: "the bone wall", crown: "the crown lifted" };
+    const LOCKS = {
+      wall: "the skull wall",
+      plaque: "the plaque",
+      bone: "the bone wall",
+      crown: "the crown lifted",
+      generator: "the generator",
+      pump: "the pump",
+      gate: "the floodgate"
+    };
+    /* what the pages say for each prize. The mechanic's (rules/works.js) keep the crown's pages: the city's letter for
+       Garnier's, the cap for the crown, gold for a job he never died on and black for one he did. */
+    const THE = {
+      crown: {
+        pic: () => "crown",
+        alt: () => "The King's Crown: gold over purple velvet, jewelled arches and a cross on top.",
+        name: "The King's Crown",
+        letter: () => lastLetter(),
+        there: "You were there. The crown goes to those who were near a lock when it opened.",
+        by: "You carried it out.",
+        died: "You died for it. They got it out.",
+        lived: "You got out with it.",
+        head: "É. Garnier</span><span>Received",
+        sub: "from the coffin marked <i>le Roi</i>",
+        who: "Those who brought it out",
+        first: "carried it out",
+        none: "Near no lock when it opened.",
+        left: "before it came out",
+        keep: "Don't lose your crown.",
+        plate: "crowned, from above",
+        got: "You received the crown as a cosmetic item!",
+        dull: "You died once getting it, so it stays dull: no shimmer, in every game from now on.",
+        shines:
+          "You never died down there, so it catches the light: it shimmers on your head in every game from now on."
+      },
+      mechanic: {
+        pic: died => (died ? "capblack" : "cap"),
+        alt: died =>
+          `A mechanic's blue ball cap with a blue bill, its edge, cord and button ${died ? "black" : "gold"}.`,
+        name: "The Mechanic's Cap",
+        letter: () => paidLetter(),
+        there: "You were there. The cap goes to those who were near a machine when it was fixed.",
+        by: "All three fixed.",
+        died: "All three fixed. You died on the job.",
+        lived: "All three fixed.",
+        head: "Prefecture of the Seine</span><span>Paid",
+        sub: "work order No. 2214, 500 francs",
+        who: "Those who did the job",
+        first: "first out",
+        none: "Near no machine when it was fixed.",
+        left: "before the job was done",
+        keep: "Don't lose your cap.",
+        plate: "in the cap, from above",
+        got: "You received the cap as a cosmetic item!",
+        dull: "You died on the job, so yours is blue and black, in every game from now on.",
+        shines: "You never died on the job, so yours is blue and gold, and it shimmers in every game from now on."
+      }
+    };
+    const theOf = won => THE[(won && won.prize) || "crown"] || THE.crown;
+    // the city pays (the work order's own hand: draw/directions.js)
+    function paidLetter() {
+      return `<div class="cr-paper" data-paper="order" data-fresh="1" data-id="paid"><p class="cr-from">Prefecture of the Seine, Inspectorate of Quarries</p><p>To the mechanic,</p>
+      <p>All three machines are running, and floor 2 is draining.</p>
+      <p>Here are your 500 francs. The cap is yours too.</p>
+      <p class="cr-sig">For the Prefect,<br>the Inspector of Quarries</p></div>`;
+    }
     const way = (text, x, seed, torn, delay = "0s") =>
       `<button class="scrap drop cr-way" data-x="${x}" style="--r:${((seed % 5) - 2) * 0.6}deg;--d:${delay}" data-paper='{"seed":${seed},"torn":"${torn}"}'><span class="p"><span class="lbl">${text}</span></span></button>`;
     function awardOf(won) {
@@ -1047,7 +1164,7 @@
       const name = i => (P[i] && P[i].name) || (near[i] && near[i].n) || "Somebody";
       const deeds = i => {
         const k = ((near[i] && near[i].k) || []).map(x => LOCKS[x]).filter(Boolean);
-        if (i === won.by) k.push("carried it out");
+        if (i === won.by) k.push(theOf(won).first);
         return k;
       };
       const gone = Object.keys(near)
@@ -1059,26 +1176,27 @@
       const A = awardOf(won),
         m = me(),
         mine = A.earned.includes(m.id),
-        died = A.fell[m.id] != null;
+        died = A.fell[m.id] != null,
+        X = theOf(won);
       if (awPage === 0)
-        return frame("award cr-aw0", `${lastLetter()}${way("Turn the page", "awnext", 201, "tb")}`, false);
+        return frame("award cr-aw0", `${X.letter()}${way("Turn the page", "awnext", 201, "tb")}`, false);
       if (awPage === 1) {
-        const one = `<span class="cr-alone cr-pic" data-pic="crown" role="img" aria-label="The King's Crown: gold over purple velvet, jewelled arches and a cross on top."></span>`;
+        const one = `<span class="cr-alone cr-pic" data-pic="${X.pic(died)}" role="img" aria-label="${X.alt(died)}"></span>`;
         const pic = !mine
-          ? `<span class="cr-empty"><span class="cr-pic" data-pic="crown"></span><span class="cr-stamp">Present</span></span>`
+          ? `<span class="cr-empty"><span class="cr-pic" data-pic="${X.pic(false)}"></span><span class="cr-stamp">Present</span></span>`
           : died
             ? one
             : `<span class="cr-halo"><span class="cr-ray a"></span><span class="cr-ray b"></span><span class="cr-ray c"></span><span class="cr-core"></span>${one}</span>`;
         const line = !mine
-          ? "You were there. The crown goes to those who were near a lock when it opened."
-          : won.by === m.id
-            ? "You carried it out."
+          ? X.there
+          : won.by === m.id && !(died && won.prize === "mechanic")
+            ? X.by
             : died
-              ? "You died for it. They got it out."
-              : "You got out with it.";
+              ? X.died
+              : X.lived;
         return frame(
           "award cr-aw1",
-          `<div class="cr-solo">${pic}<h2>The King's Crown</h2><p>${line}</p>${way("Go on", "awnext", 113, "trb", ".9s")}</div>`,
+          `<div class="cr-solo">${pic}<h2>${X.name}</h2><p>${line}</p>${way("Go on", "awnext", 113, "trb", ".9s")}</div>`,
           false
         );
       }
@@ -1088,33 +1206,33 @@
             dead = A.fell[i] != null,
             d = A.deeds(i);
           const mark = has
-            ? `<span class="cr-mini cr-pic${dead ? " still" : " shim"}" data-pic="crown" aria-hidden="true"></span>`
+            ? `<span class="cr-mini cr-pic${dead ? " still" : " shim"}" data-pic="${X.pic(dead)}" aria-hidden="true"></span>`
             : `<span class="cr-mini none" aria-hidden="true">Present</span>`;
           return `<li${i === m.id ? ' class="me"' : ""}>${mark}<span class="cr-who">${esc(A.name(i))}</span><i class="cr-ld"></i><span class="cr-fate${dead ? " dead" : ""}">${dead ? `Died on floor ${A.fell[i] + 1}` : "Never died"}</span>
-          <span class="cr-did">${esc(d.length ? "Near " + d.join(" · ") : "Near no lock when it opened.")}</span></li>`;
+          <span class="cr-did">${esc(d.length ? (d[0] === X.first ? "" : "Near ") + d.join(" · ") : X.none)}</span></li>`;
         })
         .join("");
       const left = A.gone
         .map(
           i =>
-            `<p class="cr-gone"><s class="cr-who">${esc(A.name(i))}</s> was near ${esc(A.deeds(i).join(" · "))}, but left before it came out.</p>`
+            `<p class="cr-gone"><s class="cr-who">${esc(A.name(i))}</s> was near ${esc(A.deeds(i).join(" · "))}, but left ${X.left}.</p>`
         )
         .join("");
       if (awPage >= 3) return summary(A, won);
       const signed = !!(H.signedIn && H.signedIn());
       const keep = signed
         ? ""
-        : `<p class="cr-keep"><b>Don't lose your crown.</b> It's saved in this browser for now, so clearing it or playing somewhere else loses it. <a href="../account/?for=catacombs">Log in</a> or <a href="../account/?for=catacombs#request">make an account</a> to keep it for good.</p>`;
+        : `<p class="cr-keep"><b>${X.keep}</b> It's saved in this browser for now, so clearing it or playing somewhere else loses it. <a href="../account/?for=catacombs">Log in</a> or <a href="../account/?for=catacombs#request">make an account</a> to keep it for good.</p>`;
       const wear = !mine
         ? ""
         : `<div class="cr-wear"><figure class="cr-fig"><div class="cr-print"><div class="cr-shot" aria-hidden="true"><canvas class="film" data-aw="man" width="40" height="40"></canvas><canvas data-aw="crown" width="40" height="40"></canvas></div><i class="cr-pc tl"></i><i class="cr-pc tr"></i><i class="cr-pc bl"></i><i class="cr-pc br"></i></div>
-          <figcaption>Pl. I. &nbsp;${esc(A.name(m.id))}, crowned, from above.</figcaption></figure>
-        <div><p class="cr-got">You received the crown as a cosmetic item!</p><p class="cr-gotwhy">${died ? "You died once getting it, so it stays dull: no shimmer, in every game from now on." : "You never died down there, so it catches the light: it shimmers on your head in every game from now on."}</p></div>${keep}</div>`;
+          <figcaption>Pl. I. &nbsp;${esc(A.name(m.id))}, ${X.plate}.</figcaption></figure>
+        <div><p class="cr-got">${X.got}</p><p class="cr-gotwhy">${died ? X.dull : X.shines}</p></div>${keep}</div>`;
       frame(
         "award cr-aw2",
-        `<div class="cr-paper cr-reg" data-paper="letter" data-fresh="1" data-id="register"><p class="cr-rh"><span>É. Garnier</span><span>Received</span></p>
-        <h2>The King's Crown</h2><p class="cr-sub">from the coffin marked <i>le Roi</i></p><i class="cr-rule" aria-hidden="true"></i>
-        <p class="cr-sec"><b>I</b>Those who brought it out</p><ul class="cr-list">${rows}</ul>${left}${wear}<span class="cr-folio">1</span></div>
+        `<div class="cr-paper cr-reg" data-paper="letter" data-fresh="1" data-id="register"><p class="cr-rh"><span>${X.head}</span></p>
+        <h2>${X.name}</h2><p class="cr-sub">${X.sub}</p><i class="cr-rule" aria-hidden="true"></i>
+        <p class="cr-sec"><b>I</b>${X.who}</p><ul class="cr-list">${rows}</ul>${left}${wear}<span class="cr-folio">1</span></div>
         ${way("Turn the page", "awnext", 131, "tb")}`,
         false
       );
@@ -1154,7 +1272,7 @@
       const time = `<p class="cr-time"><span>${h ? h + " h " : ""}${mins % 60} min under Paris</span> · <span>${deep} ${deep === 1 ? "floor" : "floors"} down</span> · <span>${dead} of ${A.team.length} died</span></p>`;
       frame(
         "award cr-aw3",
-        `<div class="cr-paper cr-reg cr-sum" data-paper="letter" data-fresh="1" data-id="summary"><p class="cr-rh"><span>É. Garnier</span><span>Received</span></p>
+        `<div class="cr-paper cr-reg cr-sum" data-paper="letter" data-fresh="1" data-id="summary"><p class="cr-rh"><span>${theOf(won).head}</span></p>
         <h2>Under Paris</h2><p class="cr-sub">the way down, and what it took</p><i class="cr-rule" aria-hidden="true"></i>
         <p class="cr-sec"><b>II</b>Where everybody went</p><div class="cr-routes"></div>
         <p class="cr-sec cr-sec2"><b>III</b>What it took</p>
@@ -1167,6 +1285,12 @@
       const box = el.querySelector(".cr-routes"),
         RM = root.CatacombsRouteMap,
         F = root.CATACOMBS_FLOORS;
+      if (awMap) awMap.stop();
+      awMap = null;
+      if (awPage > 3) {
+        el.classList.add("half2");
+        return fit();
+      }
       if (!box || !RM || !F) return;
       const data = {
         secs: end,
@@ -1180,6 +1304,14 @@
         }))
       };
       awMap = RM.mount(box, { data, maps: "map/" });
+      fit();
+      if (grown) grown.disconnect();
+      if (root.ResizeObserver) {
+        grown = new root.ResizeObserver(() => {
+          if (el.scrollHeight > el.clientHeight + 1) fit();
+        });
+        grown.observe(box);
+      }
     }
     /* him from above in the photograph, facing your pointer as on the page about you (Ric, 2026-12-10: "make it so the
        character follows the mouse to like the edit character screen"), his own colours and the crown on his head as
@@ -1246,8 +1378,13 @@
       k.clearRect(0, 0, 40, 40);
       const step = Math.round(awFace / (Math.PI / 24)) * (Math.PI / 24),
         hd = 0.02 / P.metre,
-        cr = P.wornCanvas(14, step + Math.PI / 2, worn === 2 ? P.glintAt(t / 1000) : null);
-      k.drawImage(cr, Math.round(20 + Math.cos(step) * hd - 7), Math.round(20 + Math.sin(step) * hd - 7));
+        cap = S().won && S().won.prize === "mechanic" && root.CatacombsCap,
+        glint = worn === 2 ? P.glintAt(t / 1000) : null,
+        size = cap ? cap.SIZE : 14,
+        cr = cap
+          ? cap.canvas(cap.worn(size, step + Math.PI / 2, worn !== 2), glint)
+          : P.wornCanvas(size, step + Math.PI / 2, glint);
+      k.drawImage(cr, Math.round(20 + Math.cos(step) * hd - size / 2), Math.round(20 + Math.sin(step) * hd - size / 2));
       awSpin = requestAnimationFrame(awLoop);
     }
     const A0 = () => {
@@ -1273,7 +1410,9 @@
               ? slip(q)
               : q.what === "rednote"
                 ? rednote(q)
-                : scrap();
+                : DIRECTIONS.names[q.what]
+                  ? DIRECTIONS.paper(q.what, fixedOnes())
+                  : scrap();
     function paint() {
       if (awMap) {
         awMap.stop();
@@ -1304,6 +1443,7 @@
           `<span class="cr-pic cr-treasure" data-pic="crown" role="img" aria-label="A gold crown over purple velvet: engraved gold, curved jewelled arches, red, green and blue stones, and a jewelled cross on top."></span><h2>The King's Crown</h2><p class="cr-note">Gold, heavy, set with stones of every colour. Nobody made this for a king.</p>`
         );
       else if (open === "scrap") frame("paper", scrap());
+      else if (DIRECTIONS.names[open]) frame("paper", DIRECTIONS.paper(open, fixedOnes()), closeAs || undefined);
       else if (open === "wall") wall();
       else if (open === "bonewall") bonewall();
       else if (open === "niche") niche();
@@ -1484,5 +1624,6 @@
     return false;
   }
   root.CatacombsCrownScreens = Screens;
+  root.CatacombsShrink = shrink;
   root.CatacombsFloorAt = { floorRows, openAt };
 })(self);

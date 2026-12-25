@@ -1,6 +1,6 @@
 /* The King's Crown on the account, worn (Ric, 2026-12-11: "build it"; docs/ACCOUNTS.md, "Worn").
  *
- * Runs account.js against a stand-in for the account service, and index.html's own `keptCrown`/`wornCrown` lines
+ * Runs account.js against a stand-in for the account service, and index.html's own `keptPrize`/`wornReward` lines
  * (read out of the page, not copied), and checks that only an account's crown is worn (Ric, 2026-12-11: "Yes only an
  * account"): signed out, none, whatever this browser says; signed in, a crown the account has kept is worn
  * (shimmering if this browser saw it earned without dying), and without one none is; and the page hears when the
@@ -14,7 +14,7 @@ import { pageText } from './page-source.mjs';
 const at = f => new URL('../' + f, import.meta.url);
 const ACCOUNT = readFileSync(at('account.js'), 'utf8'), PAGE = pageText();
 const line = name => { const m = PAGE.match(new RegExp('^const ' + name + ' = [\\s\\S]*?;$(?=\\n[^\\s})\\]])', 'm'));   /* a whole statement, to the ; the next one follows */ assert.ok(m, 'the page still has ' + name); return m[0]; };
-const RULE = ['keptCrown', 'REWARDS', 'owns', 'wearing', 'wornCrown'].map(line).join('\n') + '\nreturn wornCrown;';
+const RULE = ['keptPrize', 'REWARDS', 'owns', 'wearing', 'wornReward'].map(line).join('\n') + '\nreturn wornReward;';
 
 function world({ signedIn, rows = [], kept = null }) {
   const store = new Map(), events = new Map(), calls = [];
@@ -63,6 +63,12 @@ let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok ' + m); 
   w.ls.setItem('catacombs:reward', 'none'); ok(w.worn() === 0, 'a crown on the account is not worn once you choose none (the Reward row, `catacombs:reward`)');
   w.ls.setItem('catacombs:reward', 'crown'); ok(w.worn() === 2, 'and is worn again when you choose it');
   w.ls.setItem('catacombs:reward', 'grail'); ok(w.worn() === 2, 'choosing a reward the account has not got wears the one it has'); }
+{ // the mechanic's cap: blue and black (3), or blue and gold where this browser saw it earned without dying (4)
+  const cap = { prize: 'mechanic', game: 'x', won_at: '2026-12-24T00:00:00Z' };
+  const w = world({ signedIn: true, rows: [cap] }); await w.settle(); ok(w.worn() === 3, "the mechanic's cap on the account is worn");
+  w.ls.setItem('catacombs:mechanic', '2'); ok(w.worn() === 4, 'and is gold for a job he never died on');
+  w.ls.setItem('catacombs:crown', '2'); w.ls.setItem('catacombs:reward', 'crown'); ok(w.worn() === 4, 'a crown the account has not got is not worn over it');
+  const b = world({ signedIn: true, rows: [...crown, cap] }); await b.settle(); b.ls.setItem('catacombs:reward', 'mechanic'); ok(b.worn() === 3, 'with both, the one you choose'); b.ls.setItem('catacombs:reward', 'crown'); ok(b.worn() === 1, 'either way'); }
 ok(/"catacombs:reward"/.test(ACCOUNT.match(/const KEEP = \[[^\]]*\]/)[0]), 'whether you wear it follows the account, with your other settings');
 ok(!/catacombs_prizes[^\n]*method:\s*"(POST|PATCH|PUT|DELETE)"/.test(ACCOUNT), 'the page still only ever reads catacombs_prizes (no browser writes a prize)');
 console.log(n + ' passed');

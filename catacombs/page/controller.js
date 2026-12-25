@@ -48,6 +48,12 @@ function paintPadGuide() {
       else guide.push(["B", "Back"]);
     } else if (layer()) {
       guide = (state === "title" || state === "end") && !screens.showing ? select : menu;
+    } else if (playing && machine.showing) {
+      guide = [
+        [walkStick, "Your hand"],
+        ["A", "Take hold"],
+        ["B", "Step back"]
+      ];
     } else if (playing) {
       guide = [
         binding("use", "Use"),
@@ -188,6 +194,14 @@ function readPad(dt) {
 
   // Cancel sprint outside normal gameplay.
   if (!inGameplay) gp.run = false;
+
+  // at a machine the walking stick is the hand and A closes it
+  if (machine.showing && !layer()) {
+    if (edge(1) || hit("pack") || hit("map")) return machine.away();
+    if (hit("menu") || (!padName("menu") && edge(9))) return go("pause");
+    machine.pad(x, y, dt, down.has(0));
+    return;
+  }
 
   if (!screens.showing && (papers.showing === "map" || papers.showing === "choose")) {
     const pan = gp.look === null ? 0 : dt * 420;

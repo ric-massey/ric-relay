@@ -146,6 +146,14 @@
      its top half torn along its foot, its foot along its top, each keeping its own share of the folds */
   /* "The Red Candle" (draw/crown.js `rednote`): a scrap torn off a map like the gravediggers', so their paper, folded once */
   KINDS.rednote = { ...KINDS.gmap, torn: [1, 0, 0, 1], folds: [[1, 0.5]], wear: 1.1 };
+  /* the mechanic's work order and directions (draw/directions.js), each folded once across the gap between the drawing
+     and the steps, so the crease never runs through a line of words */
+  KINDS.order = { ...KINDS.letter, age: 0.4, folds: [[0, 0.544]], fox: 0.3, wear: 0.8 };
+  [0.468, 0.44, 0.462].forEach(
+    (at, i) => (KINDS["job" + i] = { ...KINDS.letter, age: 0.5, folds: [[0, at]], fox: 0.45, wear: 0.9 })
+  );
+  KINDS.orderTop = { ...KINDS.order, torn: [0, 0, 1, 0], folds: [[0, 0.56]] };
+  KINDS.orderFoot = { ...KINDS.order, torn: [1, 0, 0, 0], folds: [[0, 0.4]] };
   KINDS.letterTop = { ...KINDS.letter, torn: [0, 0, 1, 0], folds: [[0, 0.58]] };
   KINDS.letterFoot = { ...KINDS.letter, torn: [1, 0, 0, 0], folds: [[0, 0.36]] };
 

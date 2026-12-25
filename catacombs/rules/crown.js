@@ -23,6 +23,13 @@
       line: "Taken from a king's coffin in 1786. Never seen again.",
       built: true
     },
+    {
+      id: "mechanic",
+      name: "The Mechanic's Cap",
+      level: "Easy",
+      line: "Three machines keep the water out. The city pays you to fix them.",
+      built: true
+    },
     { id: "grail", name: "The Holy Grail", level: "Hard", line: "It needs no introduction." },
     {
       id: "ledger",
@@ -174,7 +181,8 @@
       }
       return null;
     };
-    const live = () => st.prizes.crown.lead != null;
+    const live = () => st.prizes.crown.lead != null,
+      job = () => st.prizes.mechanic.lead != null; // the Mechanic's Cap: its machines are works.js's
     const near = (p, L, x, y, r) => p && !p.out && !p.dead && p.level === L && Math.hypot(p.x - x, p.y - y) < r;
     const ok = p => p && !p.out && !p.dead && !p.climb && !p.into;
 
@@ -239,6 +247,7 @@
        everybody, so an aid going in used to hand the lead a second letter and confession with fresh ids. They are tucked
        in the notebook (always room) and put straight in the bag, never shared, and never given to somebody who has one. */
     function ready(p) {
+      if (on(p) === "mechanic") return w.works().ready(p);
       if (on(p) !== "crown" || st.given.includes(p.id)) return false;
       st.given.push(p.id);
       tidy(p);
@@ -915,17 +924,26 @@
         p.bag = keep;
         return;
       }
-      if (on(p) === "crown" && how === "left" && !st.alive.includes(p.id)) st.alive.push(p.id);
+      if (on(p) && how === "left" && !st.alive.includes(p.id)) st.alive.push(p.id);
+      // the mechanic's job is done when somebody climbs out with all three machines fixed
+      if (job()) {
+        if (how === "left" && !st.won && w.works().over()) win(p, "mechanic");
+        return;
+      }
       const k = p.bag.findIndex(t => t.what === "crown");
       if (k < 0 || how !== "left" || st.won) return;
       p.bag.splice(k, 1);
-      const q = st.prizes.crown,
+      win(p, "crown");
+    }
+    function win(p, prize) {
+      const q = st.prizes[prize],
         all = [q.lead, ...q.aid].filter(i => i != null);
       if (!all.includes(p.id)) all.unshift(p.id);
       /* `earned`: near a lock and still here; `fell`: the floor each of them first died on (no shimmer for them) */
       const here = q => q && !st.left.includes(q.id),
         earned = w.players.filter(q => here(q) && st.near[q.id]).map(q => q.id);
       st.won = {
+        prize,
         by: p.id,
         all,
         alive: all.filter(i => i === p.id || st.alive.includes(i)),
@@ -933,7 +951,7 @@
         earned,
         team: w.players.filter(here).map(q => q.id)
       };
-      w.events.push({ type: "crownout", who: p.id });
+      w.events.push({ type: "crownout", who: p.id, prize });
     }
     /* the coffin is drawn as it stands, and which dead end the third man lies in (both read off the thing by the
        drawing, which never sees the crown's state); `tick` puts them right once for a game that was never loaded */
@@ -967,6 +985,8 @@
     // Older opened-wall saves already awarded both items; migrating them must leave the new slot empty.
     function load(s) {
       st = s || blank(w.game);
+      for (const q of PRIZES) if (!st.prizes[q.id]) st.prizes[q.id] = { lead: null, aid: [] }; // a prize newer than the save
+      if (st.won && !st.won.prize) st.won.prize = "crown";
       st.near = st.near || {};
       st.fell = st.fell || {};
       st.left = st.left || [];
@@ -1058,6 +1078,7 @@
       },
       on,
       live,
+      job,
       prize,
       ready,
       spots,

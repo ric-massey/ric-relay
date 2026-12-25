@@ -955,7 +955,8 @@
       if (!h || h.by !== "swallower" || now() < h.until) return;
       p.held = null;
       if (p.dead || p.out) return;
-      const L = Math.min(w.levels.length - 1, p.level + 1),
+      // on the mechanic's job floors 3 and 4 are under water: it leaves him on the second (works.js)
+      const L = Math.min(onTheJob() ? 1 : w.levels.length - 1, p.level + 1),
         l = w.levels[L],
         b = w.box(L);
       let at = null;
@@ -4217,8 +4218,14 @@
        on its floor (`gap`, Ric: "On a fixed gap"); the third man while you hold the red candle lit (`third`). The wisp and
        the Court of Miracles are switched off (`off`). `p.director` is kept only as a record the cast still writes in
        (endings, the side he digs on). `p.haunt` holds when each may come again. */
+    const onTheJob = () => {
+      const C = w.crown && w.crown();
+      return !!(C && C.job && C.job());
+    };
     function tickDirector() {
       const t = now();
+      // the Borrowed and the red ones are the King's Crown's only (Ric, 2026-12-24: "those are the kings crown only")
+      if (onTheJob()) return;
       for (const p of w.players) {
         tickIntro(p);
         if (p.out || p.dead) continue;

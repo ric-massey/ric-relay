@@ -230,6 +230,11 @@
       wait: "The crown may take a few minutes to appear on your account.",
       kept: "Word from the man who hired you: the crown is real, and it is yours to keep.",
       refused: "Word from the man who hired you: this is not the crown you were sent for."
+    },
+    mechanic: {
+      wait: "The cap may take a few minutes to appear on your account.",
+      kept: "Word from the city: the machines are holding, and the cap is yours to keep.",
+      refused: "Word from the city: the job doesn't check out, so there is no cap."
     }
   };
   /* Ask for the check now (2026-12-23, Ric: "Fix the crown delay"). GitHub starts its 15-minute timer every three to
@@ -238,7 +243,8 @@
   const BELL = "https://training-log.rmbuster82.workers.dev/claims/ring";
   async function ring() {
     const s = await session();
-    if (s) await fetch(BELL, { method: "POST", headers: { authorization: "Bearer " + s.access_token } }).catch(() => {});
+    if (s)
+      await fetch(BELL, { method: "POST", headers: { authorization: "Bearer " + s.access_token } }).catch(() => {});
   }
   let watchT = 0,
     again = 3; // rings left for a crown still waiting: one can wait a day on another player's proof
@@ -375,7 +381,7 @@
 
   /* ---- the prizes it has kept, worn (Ric, 2026-12-11: "build it") ----
      Read once signed in, and again when the man who hired you keeps one. Any crown on the account is worn: the page's
-     `wornCrown` asks `crown` and hears `catacombs:prizes` when it changes. Only the checker (or Ric, by hand) writes
+     `wornReward` asks `kept` and hears `catacombs:prizes` when it changes. Only the checker (or Ric, by hand) writes
      these rows, so a crown here is one nobody wrote in from a browser. */
   let prizes = [];
   async function loadPrizes() {

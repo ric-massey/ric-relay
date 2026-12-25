@@ -26,6 +26,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   - `docs/KINGS-CROWN.md`: the first prize, built. `test/crown.test.mjs` holds the rules for every
     prize's puzzles at its top (difficulty is how many and how hard; every answer is where to go
     next; the first clue is an address). The other four prizes are written in its shape, one file each.
+  - `docs/MECHANIC.md`: the second prize, built 2026-12-24. See "The Mechanic's Cap" below.
   - `docs/HOLY-GRAIL.md`: a draft story mode. Its rig would change the README's "never weight the
     gun" rule, and **waits on Ric's yes.**
   - `docs/CAST-AND-FEAR.md`: a note to choose from. **No monster changes until Ric picks.** Decided:
@@ -69,7 +70,7 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   from `docs/mockups/catacombs/front-scraps.html` and `servers-scraps.html`: change them first, then the game). The
   title's three ways and the whole lobby are torn notebook scraps (`draw/scraps.js`, drawing only) over the title's own
   sheet; the lobby is two pages, the list and the page about you. **Whoever makes a server picks its prize** (only built
-  prizes offered, the rest in one "Not ready yet" line; while only one is built it is a fixed line, not a button, Ric:
+  prizes offered, the rest never named (Ric, 2026-12-24: "hide the not ready yet options"); while only one is built it is a fixed line, not a button, Ric:
   "when they click the button to choose it does nothing since there is only one prize"); the room service lists it (`prize`, a label like `mode`); in the
   world the host leads it and everybody else aids (`prizeMenu`, `serverPrize`). **There is no prize screen**
   (its code was deleted 2026-12-12, Ric: "Al the dead code can be deleted"; don't bring it back). A guest waits for its own world to show the prize before the letter (`settled`),
@@ -375,12 +376,15 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   **Twelve pencils, in the order people came down, never handed on** (Ric: "more colors in case ... one leaves and
   another joins"); a thirteenth draws them again dashed. No graphite or brown: they read as the map's walls zoomed in.
   No crown drawn where it was lifted (Ric: "we dont need the crown on there").
+- **Nothing at the end scrolls, nor does the work order** (Ric, 2026-12-24: "im not a fan of scrolling"): `fit` in `draw/crown.js` makes
+  the page smaller until it fits, words never under 11 px; the summary is two columns on a wide screen, and turns a page on a small one.
+  The lobby's page about you fits the same way (`fitForm` in page/servers.js), and so do the notebook's papers, all but the note with its cipher (`dress` in draw/notebook.js; the work order is torn over two pages, as Garnier's letter is); only a long server list scrolls (Ric: "if there are 40 servers").
 - **Nobody joins once the crown is lifted**: the host stops answering and says `done` to the room service, which turns
   joins away and lists it finished (`over` in multi.js; the lobby's `noRoom`). Needs the service deployed to show.
 - **The crown is worn** (Ric, 2026-12-10), the fourth number of `dress` (1 still, 2 shimmering: never died that game),
   drawing only. It is `drawnCrown` from crown.html (Ric, 2026-12-11), ported to `worn` in person2d.js: drawn on the grid
   at every angle, never a picture shrunk and turned. **Only an account's crown is worn** (Ric, 2026-12-11: "Yes only an
-  account"; `wornCrown` in page/servers.js, `CatacombsAccount.crown`): a crown on the account is worn in every game on any
+  account"; `wornReward` in page/servers.js, `CatacombsAccount.kept`): a crown on the account is worn in every game on any
   device, shimmering if this browser kept a 2 (`catacombs:crown`, now only for the shimmer); signed out or without one,
   none. Never wear a crown on the browser's word again (`test/wear.test.mjs`). **Wearing it is your choice**: the page
   about you has a **Cosmetic items** row under Head (labelled so at Ric's ask, "It should say \"cosmetic items\"") (Ric, 2026-12-11: "option to add it. To put the kings crown on", then "It
@@ -410,6 +414,22 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   or blended pixel colours (Ric: "this exact image ... the same exact pixel art").
   Position it from the painter's actual standing head pose, not a separate mouse-angle centre (Ric: "locked
   ont his head ... frames ... lined up"). Earlier 14/28-pixel drafts stay selectable. This is local review art.
+
+## The Mechanic's Cap (`docs/MECHANIC.md`; `test/works.test.mjs`)
+
+- Rules in `rules/works.js`, screens in `draw/works.js`; every hand goes through the one action `fix`. **No step may need two people.**
+- **Pushed 2026-12-24 but not open** (Ric: "u can push"; opening it waits on him): **behind a password** in the lobby (`LOCKS` in page/servers.js, same
+  day), asked making or joining a server after it; the lobby says "coming soon" by it while its line is in `LOCKS` (Ric). It is in public code, so it only keeps out people who don't look.
+- Generator, pump, floodgate, in that order. **Floor 1 is dry, floor 2 floods round the gate, floors 3 and 4 are shut.** The current
+  slows you and never drowns you or moves you (Ric).
+- **No Borrowed and no red ones on this job** (Ric: "those are the kings crown only"). Its other monsters wait on Ric.
+- It is a plain work order, 1920, all in English: no twist, no Garnier. No toolbox; the one wrench hangs on the gate's wall.
+- **Blue and gold (shimmering) if you never died on the job, blue with a black edge if you did**; the brim stays blue (Ric).
+  `dress`'s fourth number: 1 and 2 the crown, 3 and 4 the cap. The next wearable takes 5 and 6.
+- **The machines say nothing** (Ric, 2026-12-24: "i dont want there to be prompts of what to do every time"): how to fix them is on the three
+  directions that come with the work order. Step back is `.cr-close`, as at the skull wall: use what the game already has, never a new version.
+- **The map's machine marks are on the paper**: drawn on the folding panels (`.m` in papers.js), so they open with the sheet, never over it (Ric).
+- Run `tools/build-flood.mjs --check` after floor 2's ground changes. `?test=generator`, `pump` and `floodgate` start at each.
 
 ## The pack, papers and map
 

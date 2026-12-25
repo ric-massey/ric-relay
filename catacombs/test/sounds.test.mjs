@@ -224,7 +224,7 @@ const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve();
 }
 {
   const { s, S, pending, started, loads } = setup(true); s.unlock(); await flush();
-  const warm = Object.entries(S.FILES).filter(([n]) => !S.CUES[n].stream && (!S.CUES[n].loop || S.CUES[n].warm)).flatMap(([, f]) => f).length;
+  const warm = new Set(Object.entries(S.FILES).filter(([n]) => !S.CUES[n].stream && (!S.CUES[n].loop || S.CUES[n].warm)).flatMap(([, f]) => f)).size; // files, not cues: two cues may share one (the machines')
   /* the title's and paper's cuts at once, the rest three at a time (2026-12-20): never all two hundred together */
   const ui = Object.entries(S.FILES).filter(([n]) => !S.CUES[n].stream && (S.CUES[n].ui || S.CUES[n].title)).flatMap(([, f]) => f).length;
   assert.equal(loads.length, ui + 3, 'the first click asks for the small cuts and three more, not everything');

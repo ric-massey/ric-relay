@@ -129,9 +129,9 @@ net = self.CatacombsMulti.page
    account"; account.js `crown`): signed in with a crown kept on the account, in every game on any device; signed out,
    or without one, none. This browser still keeps `catacombs:crown` from the award, but only for the shimmer (2: seen
    earned without dying), which a claim does not record. */
-const keptCrown = () => {
+const keptPrize = id => {
   try {
-    const v = +localStorage.getItem("catacombs:crown");
+    const v = +localStorage.getItem("catacombs:" + id);
     return v === 1 || v === 2 ? v : 0;
   } catch (e) {
     return 0;
@@ -140,7 +140,10 @@ const keptCrown = () => {
 /* and only the reward you choose to wear (Ric, 2026-12-11: "option to add it. To put the kings crown on", and "It should
    say any reward not just crown"): the Reward row on the page about you, kept as `catacombs:reward` (a prize, or
    "none") and on the account with your other settings. Not chosen yet, the first one you have is worn. */
-const REWARDS = [["crown", "The King's Crown"]];
+const REWARDS = [
+  ["crown", "The King's Crown"],
+  ["mechanic", "The Mechanic's Cap"]
+];
 const owns = id => {
   const A = self.CatacombsAccount;
   return !!(A && A.signedIn && (A.kept || []).includes(id));
@@ -155,12 +158,17 @@ const wearing = () => {
   const r = REWARDS.find(([id]) => owns(id));
   return r ? r[0] : "none";
 };
-const wornCrown = () => (wearing() === "crown" ? Math.max(1, keptCrown()) : 0);
+/* the fourth number of `dress`: the crown 1 still, 2 shimmering; the mechanic's cap 3 blue and black (he died on the job),
+   4 blue and gold (he didn't). Two for each reward, in the order of REWARDS. */
+const wornReward = () => {
+  const i = REWARDS.findIndex(([id]) => id === wearing());
+  return i < 0 ? 0 : i * 2 + Math.max(1, keptPrize(REWARDS[i][0]));
+};
 addEventListener("catacombs:prizes", () => {
   if (net && net.role) act("dress", [looks()]);
   if (typeof paintDress === "function") paintDress();
 });
-const looks = () => (wornCrown() ? [...dress, wornCrown()] : dress);
+const looks = () => (wornReward() ? [...dress, wornReward()] : dress);
 let dress = [0, 0, 0];
 try {
   const d = JSON.parse(localStorage.getItem("catacombs:dress"));
@@ -215,8 +223,41 @@ const made = new Map(),
 const PRIZE = () =>
   (world.crown && world.crown.PRIZES) ||
   (self.CatacombsCrown && self.CatacombsCrown.PRIZES) || [
-    { id: "crown", name: "The King's Crown", level: "Medium", built: true }
+    { id: "crown", name: "The King's Crown", level: "Medium", built: true },
+    { id: "mechanic", name: "The Mechanic's Cap", level: "Easy", built: true }
   ];
+/* A prize that is built but not open to everybody (Ric, 2026-12-24: "the mechanics cap should be blocked by a pasword
+   which is 12345"): asked for when making a server after it or joining one, then remembered by this browser. It only keeps
+   people out who don't look: this file is public. To open the prize to everybody, take its line out. */
+const LOCKS = { mechanic: "12345" };
+const lockedPrize = id => {
+  if (!LOCKS[id]) return false;
+  try {
+    return localStorage.getItem("catacombs:open-" + id) !== "1";
+  } catch (e) {
+    return true;
+  }
+};
+// the prize the page is about: a saved game's, a new server's, or the picked server's
+const wantedPrize = () => (mview === "new" ? chase : (picked && picked.prize) || "crown");
+const paintKey = () => ($("mkeyl").hidden = !["new", "join"].includes(mview) || !lockedPrize(wantedPrize()));
+/* whether he may go on: the right password opens it for good in this browser */
+function opened() {
+  const id = wantedPrize();
+  if (!lockedPrize(id)) return true;
+  if ($("mkey").value.trim() !== LOCKS[id]) {
+    note($("mkey").value ? "That isn't the cap's password." : "The Mechanic's Cap needs its password.");
+    $("mkey").select();
+    $("mkey").focus();
+    return false;
+  }
+  try {
+    localStorage.setItem("catacombs:open-" + id, "1");
+  } catch (e) {}
+  $("mkey").value = "";
+  paintKey();
+  return true;
+}
 const prizeOf = id => PRIZE().find(z => z.id === id) || null;
 const shortOf = z => (z ? "the " + z.name.split(" ").pop() : ""); // "The King's Crown" → "the Crown"
 const full = s => s.players >= (s.max || MAXP);
@@ -252,7 +293,7 @@ function scrapFor(s, i) {
   b.style.cssText = `--r:${((h % 36) / 10 - 1.8).toFixed(1)}deg`;
   b.setAttribute(
     "aria-label",
-    `${s.title || "A server"}, ${s.host || "somebody"}'s${z ? ", after " + z.name : ""}, ${s.done ? "already finished, the crown was lifted" : says(s)}${s.locked ? ", locked" : ""}`
+    `${s.title || "A server"}, ${s.host || "somebody"}'s${z ? ", after " + z.name : ""}, ${s.done ? `already finished, ${s.prize === "mechanic" ? "the job is done" : "the crown was lifted"}` : says(s)}${s.locked ? ", locked" : ""}`
   );
   b.innerHTML = `<span class="p"><span class="n ${["ha", "hb", "hc"][h % 3]}"></span><span class="tl">${z ? `<span class="pz">${shortOf(z)}</span>` : ""}${s.locked ? '<span class="lk">locked</span>' : ""}${Scr.tally(s.players, 7 + (h % 97))}<span class="cnt">${says(s)}</span></span><span class="by"><span></span><span class="of"> · ${says(s)}</span></span>${f ? `<svg class="x" viewBox="0 0 300 16" preserveAspectRatio="none" style="color:#2b2724">${Scr.stroke(0, 11, 300, 5, 99 + (h % 50), 2)}</svg>` : ""}</span>`;
   b.querySelector(".n").textContent = s.title || "A server";
@@ -358,6 +399,21 @@ function fitList() {
   if (!L.classList.contains("many") || innerWidth <= 820) return;
   L.style.setProperty("--fit", Math.max(220, innerHeight - L.getBoundingClientRect().top - 100) + "px");
 }
+/* The page about you fits the screen (Ric, 2026-12-24: "im not a fan of scrolling", then of making a server, "Yes, make it
+   fit"); a long list of servers still scrolls on its own ("if there are 40 servers then it can scroll"). Left alone
+   while a finger is typing, since the keyboard takes half the window. */
+function fitForm() {
+  const f = $("mform");
+  if (f.hidden || !self.CatacombsShrink) return;
+  if (
+    touch &&
+    document.activeElement &&
+    document.activeElement.tagName === "INPUT" &&
+    f.contains(document.activeElement)
+  )
+    return;
+  self.CatacombsShrink($("multi"), f);
+}
 /* What the title says of who is down there, from the same list */
 function paintNow() {
   const t = $("tnow");
@@ -378,6 +434,7 @@ function showPage(which) {
   $("mwho").hidden = !who;
   Scr.drop($(who ? "mwho" : acct ? "macct" : you ? "mform" : "mlist"));
   $("multi").scrollTop = 0;
+  if (you) fitForm();
   if (!you && !acct && !who) {
     fitList();
     loadSaves();
@@ -405,6 +462,8 @@ function pickServer(s) {
   $("mserver").hidden = !!s;
   $("mserver").querySelector(".chase").hidden = false;
   $("mpwl").hidden = !s || !s.locked;
+  $("mkey").value = "";
+  paintKey();
   $("malso").hidden = true;
   $("mgo").hidden = false;
   $("mtolist").querySelector(".lbl").textContent = "← Servers";
@@ -461,6 +520,7 @@ const otherServer = () => {
 function mgo() {
   if (trying || $("mgo").getAttribute("aria-busy") === "true") return;
   if (net.role) return goIn();
+  if ((mview === "new" || picked) && !opened()) return;
   if (mview === "new") {
     trying = true;
     setGo("Opening…", true);
@@ -619,19 +679,19 @@ function paintChase() {
     }
     b.innerHTML = `<span class="nm"></span><span class="lv"></span>${z.id === chase ? Scr.oval(70 + i) : ""}`;
     b.querySelector(".nm").textContent = z.name;
-    b.querySelector(".lv").textContent = String(z.level || "").toLowerCase();
+    // a prize behind a password isn't out yet (Ric, 2026-12-24: "put a coming soon note next to the mechanics cap")
+    b.querySelector(".lv").textContent = String(z.level || "").toLowerCase() + (LOCKS[z.id] ? ", coming soon" : "");
     if (!one)
       b.onclick = () => {
         chase = z.id;
         paintChase();
+        paintKey();
+        note("");
         L.querySelector("[aria-checked=true]").focus();
       };
     L.append(b);
   });
-  const soon = PRIZE()
-    .filter(z => !z.built)
-    .map(z => z.name);
-  $("msoon").textContent = soon.length ? `Not ready yet: ${soon.join(", ")}.` : "";
+  // the ones not built yet are not named (Ric, 2026-12-24: "hide the not ready yet options")
 }
 /* What you wear in a server: chosen here before going in, kept in this browser, and put on (the `dress` action) the moment
    you are in one, so everybody sees it. Alone, he wears what he always did. */
@@ -692,6 +752,7 @@ function paintReward() {
     else {
       b.className = "wreward";
       if (id === "crown") b.append(self.CatacombsPerson.wornCanvas(22, -Math.PI / 2, null));
+      else b.append(self.CatacombsPerson.capCanvas(22, -Math.PI / 2, keptPrize(id) === 1));
       if (!owns(id)) {
         b.disabled = true;
         b.setAttribute("aria-label", `Cosmetic item: ${name}, not yours yet`);
@@ -864,7 +925,7 @@ if (net) {
     } catch (e) {}
   };
   net.you = you.replace(/[^\p{L}\p{N} '-]/gu, "").trim();
-  for (const id of ["mname", "mpass", "mjpass", "myou"])
+  for (const id of ["mname", "mpass", "mjpass", "mkey", "myou"])
     $(id).addEventListener("keydown", e => {
       if (e.key === "Enter") {
         e.preventDefault();
@@ -914,6 +975,13 @@ if (net) {
       true
     );
   addEventListener("resize", fitList);
+  addEventListener("resize", fitForm);
+  // a line that comes in, the cap's password or something gone wrong, makes the page longer
+  if (typeof ResizeObserver === "function")
+    new ResizeObserver(() => {
+      const m = $("multi");
+      if (m.scrollHeight > m.clientHeight + 1) fitForm();
+    }).observe($("myoupage"));
 }
 /* Esc: empties the search first, then leaves a box, then turns back a page */
 function multiBack() {
@@ -1171,6 +1239,7 @@ function carryOn(sv) {
   $("mwhere").textContent = `“${sv.name}”`;
   $("mname").value = sv.name;
   $("mserver").querySelector(".chase").hidden = true; // a saved game's prize is the one it was after
+  paintKey();
 }
 /* Open the save into this page's world, ready to host: { id, k, h } for multi.js `create` */
 async function openSaved(sv) {

@@ -73,7 +73,7 @@ README with the detail.
 | Project | Room | What it is |
 |---|---|---|
 | `kondrite/` | Arcade | Vector-space combat for 1–5 ships: Survival, Battle Royale and a three-mission Campaign; online via a small Worker ([README](kondrite/README.md)) |
-| `catacombs/` | Arcade | Multiplayer horror in the Paris catacombs, up to five players hunting the King's Crown |
+| `catacombs/` | Arcade | Multiplayer horror in the Paris catacombs, up to five players after the King's Crown, or fixing three machines for the city |
 | `offramp/` | Arcade | All 2,551 miles of Interstate 40 as an arcade cabinet, built from OpenStreetMap (`offramp/PLAN.md`) |
 | `farlight/` | Arcade | A momentum and landing-feel prototype |
 | `starfield/` | Arcade | Relativistic rocket flight through the real solar neighbourhood |

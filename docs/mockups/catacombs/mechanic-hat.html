@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/clean-address.js"></script>
+<meta name="robots" content="noindex">
+<title>Catacombs: the mechanic's cap</title>
+<!--
+  A mockup of what you win for fixing the three machines (Ric, 2026-12-24: "a design thing on you character that everyone
+  can see even on other runs for other things", "it should be similar to the crown", "lets make it a ball cap").
+  It would be the second line of `REWARDS` in catacombs/page/servers.js and is worn instead of the crown, as both are on the head.
+  The cap is mechanic-hat.js; the people are the game's own painter (catacombs/draw/person2d.js), and so is the crown.
+-->
+<link rel="stylesheet" href="machines.css">
+<style>
+main{display:block;width:min(1080px,100%);margin:0 auto;padding:18px max(3vw,14px) 40px}
+h1,h2{font-weight:400;line-height:1.2;margin:0}h1{font-size:30px}h2{font-size:21px;margin-top:34px}
+p{margin:4px 0 14px;color:var(--dim);max-width:80ch}
+canvas,.pair img{image-rendering:pixelated;cursor:auto}
+.pair{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;align-items:end;margin-top:14px}
+.pair figure{margin:0;text-align:center}.pair canvas,.pair img{display:block;width:100%;height:auto;max-width:384px;margin:0 auto}
+figcaption{margin-top:8px;color:var(--dim)}
+#room{width:100%;height:auto;cursor:crosshair;outline-offset:3px}
+#round{display:grid;grid-template-columns:repeat(8,1fr)}#round canvas{width:100%;height:auto}
+@media(max-width:700px){#round{grid-template-columns:repeat(4,1fr)}.pair{gap:10px}h1{font-size:26px}}
+</style>
+</head><body>
+<div class="pick">
+  <a href="index.html">← The mockups</a>
+  <span id="died">You died <button data-v="">never</button><button data-v="1">at least once</button></span>
+  <span id="lamp">Room <button data-v="1">lit</button><button data-v="">dark</button></span>
+</div>
+<main>
+  <h1>The mechanic's cap</h1>
+  <p>For fixing all three machines. Gold if you never died on the job, black if you did.</p>
+  <div class="pair">
+    <figure><canvas id="gold" role="img" aria-label="A mechanic's blue ball cap, with a gold cord, a gold button on top and gold along the edge of the bill."></canvas><figcaption>Never died</figcaption></figure>
+    <figure><canvas id="black" role="img" aria-label="The same blue cap with its cord, button and the edge of its bill in black."></canvas><figcaption>Died</figcaption></figure>
+    <figure><img src="crown/ornate-front.png" alt="The King's Crown, gold and purple with jewels."><figcaption>The King's Crown</figcaption></figure>
+  </div>
+  <h2>On your head</h2>
+  <p>Hold the mouse or a finger where you want to walk, or use W A S D. Shift runs.</p>
+  <canvas id="room" tabindex="0" role="img" aria-label="Three people seen from above: you in the mechanic's cap, one in the crown, and one in the cap's other colours."></canvas>
+  <h2>Every way you can face</h2>
+  <div id="round"></div>
+</main>
+<script src="../../../catacombs/draw/papers.js"></script>
+<script src="../../../catacombs/draw/person2d.js"></script>
+<script src="../../../catacombs/draw/cap.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id), P = self.CatacombsPerson, H = self.CatacombsCap, paint = P.Painter(), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const R = { walk: 1.39, hurry: 2.7, step: 0.72, squeeze: 0.34, careful: 0.6, arms: {} }, set = { died: "", lamp: "1" };
+for (const id in set) { const mark = () => { for (const b of $(id).querySelectorAll("button")) b.setAttribute("aria-pressed", b.dataset.v === set[id]); };
+  $(id).onclick = e => { const b = e.target.closest("button"); if (b) { set[id] = b.dataset.v; mark(); fresh = true; } }; mark(); }
+var fresh = true;
+
+const man = (x, y, a, dress, hat) => ({ x, y, up: 1, hp: 1, lit: true, swap: 0, steps: 0, climb: 0, prone: 0, pack: 0, axis: a, going: 0, search: 0, swing: 0, body: a, look: a, face: a, speed: 0, gait: 0, vx: 0, vy: 0, hold: "torch", dress, hat });
+// him, and the hat on his cap where the painter puts the crown (the same head: `hd` in person2d.js)
+function draw(g, m, x, y, t) {
+  m.dress[3] = m.crown ? 2 : 0;
+  const n = P.pixels, i = Math.round(x - n / 2), j = Math.round(y - n / 2);
+  g.drawImage(paint.person(m, R, t, 1), i, j, n, n);
+  if (!m.hat) return;
+  const died = !!set.died !== !!m.other, a = Math.round(m.body / (Math.PI / 24)) * (Math.PI / 24), fast = Math.max(0, Math.min(1, (m.speed - R.walk * 1.1) / (R.hurry - R.walk * 1.1))),
+    hd = (fast * 0.035 * 1.3 + 0.02 + Math.abs(Math.sin((m.gait / R.step) * Math.PI)) * 0.008 * Math.min(1, m.speed / R.walk)) / P.metre, s = H.SIZE;
+  g.drawImage(H.canvas(H.worn(s, a + Math.PI / 2, died), !died && !still ? P.glintAt(t) : null), i + Math.round(Math.cos(a) * hd + n / 2 - s / 2), j + Math.round(Math.sin(a) * hd + n / 2 - s / 2));
+}
+
+/* ---- the room: the dust of floor 1, in the game's pixels ---- */
+const room = $("room"), g = room.getContext("2d"), floor = document.createElement("canvas"), shade = document.createElement("canvas");
+let W = 0, HH = 0;
+function size() {
+  const w = room.parentElement.clientWidth, k = Math.max(2, Math.round(w / 260)), nw = Math.round((w - 28) / k), nh = w < 600 ? 170 : 130;
+  if (nw === W) return; W = nw; HH = nh;
+  for (const c of [room, floor, shade]) { c.width = W; c.height = HH; }
+  const f = floor.getContext("2d"), hash = (a, b) => { let n = (a * 374761393 + b * 668265263) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
+  const soft = (x, y) => { const a = Math.floor(x), b = Math.floor(y), u = x - a, v = y - b; return (hash(a, b) * (1 - u) + hash(a + 1, b) * u) * (1 - v) + (hash(a, b + 1) * (1 - u) + hash(a + 1, b + 1) * u) * v; };
+  const DUST = ["#5c4e3b", "#6b5b45", "#7a6850", "#87745a"];
+  for (let y = 0; y < HH; y++) for (let x = 0; x < W; x++) { f.fillStyle = DUST[Math.min(3, Math.floor((soft(x / 17, y / 17) * 0.55 + soft(x / 5, y / 5) * 0.25 + hash(x, y) * 0.2) * 4.2))]; f.fillRect(x, y, 1, 1); }
+  if (you) for (const m of all) { m.px = Math.min(m.px, W - 20); m.py = Math.min(m.py, HH - 20); }
+}
+let you = null, all = [];
+size();
+you = Object.assign(man(0, 0, -Math.PI / 2, [0, 0, 0, 0], true), { px: W * 0.5, py: HH * 0.62 });
+all = [Object.assign(man(0, 0, 0.3, [1, 2, 1, 0]), { px: W * 0.2, py: HH * 0.4, crown: true, stroll: 0 }), Object.assign(man(0, 0, Math.PI - 0.3, [3, 1, 0, 0], true), { other: true, px: W * 0.8, py: HH * 0.4 }), you];
+const keys = new Set(), KEY = { KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1], KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0] };
+let at = null, held = false;
+addEventListener("keydown", e => { if (e.metaKey || e.ctrlKey) return; if (e.key === "Shift") keys.add("Shift"); if (KEY[e.code]) { keys.add(e.code); if (e.code.startsWith("Arrow") && document.activeElement === room) e.preventDefault(); } });
+addEventListener("keyup", e => keys.delete(e.key === "Shift" ? "Shift" : e.code));
+addEventListener("blur", () => { keys.clear(); held = false; });
+const where = e => { const r = room.getBoundingClientRect(); at = [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * HH]; };
+room.addEventListener("pointermove", where);
+room.addEventListener("pointerdown", e => { where(e); held = true; room.setPointerCapture(e.pointerId); });
+for (const n of ["pointerup", "pointercancel"]) room.addEventListener(n, () => { held = false; });
+
+function go(m, dx, dy, top, look, dt) {
+  const far = Math.hypot(dx, dy), want = far > 0 ? top : 0;
+  m.speed += Math.max(-dt * 9, Math.min(dt * 7, want - m.speed)); if (m.speed < 0.02) m.speed = 0;
+  if (far) { m.hx = dx / far; m.hy = dy / far; }
+  const step = m.speed * dt; m.vx = (m.hx || 0) * m.speed; m.vy = (m.hy || 0) * m.speed;
+  m.px = Math.max(16, Math.min(W - 16, m.px + (m.vx * dt) / P.metre)); m.py = Math.max(16, Math.min(HH - 16, m.py + (m.vy * dt) / P.metre));
+  m.gait += step; if (m.gait >= R.step) { m.gait -= R.step; m.steps++; }
+  let turn = Math.atan2(Math.sin(look - m.body), Math.cos(look - m.body)); m.body += Math.max(-dt * 9, Math.min(dt * 9, turn)); m.look = m.face = m.axis = m.body;
+}
+let last = 0;
+function frame(ms) {
+  const dt = Math.min(0.05, (ms - last) / 1000 || 0), t = ms / 1000; last = ms;
+  let dx = 0, dy = 0; for (const k of keys) if (KEY[k]) { dx += KEY[k][0]; dy += KEY[k][1]; }
+  const mx = at ? at[0] - you.px : 0, my = at ? at[1] - you.py : 0, off = Math.hypot(mx, my);
+  if (!dx && !dy && held && off > 5) { dx = mx; dy = my; }
+  go(you, dx, dy, keys.has("Shift") || (held && off > 70) ? R.hurry : R.walk, at && off > 4 ? Math.atan2(my, mx) : dx || dy ? Math.atan2(dy, dx) : you.body, dt);
+  // the other two: one goes up and down, one stands and watches you
+  const k = all[0], to = k.stroll ? HH * 0.8 : HH * 0.2; if (Math.abs(k.py - to) < 4) k.stroll = 1 - k.stroll;
+  if (still) go(k, 0, 0, 0, k.body, dt); else go(k, 0, to - k.py, 0.9, to > k.py ? Math.PI / 2 : -Math.PI / 2, dt);
+  go(all[1], 0, 0, 0, Math.atan2(you.py - all[1].py, you.px - all[1].px), dt);
+  g.imageSmoothingEnabled = false; g.drawImage(floor, 0, 0);
+  for (const m of all) draw(g, m, m.px, m.py, t);
+  if (!set.lamp) {
+    const s = shade.getContext("2d"); s.globalCompositeOperation = "source-over"; s.clearRect(0, 0, W, HH); s.fillStyle = "rgba(4,3,2,.93)"; s.fillRect(0, 0, W, HH); s.globalCompositeOperation = "destination-out";
+    for (const m of all) { let q = s.createRadialGradient(m.px, m.py, 2, m.px, m.py, 26); q.addColorStop(0, "rgba(0,0,0,.6)"); q.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = q; s.fillRect(0, 0, W, HH);
+      q = s.createRadialGradient(m.px, m.py, 6, m.px, m.py, 110); q.addColorStop(0, "rgba(0,0,0,.8)"); q.addColorStop(1, "rgba(0,0,0,0)"); s.fillStyle = q; s.beginPath(); s.moveTo(m.px, m.py); s.arc(m.px, m.py, 110, m.body - 0.42, m.body + 0.42); s.fill(); }
+    g.drawImage(shade, 0, 0);
+  }
+  if (fresh || !still) {
+    H.canvas(gold, still ? null : P.glintAt(t), $("gold")); if (fresh) H.canvas(black, null, $("black"));
+    round.forEach((c, i) => { const x = c.getContext("2d"), m = man(0, 0, (i * Math.PI) / 4 - Math.PI / 2, [0, 0, 0, 0], true); x.clearRect(0, 0, 40, 40); draw(x, m, 20, 20, t); });
+    fresh = false;
+  }
+  requestAnimationFrame(frame);
+}
+const gold = H.front(false), black = H.front(true), round = Array.from({ length: 8 }, (_, i) => { const c = document.createElement("canvas"); c.width = c.height = 40; c.setAttribute("role", "img"); c.setAttribute("aria-label", "Facing " + ["up", "up and right", "right", "down and right", "down", "down and left", "left", "up and left"][i]); $("round").append(c); return c; });
+addEventListener("resize", size);
+requestAnimationFrame(frame);
+</script>
+</body></html>

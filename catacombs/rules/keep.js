@@ -40,10 +40,11 @@
     "searched",
     "boxes",
     "fills",
-    "crown"
+    "crown",
+    "works"
   ];
   // a player's moment-to-moment things, left out: the director's and the cast's timers, a move half made
-  const PLAYER_NOT = ["director", "scare", "vx", "vy", "speed", "busy", "swap", "search", "into", "hit", "act"];
+  const PLAYER_NOT = ["director", "scare", "vx", "vy", "speed", "busy", "swap", "search", "into", "hit", "act", "fix"];
   // the cast's lists that only last a moment
   const MOBS_NOT = ["shots", "drops", "breath", "dust", "candles"];
 

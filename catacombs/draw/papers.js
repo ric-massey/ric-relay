@@ -294,6 +294,22 @@
         r(1, 21, 44, 3, "#6f5a36");
         r(1, 21, 44, 1, "#97805a");
       }),
+    // the mechanic's spares, one of each size, as the generator's own (draw/works.js)
+    fuses: () =>
+      art(46, 40, ({ r, solid, box }) => {
+        for (const [a, b, u, v, cap] of [
+          [3, 5, 9, 21, 5],
+          [15, 4, 12, 27, 6],
+          [30, 3, 14, 33, 7]
+        ]) {
+          solid(box(a + 1, b + 2, u - 2, v - 4, 1), ["#a89a80", "#d3c8b0", "#efe8d6"], "#1d1610", 0.05);
+          r(a + 2, b + (v >> 1) - 1, u - 4, 2, "#9c3a2c");
+          for (const y of [b, b + v - cap]) {
+            solid(box(a, y, u, cap, 1), ["#6e4c1c", "#a87c34", "#e0bc68"], "#1d1208", 0.05);
+            r(a + 1, y + cap - 2, u - 2, 1, "#6e4c1c");
+          }
+        }
+      }),
     /* the lights (step 3, 2026-12-01): a box of matches open on its tray, a candle, a flask of lamp oil, the oil lantern on
        its bail, and the headlamp on its strap */
     // the cross, which holds spirits off you, and the totem: one death becomes being knocked out (mobs.js, batch 6)
@@ -579,7 +595,12 @@
       })
   };
   /* close-ups that are drawn larger than in the pack: Inspect and every screen that shows the thing itself */
-  const CLOSE = { crown: () => unbake(...CROWN.close) };
+  const capFront = died => () => {
+    const K = root.CatacombsCap;
+    return K ? K.canvas(K.front(died), null) : null;
+  };
+  // the prizes close up: the crown, and the mechanic's cap both ways (draw/cap.js)
+  const CLOSE = { crown: () => unbake(...CROWN.close), cap: capFront(false), capblack: capFront(true) };
 
   /* The sheet as eight panels on hinges: four columns, each carried by the one before, each with its lower half hinged
      on its upper. Each panel has the map on its face and plain paper on its back. */
@@ -587,7 +608,7 @@
     const FW = 1290 / 4,
       FH = 930 / 2,
       pan = (c, r) =>
-        `<div class="pp-pan" data-r="${r}" style="top:${r * FH}px"><i class="f" style="background-position:${-c * FW}px ${-r * FH}px"></i><i class="b"></i><i class="sh"></i><i class="shb"></i></div>`;
+        `<div class="pp-pan" data-r="${r}" style="top:${r * FH}px"><i class="f" style="background-position:${-c * FW}px ${-r * FH}px"></i><i class="m" data-c="${c}" data-r="${r}"></i><i class="b"></i><i class="sh"></i><i class="shb"></i></div>`;
     let h = "";
     for (let c = 3; c >= 0; c--)
       h = `<div class="pp-col" data-c="${c}" style="left:${c ? FW : 0}px">${pan(c, 0)}${pan(c, 1)}${h}</div>`;
@@ -1148,6 +1169,26 @@
       lay2.textContent = "";
       gl = null;
       redAt = null;
+      /* The work order's three machines, numbered as it numbers them, while the order is yours (rules/works.js). Drawn on
+         the paper: floor 1's are on the folding panels too, each holding its own part, so they open out with the sheet (Ric,
+         2026-12-24: "the x's need to look like thy are on the map. the spawn in when they fold it open the x's are floating"). */
+      const F1 = FLOORS.find(f => f.L === floor),
+        jobs = F1
+          ? ((hooks.jobs && hooks.jobs()) || [])
+              .filter(q => q.level === floor)
+              .map(q => {
+                const [a, b] = toSheet(F1, q.x, q.y);
+                return `<g class="pp-job" transform="translate(${a} ${b})"><g class="pp-ring-k"><path d="M-9.5 -8.4C-5 -5 -1 .6 3.6 4.2S8.6 9 9.8 9.6M8.8 -9.6C5.4 -5.4 1.8 -1.6 -2 2S-7.4 7.4 -9 10.2"/><text x="15" y="-7">${q.n}. ${q.name}${q.done ? ", fixed" : ""}</text></g></g>`;
+              })
+              .join("")
+          : "",
+        drawn = (x, y, w, h) =>
+          jobs &&
+          `<svg class="pp-jobs" viewBox="${x} ${y} ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${jobs}</svg>`;
+      lay2.innerHTML = drawn(0, 0, PW, PH);
+      if (!floor)
+        for (const m of el.querySelectorAll(".pp-pan .m"))
+          m.innerHTML = drawn(m.dataset.c * FW, m.dataset.r * FH, FW, FH);
       // "The Red Candle": an X where the third man lies now, on floor 2's sheet, while the note is yours (Ric, 2026-12-17)
       if (floor === 1 && hooks.redMark) {
         const R = hooks.redMark(),
@@ -1155,7 +1196,7 @@
         if (R && F) {
           const [a, b] = toSheet(F, R[0], R[1]);
           redAt = R.join();
-          lay2.innerHTML = `<svg class="pp-x" viewBox="-12 -12 24 24" style="left:${a}px;top:${b}px"><title>The third man</title><path d="M-8 -8L8 8M8 -8L-8 8"/></svg>`;
+          lay2.innerHTML += `<svg class="pp-x" viewBox="-12 -12 24 24" style="left:${a}px;top:${b}px"><title>The third man</title><path d="M-8 -8L8 8M8 -8L-8 8"/></svg>`;
         }
         return;
       }
@@ -1558,7 +1599,9 @@
        while something else is, with Use, Drop and Inspect like the rest. */
     const torch = () => {
       const p = world.me;
-      return p.torchless ? null : { id: "torch", what: "flashlight", charge: p.charge, on: p.lamp && !p.use, mine: true };
+      return p.torchless
+        ? null
+        : { id: "torch", what: "flashlight", charge: p.charge, on: p.lamp && !p.use, mine: true };
     };
     /* The light he is using instead of the flashlight: a candle, the lantern or the headlamp (`use` in core.js), or null */
     const inHand = () => (world.me.use && world.me.bag.find(q => q.id === world.me.use)) || null;
@@ -1710,6 +1753,7 @@
           unread,
           saw,
           body: t => (hooks.paper ? hooks.paper(t) : ""),
+          fixed: () => (hooks.fixed ? hooks.fixed() : ""), // a machine fixed marks its papers
           piece: n => (hooks.piece ? hooks.piece(n) : null),
           gmap: () => (hooks.crownSheet ? hooks.crownSheet(420) : null),
           pageArt,
@@ -1818,7 +1862,8 @@
         cells: "Batteries",
         matches: "Matches",
         candle: "A candle",
-        oil: "Lamp oil",
+        fuses: "Spare fuses",
+        oil: "Lantern oil",
         lantern: "Oil lantern",
         headlamp: "Headlamp",
         letter: "Garnier's letter",
@@ -1829,6 +1874,10 @@
         scrap: "The Poem",
         slip: "A note",
         rednote: "The Red Candle",
+        order: "The work order",
+        dirgen: "Generators",
+        dirpump: "Pumps",
+        dirgate: "Floodgates",
         redcandle: "Red candle",
         piece: "Map piece",
         gmap: "The gravediggers' map",
@@ -1906,7 +1955,12 @@
       doorkey: "The key to your cellar.",
       candle: "A candle.",
       redcandle: "A stub of dark red wax, wrapped in the scrap.",
-      oil: "A flask of lamp oil.",
+      fuses: "Fuses for a generator, one of each size.",
+      oil: "A flask of lantern oil.",
+      order: "The city's work order: which machines, where, and what it pays.",
+      dirgen: "Directions for repairing generators.",
+      dirpump: "Directions for repairing pumps.",
+      dirgate: "Directions for repairing floodgates.",
       lantern: "An oil lantern.",
       headlamp: "A headlamp, to wear on your head. It turns off in the pack.",
       flashlight: "A flashlight. It turns off in the pack.",
@@ -1983,6 +2037,7 @@
       "tooth",
       "totem",
       "rounds",
+      "fuses",
       "knife",
       "flashlight"
     ];

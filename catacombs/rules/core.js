@@ -9,6 +9,7 @@
       require("./ground.js"),
       require("./mobs.js"),
       require("./crown.js"),
+      require("./works.js"),
       require("./dmath.js")
     );
   else
@@ -16,9 +17,10 @@
       root.CatacombsGround,
       root.CatacombsMobs,
       root.CatacombsCrown,
+      root.CatacombsWorks,
       root.CatacombsMath
     )).source = String(factory); // its own text, for multi.js `build`
-})(typeof self !== "undefined" ? self : this, function (Ground, Mobs, Crown, Dm) {
+})(typeof self !== "undefined" ? self : this, function (Ground, Mobs, Crown, Works, Dm) {
   "use strict";
   const Math = Dm.math; // the same maths on every device: rules/dmath.js
   const RULES = {
@@ -111,6 +113,7 @@
       "candle",
       "matches",
       "oil",
+      "fuses", // the mechanic's spares (works.js): a box of three
       "bone",
       "skull",
       "can",
@@ -123,11 +126,38 @@
       "tooth"
     ], // a sou, wet earth and a milk tooth: what the Court and the third man leave (HORROR-2)
     // the King's Crown's papers (crown.js) are one place between them: a letter, a confession, a note, a scrap, a map
-    papers: ["letter", "confession", "note", "scrap", "gmap", "rednote", "slip"],
+    papers: [
+      "letter",
+      "confession",
+      "note",
+      "scrap",
+      "gmap",
+      "rednote",
+      "slip",
+      "order",
+      "dirgen",
+      "dirpump",
+      "dirgate"
+    ],
     /* Every paper is tucked into the notebook and takes none of the pack's places (Ric, 2026-12-04: "Any papers go in the
        notebook. They shouldn't take up space in your backpack anyway"): the crown's papers, its map pieces and the pages
        torn out of the sketchbook. */
-    tucked: ["letter", "confession", "note", "scrap", "gmap", "rednote", "piece", "page", "slip"],
+    // order and dir…: the work order and the directions, the Mechanic's Cap's (works.js)
+    tucked: [
+      "letter",
+      "confession",
+      "note",
+      "scrap",
+      "gmap",
+      "rednote",
+      "piece",
+      "page",
+      "slip",
+      "order",
+      "dirgen",
+      "dirpump",
+      "dirgate"
+    ],
     kept: [
       "map",
       "sketchbook",
@@ -141,9 +171,25 @@
       "piece",
       "gmap",
       "rednote",
-      "slip"
+      "slip",
+      "order",
+      "dirgen",
+      "dirpump",
+      "dirgate"
     ], // what the dead keep (leaveAll): his own papers
-    fixed: ["letter", "confession", "note", "scrap", "piece", "gmap", "rednote"], // a prize's papers are the team's and cannot be put down (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); every prize's go here (KINGS-CROWN.md Part 1)
+    fixed: [
+      "letter",
+      "confession",
+      "note",
+      "scrap",
+      "piece",
+      "gmap",
+      "rednote",
+      "order",
+      "dirgen",
+      "dirpump",
+      "dirgate"
+    ], // a prize's papers are the team's and cannot be put down (Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); every prize's go here (KINGS-CROWN.md Part 1)
     /* Bones, skulls, tins and bottles (Ric chose all three: "Throw to make a noise", "Lay a trail", "Keep for later").
        Thrown, one flies where he looks, up to `reach` m or to the wall, and lands with a noise heard `loud` m off: a bottle
        smashes (and is gone), a tin rattles, a skull and a bone clatter. The thing goes to a noise it hears, and for `lure` s
@@ -390,7 +436,8 @@
        themselves are person2d.js's; the rules only hold the choice. */
     function dress(p, d) {
       /* A fourth number is the King's Crown worn on his head (Ric, 2026-12-10, out with the crown): 1 still, 2 shimmering
-         (never died the game he earned it). Drawing only, like the colours; nothing in the rules reads it. */
+         (never died the game he earned it); 3 and 4 are the mechanic's cap, blue and black, and blue and gold (the same
+         two, 2026-12-24). Drawing only, like the colours; nothing in the rules reads it. */
       if (
         !p ||
         !Array.isArray(d) ||
@@ -398,7 +445,7 @@
         !d.slice(0, 3).every(n => Number.isInteger(n) && n >= 0 && n < RULES.looks)
       )
         return false;
-      if (d.length === 4 && ![0, 1, 2].includes(d[3])) return false;
+      if (d.length === 4 && ![0, 1, 2, 3, 4].includes(d[3])) return false;
       p.dress = d.slice();
       return true;
     }
@@ -1318,6 +1365,7 @@
       p.search = 0;
       p.into = null;
       p.act = null;
+      if (works) works.off(p);
       // the totem: one death becomes being knocked out for eight seconds, waking with full health, and it breaks
       if (p.hp <= 0 && !p.noTotem) {
         const k = p.bag.findIndex(t => t.what === "totem");
@@ -1512,7 +1560,10 @@
         events.push({ type: "winded", who: p.id });
       } else if (p.blown && p.wind >= RULES.windAgain) p.blown = false;
       const pace = input.pace;
-      const hurt = (0.62 + 0.38 * Math.min(1, p.hp * 1.35)) * (zone(l, p.x, p.y).wet ? RULES.wade : 1);
+      const hurt =
+        (0.62 + 0.38 * Math.min(1, p.hp * 1.35)) *
+        (zone(l, p.x, p.y).wet ? RULES.wade : 1) *
+        (works ? works.against(p, mx, my) : 1); // and the current from the floodgate, walking into it (works.js)
       let sp = (RULES[pace] || RULES.walk) * hurt;
       if (pace === "hurry" && p.wind < RULES.windFade)
         sp = (RULES.walk + ((RULES.hurry - RULES.walk) * p.wind) / RULES.windFade) * hurt; // the last of it: slowing toward a walk
@@ -1776,6 +1827,14 @@
             best = o;
           }
         } // the King's Crown's places
+      if (works)
+        for (const o of works.spots(p)) {
+          const d = Math.hypot(o.x - p.x, o.y - p.y);
+          if (d < Math.min(bd + 0.3, o.r)) {
+            bd = d;
+            best = o;
+          }
+        } // the three machines (works.js)
       /* of things to go through lying over each other (rubbish on a skeleton under a lamp), the one he faces wins (Ric,
          2026-12-03: "the trash is in the way of the bones"): within reach, the nearest counting up to half a metre against
          one behind him. It still has to be nearer than anything else here, as before. */
@@ -1808,10 +1867,14 @@
         const r = mobs.speak(p);
         if (r) return r;
       } // La Voisin, the White Lady
-      if (p.dead || p.out || p.climb || p.squeeze || p.crawl || p.swap || p.busy || p.into) return null;
+      if (p.dead || p.out || p.climb || p.squeeze || p.crawl || p.swap || p.busy || p.into || p.fix) return null;
       const o = nearby(p);
       if (!o) return null; // E again while searching does not start it over
       if (o.kind === "well") {
+        if (o.down && works && works.shut(o.to)) {
+          events.push({ type: "underwater", who: p.id });
+          return "underwater";
+        }
         p.climb = RULES.climb;
         p.climbTo = o.to;
         p.climbDown = !!o.down;
@@ -1833,6 +1896,7 @@
         return "search";
       }
       if (o.kind === "crown") return crown.use(p, o);
+      if (o.kind === "work") return works.use(p, o);
       if (o.kind === "way") {
         p.climb = RULES.climb;
         p.climbTo = -1;
@@ -2617,6 +2681,11 @@
     function block(l, x, y) {
       x = Math.floor(x / 4) * 4 + 2;
       y = Math.floor(y / 4) * 4 + 2;
+      // the water round the floodgate: wet here is wet for the rules and the shader alike (works.js)
+      if (works && l === levels[1] && works.flooded(1, x, y)) {
+        const at = l.Q && !l.known(x, y) ? l.Q.district(x, y) : null;
+        return { tg: at ? at.D.tg : 1, wet: 1, old: 0.05, floor: 0, place: at ? at.place : undefined };
+      }
       if (!l.Q || l.known(x, y)) return { tg: 1, wet: 0, old: 0.4, floor: 0 };
       const at = l.Q.district(x, y),
         D = at.D,
@@ -3242,6 +3311,25 @@
           return;
         }
       }
+      // at a machine: he stands to it, and walking off leaves it (works.js)
+      if (p.fix) {
+        const q = works && works.PLACES[p.fix.m];
+        if (
+          !q ||
+          p.dead ||
+          p.busy ||
+          p.swing ||
+          p.swap ||
+          (input && Math.hypot(+input.mx || 0, +input.my || 0) > 0.3)
+        ) {
+          if (works) works.off(p);
+        } else {
+          p.vx = p.vy = p.speed = 0;
+          p.look = p.body = wrap(Math.atan2(q.y - p.y, q.x - p.x));
+          p.off = offMap(p) ? p.off + dt : 0;
+          return;
+        }
+      }
       // a thing done with both hands (crown.js: the coffin's lid pushed off, the crown taken): he stands to it until it is done
       if (p.act) {
         if (time - p.act.at >= p.act.dur || p.dead) p.act = null;
@@ -3260,6 +3348,7 @@
         }
       }
       move(p, dt, p.busy || p.swap ? { look: (input || {}).look } : input || {});
+      if (works) works.round(p);
       p.off = offMap(p) ? p.off + dt : 0;
       {
         const l = levels[p.level],
@@ -3303,6 +3392,7 @@
         refillAt = time + 2;
         refill();
       }
+      if (works) works.tick(dt);
       if (opts.calm !== true) {
         haunt(dt);
         lure(dt);
@@ -3474,6 +3564,7 @@
           noise,
           searched,
           mobs,
+          works: () => works,
           open,
           dropped: () => dropped,
           layAt: (L, x, y, t) => {
@@ -3488,6 +3579,21 @@
               a: 0
             });
           }
+        })
+      : null;
+    /* The Mechanic's Cap: the three machines, and the water on floor 2 (works.js). */
+    var works = Works
+      ? Works.create({
+          players,
+          events,
+          now: () => time,
+          h32: Ground.h32,
+          game: () => game,
+          fresh,
+          room,
+          pack,
+          lay,
+          crown: () => crown
         })
       : null;
     /* The world as it stands, as plain data, and put back (multiplayer, 2026-12-01). Everybody in a game runs the same
@@ -3522,7 +3628,8 @@
         boxes: [...boxes],
         fills: [...fills],
         mobs: mobs ? mobs.save() : null,
-        crown: crown ? crown.save() : null
+        crown: crown ? crown.save() : null,
+        works: works ? works.save() : null
       });
     }
     function load(text) {
@@ -3561,6 +3668,7 @@
       for (const [k, v] of s.fills) fills.set(k, v);
       if (mobs && s.mobs) mobs.load(s.mobs);
       if (crown) crown.load(s.crown ? JSON.parse(JSON.stringify(s.crown)) : null);
+      if (works) works.load(s.works ? JSON.parse(JSON.stringify(s.works)) : null);
     }
     return {
       get game() {
@@ -3585,6 +3693,9 @@
       },
       get crown() {
         return crown;
+      },
+      get works() {
+        return works;
       },
       ramp,
       tick,

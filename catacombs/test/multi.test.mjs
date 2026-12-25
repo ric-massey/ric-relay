@@ -162,7 +162,7 @@ ok(g2.w.save() === hw.save(), 'and the one still there is still exactly the host
   ok(a.joined && a.same && !a.stale, 'the same build is let in and plays the same world');
   ok(b.stale === 1 && !b.same, 'another build loads nothing and is told, once, to reload');
   ok(c.same && !c.stale && d.same && !d.stale, 'a host or page that does not say its build is not checked');
-  const fake = { Catacombs: { source: 'a' }, CatacombsMobs: { source: 'b' }, CatacombsCrown: { source: 'c' }, CatacombsGround: { source: 'd' }, CatacombsMath: { source: 'e' }, CatacombsMulti: { source: 'f' } };
+  const fake = { Catacombs: { source: 'a' }, CatacombsMobs: { source: 'b' }, CatacombsCrown: { source: 'c' }, CatacombsWorks: { source: 'w' }, CatacombsGround: { source: 'd' }, CatacombsMath: { source: 'e' }, CatacombsMulti: { source: 'f' } };
   const b1 = Multi.build(fake); fake.CatacombsMobs.source = 'b2';
   ok(typeof b1 === 'string' && Multi.build(fake) !== b1 && Multi.build({}) === null, 'the build is every rules file\'s text, and any change to one changes it'); }
 

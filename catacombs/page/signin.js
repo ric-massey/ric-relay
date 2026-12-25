@@ -11,7 +11,7 @@ if (!view) throw new Error("Catacombs needs WebGL"); // world.js found none and 
 const ACCT = {
   in: {
     h: "Sign in",
-    s: "With your ricmassey.com account: the same one for the whole site. It keeps your settings, and any crown you carry out.",
+    s: "With your ricmassey.com account: the same one for the whole site. It keeps your settings, and any prize you win.",
     lines: [
       ["Email", "email", "email", "you@example.com"],
       ["Password", "password", "current-password", ""]

@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="../../../assets/clean-address.js"></script>
+<meta name="robots" content="noindex">
+<title>Catacombs: the pump</title>
+<!--
+  The second of the three machines (Ric, 2026-12-24: "Start the pump"); generator.html says what the prize is and Ric's rules
+  for all three. It is on floor 1, which is dry: "the pump is way above the water and the pipe goes down to the second floor"
+  (Ric, same day, of a first go at it that was flooded and "looks way too much like the door"). So there is no water in
+  here; what it does shows on the depth board, whose marker comes down as floor 2 drains. The floodgate, on floor 2, is the
+  wet one and the last. This one's fix is lantern oil, the game's own.
+
+  The job: the motor has its power, but the train of gears between it and the pump is rusted. Take hold of a gear
+  and rock it: a good one gives, a stuck one does not. A stuck one has no line of oil on it either. Pour oil on a stuck one, then rock it loose, by hand or with the beam, which works on the nearest stuck one each
+  side of where it joins. When they all turn, the red button on the motor starts it (pressed too soon it strains and cuts out), and then it has to be kept going until the floor below is
+  drained: the line of oil on each gear shortens as it turns and when it is gone the gear seizes and it all stops, with the water below coming back up, and the pressure climbs and has to be let off, or it blows and shakes the oil out of the gears.
+  Nothing here can be lost, only take longer.
+
+  Five people have work at once: two on the beam (one can do it alone, slower), oil, the pressure, the gears, the button. One hand to a
+  part, two flasks of oil on the shelf (three for four people or more) for whoever takes them, every hand on everybody's screen, and no step needs two.
+  The drawing, the wall, the hands and the light are machines.js. The sounds are the game's own, standing in.
+-->
+<link rel="stylesheet" href="machines.css">
+</head><body>
+<div class="pick">
+  <a href="index.html">← The mockups</a>
+  <span id="mates">Friends helping
+    <button data-n="0">0</button><button data-n="1">1</button><button data-n="2">2</button><button data-n="4">4</button>
+  </span>
+  <button id="restart">Start over</button>
+  <button id="sound" aria-pressed="true">Sound</button>
+</div>
+<main>
+  <canvas id="cv" width="640" height="360" role="img" aria-label="A dry stone room. A motor drives a pump through a row of big rusty gears, and the pump's pipe goes down a well in the floor. There is a two-ended beam to rock the gears by, two flasks of oil on a shelf, a red button on the motor, a pressure gauge with a red lever, and a board that shows how deep the water is below."></canvas>
+  <p id="say" aria-live="polite"><span id="line"></span><button id="again" hidden>Do it again</button></p>
+</main>
+<script src="machines.js"></script>
+<script>
+(() => {
+"use strict";
+/* ---- the numbers to tune, n being how many people there are ---- */
+const T = {
+  stuck: n => (n > 4 ? 5 : n > 2 ? 4 : 3), // how many of the gears are stuck
+  pour: 1.1,          // seconds of oil a gear wants
+  rock: 220,          // how far a hand has to rock an oiled one to free it, in pixels
+  strokes: 12,         // and the beam, in ends of its swing
+  drain: n => 39 + 1.2 * n, // seconds to drain the floor below with nobody on the beam
+  rise: 75,           // seconds for the water to come all the way back while the pump is stopped (Ric, 2026-12-24)
+  help: 0.6,          // how much faster one person on the beam makes that; two are nearly twice it
+  oil: n => [24, 23, 22, 21, 20][n - 1] || 20, // seconds a full line of oil lasts on a turning gear: the fewer hands, the longer (Ric, 2026-12-24)
+  press: n => [13, 11, 9, 8, 7][n - 1] || 7, // seconds for the pressure to climb from nothing to too much
+  vent: 1.5,          // and to let it all off
+};
+
+/* ---- where things are, in the picture's own pixels ---- the gears mesh: each touches the next, cut and set so the teeth fit ---- */
+const GEARS = [[217.96, 111.24, 13.263, 9], [206.92, 80.76, 19.158, 13], [181.39, 66.03, 10.316, 7], [150, 88, 28, 19], [113.93, 104.79, 11.789, 8], [97.04, 80.64, 17.684, 12], [87.44, 54.34, 10.316, 7], [63.91, 45.73, 14.737, 10]]; // x, y, radius, teeth: one size of tooth for all, so a radius is its teeth x 28/19, and each stands exactly two radii from the next
+const PLAY = 1.6, DRIVE = 3, BEAM = { x: 150, y: 27, arm: 44 }, SHELF = { x: 222, y: 14, w: 53, h: 24 }, WELL = { x: 52, y: 160, a: 40, b: 12 }, GAUGE = { x: 289, y: 50 }, LEVER = { x: 289, y: 92 }, BOARD = { x: 6, top: 34, h: 88 }, FAN = { x: 249, y: 110 }, BUTTON = { x: 267, y: 110 };
+const GO = (() => { // how each turns when the driving one does, worked out so that the teeth meet
+  const a = []; a[DRIVE] = [1, 0]; const next = (p, q) => { const [x, y, , n] = GEARS[p], [u, v, , m] = GEARS[q], f = Math.atan2(v - y, u - x), [c, d] = a[p]; a[q] = [-c * n / m, f + Math.PI - Math.PI / m + (f - d) * n / m]; };
+  for (let i = DRIVE; i > 0; i--) next(i, i - 1); for (let i = DRIVE; i < GEARS.length - 1; i++) next(i, i + 1); return a;
+})();
+FILES = {
+  take: ["item-metal-1", 0.35, 1.3], tick: ["light-switch-1", 0.3, 0.7], clunk: ["item-metal-2", 0.5, 0.55], free: ["generated/hit-blunt-1", 0.7, 0.8], pull: ["item-metal-1", 0.8, 0.45], catch: ["item-metal-1", 1, 0.4], wet: ["water-walk-1", 0.5, 0.9],
+};
+LOOPS = { below: ["generated/water-flow-1", 0.12, 0.6], jet: ["generated/water-flow-1", 0.4, 1.7], hum: ["operator-hum-1", 0.45, 1], pour: ["generated/oil-pour-1", 0.6, 1], squeal: ["generated/cart-creak-1", 0.35, 1.7], creak: ["generated/cart-creak-1", 0.4, 1], roar: ["generated/tm-rumble-1", 0.6, 1] };
+
+/* ---- the machine ---- */
+let M, hands, me;
+function start() {
+  const n = mates + 1, bad = new Set(shuffle([0, 1, 2, 4, 5, 6, 7]).slice(0, T.stuck(n)));
+  M = { n, t: 0, began: null, gears: GEARS.map(([x, y, r], i) => ({ i, x, y, r, stuck: bad.has(i), oil: bad.has(i) ? 0 : 0.4 + R(0.6), uses: 0.85 + R(0.3), free: 0, feel: 0, known: false, wob: 0 })),
+    turn: 0, speed: 0, caught: false, on: false, push: 0, strain: 0, fan: 0, beam: 0, dir: 1, work: 0, level: 1, spills: [], press: 0, vent: 0, flasks: Array.from({ length: n > 3 ? 3 : 2 }, () => ({ by: null })), // a third for a big team, or most of them stand about waiting for one
+    shake: 0, drops: [], won: 0, said: "", saidTill: 0, felt: false };
+  hands = []; me = hand(0, 160, 158); me.me = true; for (let i = 0; i < mates; i++) hand(i + 1, [96, 196, 130, 236][i], 162);
+  $("again").hidden = true;
+}
+function hand(i, x, y) { const h = { i, x, y, home: { x, y }, wait: 1 + R(0.8), job: null, bump: 0, on: null, beam: 0, vent: false, flask: null, pour: null }; hands.push(h); return h; }
+const begin = () => { if (M.began === null) M.began = M.t; };
+const say = (s, secs = 2.4) => { M.said = s; M.saidTill = M.t + secs; };
+const leverAt = () => ({ x: LEVER.x - 15 + Math.round(M.vent * 4), y: LEVER.y - 6 + Math.round(M.vent * 16) });
+const endOf = s => ({ x: BEAM.x + s * Math.cos(M.beam * 0.28) * BEAM.arm, y: BEAM.y + s * Math.sin(M.beam * 0.28) * BEAM.arm });
+const flow = () => 1 - 0.6 * M.vent, stuckOnes = () => M.gears.filter(q => q.stuck);
+const reached = () => { const on = new Set([DRIVE]); for (let i = DRIVE - 1; i >= 0 && !M.gears[i].stuck; i--) on.add(i); for (let i = DRIVE + 1; i < 8 && !M.gears[i].stuck; i++) on.add(i); return M.gears[DRIVE].stuck ? new Set() : on; };
+const facing = () => (M.gears[DRIVE].stuck ? [M.gears[DRIVE]] : [[...M.gears].slice(0, DRIVE).reverse().find(q => q.stuck), M.gears.slice(DRIVE + 1).find(q => q.stuck)].filter(Boolean));
+
+function loosen(q, k) { // it only gives once it is oiled
+  if (!q.stuck) return; if (q.oil < 1) return; q.free += k; if (q.free < 1) return;
+  q.stuck = false; q.known = false; q.free = 0; begin(); play("free"); if (!stuckOnes().length) M.saidTill = 0;
+}
+const flake = q => { const a = R(TAU); M.drops.push({ x: q.x + Math.cos(a) * q.r * 0.8, y: q.y + Math.sin(a) * q.r * 0.8, vx: R(16) - 8, vy: -5, t: 0.9, c: ["#a2623a", "#6d3f26", "#c07a48"][Math.floor(R(3))] }); };
+function rock(h, q, d) { // a hand on a gear
+  if (M.speed > 0.15) { h.bump = 0.2; return false; }
+  begin(); if (h.me) M.felt = true; const k = Math.abs(d); q.feel += k; if (q.stuck && q.feel > (h.me ? 8 : 25)) q.known = true; h.told = (h.told || 0) + k; if (h.told > 14) { h.told = 0; play(q.stuck ? "clunk" : "tick", q.stuck ? 0.7 : 1); }
+  // a stuck one does not move at all, oiled or not, until it is free: it is the hand that shakes (Ric, 2026-12-24)
+  if (q.stuck) h.strain = 0.15;
+  if (q.stuck && q.oil < 1) { if (h.me && q.feel > 8 && M.t > M.saidTill) say("It's rusted solid. Get the lantern oil off the shelf.", 3); loosen(q, 0); return true; }
+  if (!q.stuck) q.wob = clamp(q.wob + d / q.r, -PLAY / q.r, PLAY / q.r); // and every free one joined to it goes along (Ric, 2026-12-24)
+  if (q.stuck) { if (R() < k * 0.12) flake(q); loosen(q, k / T.rock); if (h.me) { if (!q.stuck) { if (stuckOnes().length) say(stuckOnes().length > 1 ? `That one's free. ${stuckOnes().length} still stuck.` : "That one's free. One still stuck.", 3); } else say("It's coming loose. Keep dragging it back and forth.", 1); } }
+  else if (h.me && q.feel > 8 && M.t > M.saidTill) say("That one's good. It has some give.", 1.2);
+  if (!stuckOnes().length) M.turn += (((q.i - DRIVE) % 2 ? -1 : 1) * d) / M.gears[DRIVE].r; // none stuck: the lot turns with the hand
+  return true; // it keeps hold when it frees (Ric, 2026-12-24: "it should keep ahold and start spinning not let go")
+}
+const low = q => !q.stuck && q.oil < 0.25; // nearly out: it squeals and sparks
+function oil(h, q, dt) {
+  begin(); h.pour = q; const was = q.oil; q.oil += dt / T.pour; if (q.oil > 0.88) q.oil = 1; if (q.oil >= 1 && was < 1 && h.me && q.stuck) say("That's enough oil. Put the flask back, then drag the gear.", 4);
+}
+const landAt = (x, y) => (inWell(x, WELL.y) ? WELL.y + 2 : x > 88 && x < 278 && y < 131 ? 133 : Math.max(y + 6, 158)); // where oil that misses comes down
+function takeFlask(h) { const f = M.flasks.find(f => !f.by); if (!f || h.flask) return false; f.by = h; h.flask = f; h.keep = 0; if (h.me) M.saidTill = 0; begin(); play("take"); return true; }
+function putFlask(h) { if (!h.flask) return; h.flask.by = null; h.flask = null; h.pour = null; h.tip = false; play("take", 0.7); }
+function push(h) { // the button on the motor: it runs if every gear turns, and strains and cuts out if one does not
+  M.push = 0.3; begin(); play("pull", 0.7); if (M.on) { if (h.me) say("It's running already.", 1.5); return; }
+  if (stuckOnes().length) { M.strain = 0.8; M.shake = 0.5; play("clunk", 0.8); if (h.me) say("It strains and cuts out. Something's still stuck.", 3); return; }
+  M.on = M.caught = true; M.shake = 0.5; play("catch"); say("It's running. Keep it going until the water below is gone.", 3.5);
+}
+function blow() { M.press = 0.35; M.shake = 0.6; play("free"); for (const q of shuffle(M.gears.filter(q => !q.stuck && q.oil > 0.3)).slice(0, Math.min(3, M.n))) q.oil = 0.3; say("It blew, and shook the oil out."); }
+/* ---- a pretend friend: whatever is urgent first, and then whatever fewest are doing ---- */
+const doing = (h, k) => hands.filter(o => o !== h && (o.job ? o.job.kind === k : o.me && ((k === "beam" && o.beam) || (k === "vent" && o.vent) || (k === "oil" && o.flask)))).length;
+const onGear = (h, q) => hands.some(o => o !== h && (o.on === q || o.pour === q || (o.job && o.job.q === q)));
+function idea(h) {
+  if (M.won) return null;
+  if (!M.on && !stuckOnes().length) return doing(h, "push") ? null : { kind: "push" };
+  const jobs = [], can = h.flask || M.flasks.some(f => !f.by), at = M.gears;
+  if (M.press > 0.6 && !doing(h, "vent")) return { kind: "vent" };
+  if (can) { const q = at.filter(q => q.oil < 1 && (q.stuck ? q.known : M.caught && q.oil < (h.flask ? 0.7 : 0.5)) && !hands.some(o => o !== h && (o.pour === q || (o.job && o.job.kind === "oil" && o.job.q === q)))).sort((a, b) => a.stuck - b.stuck || a.oil - b.oil)[0]; if (q) return { kind: "oil", q }; }
+  if (!M.caught || stuckOnes().length) {
+    const ready = at.find(q => q.stuck && q.oil >= 1 && !onGear(h, q)); if (ready) jobs.push({ kind: "rock", q: ready });
+    const feel = at.filter(q => !q.known && q.feel < 25 && q.i !== DRIVE && !onGear(h, q)); if (feel.length && !M.caught) jobs.push({ kind: "feel", q: pickOne(feel) });
+    if (facing().some(q => q.oil >= 1) && doing(h, "beam") < 2) jobs.push({ kind: "beam" });
+  } else if (doing(h, "beam") < 2 && !M.gears.some(q => q.oil < 0.45)) jobs.push({ kind: "beam" }); // it burns oil, so not while one is getting low
+  return shuffle(jobs).sort((a, b) => doing(h, a.kind) - doing(h, b.kind))[0] || null;
+}
+function mate(h, dt) {
+  const done = (w = 0.3 + R(0.4)) => { h.on = null; h.beam = 0; h.vent = false; h.pour = null; h.job = null; h.wait = w; };
+  if (M.won) { if (h.job) done(); putFlask(h); }
+  else if (!h.job && (h.wait -= dt) <= 0) { h.job = idea(h); h.time = 0; if (!h.job) h.wait = 0.25; }
+  const j = h.job; if (h.flask) { h.keep = j && j.kind === "oil" ? 0 : h.keep + dt; if ((j && j.kind !== "oil") || h.keep > 1.5) putFlask(h); }
+  let to = h.home; if (j) {
+    h.time += dt; if (j.kind === "beam" && !h.beam) { j.side = [-1, 1].find(s => !hands.some(o => o !== h && (o.beam === s || (o.job && o.job.kind === "beam" && o.job.side === s)))); if (!j.side) return done(); }
+    to = j.kind === "beam" ? endOf(j.side) : j.kind === "vent" ? leverAt() : j.kind === "push" ? BUTTON : j.kind === "oil" && !h.flask ? { x: SHELF.x + 18, y: SHELF.y + 14 } : j.kind === "oil" ? { x: j.q.x + 7, y: j.q.y - 9 } : { x: j.q.x + j.q.r * 0.6, y: j.q.y - j.q.r * 0.4 };
+  }
+  const d = Math.hypot(to.x - h.x, to.y - h.y), busy = h.beam || h.vent || h.on;
+  if (!busy) { const go = Math.min(d, (38 + d * 1.8) * dt); if (d > 0.3) { h.x += (to.x - h.x) / d * go; h.y += (to.y - h.y) / d * go; } if (!j || d > 1.5) return; }
+  if (j.kind === "vent") { if (me.vent) return done(); h.vent = true; h.x = to.x; h.y = to.y; if (M.press < 0.08) done(0.2); return; }
+  if (j.kind === "oil") { if (!h.flask) { if (!takeFlask(h)) done(); return; } if (j.q.oil >= 1) return done(0.1); oil(h, j.q, dt); return; }
+  if (j.kind === "push") { push(h); return done(0.4); }
+  if (j.kind === "beam") { h.beam = j.side; h.x = to.x; h.y = to.y; if (!M.on && !stuckOnes().length) return done(0.1); if (h.time > 1.5 && ((M.press > 0.6 && !doing(h, "vent")) || M.gears.some(q => !q.stuck && q.oil < 0.4 && !onGear(h, q)) || (stuckOnes().length && !facing().some(q => q.oil >= 1)))) done(0.05); return; }
+  h.on = j.q; const w = Math.sin(M.t * 13 + h.i); h.x = to.x + (j.q.stuck ? 0 : 2) * w; h.y = to.y + (j.q.stuck ? 0 : 1.5) * w; if (!rock(h, j.q, w * 95 * dt)) return done();
+  if (j.kind === "feel" ? j.q.feel > 25 : !j.q.stuck || j.q.oil < 1) done(0.1);
+}
+
+/* ---- your hand ---- */
+let last = null;
+const spot = e => { const p = at(e); return { x: p.x / 2, y: p.y / 2 }; }, gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const gearAt = p => M.gears.map(q => [q, gap(q, p) - q.r]).filter(a => a[1] < (touch ? 6 : 3)).sort((a, b) => a[1] - b[1]).map(a => a[0])[0];
+const onShelf = p => p.x > SHELF.x - 2 && p.x < SHELF.x + SHELF.w + 2 && p.y < SHELF.y + SHELF.h + 3;
+const theirs = () => { me.bump = 0.25; say("They've got that one."); };
+cv.addEventListener("pointerdown", e => {
+  e.preventDefault(); touch = e.pointerType === "touch"; try { cv.setPointerCapture(e.pointerId); } catch {}
+  const p = spot(e), q = gearAt(p), far = touch ? 18 : 12; me.x = p.x; me.y = p.y; last = p; if (M.won) return;
+  if (onShelf(p)) { if (me.flask) putFlask(me); else if (!takeFlask(me)) { me.bump = 0.25; say("They've got all the flasks."); } return; }
+  if (me.flask) { me.tip = true; return; } // it pours wherever you click (Ric, 2026-12-24); the shelf is where it is put down
+  const s = [-1, 1].find(s => gap(endOf(s), p) < far); if (s) { if (hands.some(o => o.beam === s)) return theirs(); me.beam = s; return; }
+  if (gap(leverAt(), p) < far + 2 || gap(LEVER, p) < far) { if (hands.some(o => o.vent)) return theirs(); me.vent = true; begin(); play("pull", 0.6); return; }
+  if (gap(BUTTON, p) < (touch ? 14 : 9)) return push(me);
+  if (q) { if (hands.some(o => o.on === q)) return theirs(); if (M.speed > 0.15) { me.bump = 0.25; return say("Mind your fingers, it's turning."); } me.on = q; me.grip = { x: p.x, y: p.y }; }
+});
+cv.addEventListener("pointermove", e => {
+  const p = spot(e); p.x = clamp(p.x, 0, PW); p.y = clamp(p.y, 0, PH); me.x = p.x; me.y = p.y; if (!last) { last = p; return; }
+  if (me.on) { const a = wrap(Math.atan2(p.y - me.on.y, p.x - me.on.x) - Math.atan2(last.y - me.on.y, last.x - me.on.x)); if (!rock(me, me.on, Math.sign(a || 1) * gap(p, last))) me.on = null; }
+  last = p;
+});
+const up = () => { me.on = me.pour = null; me.tip = false; me.beam = 0; me.vent = false; };
+cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+
+/* ---- the clock ---- */
+function step(dt) {
+  M.t += dt; M.shake = Math.max(0, M.shake - dt);
+  for (const h of hands) { h.bump = Math.max(0, h.bump - dt); h.strain = Math.max(0, (h.strain || 0) - dt); if (!h.me) mate(h, dt); }
+  if (me.tip && me.flask && !M.won) { // onto the gear under the hand, or the first one the oil falls on, or the floor
+    const x = me.x - 8; me.pour = gearAt(me) || M.gears.filter(q => Math.abs(q.x - x) < q.r && q.y > me.y).sort((a, b) => a.y - b.y)[0] || null;
+    if (me.pour) oil(me, me.pour, dt); else if ((me.spilt = (me.spilt || 0) + dt) > 0.05) { me.spilt = 0; const y = landAt(x, me.y); if (!inWell(x, y)) { M.spills.push({ x: Math.round(x + R(12) - 6), y: Math.round(y + R(4) - 2), w: 2 + Math.floor(R(4)) }); if (M.spills.length > 240) M.spills.shift(); } }
+  } else if (me.pour) me.pour = null;
+  // the beam: up at one end is down at the other, and two go faster than one
+  const on = hands.filter(h => h.beam), was = M.beam; let move = 0;
+  if (on.length) { const cap = (on.length > 1 ? 5.6 : 3.2) * dt; if (me.beam) move = clamp(Math.asin(clamp((me.y - BEAM.y) * me.beam / BEAM.arm, -0.28, 0.28)) / 0.28 - M.beam, -cap, cap); else move = M.dir * cap; }
+  else move = clamp(-M.beam, -0.5 * dt, 0.5 * dt);
+  M.beam = clamp(M.beam + move, -1, 1); if (Math.abs(M.beam) >= 1) M.dir = -Math.sign(M.beam); const did = Math.abs(M.beam - was); if (on.length && did) begin();
+  M.work += ((on.length ? did / dt / 3.2 : 0) - M.work) * Math.min(1, dt * 3);
+  if (on.length && did) for (const q of facing()) { q.feel += did * 4; if (q.feel > 25) q.known = true; loosen(q, did / 2 / T.strokes); }
+  // the gears: a dry one squeals, then seizes and stops the lot
+  const going = M.on && !stuckOnes().length && !M.won; M.speed += clamp((going || M.won ? 1 : 0) - M.speed, -dt * 10, dt * 0.7); M.turn += M.speed * (1.5 + 0.9 * M.work) * dt; // pumping turns them faster, which drains it faster and uses more oil
+  M.push = Math.max(0, M.push - dt); M.strain = Math.max(0, M.strain - dt); M.fan = (M.fan + (M.speed * 14 + (M.strain > 0 ? 5 * Math.sin(M.t * 50) : 0)) * dt) % TAU;
+  for (const q of M.gears) {
+    if (!hands.some(h => h.on === q)) q.wob += clamp(-q.wob, -dt, dt);
+    if (M.on && !M.won && !q.stuck) { q.oil -= dt * M.speed * q.uses * (1 + 0.6 * M.work) / T.oil(M.n); if (q.oil <= 0) { q.oil = 0; q.stuck = q.known = true; q.free = 0.3; M.on = false; M.shake = 0.6; play("free"); play("clunk"); say("One's seized. It's stopped, and the water's coming back up.", 3); } }
+  }
+  // the pressure, and the lever that lets it off
+  const open = hands.some(h => h.vent); M.vent = clamp(M.vent + (open ? dt * 6 : -dt * 5));
+  if (going) M.press += dt / T.press(M.n) * (1 + 0.3 * M.work); M.press = Math.max(0, M.press - M.vent * dt / T.vent - (going ? 0 : dt * 0.1)); if (M.press >= 1) blow();
+  // floor 2, a long way down: only the board shows it
+  if (going) M.level = Math.max(0, M.level - dt / T.drain(M.n) * M.speed * flow() * (1 + T.help * M.work));
+  else if (!M.won) M.level = Math.min(1, M.level + dt / T.rise);
+  if (M.level <= 0.03 && going) { M.won = M.t; play("catch", 0.6); for (const h of hands) { h.beam = 0; h.vent = false; h.on = h.pour = null; } const q = Math.round(M.t - M.began), m = Math.floor(q / 60); M.end = `The pump's running, and the floor below is drained. ${m ? m + " min " : ""}${q % 60} s.`; $("again").hidden = false; }
+  // sparks off a dry one
+  for (const q of M.gears) if (low(q) && M.speed > 0.4 && R() < dt * 16) { const a = R(TAU); M.drops.push({ x: q.x + Math.cos(a) * 3, y: q.y + Math.sin(a) * 3, vx: Math.cos(a) * 40, vy: Math.sin(a) * 40 - 15, t: 0.2 + R(0.25), c: R() < 0.5 ? "#ffe08a" : "#e8842c" }); }
+  if (M.vent > 0.4 && M.press > 0.02) for (let k = 0; k < 2; k++) M.drops.push({ x: 303, y: 95 + R(3), vx: 14 + R(22), vy: 10 + R(20), t: 0.7, c: WATER[2 + Math.floor(R(3))] });
+  for (const d of M.drops) { d.t -= dt; d.vy += 190 * dt; d.x += d.vx * dt; d.y += d.vy * dt; } M.drops = M.drops.filter(d => d.t > 0 && d.y < 156);
+  sound("below", M.level); sound("jet", M.vent > 0.4 && M.press > 0.02 ? 1 : 0); sound("hum", M.on ? 1 : M.strain > 0 ? 0.6 : 0); sound("pour", hands.some(h => h.pour || h.tip) ? 1 : 0); sound("squeal", M.gears.some(low) && M.speed > 0.3 ? 1 : 0); sound("creak", M.work > 0.2 ? 0.8 : 0); sound("roar", M.press > 0.8 ? 1 : 0);
+}
+function words() {
+  if (M.won) return M.end;
+  if (M.t < M.saidTill) return M.said;
+  if (!M.on && !stuckOnes().length) return "They all turn now. Press the red button on the motor.";
+  if (!M.caught) {
+    if (me.flask && stuckOnes().some(q => q.oil >= 1)) return "One's oiled. Put the flask back on the shelf, then drag the gear.";
+    if (stuckOnes().some(q => q.oil >= 1)) return "It's oiled. Grab that gear and drag it back and forth, or use the beam.";
+    if (me.flask) return "Click and hold to pour. The shelf takes it back.";
+    return M.felt && stuckOnes().some(q => q.known) ? "One won't budge. There's lantern oil on the shelf." : stuckOnes().length < T.stuck(M.n) ? "Something's still stuck. Drag the other gears to find it." : "The pump's stopped. Drag the gears to find the stuck ones.";
+  }
+  if (stuckOnes().length) return "One's seized. Oil it, then drag it back and forth.";
+  if (M.press > 0.7) return "The pressure's too high. Pull the red lever and let it off.";
+  if (M.gears.some(low)) return "One's nearly out of oil. Pour some on it.";
+  return hands.some(h => h.beam) ? "The water's going down, on the board." : "The water's going down, on the board. Work the beam to help it.";
+}
+
+/* ==== the drawing ==== */
+// cut metal: a toothed rim, a turned groove, a sunk web with holes or spokes, and a boss with a nut on it. The light is from the
+// top left and stays there as they turn, with a sheen across the face as turned metal has. Which are stuck is for the hand to find,
+// so every one has the same few spots of rust.
+const METAL = [["#1f2224", "#3a3e40", "#5b6062", "#818686", "#aeb2ae", "#dadbd2"], ["#33240f", "#5e4419", "#8a682a", "#b28c40", "#d6b566", "#f3e0a0"]], cogs = {};
+function cog(i, a) { // made as each is first wanted
+  const [, , n, teeth] = GEARS[i], all = Math.round(n * 12), k = ((Math.round(a / TAU * all) % all) + all) % all, key = i * 1000 + k; if (cogs[key]) return cogs[key]; const c = Math.ceil(n) + 5, cx = c + GEARS[i][0] - Math.round(GEARS[i][0]), cy = c + GEARS[i][1] - Math.round(GEARS[i][1]), th = k / all * TAU, tones = METAL[n < 13 ? 1 : 0], hub = n > 20 ? 7 : n > 14 ? 5 : 3.4;
+  const rim = n - (n > 20 ? 8 : n > 14 ? 6.4 : 5.2), eyes = n > 20 ? 6 : n > 14 ? 5 : 0, nut = n > 20 ? 3.4 : n > 14 ? 2.4 : 1.9;
+  const high = (x, y) => { // how far each spot stands out: 0 is nothing there
+    const X = x - cx, Y = y - cy, d = Math.hypot(X, Y), b = Math.atan2(Y, X) - th; if (d > n + 2.7) return 0;
+    if (d > n - 3.5) { const t = b / TAU * teeth, half = 0.228 - (d - n) * 0.022; // a shade under half a tooth's pitch where they meet, which is the play in it
+      if (Math.abs(t - Math.round(t)) > half) return 0; return 3; }
+    if (d > rim) return 3; if (d > rim - 1) return 1;
+    if (d < hub) { const q = Math.abs(wrap(b * 6) / 6); return d * Math.cos(q) < nut ? 5 : 4; } if (d < hub + 1) return 1;
+    if (eyes) { const p = b / TAU * eyes, w = Math.abs(p - Math.round(p)) / eyes * TAU * d; if (n > 20 ? w > 2.4 && d > hub + 2 && d < rim - 2 : Math.hypot(d - (hub + rim) / 2, (0.5 - Math.abs(p - Math.round(p))) / eyes * TAU * d) < (rim - hub) / 2 - 0.9) return 0; }
+    return 2;
+  };
+  return (cogs[key] = art(c * 2 + 1, c * 2 + 1, ({ r }) => {
+    for (let y = 0; y <= c * 2; y++) for (let x = 0; x <= c * 2; x++) {
+      const h = high(x, y); if (!h) { if (high(x - 1, y) || high(x + 1, y) || high(x, y - 1) || high(x, y + 1)) r(x, y, 1, 1, "#0d0b0a"); continue; }
+      if (h === 1) { r(x, y, 1, 1, tones[0]); continue; }
+      let t = h === 2 ? 1 : h === 5 ? 3 : 2; const d = Math.hypot(x - cx, y - cy), s = Math.cos(2 * (Math.atan2(y - cy, x - cx) + 2.2));
+      if (high(x - 1, y - 1) < h) t += h === 2 ? 0 : 2; else if (high(x + 1, y + 1) < h) t--; else if (h < 5 && d > 3) t += s > 0.8 ? 1 : 0;
+      const X = Math.cos(-th) * (x - cx) - Math.sin(-th) * (y - cy), Y = Math.sin(-th) * (x - cx) + Math.cos(-th) * (y - cy), q = hash(Math.round(X / 2) + 40, Math.round(Y / 2) + i * 50 + 40);
+      r(x, y, 1, 1, q > 0.965 && h < 4 ? (t > 2 ? "#a2623a" : "#6d3f26") : tones[clamp(t, 1, 5)]);
+    }
+  }));
+}
+const BEAMS = Array.from({ length: 21 }, (_, k) => art(107, 45, ({ solid }) => { const a = (k - 10) / 10 * 0.28, c = 53, d = 22, q = (x, y) => arm(x - c, y - d, a);
+  solid((x, y) => { const [t, u] = q(x, y); return Math.abs(t) < BEAM.arm && u < 3.2 - Math.abs(t) * 0.03; }, RED, "#200a07", 0.08); for (const s of [-1, 1]) solid(round(c + s * Math.cos(a) * BEAM.arm, d + s * Math.sin(a) * BEAM.arm, 4), WOOD); solid(round(c, d, 4), BRASS); }));
+const FLASK = art(17, 24, ({ r, solid }) => { solid(box(1, 6, 15, 17, 2), ["#2c3a2e", "#44584a", "#6a8070"], "#0e1410"); solid(box(5, 1, 7, 7, 1), STEEL, "#1c1b19"); r(6, 0, 5, 2, "#3a2a1a"); r(4, 12, 9, 6, "#c8b47a"); r(5, 13, 7, 1, "#6a4a1e"); r(5, 16, 5, 1, "#6a4a1e"); r(3, 8, 1, 12, "#88a090"); });
+const POUR = art(24, 17, ({ solid, r }) => { solid(box(7, 1, 17, 15, 2), ["#2c3a2e", "#44584a", "#6a8070"], "#0e1410"); solid(box(1, 5, 7, 7, 1), STEEL, "#1c1b19"); r(12, 4, 6, 9, "#c8b47a"); r(13, 5, 1, 7, "#6a4a1e"); r(16, 5, 1, 5, "#6a4a1e"); r(9, 3, 12, 1, "#88a090"); });
+const inWell = (x, y, k = 0) => ((x - WELL.x) / (WELL.a - k)) ** 2 + ((y - WELL.y) / (WELL.b - k * 0.45)) ** 2 < 1;
+const ROOM = art(PW, PH, ({ r, solid, flat, cast, words, bolt }) => {
+  wall(r); const bar = (x0, y0, x1, y1, w, c) => { const a = Math.atan2(y1 - y0, x1 - x0), l = Math.hypot(x1 - x0, y1 - y0), f = (x, y) => { const [t, u] = arm(x - x0, y - y0, a); return t > -w && t < l + w && u <= w; }; cast(f, 2, 3); solid(f, c, undefined, 0.09); };
+  // the well in the floor, a ring of cut stone round it, and nothing to see down it
+  for (let y = 140; y < PH; y++) for (let x = 0; x < 110; x++) if (inWell(x, y, -7) && !inWell(x, y)) { const a = (Math.atan2((y - WELL.y) * 3, x - WELL.x) / TAU + 1) * 15, k = Math.floor(a), e = a - k < 0.09 || !inWell(x, y, -6) || inWell(x, y, -1), c = [["#4d4334", "#6b5e49", "#8a7a5f"], ["#463d2f", "#625643", "#7f7058"]][k & 1]; r(x, y, 1, 1, e ? "#17100b" : c[y > WELL.y ? (hash(x, y) > 0.8 ? 1 : 2) : hash(x, y) > 0.8 ? 0 : 1]); }
+  for (let y = 140; y < PH; y++) for (let x = 0; x < 110; x++) if (inWell(x, y)) { const d = y - (WELL.y - WELL.b * Math.sqrt(Math.max(0, 1 - ((x - WELL.x) / WELL.a) ** 2))); r(x, y, 1, 1, d < 5 + (hash(x >> 3, 2) * 3) ? (((x >> 3) + (d > 3 ? 1 : 0)) & 1 ? "#2a2119" : "#221a13") : "#070605"); }
+  // the outlet: along behind the machine, up the right-hand wall and out, with the gauge and the lever on it
+  { const low = box(70, 122, 224, 10, 2), high = box(284, -3, 11, 134, 2); cast(low, 2, 3); cast(high, 3, 1); solid(low, RUSTY, undefined, 0.12); solid(high, RUSTY, undefined, 0.12); for (const y of [14, 72, 110]) { solid(box(281, y, 17, 6, 1), STEEL, undefined, 0.08); bolt(283, y + 1, RUSTY); bolt(292, y + 1, RUSTY); } solid(round(289, 126, 7), RUSTY, undefined, 0.1); }
+  { const { x, y } = GAUGE; cast(round(x, y, 14), 2, 3); solid(round(x, y, 14), BRASS); flat(round(x, y, 11.2), "#17100b"); flat(round(x, y, 10.3), "#e6dbb8"); for (let k = 0; k <= 80; k++) { const a = 0.8 * Math.PI + 1.4 * Math.PI * k / 80, c = Math.cos(a), q = Math.sin(a); if (k > 56) { r(Math.round(x + c * 9), Math.round(y + q * 9), 1, 1, "#a8382c"); r(Math.round(x + c * 8), Math.round(y + q * 8), 1, 1, "#a8382c"); } else if (k % 14 === 0) for (const d of [8, 9]) r(Math.round(x + c * d), Math.round(y + q * d), 1, 1, "#2a1c12"); } }
+  solid(box(293, 91, 11, 8, 1), BRASS); solid(round(LEVER.x, LEVER.y, 7), BRASS, undefined, 0.05); solid(box(300, 151, 18, 9, 1), IRON); for (let x = 303; x < 317; x += 3) r(x, 153, 1, 5, "#070605");
+  // the bed it stands on, and the iron that carries the gears: legs, and an arm from each to the next
+  cast(box(88, 131, 190, 14, 1), 3, 3); for (let x = 88, k = 0; x < 278; k++) { const w = [27, 33, 24, 30, 26, 32, 18][k]; solid(box(x, 131, w, 15, 1), [["#4d4334", "#6b5e49", "#8a7a5f"], ["#544938", "#74664f", "#948467"]][k & 1], "#17100b", 0.07); x += w; }
+  bar(150, 88, 128, 130, 4, IRON); bar(150, 88, 174, 130, 4, IRON); bar(208, 81, 200, 130, 3, IRON); bar(96, 80, 101, 130, 3, IRON); for (let i = 0; i < 7; i++) bar(GEARS[i][0], GEARS[i][1], GEARS[i + 1][0], GEARS[i + 1][1], 2.6, IRON);
+  for (const [x, y, n] of GEARS) cast(round(x, y, n), 3, 4);
+  for (const x of [101, 128, 174, 200]) { solid(box(x - 8, 127, 17, 5, 1), STEEL, undefined, 0.08); bolt(x - 6, 128, RUSTY); bolt(x + 4, 128, RUSTY); }
+  // the pump, over the well, with its pipe going down
+  { const p = box(47, 118, 11, 48, 0); solid((x, y) => p(x, y) && (y < WELL.y - 4 || inWell(x, y)), RUSTY, undefined, 0.12); for (let y = 158; y < 172; y++) for (let x = 47; x < 58; x++) if (inWell(x, y) && hash(x, y) < (y - 157) / 9) r(x, y, 1, 1, "#070605"); }
+  cast(box(40, 78, 30, 48, 3), 3, 3); solid(box(42, 78, 26, 48, 2), GREEN, undefined, 0.07); solid(box(38, 74, 34, 7, 1), GREEN); solid(box(38, 119, 34, 8, 1), GREEN); for (const x of [40, 53, 66]) { bolt(x, 76); bolt(x, 121); } solid(box(46, 90, 18, 13, 1), BRASS); for (const y of [94, 97]) r(49, y, y === 94 ? 12 : 8, 1, "#4a3614"); r(65, 84, 1, 9, "#7a4427"); r(44, 108, 2, 7, "#7a4427");
+  // the beam's post, hung from the roof
+  cast(box(144, -2, 13, 40, 1), 2, 3); solid(box(144, -2, 13, 40, 1), STEEL, undefined, 0.08); bolt(149, 6, RUSTY); bolt(149, 14, RUSTY);
+  // the shelf, the motor on the bed
+  cast(box(SHELF.x, SHELF.y + 23, SHELF.w, 5, 0), 2, 3); solid(box(SHELF.x, SHELF.y + 23, SHELF.w, 5, 0), WOOD, undefined, "h"); for (const x of [SHELF.x + 4, SHELF.x + SHELF.w - 7]) solid(box(x, SHELF.y + 27, 3, 6, 0), IRON);
+  cast(box(236, 92, 38, 38, 4), 3, 2); solid(box(236, 92, 38, 36, 7), GREEN, undefined, 0.07); solid(box(228, 104, 11, 14, 1), STEEL, undefined, 0.06); solid(box(233, 126, 44, 6, 0), IRON); for (const y of [96, 124]) for (const x of [240, 268]) bolt(x, y === 96 ? 95 : 122);
+  solid(round(FAN.x, FAN.y, 11), IRON); solid(box(BUTTON.x - 5, BUTTON.y - 7, 11, 14, 1), BRASS, undefined, 0.06);
+  // the floor: loose stones as in the generator's room, oil that has run off the machine, a bucket for it, a rag, and a gear past using (Ric, 2026-12-24)
+  { const ST = ["#17100b", "#2b2015", "#40301f", "#5a452d", "#77603f", "#94794f"], oval = (cx, cy, a, b) => (x, y) => ((x - cx) / a) ** 2 + ((y - cy) / b) ** 2 <= 1;
+    for (const [x, y, a, b] of [[186, 150, 17, 3.4], [199, 153, 9, 2.6], [175, 154, 6, 1.8]]) flat(oval(x, y, a, b), "#1c140c"); for (const [x, y, w] of [[178, 149, 9], [192, 151, 6], [199, 153, 4]]) r(x, y, w, 1, "#5e4a26"); for (const [x, y] of [[208, 157], [168, 158], [214, 155]]) r(x, y, 2, 1, "#1c140c");
+    for (const [x, y, u, v] of [[2, 147, 9, 6], [9, 151, 5, 3], [100, 148, 6, 4], [118, 172, 8, 5], [127, 175, 4, 3], [206, 172, 6, 4], [292, 170, 10, 7], [286, 174, 5, 4], [303, 165, 5, 3], [306, 146, 7, 5]]) { const f = box(x, y, u, v, 2); cast(f, 1, 2); solid(f, [ST[1], ST[3], ST[5]], "#0d0906", 0.1); }
+    // the gear, lying flat, two of its teeth gone
+    { const cx = 236, cy = 164, th = (x, y) => Math.atan2((y - cy) * 2.3, x - cx), d = (x, y) => Math.hypot(x - cx, (y - cy) * 2.3), f = (x, y) => { const q = d(x, y), t = ((th(x, y) / TAU + 1) * 11) % 11; return q > 5 && (q < 14 || (q < 18 && Math.abs(t - Math.round(t)) < 0.27 && ![2, 3].includes(Math.round(t) % 11))); }; cast((x, y) => f(x, y) || f(x, y - 1), 2, 2); solid((x, y) => f(x, y - 2) || f(x, y - 1), ["#17120e", "#2a211a", "#33281f"]); solid(f, RUSTY, undefined, 0.2); }
+    // the bucket, and the rag
+    { const f = (x, y) => y >= 146 && y <= 162 && Math.abs(x - 270) <= 9 - (y - 146) * 0.16; cast(f, 3, 2); solid(f, STEEL, undefined, 0.09); solid(oval(270, 146, 9.4, 2.6), STEEL); flat(oval(270, 146, 7.4, 1.5), "#17100b"); r(266, 146, 5, 1, "#6a5228"); r(263, 153, 14, 1, STEEL[0]); r(264, 158, 3, 2, RUSTY[1]); }
+    { const f = (x, y) => x > 132 && x < 150 && y > 168 + hash(x >> 1, 5) * 2 + Math.abs(x - 141) * 0.1 && y < 175 - hash(x >> 2, 6) * 2; cast(f, 1, 1); solid(f, ["#4a2a22", "#74453a", "#96614f"], "#160c08"); r(137, 171, 5, 1, "#4a2a22"); r(143, 172, 4, 1, "#4a2a22"); } }
+  // what the board and the dial are, on brass (Ric, 2026-12-24)
+  /* two lamps above the motor, red till the pump is finished and green once it runs without you (Ric, 2026-12-24: "a red light
+             for not working and a greeen light when its running propperly", "i mean you finnished and its running without you anymore") */
+  r(247, 85, 3, 9, "#17100b"); r(248, 85, 1, 7, STEEL[2]); cast(box(237, 72, 23, 14, 2), 2, 3); solid(box(237, 72, 23, 14, 2), IRON, undefined, 0.07); for (const x of [243, 253]) solid(round(x, 79, 4.4), BRASS);
+  for (const [x, y, w, a, b] of [[2, 6, 36, "WATER", "LEVEL"], [264, 65, 53, "PRESSURE", "GAUGE"]]) { const p = box(x, y, w, 20, 1); cast(p, 2, 2); solid(p, ["#8a6a2c", "#b08d42", "#c9a859"], "#2a1e0a", 0.06); [a, b].forEach((s, k) => words(s, x + Math.round((w - s.length * 6 + 1) / 2), y + 2 + k * 9, "#2a1c0c")); }
+  // the depth board
+  { const b = box(BOARD.x, BOARD.top - 5, 12, BOARD.h + 10, 1); cast(b, 2, 3); solid(b, BONE, "#17100b", 0.08); for (let k = 0; k <= 8; k++) { const y = BOARD.top + Math.round(k * BOARD.h / 8); r(BOARD.x + 2, y, k & 1 ? 4 : 7, 1, "#2a1c12"); } bolt(BOARD.x + 8, BOARD.top - 4, RUSTY); bolt(BOARD.x + 8, BOARD.top + BOARD.h + 2, RUSTY); }
+});
+function drawHand(h) {
+  // on a stuck gear the hand holds where it took hold and shakes, harder as the thing gives
+  const tight = h.on && h.on.stuck, hard = tight && h.strain > 0 ? (h.on.oil < 1 ? 1 : 1 + h.on.free) : 0, beat = Math.floor(M.t * 30), sh = h.bump > 0 ? Math.round(Math.sin(M.t * 60)) : hard ? Math.round((hash(beat, h.i + 3) * 2 - 1) * hard * 1.3) : 0, sv = hard ? Math.round((hash(beat, h.i + 40) * 2 - 1) * hard) : 0;
+  const k = h.beam ? endOf(h.beam) : h.vent ? leverAt() : tight && h.me ? h.grip : h; h.hx = Math.round(k.x) + sh; h.hy = Math.round(k.y) + sv;
+  if (h.flask) { if (h.pour || h.tip) { g.drawImage(POUR, h.hx - 8, h.hy - 12); const q = h.pour || { y: landAt(h.x - 8, h.y) }; g.fillStyle = "#d8a63c"; for (let y = h.hy - 3; y < q.y; y += 1) if (hash(y - Math.floor(M.t * 30), 2) > 0.2) g.fillRect(h.hx - 8, y, 1, 1); g.drawImage(GRABS[h.i][big][1], h.hx + 4 - 6 * big, h.hy - 5 * big); h.hx += 4; return; } g.drawImage(FLASK, h.hx - 8, h.hy - 14); }
+  g.drawImage(GRABS[h.i][big][h.beam || h.vent || h.on || h.flask ? 1 : 0], h.hx - 6 * big, h.hy - 6 * big);
+}
+function draw() {
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; const { r, solid } = pen(g, PW, PH), t = Math.floor(M.t * 12) / 12;
+  const j = !still && M.shake > 0 ? Math.round((R(2) - 1) * 1.6) : 0; if (j) r(0, 0, PW, PH, "#0b0907"); g.setTransform(1, 0, 0, 1, 0, j);
+  g.drawImage(ROOM, 0, 0);
+  M.flasks.forEach((f, i) => { if (!f.by) g.drawImage(FLASK, SHELF.x + 1 + i * 17, SHELF.y); });
+  // the gears, each as far as the push gets to it
+  const on = reached(), give = M.beam * clamp(1 - M.speed * 4);
+  // teeth never pass through teeth: the whole train goes together, a stuck one not at all, and up to a stuck one there is only the play between them
+  const tight = (a, b) => { for (let i = a.i, s = Math.sign(b.i - a.i); i !== b.i; i += s) if (M.gears[i].stuck) return true; return b.stuck; };
+  const angle = q => { let play = on.has(q.i) ? give : 0; if (q.stuck) play = 0; else for (const p of M.gears) if (p.wob && (p === q || !tight(q, p))) play += p.wob * p.r * Math.sign(GO[p.i][0]);
+    return GO[q.i][1] + GO[q.i][0] * (M.turn + clamp(play, -PLAY, PLAY) / GEARS[DRIVE][2]); };
+  // the pump's rod, on a pin in the last gear
+  const end = M.gears[7], pa = angle(end), px = Math.round(end.x + Math.cos(pa) * 8), py = Math.round(end.y + Math.sin(pa) * 8);
+  for (const q of M.gears) {
+    const c = cog(q.i, q.a = angle(q)), x = Math.round(q.x), y = Math.round(q.y); g.drawImage(c, x - (c.width >> 1), y - (c.width >> 1));
+    if (q.oil > 0) { r(x - 2, y - 2, 5, 5, "#1a1208"); r(x - 1, y - 2, 2, 1, "#f0cf7a"); const l = Math.ceil(q.oil * 13); r(x - 1, y + 3, 4, l + 1, "#1a1208"); r(x, y + 3, 2, l, "#c08a2c"); r(x, y + 3, 1, l, "#e8b850"); } // its oil: the same length on every gear, and when it is gone the gear seizes (Ric, 2026-12-24)
+  }
+  { const y = Math.round(66 + Math.sin(pa) * 7); for (let k = y; k < 75; k++) { r(52, k, 5, 1, "#17100b"); r(53, k, 3, 1, STEEL[k & 1 ? 1 : 2]); } for (let k = py; k <= y; k++) { const x = Math.round(px + (54 - px) * (k - py) / Math.max(1, y - py)); r(x - 2, k, 5, 1, "#17100b"); r(x - 1, k, 3, 1, STEEL[1]); r(x - 1, k, 1, 1, STEEL[2]); } solid(round(54, y, 2.4), BRASS); solid(round(px, py, 2.4), BRASS); }
+  // the beam's link to the driving gear
+  { const q = M.gears[DRIVE], a = { x: BEAM.x + 14, y: BEAM.y + M.beam * 4 }, b = { x: q.x + 17, y: q.y - 12 + M.beam * 3 }; for (let y = Math.round(a.y); y <= b.y; y++) { const x = Math.round(a.x + (b.x - a.x) * (y - a.y) / (b.y - a.y)); r(x - 2, y, 5, 1, "#17100b"); r(x - 1, y, 3, 1, STEEL[1]); r(x - 1, y, 1, 1, STEEL[2]); } solid(round(Math.round(b.x), Math.round(b.y), 2.4), BRASS); }
+  g.drawImage(BEAMS[Math.round(M.beam * 10) + 10], BEAM.x - 53, BEAM.y - 22);
+  // the motor: its fan behind the bars, and the button that starts it
+  { const { x, y } = FAN; for (let v = -9; v <= 9; v++) for (let u = -9; u <= 9; u++) { const d = Math.hypot(u, v); if (d > 9.2) continue; const q = wrap((Math.atan2(v, u) - M.fan) * 4) / 4; r(x + u, y + v, 1, 1, d < 2.2 ? STEEL[2] : Math.abs(q) < 0.36 ? (u + v < 0 ? "#8a8f8c" : "#5d6260") : "#0d0b0a"); } for (const u of [-6, 0, 6]) { const l = Math.round(Math.sqrt(85 - u * u)); r(x + u, y - l, 1, l * 2 + 1, IRON[2]); }
+    const inn = M.on || M.push > 0; if (!inn) solid(round(BUTTON.x, BUTTON.y + 1, 4), RED, "#200a07"); solid(round(BUTTON.x, BUTTON.y + (inn ? 1 : -1), inn ? 3.2 : 4), RED, "#200a07"); if (!inn) r(BUTTON.x - 2, BUTTON.y - 3, 2, 1, "#e0937c"); }
+  for (const b of M.spills) { r(b.x, b.y, b.w, 1, "#1a1208"); if (b.w > 3) r(b.x + 1, b.y, 1, 1, "#8a6424"); }
+  // a glint a long way down, while there is water to glint
+  if (M.level > 0.05) for (let k = 0; k < 5; k++) if (hash(k, Math.floor(M.t * 3)) > 0.5) r(66 + k * 4, 165 + (k & 1), 2, 1, "#16292c");
+  // how deep it is down there
+  { const y = Math.round(BOARD.top + (1 - M.level) * BOARD.h); for (let k = BOARD.top - 4; k < y; k += 2) r(BOARD.x + 9, k, 1, 1, "#4a3a26"); solid(box(BOARD.x - 2, y - 3, 15, 7, 1), RED, "#200a07"); }
+  // the pressure, and its lever
+  { const a = 0.8 * Math.PI + 1.4 * Math.PI * clamp(M.press + (M.speed > 0.2 ? (R() - 0.5) * 0.03 : 0)); for (let q = -3; q <= 8; q++) r(Math.round(GAUGE.x + Math.cos(a) * q), Math.round(GAUGE.y + Math.sin(a) * q), 1, 1, "#17100b"); r(GAUGE.x - 1, GAUGE.y - 1, 3, 3, "#17100b"); r(GAUGE.x - 1, GAUGE.y - 1, 2, 2, BRASS[2]);
+    const e = leverAt(), b = Math.atan2(e.y - LEVER.y, e.x - LEVER.x), f = (x, y) => { const [q, u] = arm(x - LEVER.x, y - LEVER.y, b); return q > -4 && q < 17 && u <= 2.3; }; f.at = [LEVER.x - 21, LEVER.y - 21, 42, 42]; solid(f, RED, "#200a07"); solid(round(LEVER.x, LEVER.y, 3), STEEL); }
+  for (const d of M.drops) r(Math.round(d.x), Math.round(d.y), 1, 1, d.c);
+  dark([[160, 74, 205], [M.won ? 253 : 243, 79, 24], ...hands.map(h => [h.x, h.y, h.me ? 110 : 55])], 0.3);
+  for (const [x, lit, on, off] of [[243, !M.won, ["#8e1d12", "#d8391f", "#ff8a5c"], ["#2a0d09", "#43150e", "#5c2318"]], [253, M.won, ["#1f7a34", "#46c258", "#b4f59a"], ["#0c2212", "#14351c", "#22492a"]]]) {
+    const c = lit ? on : off; r(x - 1, 76, 3, 7, c[0]); r(x - 3, 78, 7, 3, c[0]); r(x - 2, 77, 5, 5, c[0]); r(x - 2, 77, 4, 4, c[1]); r(x - 1, 77, 2, 2, c[2]);
+  }
+  for (const h of hands) if (!h.me) drawHand(h);
+  drawHand(me); ring(me.hx, me.hy);
+  present();
+}
+
+/* ---- the page's own ---- */
+let lastT = 0, shown = "";
+function show() { const s = words(); if (s !== shown) $("line").textContent = shown = s; }
+function loop(t) { let dt = Math.min(0.1, (t - lastT) / 1000 || 0); lastT = t; while (dt > 0) { step(Math.min(dt, 1 / 60)); dt -= 1 / 60; } draw(); show(); requestAnimationFrame(loop); }
+const restart = () => { start(); mark(); };
+$("mates").addEventListener("click", e => { if (e.target.dataset.n) { mates = +e.target.dataset.n; restart(); } });
+$("restart").onclick = $("again").onclick = restart;
+$("sound").onclick = e => { loud = !loud; e.currentTarget.setAttribute("aria-pressed", loud); };
+document.addEventListener("visibilitychange", () => { if (document.hidden) for (const k in running) running[k].pause(); });
+restart(); fit();
+// for checking it by hand or from a test: the machine, and time run on without the screen
+window.pump = { pic, cog, GEARS, GO, leverAt, get M() { return M; }, get hands() { return hands; }, T, step, draw, show, words, endOf, SHELF, stuckOnes, facing };
+requestAnimationFrame(loop);
+})();
+</script></body></html>

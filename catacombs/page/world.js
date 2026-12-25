@@ -225,6 +225,19 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
     return t && world.crown ? { id: t.id, lined: !!t.lined, cut: world.crown.cut() } : null;
   },
   crownSheet: px => screens.sheet(px),
+  // the mechanic's work order: the three machines, ringed on the map while you hold it
+  jobs: () => {
+    const w = world.works;
+    if (!w || !w.live() || !world.me.bag.some(q => q.what === "order")) return [];
+    return w.PLACES.map((q, i) => ({
+      n: i + 1,
+      name: ["Generator", "Pump", "Floodgate"][i],
+      level: q.level,
+      x: q.x,
+      y: q.y,
+      done: w.running(i)
+    }));
+  },
   // "The Red Candle" in your notebook: where the third man lies, an X on floor 2 (crown.js `burnt`, Ric 2026-12-17)
   redMark: () => {
     const b = world.crown && world.crown.bodyAt && world.crown.bodyAt();
@@ -233,6 +246,7 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
   /* the notebook opened flat (draw/notebook.js): each paper as crown.js draws it, the pieces as they tear, the cipher
      through `act`; Take it out reads a paper large through `use`, the way every paper was read before */
   paper: t => screens.paper(t),
+  fixed: () => (world.works ? world.works.state.fixed.map(t => (t ? 1 : 0)).join("") : ""),
   piece: n => screens.piece(n),
   cipher: (id, cell, v, done) => act("cipher", [id, cell, v], done),
   fit: () => {
@@ -292,9 +306,10 @@ function shine() {
       el.style.removeProperty("--py");
       continue;
     }
-    const b = el.getBoundingClientRect();
-    el.style.setProperty("--px", (shineAt[0] - b.left).toFixed(0) + "px");
-    el.style.setProperty("--py", (shineAt[1] - b.top).toFixed(0) + "px");
+    const b = el.getBoundingClientRect(),
+      z = b.width / el.offsetWidth || 1; // a page made smaller to fit the screen (`fit` in draw/crown.js)
+    el.style.setProperty("--px", ((shineAt[0] - b.left) / z).toFixed(0) + "px");
+    el.style.setProperty("--py", ((shineAt[1] - b.top) / z).toFixed(0) + "px");
   }
 }
 const shineSoon = () => {
@@ -380,6 +395,12 @@ const screens = CatacombsCrownScreens($("crown"), {
     buttons();
   }
 });
+/* The mechanic's machines, close up (draw/works.js): up for as long as he is at one. */
+const machine = CatacombsWorksScreen($("works"), {
+  world: () => world,
+  act,
+  still: matchMedia("(prefers-reduced-motion: reduce)").matches
+});
 /* The gravediggers' map opens floor 3's, which it is of, with the sheet over it, and says it moves (Ric, 2026-12-10: "see
    that you can move it to find out where it is"). */
 function gmapOpen() {
@@ -415,8 +436,8 @@ function crownThing(t) {
 }
 /* In a server, before going in. The server is after one prize, chosen by whoever made it (Ric, 2026-12-10: "When making
    the server. They should choose which item they are chasing"): its host leads it and everybody else aids, so there is no
-   prize screen (its last code went on 2026-12-12). On the crown for the first time, Garnier's letter,
-   then the way in (Screen 3); Back is the server's page again. */
+   prize screen (its last code went on 2026-12-12). On the crown for the first time, Garnier's letter
+   (the mechanic: the city's work order), then the way in (Screen 3); Back is the server's page again. */
 function prizeMenu(ask) {
   go("prize");
   afterCrown = () => {
@@ -431,7 +452,15 @@ function prizeMenu(ask) {
       paintMulti();
     };
     const c = world.crown;
-    if (c && c.on(world.me) === "crown" && !c.state.given.includes(world.me.id))
+    if (c && c.on(world.me) === "mechanic" && !world.works.state.given.includes(world.me.id))
+      act("ready", [], () => {
+        // the city's work order, then the way in; the directions are in the notebook for when he is at a machine
+        const t = world.me.bag.find(q => q.what === "order");
+        if (t) papers.saw(t.id);
+        afterCrown = then;
+        screens.show("order", null, null, "Choose where to go in");
+      });
+    else if (c && c.on(world.me) === "crown" && !c.state.given.includes(world.me.id))
       act("ready", [], () => {
         /* the letter, then the page it says is enclosed, then the way in (Ric, 2026-12-03: "When you read the letter. It should take you
            to the next page the one he said he leaves with you. Otherwise you don't know where you should spawn") */
@@ -643,7 +672,7 @@ const say = (s, n = 4) => {
 };
 function buttons() {
   if (arranging) return;
-  const on = touch && state === "play" && !papers.showing && !world.me.out && !world.me.dead;
+  const on = touch && state === "play" && !papers.showing && !machine.showing && !world.me.out && !world.me.dead;
   if (ctl.walk === "fixed") {
     const p = $("pad");
     if (p.hidden === on) {

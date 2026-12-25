@@ -602,6 +602,38 @@
           if (!m.red && !m.end && time - old.moved < 0.5)
             loop("tm-dig-wall", { x: m.wx, y: m.wy, level: m.level }, "third:dig", 0.9);
         }
+      // the mechanic's machines going, and the water: pouring in on floor 2 till the floodgate is down
+      const works = world.works;
+      if (works && works.live()) {
+        const [G, P, F] = works.PLACES,
+          [, pump, gate] = works.state.m,
+          left = works.left(),
+          near = q => q.level === p.level && Math.hypot(q.x - p.x, q.y - p.y) < 48,
+          hear = (on, name, q, k = 1) => on && loop(name, q, name + q.m, k);
+        if (near(G)) hear(works.running(0), "works-hum", G);
+        if (near(P)) {
+          const run = works.running(1);
+          hear(run || (pump && pump.on), "works-hum", P, 0.9);
+          hear(left > 0.02, "works-below", P, left);
+          if (pump && !run) {
+            const at = works.at(1);
+            hear(pump.vent > 0.4 && pump.press > 0.02, "works-jet", P);
+            hear(
+              at.some(q => q.fix.tip),
+              "works-pour",
+              P
+            );
+            hear(pump.speed > 0.3 && pump.gears.some(q => !q.stuck && q.oil < 0.25), "works-squeal", P);
+            hear(pump.work > 0.2, "works-creak", P, 0.8);
+            hear(pump.press > 0.8, "works-roar", P);
+          }
+        }
+        if (near(F)) {
+          hear(left > 0.02, "works-rush", F, 0.4 + 0.6 * left);
+          hear(gate && gate.leak, "works-spray", F);
+          hear(gate && gate.moving > 0.5, "works-grind", F);
+        }
+      }
       // `mobs.seat()` initializes districts on first call. Never call it from
       // playback: the ritual already leaves this timed cross in public state.
       const ritual = (state.crosses || []).find(c => c.big && c.level === p.level && c.t > time);

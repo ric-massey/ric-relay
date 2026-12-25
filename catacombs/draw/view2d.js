@@ -2010,6 +2010,20 @@ void main(){
           if (b > 0.02 || Math.hypot(o.x - p.x, o.y - p.y) < 1.6) glow.push([() => way.well(b, o.kind), o.x, o.y]);
         } else put(paint.well(1, o.sheet ? "down" : o.kind), o.x, o.y, actx);
       }
+      // the mechanic's machines, and the water rushing on floor 2 (draw/works.js)
+      if (root.CatacombsWorksProps)
+        root.CatacombsWorksProps.lay(
+          world,
+          p,
+          reach,
+          t,
+          MM,
+          (c, x, y) => put(c, x, y, actx),
+          (x, y, col) => {
+            actx.fillStyle = col;
+            actx.fillRect(Math.round(x / MM) - gx, Math.round(y / MM) - gy, 1, 1);
+          }
+        );
       steps(actx, p, gx, gy, reach);
       stains(actx, p, gx, gy, reach);
       chalked(actx, p, gx, gy, reach);

@@ -23,7 +23,7 @@ class FakeWorker {
 const page = { atob, console, Date, JSON, Blob: class { constructor(parts) { this.text = parts.join(''); } }, Worker: FakeWorker,
   URL: { createObjectURL: b => { const k = 'blob:' + blobs.size; blobs.set(k, b.text); return k; }, revokeObjectURL() {} } };
 page.self = page; vm.createContext(page);
-for (const f of ['rules/dmath.js', 'rules/ground.js', 'rules/mobs.js', 'rules/crown.js', 'rules/core.js', 'rules/digger.js']) vm.runInContext(read(f), page, { filename: f });
+for (const f of ['rules/dmath.js', 'rules/ground.js', 'rules/mobs.js', 'rules/crown.js', 'rules/works.js', 'rules/core.js', 'rules/digger.js']) vm.runInContext(read(f), page, { filename: f });
 ok(typeof page.CatacombsGround.source === 'string' && typeof page.CatacombsMath.source === 'string', 'the ground and the maths carry their own text in a browser');
 
 const world = page.Catacombs.create(map, { game: 777 }), dig = page.CatacombsDigger(map, page.Catacombs.RULES), w0 = workers[0];

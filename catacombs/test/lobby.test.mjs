@@ -26,4 +26,11 @@ let writes = 0; const word = { set textContent(t) { writes++; } };
 for (const t of ['1 minute ago', '1 minute ago', '1 minute ago', '2 minutes ago']) reword(word, t);
 ok(writes === 2, 'words are written when they change, and not again the same');
 ok(!/\.(textContent|innerHTML) = /.test(body('paintSaves')) && !/\.innerHTML = /.test(body('paintList')), 'and the lobby writes its words that way');
+/* the Mechanic's Cap's password (Ric, 2026-12-24): asked making a server after it or joining one, remembered once right */
+{ const cut = SRC.slice(SRC.indexOf('const LOCKS ='), SRC.indexOf('const prizeOf =')), kept = new Map(), els = { mkey: { value: '', select() {}, focus() {} }, mkeyl: {} }, said = [];
+  const make = (view, chase, picked) => new Function('localStorage', '$', 'note', 'mview', 'chase', 'picked', cut + '\nreturn { opened, paintKey };')({ getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, v) }, id => els[id], m => said.push(m), view, chase, picked);
+  ok(make('new', 'crown', null).opened() && make('join', 'crown', { prize: 'crown' }).opened() && !said.length, 'the crown asks for no password');
+  ok(!make('new', 'mechanic', null).opened() && !make('join', 'crown', { prize: 'mechanic' }).opened(), "the mechanic's cap does, making a server or joining one");
+  els.mkey.value = '54321'; ok(!make('new', 'mechanic', null).opened() && !kept.size, 'a wrong one is refused');
+  els.mkey.value = '12345'; ok(make('new', 'mechanic', null).opened() && make('join', 'crown', { prize: 'mechanic' }).opened(), 'the right one opens it, and this browser remembers'); }
 console.log(n + ' ok');

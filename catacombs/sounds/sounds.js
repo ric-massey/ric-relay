@@ -453,6 +453,45 @@
     about: "Spelunker\'s Anthem on the title/menu screens, after a sound-enabled interaction."
   });
   configure("paper-fold page-turn book-open book-close", { own: true, ui: true, gain: 0.28 });
+  /* The mechanic's three machines (rules/works.js, 2026-12-24): recordings already here, slowed down or sped up (`rate`), at
+     the loudness their mockups had. Names of their own, so a switched-off monster's sound can still be a machine's. */
+  for (const [cue, [file, gain, rate, loop]] of Object.entries({
+    "works-g-pull": ["battery-open-1", 0.5, 1],
+    "works-g-fit": ["item-metal-2", 0.7, 1],
+    "works-g-clunk": ["item-metal-1", 0.5, 0.8],
+    "works-g-drop": ["bottle-smash-1", 0.35, 1.5],
+    "works-g-box": ["item-metal-2", 0.35, 1.3],
+    "works-g-door": ["item-metal-1", 0.7, 0.6],
+    "works-g-tick": ["light-switch-1", 0.3, 0.55],
+    "works-g-switch": ["light-switch-1", 0.8, 0.45],
+    "works-g-bang": ["gunshot-1", 0.55, 0.6],
+    "works-g-cough": ["generated/hit-blunt-1", 0.5, 0.7],
+    "works-p-take": ["item-metal-1", 0.35, 1.3],
+    "works-p-tick": ["light-switch-1", 0.3, 0.7],
+    "works-p-clunk": ["item-metal-2", 0.5, 0.55],
+    "works-p-free": ["generated/hit-blunt-1", 0.7, 0.8],
+    "works-p-lever": ["item-metal-1", 0.8, 0.45],
+    "works-p-catch": ["item-metal-1", 1, 0.4],
+    "works-f-turn": ["item-metal-1", 0.45, 1.25],
+    "works-f-tick": ["light-switch-1", 0.3, 0.7],
+    "works-f-tight": ["item-metal-2", 0.7, 0.75],
+    "works-f-valve": ["item-metal-1", 0.7, 0.6],
+    "works-f-pop": ["generated/hit-blunt-1", 0.6, 0.8],
+    "works-f-clang": ["item-metal-1", 1, 0.4],
+    "works-hum": ["operator-hum-1", 0.5, 1, 18],
+    "works-below": ["generated/water-flow-1", 0.12, 0.6, 8],
+    "works-jet": ["generated/water-flow-1", 0.4, 1.7, 10],
+    "works-pour": ["generated/oil-pour-1", 0.6, 1, 6],
+    "works-squeal": ["generated/cart-creak-1", 0.35, 1.7, 14],
+    "works-creak": ["generated/cart-creak-1", 0.4, 1, 12],
+    "works-roar": ["generated/tm-rumble-1", 0.6, 1, 14],
+    "works-rush": ["generated/water-flow-1", 0.5, 0.8, 45],
+    "works-spray": ["generated/water-flow-1", 0.35, 1.7, 10],
+    "works-grind": ["generated/stone-grind-1", 0.4, 0.8, 14]
+  })) {
+    FILES[cue] = [file + ".wav"];
+    configure(cue, { gain, rate, loop: !!loop, far: loop || (cue === "works-g-bang" ? 40 : 16) });
+  }
   const floorMusic = root.CatacombsFloorMusic || [];
   // Full songs stream rather than retaining minutes of stereo PCM per track.
   for (const track of floorMusic)
@@ -1028,6 +1067,7 @@
           v.gain = gain;
           source.buffer = buffer;
           source.loop = loop;
+          if (CUES[name].rate && source.playbackRate) source.playbackRate.value = CUES[name].rate;
           source.connect(gain);
           // a loop picks up part way through its file, mid-wave: ramp it in rather than start with a click
           const G = gain.gain,
@@ -1074,6 +1114,10 @@
         v.audio = a;
         a.loop = loop;
         a.volume = Math.min(1, g * volume);
+        if (CUES[name].rate) {
+          a.preservesPitch = false;
+          a.playbackRate = CUES[name].rate;
+        }
         if (loop && offset)
           a.onloadedmetadata = () => {
             if (Number.isFinite(a.duration) && a.duration > 0) a.currentTime = v.offset % a.duration;
@@ -1164,6 +1208,11 @@
         // that (the third man's earth in the pack, the red one's tooth, the coin, the extra steps) threw (found 2026-12-17)
         later = (ms, f) => setTimeout(f, ms);
       if (!p) return;
+      // the mechanic's machines: everybody near one hears what is done to it (rules/works.js)
+      if (e.type === "work") {
+        play(`works-${"gpf"[e.m]}-${e.s}`, e.x, e.y, e.level, e.k == null ? 1 : e.k);
+        return;
+      }
       // "I'm behind you" (it was "I got you" until 2026-12-16), then the sound of him putting his note in your pack: the zip, the paper, the zip (Ric, 2026-12-05)
       if (e.type === "borrowedcall") {
         if (e.who === p.id) play(e.what === "leave" ? "borrowed-leave" : "borrowed-crypt", e.x, e.y, e.level); // "rue": the cue keeps its old name

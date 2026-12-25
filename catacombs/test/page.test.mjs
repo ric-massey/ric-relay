@@ -32,6 +32,7 @@ function page(realScreens = false, opt = {}) {
   const env = { performance: { now: () => now }, document, location: opt.location || { search: '' }, history: { replaceState: (a, b, u) => calls.push(['url', u]) }, matchMedia: () => ({ matches: false }), localStorage: { getItem: k => (opt.store || {})[k] ?? null, setItem: (k, v) => { if (opt.store) opt.store[k] = v; } }, navigator: opt.navigator, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js'), CatacombsGround: require('../rules/ground.js') },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
     CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => { draws++; return { sx: 0, sy: 0 }; }, splash() { blood++; }, clearBlood() { blood = 0; }, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
+    CatacombsWorksScreen: () => ({ showing: false, tick() {}, event() {}, away() {}, pad() {} }),
     CatacombsCrownScreens: (el, h) => { if (realScreens) crownScreens = screenRoot.CatacombsCrownScreens(el, h); return crownScreens; } };
   const src = pageScript();
   new Function(...Object.keys(env), src)(...Object.values(env));
@@ -223,6 +224,7 @@ function pack(reduced = true, model = null, extra = {}, store = null) {
   k.P.open('notes'); const nb = k.P.notebook, nbEl = k.el.querySelector('.pp-nb'), tabOf = g => k.made.filter(e => e.dataset.g == g).pop(), G = n => String(k.self.CatacombsNotebook.GROUPS.findIndex(x => x.k === n));
   const nbClick = b => [...nbEl.on.click, ...k.el.on.click].forEach(f => f({ detail: 1, target: { closest: () => b } }));
   ok(!nbEl.hidden && k.el.querySelector('.pp-book').hidden && nb.state.pages.join() === 'notes,notes,letter0,letter1,confession,note,map', 'the notebook opens flat on your notes, the letter torn across the next spread, and the other papers taped in after, in order: ' + nb.state.pages.join());
+  { const was = p.bag.slice(); p.bag.push({ id: 'ord', what: 'order' }); k.P.open(null); k.P.open('notes'); ok(nb.state.pages.join().includes('order0,order1'), 'the work order is torn across two pages, so it fits without scrolling: ' + nb.state.pages.join()); p.bag.length = 0; p.bag.push(...was); k.P.open(null); k.P.open('notes'); }
   ok(tabOf(G('confession')) && tabOf(G('note')) && tabOf(G('map')) && tabOf(G('notes')), 'each paper has an index tab');
   nbClick(tabOf(G('confession'))); ok(nb.state.L === 4 && nb.showing(conf.id), 'a tab turns to its paper');
   click({ tt: conf.id }); ok(!menu.hidden && /Read/.test(menu.innerHTML) && !/Drop/.test(menu.innerHTML) && /Inspect/.test(menu.innerHTML), "a Crown paper's tab drops down Read and Inspect, and no Drop (Ric, 2026-12-09: \"you shouldnt be able to drop those type of notes\")");
@@ -352,7 +354,8 @@ function pack(reduced = true, model = null, extra = {}, store = null) {
         return !rings.hidden && g.length === want.length && g.every(m => m[2] === m[3]) && g.map(m => m[1] + m[2]).join() === want.join(); }), 'floors 2 to 4 draw every way up and down as a numbered ring');
       k.P.floor(0); ok(!got().length, 'and turning back to floor 1 puts the lower rings away');
       k.P.open('choose'); ok(rings.hidden, 'choosing a way in keeps the survey with its own engraved names'); k.P.open('map');
-      ok((pj.match(/<g class="pp-ring-k">/g) || []).length === 3 && ix.includes('.pp-ring-k { transform: scale(var(--kr, 1)); }') && pj.includes('paper.style.setProperty("--kr", Math.min(ownMaps ? 2.2 : 1.25, 1 / Math.pow(z, 0.8)));'), "every floor's rings and names scale against the zoom, up to 1.25 times (2.2 on the tutorial's own two sheets)");
+      ok((pj.match(/<g class="pp-ring-k">/g) || []).length === 4 && ix.includes('.pp-ring-k { transform: scale(var(--kr, 1)); }') && pj.includes('paper.style.setProperty("--kr", Math.min(ownMaps ? 2.2 : 1.25, 1 / Math.pow(z, 0.8)));'), "every floor's rings and names scale against the zoom, up to 1.25 times (2.2 on the tutorial's own two sheets)");
+      ok(pj.includes('<i class="m" data-c="${c}" data-r="${r}"></i>') && pj.includes('el.querySelectorAll(".pp-pan .m")') && ix.includes('.pp-map:not(.flat) .pp-lay { visibility: hidden; }'), "the mechanic's X's are on the folding panels, so they open with the sheet (Ric, 2026-12-24)");
       ok(pj.includes('z = Math.min(w / PW, h / PH);') && !/\.view\b/.test(pj.slice(pj.indexOf('function frame()'), pj.indexOf('function keepIn()'))), "the tutorial's maps open on the whole sheet (Ric, 2026-12-23)"); }
     const hash = createHash('sha256').update(readFileSync(at('map/floors.js'))).digest('hex');
     ok([1, 2, 3, 4].every(n => { const png = readFileSync(at(`map/floor-${n}.png`)); return png.subarray(1, 4).toString() === 'PNG' && png.readUInt32BE(16) === 2580 && png.readUInt32BE(20) === 1860 && png.includes(Buffer.from('floors-sha256\0' + hash)); }), 'all four baked images match the source ground maps and retain the same 2x paper size');
@@ -470,7 +473,7 @@ function pack(reduced = true, model = null, extra = {}, store = null) {
 // every kind of thing that can be gone through has words for its E (the cellar's heaps and the Ankou's cart said
 // "E: undefined" until 2026-12-04); the Innocents slot is the crown's own and keeps "E: look at the wall"
 { const ix = flat(pageText()), verb = ix.match(/const VERB = \{([\s\S]*?)\};/)[1], have = new Set([...verb.matchAll(/(\w+):\s*"/g)].map(m => m[1]));
-  const kinds = new Set(); for (const f of ['rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'rules/crown.js', 'draw/things2d.js']) for (const m of readFileSync(at(f), 'utf8').matchAll(/search: "(\w+)"/g)) kinds.add(m[1]);
+  const kinds = new Set(); for (const f of ['rules/ground.js', 'rules/mobs.js', 'rules/core.js', 'rules/crown.js', 'rules/works.js', 'draw/things2d.js']) for (const m of readFileSync(at(f), 'utf8').matchAll(/search: "(\w+)"/g)) kinds.add(m[1]);
   const missing = [...kinds].filter(k => k !== 'niche' && !have.has(k));
   ok(kinds.size > 10 && !missing.length, 'everything that can be searched says what E does (' + (missing.join(', ') || 'none missing') + ')');
   ok(/\(!o \|\| o\.search \|\| o\.kind === "item"\) && world\.crown && world\.crown\.readable\(p\)/.test(ix), 'what can be read shows even with a box or a thing on the floor in reach'); }

@@ -21,12 +21,12 @@
 <style>
 @font-face{font-family:"Jacques Francois";src:url(../../../catacombs/fonts/JacquesFrancois-Regular.ttf) format("truetype");font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#141210;color:#e6dccb;font:15px/1.5 Georgia,serif}
+body{margin:0;background:#141210;color:#e6dccb;font:16px/1.5 "Jacques Francois",Georgia,serif}
 /* the whole mockup fits the window, as the notebook would fill the game's screen: a bar along the top, the desk under it,
    no page scroll (the explanation folds into "What is this?") */
 main{max-width:1320px;margin:0 auto;padding:10px 16px 12px;box-sizing:border-box;height:100vh;height:100dvh;display:flex;flex-direction:column}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:0 0 10px}
-h1{font-weight:normal;font-size:18px;margin:0}
+h1{font-weight:normal;font-size:20px;margin:0}
 .about{position:relative}.about summary{cursor:pointer;color:#c9bfae;font-style:italic}
 .lead{position:absolute;z-index:20;left:0;top:calc(100% + 6px);width:min(560px,86vw);color:#c9bfae;margin:0;padding:12px 14px;background:#15120f;border:1px solid #3a352f;box-shadow:0 10px 30px #000}
 .opts{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;padding:0}
@@ -136,6 +136,31 @@ h1{font-weight:normal;font-size:18px;margin:0}
 .piece svg{position:absolute;inset:0;width:100%;height:100%}
 .piece.p1{left:3%;top:5%;width:43%;aspect-ratio:1;--r:-5deg}.piece.p2{right:3%;top:9%;width:43%;aspect-ratio:1;--r:4deg}.piece.p3{left:6%;bottom:7%;width:86%;aspect-ratio:1.913;--r:-1.2deg}
 
+/* the mechanic's directions (catacombs/draw/directions.js): a part or two drawn, then the steps */
+.job{width:100%;padding:4.4cqi 6cqi 4cqi;font-size:max(12px,3.5cqi);line-height:1.35}
+.job h2{font-weight:400;font-size:1.75em;line-height:1.1;margin:0;text-align:center}
+.job .where{text-align:center;font-style:italic;color:#6a5038;margin:.1em 0 .5em}
+.job .plan{display:block;width:100%;height:auto;mix-blend-mode:multiply;margin:0 0 .6em}
+.job ol{margin:0;padding:0 0 0 1.5em}.job li{margin:0 0 .28em;padding-left:.2em}
+.job .foot{margin:.5em 0 0;font-style:italic}
+
+/* the city's work order (catacombs/draw/directions.js) */
+.order{width:100%;padding:4.6cqi 6.4cqi 4cqi;font-size:max(12px,3.15cqi);line-height:1.32}
+.order .head{display:grid;grid-template-columns:34% 1fr;gap:0 4%;text-align:center;margin:0 0 .7em;line-height:1.2}.order .head p{margin:0}
+.order .rule{display:block;width:62%;margin:.28em auto .32em}
+.order h2{font-weight:400;font-size:1.26em;line-height:1.1;margin:0;white-space:nowrap}.order .motto{font-style:italic;font-size:max(11px,.88em)}.order .head .date{text-align:right;font-style:italic;margin-top:.55em}
+.order p{margin:0 0 .55em}
+.order table{border-collapse:collapse;width:84%;margin:0 auto .55em}.order td{padding:.04em 0}.order td:first-child{width:1.7em}.order td:last-child{text-align:right}
+/* too narrow for two columns: the Prefecture first, then the office, as one heading */
+.book.one .order .head{display:flex;flex-direction:column-reverse}.book.one .order .head>div:last-child{margin-bottom:.7em}.book.one .order .head .date{text-align:center}
+.order .for{margin:2em 26cqi 1em 0;text-align:right;font-style:italic}
+.order .stamp{position:absolute;right:5cqi;bottom:1.8cqi;width:20cqi;rotate:-13deg;opacity:.8;mix-blend-mode:multiply}
+
+/* fixed: scratched off the order in pencil, and the directions stamped (notebook.html?job&done) */
+.order .mach{position:relative;display:inline-block}.order .mach s{text-decoration:none}
+.order .scratch{position:absolute;left:-7%;top:4%;width:114%;height:100%;overflow:visible}.order .scratch path{fill:none;stroke:#2b2724;stroke-width:1.9px;stroke-linecap:round;stroke-linejoin:round}
+.job .done{position:absolute;right:5cqi;top:3cqi;width:13cqi;rotate:8deg;opacity:.82;mix-blend-mode:multiply}.job[data-k=job1] .done{rotate:-6deg}.job[data-k=job2] .done{rotate:4deg}
+
 /* the ribbon: tie it on a page to hold it while another comes to the facing page */
 .ribbon{position:absolute;top:-1px;z-index:6;width:max(18px,4.2cqi);height:max(46px,11cqi);padding:0;border:0;cursor:pointer;background:#7a1a18;
   clip-path:polygon(0 0,100% 0,100% 100%,50% 84%,0 100%);box-shadow:inset -3px 0 0 rgba(0,0,0,.25);transition:height .25s,opacity .2s;opacity:.32;height:max(30px,7cqi)}
@@ -196,11 +221,17 @@ h1{font-weight:normal;font-size:18px;margin:0}
 .tab.held::after{content:"";position:absolute;left:7px;top:0;bottom:0;width:5px;background:#8c1d1a}
 @media (prefers-reduced-motion:reduce){.seg,.cast,.page.in,.tab,.ribbon,.face::after,.edge,.corner::after{animation:none;transition:none}}
 
+/* Computer in a window too small for it: the same two-page book at a computer's size, all of it shrunk to fit (Ric, 2026-12-24:
+   "the computer button doesnt make it look like its on a computer"; it used to turn into the phone's one page) */
+.desk.small{padding:10px}
+.book.fit{--tabw:122px;--pad:16px;width:900px}.book.fit .tab{font-size:15px}
+
 /* a phone: one page at a time; held, the two are stacked */
-.book.one .spread{grid-template-columns:1fr;aspect-ratio:.72}
+/* the page takes the height there is, so that a paper fits on it (Ric, 2026-12-24: "im not a fan of scrolling") */
+.book.one{--nbh:calc(100dvh - 300px)}.book.one .spread{grid-template-columns:1fr;width:100%;aspect-ratio:.52;max-height:max(420px,calc(var(--nbh) - 2*var(--pad)))}
 .book.one .slot{display:none}.book.one .slot.show{display:block}
-.book.one.both .spread{aspect-ratio:auto;grid-template-rows:auto auto;gap:10px}.book.one.both .slot{aspect-ratio:.72}
-.book.one{--tabw:98px;width:min(calc(100% - var(--tabw) + 14px),calc((100dvh - 300px) * .72))}.book.one .tab{font-size:13px;padding-left:16px}
+.book.one.both .spread{aspect-ratio:auto;max-height:none;grid-template-rows:auto auto;gap:10px}.book.one.both .slot{aspect-ratio:.72}
+.book.one{--tabw:98px;width:min(calc(100% - var(--tabw) + 14px),calc(var(--nbh) * .85))}.book.one .tab{font-size:13px;padding-left:16px}
 .book.one .page{overflow:auto;justify-content:flex-start;scrollbar-width:thin}.book.one .page>.taped,.book.one .page>.pieces{flex:none}.book.one .pieces{min-height:150%}
 </style></head><body><main>
 <div class="bar"><h1>The notebook, opened flat</h1>
@@ -214,11 +245,23 @@ h1{font-weight:normal;font-size:18px;margin:0}
 </div>
 </main>
 <script src="../../../catacombs/draw/aged.js"></script>
+<script src="../../../catacombs/draw/directions.js"></script>
 <script>
 (() => {
   "use strict";
   const Aged = self.CatacombsAged, $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   let dirt = 0;
+  /* notebook.html?job: the mechanic's notebook, with the directions for his three machines in it (catacombs/draw/directions.js; Ric, 2026-12-24) */
+  const DONE = new URLSearchParams(location.search).has("done") ? [1, 1, 1] : []; // ?job&done: as they are once all three are fixed
+  const JOB = new URLSearchParams(location.search).has("job") && jobPages(self.CatacombsDirections);
+  function jobPages(D) {
+    // the order is torn under its list to fit across a spread, as the letter is
+    const half = (html, h) => { if (h == null) return html; const cut = html.indexOf("</table>") + 8; return h ? html.slice(cut) : html.slice(0, cut); };
+    const taped = (what, k, p, tape, h) => () => `<div class="taped ${what === "order" ? "order" : "job"}" data-k="${k}" style="--r:${p.r};--dx:${p.dx};--dy:${p.dy}">${half(D.inside(what, DONE), h)}${tape.map(t => `<span class="tape ${t}"></span>`).join("")}</div>`;
+    return { tabs: [{ name: "Work order", short: "Order", c: "#d9d2c2" }, ...D.PAPERS.map(p => ({ name: p.name, short: p.short || p.name, c: p.c }))],
+      pages: () => [{ tab: 1, html: taped("order", "orderTop", { r: ".5deg", dx: "1%", dy: "-1%" }, ["tl", "tr"], 0) }, { tab: 1, html: taped("order", "orderFoot", { r: "-.6deg", dx: "2%", dy: "4%" }, ["bl", "br"], 1) }, ...D.PAPERS.map((p, i) => ({ tab: i + 2, html: taped(D.WHAT[i + 1], "job" + i, p, p.tape) }))] };
+  }
+  if (JOB) { document.title = "Catacombs: the work order and directions"; document.querySelector("h1").textContent = "The work order and directions"; }
 
   /* the cipher (draw/crown.js `shape`): a pigpen mark for each letter; in the game the order is the game's own, here A to Z */
   const ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -231,6 +274,8 @@ h1{font-weight:normal;font-size:18px;margin:0}
   }
   /* the letter's two halves: the letter's own paper, torn across where it was pulled in two (aged.js draws the tear and its
      fibres, as it does the game's scraps) */
+  Aged.KINDS.orderTop = { ...Aged.KINDS.order, torn: [0, 0, 1, 0], folds: [[0, .56]] };
+  Aged.KINDS.orderFoot = { ...Aged.KINDS.order, torn: [1, 0, 0, 0], folds: [[0, .4]] };
   Aged.KINDS.letterTop = { ...Aged.KINDS.letter, torn: [0, 0, 1, 0], folds: [[0, .58]] };
   Aged.KINDS.letterFoot = { ...Aged.KINDS.letter, torn: [1, 0, 0, 0], folds: [[0, .36]] };
 
@@ -298,7 +343,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
   document.body.insertAdjacentHTML("beforeend", `<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${sheet()}</defs></svg>`);
 
   /* the pages, in order: what is on each, and its tab */
-  const PAGES = [
+  const PAGES = JOB ? [{ tab: 0, mine: 0 }, { tab: 0, mine: 1 }, ...JOB.pages()] : [
     { tab: 0, mine: 0 }, { tab: 0, mine: 1 },
     { tab: 1, kind: "letter", html: () => `<div class="taped letter top-half" data-k="letterTop" style="--r:-.6deg;--dx:-3%;--dy:-7%">${LETTER.slice(0, 3).join("")}<span class="tape tl"></span><span class="tape tr"></span></div>` },
     { tab: 1, kind: "letter", html: () => `<div class="taped letter bottom-half" data-k="letterFoot" style="--r:.8deg;--dx:4%;--dy:6%">${LETTER.slice(3).join("")}<span class="tape bl"></span><span class="tape br"></span></div>` },
@@ -307,7 +352,7 @@ h1{font-weight:normal;font-size:18px;margin:0}
     { tab: 4, html: () => `<div class="taped scrap" data-k="scrap" style="--r:2.6deg;--dx:-8%;--dy:-15%"><p><i>${RIDDLE.map(esc).join("<br>")}</i></p><span class="tape top"></span></div>` },
     { tab: 5, html: () => `<div class="pieces" role="img" aria-label="Three torn pieces of one hand-drawn map, each with a red line">${[1, 2, 3].map(n => `<div class="piece p${n}"><div class="taped" data-k="gmap" data-n="${n}" data-clip="${edge(n)}">${pieceSVG(n)}</div><span class="tape ${["tl", "tr", "bot"][n - 1]}"></span></div>`).join("")}</div>` }];
   /* each tab's name, and the shorter one a phone's narrow tab has room for */
-  const TABS = [{ name: "Notes", c: "#e6dcc4", read: true }, { name: "Garnier's letter", short: "Letter", c: "#d2b27a" }, { name: "The confession", short: "Confession", c: "#bcc4a2" }, { name: "Nicolas's note", short: "Note", c: "#cfa595" }, { name: "The Poem", short: "Poem", c: "#b2bccb" }, { name: "Map pieces", short: "Map", c: "#d6c193" }];
+  const TABS = JOB ? [{ name: "Notes", c: "#e6dcc4", read: true }, ...JOB.tabs] : [{ name: "Notes", c: "#e6dcc4", read: true }, { name: "Garnier's letter", short: "Letter", c: "#d2b27a" }, { name: "The confession", short: "Confession", c: "#bcc4a2" }, { name: "Nicolas's note", short: "Note", c: "#cfa595" }, { name: "The Poem", short: "Poem", c: "#b2bccb" }, { name: "Map pieces", short: "Map", c: "#d6c193" }];
   const first = t => PAGES.findIndex(p => p.tab === t);
 
   /* build a page; the paper is drawn once it has its size */
@@ -445,14 +490,18 @@ h1{font-weight:normal;font-size:18px;margin:0}
       c.disabled = !!S.hold || !PAGES[to] || (!one && (side === "L") !== (+c.dataset.dir < 0)); }
   }
   function layout() {
-    const one = book.offsetWidth < 560 || $("desk").classList.contains("phone"); book.classList.toggle("one", one); book.classList.toggle("both", one && !!S.hold);
+    const desk = $("desk"), one = desk.classList.contains("phone"), fit = !one && (innerWidth < 1080 || innerHeight < 760);
+    desk.classList.toggle("small", fit); book.classList.toggle("fit", fit);
+    book.style.zoom = fit ? Math.min(1, (desk.clientWidth - 24) / 1008, (desk.clientHeight - $("hint").offsetHeight - 40) / 645).toFixed(3) : "";
+    book.classList.toggle("one", one); book.classList.toggle("both", one && !!S.hold);
     for (const k of ["L", "R"]) slots[k].classList.toggle("show", !one || !!S.hold || S.front === k);
     for (const k of ["L", "R"]) { const el = slots[k].querySelector(".page"); if (el) dress(el); }
   }
   for (const b of document.querySelectorAll("[data-dirt]")) b.onclick = () => { dirt = +b.dataset.dirt; for (const o of document.querySelectorAll("[data-dirt]")) o.setAttribute("aria-pressed", o === b); for (const k of ["L", "R"]) dress(slots[k].querySelector(".page")); };
   for (const b of document.querySelectorAll("[data-snd]")) b.onclick = () => { snd = b.dataset.snd === "1"; for (const o of document.querySelectorAll("[data-snd]")) o.setAttribute("aria-pressed", o === b); };
   for (const b of document.querySelectorAll("[data-w]")) b.onclick = () => { $("desk").classList.toggle("phone", b.dataset.w === "phone"); for (const o of document.querySelectorAll("[data-w]")) o.setAttribute("aria-pressed", o === b); layout(); tabs(); };
-  if (self.ResizeObserver) { let was = null; new ResizeObserver(() => { layout(); const one = book.classList.contains("one"); if (one !== was) { was = one; tabs(); } }).observe(book); }
+  if (self.ResizeObserver) { let was = null; new ResizeObserver(() => { layout(); const one = book.classList.contains("one"); if (one !== was) { was = one; tabs(); } }).observe($("desk")); }
+  if (innerWidth < 560) document.querySelector("[data-w=phone]").click();   // on a real phone it opens as a phone's
   put("L", 0); put("R", 1); layout(); tabs();
 })();
 </script>

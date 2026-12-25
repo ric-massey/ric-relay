@@ -69,7 +69,7 @@ for (const s of ['Aged.dress(el, el.dataset.paper', 'Aged.backdrop(cv, "book"', 
 // the notebook opened flat (draw/notebook.js, 2026-12-09) dresses its own pages and every paper taped in them
 const nbjs = flat(readFileSync(new URL('../draw/notebook.js', import.meta.url), 'utf8'));
 for (const s of ['Aged.dress(el, "book"', 'Aged.dress(t, t.dataset.paper']) assert.ok(nbjs.includes(s), 'the notebook dresses: ' + s);
-for (const k of ['letterTop', 'letterFoot']) assert.ok(A.KINDS[k] && A.KINDS[k].torn, 'the letter torn in two is a kind of its own: ' + k);
+for (const k of ['letterTop', 'letterFoot', 'orderTop', 'orderFoot']) assert.ok(A.KINDS[k] && A.KINDS[k].torn, 'the letter (and the work order) torn in two is a kind of its own: ' + k);
 assert.ok(html.includes('.cr-paper.aged::after { -webkit-mask: var(--shape)'), "the light's dark is masked to the paper's own outline");
 { const groups = nbjs.slice(nbjs.indexOf('const GROUPS'), nbjs.indexOf('const N ='));
   for (const k of ['letter', 'confession', 'note', 'scrap', 'slip', 'gmap', 'piece', 'page']) assert.ok(groups.includes(`"${k}"`), 'a tab for every tucked paper: ' + k); }

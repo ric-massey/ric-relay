@@ -402,7 +402,8 @@ const NAMES = {
     cross: "cross",
     totem: "totem",
     candle: "candle",
-    oil: "lamp oil",
+    fuses: "fuses",
+    oil: "lantern oil",
     lantern: "oil lantern",
     headlamp: "headlamp",
     rounds: "rounds",
@@ -416,7 +417,8 @@ const NAMES = {
     ({
       cells: "some batteries",
       matches: "a box of matches",
-      oil: "some lamp oil",
+      fuses: "some fuses",
+      oil: "some lantern oil",
       chalk: "a stick of chalk",
       rounds: "some rounds"
     })[w] || an(named(w));

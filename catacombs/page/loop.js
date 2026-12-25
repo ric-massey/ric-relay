@@ -84,6 +84,13 @@ function goingIn() {
   $("gwait").textContent = !light ? "Getting the light ready" : `The sounds, ${w.done} of ${w.total}`;
   return true;
 }
+/* told to everybody down there as each machine starts */
+const FIXED = [
+  "The generator's running. The pump has its power.",
+  "The pump's running. The water below is going down.",
+  "The floodgate's down.",
+  "That's all three."
+];
 let drawnAt = 0; // when the last frame ran (multi.js keeps a server going without them)
 let btnAt = 0;
 function frame(now) {
@@ -140,6 +147,12 @@ function frame(now) {
     Sounds.active(["play", "pause", "title", "menu", "multi", "choose", "prize"].includes(state));
     Sounds.event(e, world);
     if (e.type === "sound") continue;
+    if (e.type === "work") {
+      machine.event(e);
+      continue;
+    }
+    if (e.type === "fixed" && !e.all && !machine.showing) say(FIXED[e.m], 5);
+    else if (e.type === "fixed" && e.all) say(FIXED[3], 6);
     /* HORROR-2 P4: with the sound at zero, a sign is seen instead (grit, coins), by whoever would have heard it; the
        cup and the crutch only by whoever the Court came to. The page's alone: the world never knows. */
     if (set.volume === 0) {
@@ -308,7 +321,7 @@ function frame(now) {
       say(
         world.RULES.arms[e.what]
           ? `${an(world.RULES.arms[e.what].name).replace("a", "A")}. You hang it from the loop on your pack.`
-          : `You pick up the ${named(e.what)} and put ${e.what === "cells" || e.what === "matches" || e.what === "rounds" ? "them" : "it"} in your pack.`,
+          : `You pick up the ${named(e.what)} and put ${["cells", "matches", "rounds", "fuses"].includes(e.what) ? "them" : "it"} in your pack.`,
         3.5
       );
       buttons();
@@ -359,7 +372,7 @@ function frame(now) {
         },
         died ? 300 : 700
       );
-    }
+    } else if (e.type === "underwater") say("It's flooded to the roof down there.", 3);
     // the King's Crown (crown.js)
     else if (e.type === "decoded") say("Every shape read. The note's line goes on the confession.", 4);
     else if (e.type === "confession" && !screens.showing) say("A line comes up on the confession.", 3);
@@ -403,9 +416,10 @@ function frame(now) {
       const cr = world.crown.state;
       if ((won.earned || won.all).includes(world.me.id)) {
         const v = cr.fell && cr.fell[world.me.id] != null ? 1 : 2;
-        if (v > keptCrown()) {
+        const id = won.prize || "crown";
+        if (v > keptPrize(id)) {
           try {
-            localStorage.setItem("catacombs:crown", String(v));
+            localStorage.setItem("catacombs:" + id, String(v));
           } catch (e) {}
           if (net && net.role) act("dress", [looks()]);
         }
@@ -444,11 +458,12 @@ function frame(now) {
     windBar(null);
   }
   if (state === "title" || state === "menu" || state === "multi") {
+    machine.tick(0, false);
     titleLight(dt, clock);
     return;
   }
-  if (world.me.out) return;
-  if (goingIn()) return; // the light or the sounds still on their way: the going-in page, not the cave
+  if (world.me.out) return machine.tick(0, false);
+  if (goingIn()) return machine.tick(0, false); // the light or the sounds still on their way: the going-in page, not the cave
   /* A guest is drawn where it is about to be, not where the host last said (multi.js `predict`): its walking and its light
      answer the keys and the mouse at once. Only for drawing: it is put back before anything else reads it. */
   // The map covers the cave: keep simulation, networking, audio and damage above alive, but reuse the cave's last picture.
@@ -483,6 +498,7 @@ function frame(now) {
         }
     }
   }
+  machine.tick(dt, state === "play" && !papers.showing && !screens.showing);
   if (state !== "play") return;
   const p = world.me,
     o = !papers.showing && !p.dead && !p.climb && !p.swap && !p.into && !p.squeeze && !p.crawl ? world.nearby(p) : null; // yours: left empty it asked about the host (rules/core.js `me` is players[0]), so in a server everybody saw the host's prompt (Ric, 2026-12-03)
@@ -520,23 +536,25 @@ function frame(now) {
             crown: "take the crown",
             king: "inspect the skeleton"
           }[o.what]
-        : o.kind === "tut"
-          ? o.say // the tutorial's own things: his backpack and the locked door
-          : o.kind === "well"
-            ? o.down
-              ? "go down"
-              : "climb up"
-            : o.kind === "way"
-              ? "climb back out"
-              : o.kind === "item"
-                ? `pick up the ${named(o.what)}`
-                : o.kind === "seven"
-                  ? "pick it up"
-                  : o.search
-                    ? VERB[o.search]
-                    : o.kind === "shaft"
-                      ? "look up the shaft"
-                      : "the steps";
+        : o.kind === "work"
+          ? `${o.done ? "look at" : "work on"} the ${["generator", "pump", "floodgate"][o.m]}`
+          : o.kind === "tut"
+            ? o.say // the tutorial's own things: his backpack and the locked door
+            : o.kind === "well"
+              ? o.down
+                ? "go down"
+                : "climb up"
+              : o.kind === "way"
+                ? "climb back out"
+                : o.kind === "item"
+                  ? `pick up the ${named(o.what)}`
+                  : o.kind === "seven"
+                    ? "pick it up"
+                    : o.search
+                      ? VERB[o.search]
+                      : o.kind === "shaft"
+                        ? "look up the shaft"
+                        : "the steps";
   $("tu").hidden = !(touch && doing);
   if (touch && doing) useSays(doing);
   if (sayT > 0) {
@@ -610,6 +628,33 @@ if (/[?&]test=(pieces|crypt)\b/.test(location.search) && world.crown) {
   wasOff = w.offMap(p);
   if (!/[?&]test=crypt\b/.test(location.search)) say("Test: all three map pieces are in the notebook.", 5);
 }
+/* ?test=generator, pump or floodgate: the mechanic's job led, standing at that machine with the ones before it fixed. */
+{
+  const n = ["generator", "pump", "floodgate"].findIndex(m => new RegExp(`[?&]test=${m}\\b`).test(location.search));
+  // on the site only once the prize is open in this browser (LOCKS in servers.js); on this computer always
+  const mayTest = ["localhost", "127.0.0.1"].includes(location.hostname) || !lockedPrize("mechanic");
+  if (n >= 0 && mayTest && world.crown && world.works) {
+    const p = world.me,
+      q = world.works.PLACES[n];
+    world.crown.prize(p, "mechanic", "lead");
+    world.crown.ready(p);
+    world.goDown(p, world.entrances[0].id);
+    for (let i = 0; i < n; i++) world.works.state.fixed[i] = 1e-3;
+    const at = world.works.stand(n);
+    Object.assign(p, {
+      level: q.level,
+      x: at[0],
+      y: at[1],
+      climb: 0,
+      climbDown: false,
+      look: q.a + Math.PI,
+      body: q.a + Math.PI
+    });
+    world.take();
+    go("play");
+    view.snap();
+  }
+}
 requestAnimationFrame(frame);
 self.CATACOMBS = {
   get world() {
@@ -621,6 +666,7 @@ self.CATACOMBS = {
   view,
   papers,
   screens,
+  machine,
   prizeMenu,
   choose,
   sounds: Sounds,
