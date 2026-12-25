@@ -27,6 +27,8 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 - Everything fits one screen. "← Ric's Terminal" sits in the menu's foot and is hidden during play, as is
   Mochi, because the corner it usually has is a column of the board.
 - Bests, initials and the sound setting are kept under the classics' `classics:` keys, so initials carry over.
-- Scores go to `tiles-<mode>` in `worker/arcade.mjs`. **Those boards need a Deploy Worker run**; until then,
-  and offline, scores are kept on the device and the page says so.
+- The menu and the results show **your best** and the **record** (Ric, 2026-12-25): the best score anyone has saved,
+  with their initials. A better time that was never saved is still only your best.
+- Scores go to `tiles-<mode>` in `worker/arcade.mjs`. Offline, scores are
+  kept on the device and the page says so.
 - The cover, `assets/games/piano-tiles.jpg`, is real play on a computer.

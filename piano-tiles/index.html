@@ -18,8 +18,8 @@
   <meta name="twitter:card" content="summary_large_image">
   <script src="../assets/visit.js" defer></script>
   <style>
-/* The menu is a board too: the black tiles are the modes, and the white cell beside
-   each holds your best. Everything fits one screen; nothing here scrolls. */
+/* The menu is a board too: the black tiles are the modes, and two white cells beside
+   each hold your best and the record, the best anyone has saved. Everything fits one screen; nothing here scrolls. */
 *{box-sizing:border-box;margin:0}
 :root{--black:#111;--white:#fff;--line:#cfcfcf;--red:#c4211b;--green:#1b7a3a;--quiet:#5c5c5c}
 html,body{height:100%;overflow:hidden;overscroll-behavior:none}
@@ -42,8 +42,9 @@ h1{white-space:nowrap;font-size:clamp(24px,8vw,30px);line-height:1.1;font-weight
 .modes button small{font-size:14px;font-weight:400;letter-spacing:0;margin-top:3px}
 .modes button[data-mode=endless]{font-size:clamp(19px,2.9vh,24px)}
 .modes button:active{background:#444}
-.modes .best{display:flex;flex-direction:column;justify-content:flex-end;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
-.modes .best small{font-size:13px;font-weight:400;color:var(--quiet)}
+.modes .best{display:flex;flex-direction:column;justify-content:flex-end;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
+.modes .best{padding:8px 0 8px 8px;font-size:clamp(14px,4.5vw,17px);white-space:nowrap}
+.modes .best small{font-size:12px;font-weight:400;color:var(--quiet)}
 .modes .oops{background:var(--red)}
 .foot{height:48px;flex:none;border-bottom:0}
 /* relay-return.js pins its control to the bottom-left corner, which is a column of the
@@ -69,6 +70,9 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 .big{font-size:clamp(52px,17vw,84px);font-weight:700;line-height:1.02;letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:2px 0 4px}
 @media(min-width:500px){.big{font-size:min(84px,11vh)}}
 .result>p:not(.big){font-size:16px}
+.bests{display:flex;gap:32px;margin-top:10px;font-variant-numeric:tabular-nums}
+.bests dt{font-size:14px}
+.bests dd{margin:0;font-size:20px;font-weight:700}
 .save{display:flex;margin-top:16px;border:2px solid #fff;height:52px;flex:none}
 .save input{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:0 14px;font-size:20px;font-weight:700;text-transform:uppercase;user-select:text;-webkit-user-select:text}
 .save input::placeholder{color:#fff;opacity:.85;font-weight:400;text-transform:none;font-size:16px}
@@ -100,6 +104,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
       <h2 id="what"></h2>
       <p class="big" id="big"></p>
       <p id="line"></p>
+      <dl class="bests"><div><dt>Your best</dt><dd id="mybest"></dd></div><div><dt id="holder">Record</dt><dd id="record"></dd></div></dl>
       <form id="save" class="save"><label class="sr" for="initials">Your initials</label><input id="initials" maxlength="3" pattern="[A-Za-z]{1,3}" required placeholder="Your initials" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button>Save</button></form>
       <p class="note" id="note" role="status"></p>
       <ol class="scores" id="scores"></ol>
@@ -171,12 +176,13 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     document.body.dataset.at = name;
     for (const id of ['menu', 'play', 'result']) $(id).hidden = id !== name;
   }
-  const BLACK = [1, 3, 0, 2, 1];
+  const BLACK = [1, 3, 0, 2, 1], BESIDE = [[1, 2], [2, 3], [0, 1], [1, 2]];   /* where your best and the record go */
+  function fill(cell, value, ...names) { cell.className = 'best'; cell.replaceChildren(...names.map((n) => { const t = document.createElement('small'); t.textContent = n; return t; }), value); }
   function menu() {
     turn++; cancelAnimationFrame(frame); s = null;
     const grid = $('modes'); grid.replaceChildren();
     ORDER.forEach((m, r) => {
-      const best = store.get('tiles:best:' + m, null), beside = BLACK[r] === 3 ? 2 : BLACK[r] + 1;
+      const best = store.get('tiles:best:' + m, null), [mine, theirs] = BESIDE[BLACK[r]];
       for (let c = 0; c < 4; c++) {
         let cell;
         if (c === BLACK[r]) {
@@ -186,7 +192,8 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
           cell.addEventListener('click', () => { wake(); start(m); });
         } else {
           cell = document.createElement('div');
-          if (c === beside && best !== null) { cell.className = 'best'; const t = document.createElement('small'); t.textContent = 'Best'; cell.append(t, show(m, best)); }
+          if (c === mine && best !== null) fill(cell, show(m, best), 'Your best');
+          if (c === theirs) { cell.dataset.record = m; const r = records[m]; if (r) fill(cell, show(m, r.score), 'Record', r.initials); }
           cell.addEventListener('click', () => { wake(); thud(); cell.classList.add('oops'); setTimeout(() => cell.classList.remove('oops'), 220); });
         }
         grid.append(cell);
@@ -320,11 +327,12 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     if (top) store.set('tiles:best:' + mode, score);
     const el = $('result'); el.className = 'screen result' + (endless ? '' : run.won ? ' won' : ' lost');
     $('what').textContent = title(mode);
-    $('big').textContent = endless ? String(run.next) : run.won ? secs(took) : run.next + ' / ' + run.goal;
-    $('line').textContent = endless
-      ? (top ? 'Your best yet.' : 'Your best is ' + (old || 0).toLocaleString() + '.')
-      : run.won ? (top ? 'Seconds. Your best yet.' : 'Seconds. Your best is ' + secs(old) + '.')
-        : 'Out. ' + (run.goal - run.next === 1 ? 'One tile short.' : 'You hit a white tile.');
+    $('big').textContent = endless ? String(run.next) : run.won ? show(mode, took) : run.next + ' / ' + run.goal;
+    $('line').textContent = top ? 'Your best yet.' : endless || run.won ? 'Not your best.'
+      : run.goal - run.next === 1 ? 'Out, one tile short.' : 'Out. You hit a white tile.';
+    const best = top ? score : old;
+    $('mybest').textContent = best === null ? 'None yet' : show(mode, best);
+    record();
     pending = counts ? { id: newId(), board: boardKey(mode), score } : null;
     $('save').hidden = !pending; $('save').querySelector('button').disabled = false;
     $('initials').value = store.get('initials', '') || ''; $('note').textContent = '';
@@ -347,6 +355,23 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     if (!r.ok) throw Error(r.status === 429 ? 'wait' : 'closed');
     return (await r.json()).scores;
   }
+  /* The record is the best score anyone has saved. The last ones seen are kept on this
+     device, so the menu has them at once; the page asks for all five when it opens, and after
+     that the board each run fetches anyway keeps them right. */
+  const records = store.get('tiles:records', {});
+  function learn(m, rows) {
+    const first = rows.slice().sort((a, b) => (m === 'endless' ? b.score - a.score : a.score - b.score))[0];
+    records[m] = first ? { initials: first.initials, score: first.score } : null;
+    store.set('tiles:records', records);
+    const cell = document.querySelector('[data-record="' + m + '"]');
+    if (cell) { if (first) fill(cell, show(m, first.score), 'Record', first.initials); else { cell.className = ''; cell.replaceChildren(); } }
+    if (m === mode) record();
+  }
+  function record() {
+    const r = records[mode];
+    $('holder').textContent = r ? 'Record, ' + r.initials : 'Record';
+    $('record').textContent = r ? show(mode, r.score) : 'None yet';
+  }
   const local = (key) => store.get('scores:' + key, []);
   function list(rows, me) {
     const sorted = rows.slice().sort((a, b) => (better(mode, a.score, b.score) ? -1 : a.score === b.score ? (a.at || 0) - (b.at || 0) : 1)).slice(0, 5);
@@ -359,9 +384,13 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     }));
   }
   async function load() {
-    const mine = turn, key = boardKey(mode);
+    const mine = turn, key = boardKey(mode), m = mode;
     let rows, note;
-    try { rows = await ask('?board=' + key); note = rows.length ? 'Fastest, everyone' : 'No scores yet.'; if (mode === 'endless' && rows.length) note = 'Longest, everyone'; }
+    try {
+      rows = await ask('?board=' + key); learn(m, rows);
+      if (mine === turn && pending && (!rows.length || better(m, pending.score, records[m].score))) note = 'That’s a new record. Save it with your initials.';
+      else note = !rows.length ? 'No scores yet.' : m === 'endless' ? 'Longest, everyone' : 'Fastest, everyone';
+    }
     catch { rows = local(key); note = rows.length ? 'Scores on this device' : ''; }
     if (mine !== turn || (pending && pending.saved)) return;
     list(rows); $('note').textContent = note;
@@ -373,7 +402,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     const row = { ...run, initials }; run.saved = true;
     const button = $('save').querySelector('button'); button.disabled = true; $('initials').blur(); store.set('initials', initials);
     let rows, note = 'Saved for everyone.';
-    try { rows = await ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }); }
+    try { rows = await ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }); learn(row.board.slice(6), rows); }
     catch (err) {
       if (err.message === 'wait') { if (mine === turn) { run.saved = false; button.disabled = false; $('note').textContent = 'Too many scores. Try again in a minute.'; } return; }
       rows = local(row.board).concat({ initials, score: row.score, at: Date.now() }).sort((a, b) => (row.board === 'tiles-endless' ? b.score - a.score : a.score - b.score)).slice(0, 10);
@@ -384,6 +413,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   });
 
   menu();
+  ORDER.forEach((m) => ask('?board=' + boardKey(m)).then((rows) => learn(m, rows), () => {}));
 })();
   </script>
   <script src="../projects/relay-return.js" data-home="../index.html"></script>
