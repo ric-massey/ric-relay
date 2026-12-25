@@ -49,13 +49,26 @@
     return 'hit';
   }
   /* A touch at column `col`, height `y`. Returns 'hit', 'miss' or '' for a touch that
-     means nothing: before the start, off the ends, or on a black tile out of turn. */
-  function tap(s, col, y) {
+     means nothing: before the start, off the ends, or on a black tile out of turn.
+     `seen` is the same touch measured on the board as drawn, which trails the real one while
+     a race glides. A touch that is right by either is right. */
+  function tap(s, col, y, seen = y) {
     if (s.over) return '';
-    if (col === column(s, s.next) && y > s.next - SLOP && y < s.next + 1 + SLOP) return hit(s);
-    const row = Math.floor(y);
-    if (!s.started || row < 0 || (s.goal && row >= s.goal) || column(s, row) === col) return '';
-    return lose(s, col, row);
+    const on = (h) => col === column(s, s.next) && h > s.next - SLOP && h < s.next + 1 + SLOP;
+    if (on(y) || on(seen)) return hit(s);
+    const harmless = (row) => row < 0 || (s.goal && row >= s.goal) || column(s, row) === col;
+    if (!s.started || harmless(Math.floor(y)) || harmless(Math.floor(seen))) return '';
+    return lose(s, col, Math.floor(seen));
+  }
+  /* How a race's board gets to its next row: a critically damped spring, solved exactly so
+     it is the same at 60 and 120 frames a second. It keeps its speed from one tap to the
+     next, so quick taps run together into one glide (Ric, 2026-12-25: "make it move
+     smoother in the ones that move when you click"). `at` is {x, v}: height and speed. */
+  const PULL = 18;
+  function glide(at, to, dt) {
+    const x = at.x - to, c = at.v + PULL * x, e = Math.exp(-PULL * dt);
+    at.x = to + (x + c * dt) * e;
+    at.v = (at.v - PULL * c * dt) * e;
   }
   /* A key names a column, so it always means the next tile. */
   function key(s, col) {
@@ -86,6 +99,6 @@
   tunes.all = [].concat(tunes.ode, tunes.elise, tunes.canon, tunes.twinkle);
   function note(mode, i) { const t = tunes[MODES[mode].song]; return t[i % t.length]; }
 
-  const api = { COLS, ROWS, REST, MODES, SLOP, speed, create, column, tap, key, advance, note, tunes };
+  const api = { COLS, ROWS, REST, MODES, SLOP, speed, create, column, tap, key, advance, glide, note, tunes };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.PianoTiles = api;
 })(typeof globalThis === 'object' ? globalThis : this);

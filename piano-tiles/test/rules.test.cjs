@@ -50,3 +50,21 @@ test('never three tiles running in one column, and every tile has a note', () =>
   assert.equal(new Set(s.cols).size, 4);
   for (const m of Object.keys(P.MODES)) for (let i = 0; i < 400; i++) assert(P.note(m, i) > 150 && P.note(m, i) < 1000);
 });
+/* Ric, 2026-12-25: "make it move smoother in the ones that move when you click". */
+test('a race glides: it eases in, never overshoots, runs quick taps together, and is the same at any frame rate', () => {
+  const run = (hz, taps, every, secs) => { const at = { x: 0, v: 0 }, steps = []; for (let i = 0; i < hz * secs; i++) { const before = at.x; P.glide(at, Math.min(taps, 1 + Math.floor(i / hz / every + 1e-9)), 1 / hz); steps.push(at.x - before); } return { at, steps }; };
+  const one = run(60, 1, 1, 1);
+  assert(one.steps[0] < .06, 'the first frame is a nudge, not a jump: ' + one.steps[0]);
+  assert(Math.max(...one.steps) < .15 && Math.min(...one.steps) >= -1e-9); assert(Math.abs(one.at.x - 1) < .001, 'it arrives');
+  assert(Math.abs(run(120, 1, 1, .1).at.x - run(60, 1, 1, .1).at.x) < 1e-9);
+  const fast = run(60, 99, 1 / 6, 2).steps.slice(60);
+  assert(Math.min(...fast) > Math.max(...fast) * .35, 'at six taps a second it never nearly stops: ' + Math.min(...fast) + ' to ' + Math.max(...fast));
+});
+test('mid-glide, a touch on the tile where it is drawn counts, and a white one still ends it', () => {
+  const s = P.create('20', seeded(5)); P.tap(s, P.column(s, 0), .5);
+  const drawn = s.scroll - .9, up = 1.5 + .9 - s.scroll;   /* the middle of tile 1 as drawn, .9 of a row behind */
+  assert.equal(P.tap(s, P.column(s, 1), s.scroll + up, drawn + up), 'hit');
+  const free = [0, 1, 2, 3].find((c) => ![1, 2, 3, 4].some((r) => P.column(s, r) === c));
+  const w = free === undefined ? (P.column(s, 2) + 1) % 4 : free;
+  assert.equal(P.tap(s, w, 2.5, 2.5), P.column(s, 2) === w ? 'hit' : 'miss');
+});

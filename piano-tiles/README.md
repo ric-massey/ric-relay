@@ -16,7 +16,8 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
   a touch up to 0.3 of a row above or below the next tile in the right column (`SLOP`).
 - **The tiles are long** (Ric, 2026-12-25: "the tiles should be longer. look at white tiles 4",
   then of three rows, "those are a little long"): three and a half rows show, each tile about twice as tall as wide.
-- A race is judged on where the rows are going, not mid-slide, so two fast thumbs aren't marked wrong.
+- **A race glides** (Ric, 2026-12-25: "make it move smoother"): `glide` is a spring that keeps its speed between
+  taps. A touch counts by where the rows are going or where they look to be, so two fast thumbs aren't marked wrong.
 - Each tile plays the next note of a tune: Twinkle Twinkle, Ode to Joy, Für Elise, Canon in D, and all of
   them in Endless. The piano is made with Web Audio; nothing is downloaded. Sound starts on.
 - Leaving the page pauses Endless until you tap the next tile. A race's clock keeps running.
