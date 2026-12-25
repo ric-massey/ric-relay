@@ -208,6 +208,8 @@ function frame(now) {
       papers.open(null);
       say("Three skeletons tear out of the wall!", 4);
     } else if (e.type === "closeup") closeups.play(e.n);
+    else if (e.type === "hertakes") closeups.black(e.black * 4);
+    else if (e.type === "herlets") closeups.lift();
     else if (e.type === "hersays" && set.volume === 0) say(HERS[e.n - 1], 3);
     else if (e.type === "in") {
       view.clearBlood();

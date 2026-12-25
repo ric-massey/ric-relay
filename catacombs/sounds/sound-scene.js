@@ -142,7 +142,10 @@
       const choir = (state.choir || []).find(m => m.level === p.level && (m.inside || []).includes(p.id));
       const hush = !!choir && ["black", "black2"].includes(choir.phase);
       const cartNear = (state.ankou || []).some(m => m.level === p.level && Math.hypot(p.x - m.x, p.y - m.y) < 30);
-      audio.mix(inHall ? "hall" : hush, p.hum && !p.swap ? 0.18 : cartNear ? 0.5 : 1);
+      // from the black till she lets go: nothing but her humming and the drops, then nothing but her scream
+      const mad = world.works && world.works.state && world.works.state.her,
+        hers = mad && mad.ph === "drag" && mad.prey === p.id;
+      audio.mix(inHall ? "hall" : hers ? "hers" : hush, p.hum && !p.swap ? 0.18 : cartNear ? 0.5 : 1);
       if (p.dead) {
         song = null;
         songAt = null;

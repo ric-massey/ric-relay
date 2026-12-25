@@ -138,7 +138,9 @@
     swell: 4.5, // s it gets louder,
     hush: 2, // s of nothing but water,
     says: [2.9, 2, 1.9, 1.8, 3.2], // s of each of her lines, at his ear (sounds/generated/washer-line-1 to -5),
-    drag: 10, // and m she pulls him away
+    black: 5, // then s of pure black (Ric, 2026-12-25), in which she takes him: 4 of humming and a drop of water a second, 1 of no humming
+    drag: 10, // m away,
+    face: 0.85, // and s of her face coming out of it (closeups/meta.js)
     pull: 4.2, // m/s
     reach: 30 // m from the gate she will take somebody
   };
@@ -1796,13 +1798,12 @@
         p.held = { by: "her", struggle: 0 };
         p.vx = p.vy = p.speed = 0;
         w.dark(p); // his light is out, to be put on again
-        H.hum = HER.by;
+        H.hum = 0; // the others hear it stop; his own is in the black
         phase(H, "drag");
-        events.push({ type: "hertakes", who: p.id, level: 1, x: p.x, y: p.y });
-        w.face(p);
+        events.push({ type: "hertakes", who: p.id, level: 1, x: p.x, y: p.y, black: HER.black });
       } else if (H.ph === "drag") {
         if (!p.held || p.held.by !== "her") return leave(H);
-        let go = H.t > 0.5 ? HER.pull * dt : 0;
+        let go = H.t <= HER.black ? HER.pull * dt : 0;
         while (go > 0 && H.path.length) {
           const [x, y] = H.path[0],
             d = Math.hypot(x - p.x, y - p.y);
@@ -1822,7 +1823,8 @@
         }
         H.x = p.x + Math.cos(H.dir) * 0.55;
         H.y = p.y + Math.sin(H.dir) * 0.55;
-        if (!H.path.length || H.t > 0.5 + (HER.drag * 1.6) / HER.pull) leave(H);
+        if (H.t >= HER.black && H.t - dt < HER.black) w.face(p);
+        if (H.t >= HER.black + HER.face) leave(H);
       }
     }
     // done with him, and with everybody: she is not met again

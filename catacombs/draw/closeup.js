@@ -10,7 +10,7 @@
   "use strict";
   function Closeups(dir, setting) {
     const M = root.CatacombsCloseupMeta;
-    if (!M) return { play() {}, load() {} };
+    if (!M) return { play() {}, black() {}, lift() {}, load() {} };
     const cv = document.createElement("canvas"),
       x = cv.getContext("2d"),
       pics = {};
@@ -69,9 +69,27 @@
       return true;
     }
     let cur = null;
+    /* Nothing but black, until the close-up that comes out of it, or `lift`. It waits for the game and not for a clock: a
+       slow computer's game runs behind, and the black would lift on nothing. `most` seconds is only in case neither comes. */
+    function black(most) {
+      if (cur) return;
+      cv.width = innerWidth;
+      cv.height = innerHeight;
+      x.fillStyle = "#000";
+      x.fillRect(0, 0, cv.width, cv.height);
+      cv.style.display = "block";
+      load();
+      const mine = (cur = { black: true });
+      setTimeout(() => cur === mine && lift(), most * 1000);
+    }
+    function lift() {
+      if (!cur || !cur.black) return;
+      cur = null;
+      cv.style.display = "none";
+    }
     function play(n) {
       const how = setting();
-      if (how === "off" || !M.d[n] || cur) return;
+      if (how === "off" || !M.d[n] || (cur && !cur.black)) return;
       const k = shape();
       load();
       cv.width = innerWidth;
@@ -113,6 +131,8 @@
     }
     return {
       play,
+      black,
+      lift,
       load,
       get playing() {
         return !!cur;

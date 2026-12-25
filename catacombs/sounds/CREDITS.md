@@ -396,11 +396,14 @@ Voice description: A very old, sweet, tender grandmother, in her late eighties, 
 listener's ear. Thin, kind, crooning and quietly pleased, but her throat is full of water: a low wet gurgle and a faint gravelly
 growl sit under the sweet words. Gentle, intimate, never shouting, no witch cackle, no theatrical villain.
 
-The rest are Sound Effects: `washer-hum-1` (16.9 s, three takes end to end: a very old woman humming a slow, sweet lullaby with her
-mouth closed, alone in a stone tunnel standing in water, thin, frail, slightly off key, a wet gurgle now and then), `washer-pull-1`
-(1.9 s: a violent grab from under water, a harsh rattling shriek from a drowned throat, yanked under), `washer-under-1` (3.5 s: dragged by the
-legs under water, heard from inside your own head, breaking the surface at the end) and `washer-glide-1` (3.1 s: a long body gliding
-through waist-deep water close past you). The sources are kept, uncommitted, in `sound-sources/files/elevenlabs/washer/`.
+The rest are Sound Effects: `washer-hum-1` (11 s, one 5 s take twice, the second time a little lower and slower: a creepy ghost woman
+humming a haunting childlike lullaby very slowly, thin high frail voice, slightly out of tune, notes sliding down eerily, hollow stone
+tunnel echo; Ric picked it, and threw out the first hum, a sweet slow lullaby, and three other takes, two of them in her speaking voice), `washer-scream-1`
+(2.6 s, two takes laid over each other: an old woman bursting up out of deep water, an explosive splash and at the same instant her long hoarse
+scream; and a very old woman's ragged screech cracking into a deep growl), `washer-dark-1` (5 s: a very old woman humming a slow broken nursery lullaby in a minor key right beside your ear, long low notes sagging flat,
+her throat rattling and wet, also picked by Ric; it stops dead at 4 s, under five drops a second apart, laid out from one take of a single hollow plink into deep still water in a stone tunnel) and `washer-glide-1` (3.1 s: a long body gliding
+through waist-deep water close past you). The hums, the drops and the
+scream have a cavern's echo laid on (a few hard early echoes, then a dark tail; Ric: "give it a echo ... we are in caverns"). The sources are kept, uncommitted, in `sound-sources/files/elevenlabs/washer/`.
 
 ### HORROR-2: the third man and the Court of Miracles (2026-12-06)
 

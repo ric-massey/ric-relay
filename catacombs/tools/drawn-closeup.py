@@ -406,7 +406,7 @@ def play55(out, p, k, w, h, t, z):
         out *= at(t, (HIT, 1), (HIT + 0.05, 1), (1.70, 0.0))
 
 
-# ---- 21, the washerwoman: up through the water, screams, shuts her mouth and tilts her head at you, and takes you under ----
+# ---- 21, the washerwoman: up through the water at you, screaming, and cut to black ----
 # From one frame of a video Ric made (2026-12-25: "it looks ai. like the motion"): her face and hands are the video's, no
 # movement is. 80 pixels are added on top, her cap from an earlier frame, so it is whole when she drops or tilts.
 W21 = {"mouth": (690, 200, 130, 522, 606, -0.04), "eyes": [(564, 357, 62), (751, 317, 62)], "mid": 680, "hair": (190, 330), "neck": (690, 780), "chin": 700,
@@ -507,18 +507,17 @@ def play21(out, p, k, w, h, t, z):
     s, c = [(0.36, (680, 440)), (0.2515, (672, 450)), (0.27, (672, 455))][k]
     to, (mx, half, soft, top, low, slope) = (w / 2, h / 2), W21["mouth"]
     m = (to[0] + (mx - c[0]) * s, to[1] + ((top + low) / 2 - c[1]) * s)
-    HUSH, TAKE = 0.74, 1.02
-    e = min(1.0, max(0, (t - TAKE) / 0.30))
     rise = at(t, (0, 0.34), (0.055, -0.07), (0.13, 0.015), (0.22, 0)) * h  # out of the water past where she stops, and settles
-    near = at(t, (0, 0.95), (0.06, 1.22), (0.16, 1.08), (HUSH - 0.06, 1.2), (HUSH + 0.08, 1.06), (TAKE, 1.05)) * (1 + 1.5 * e ** 1.6)
-    j = jolts(t, (0.04, 6), (0.14, 4), (TAKE + 0.03, 6))
-    loud = at(t, (0.05, 0), (0.12, 1), (HUSH - 0.05, 1), (HUSH, 0), (TAKE, 0), (TAKE + 0.06, 1))
-    cam = (near, m, (j[0] + 1.4 * loud * wander(t, 2, 14) + (w / 2 - m[0]) * e, rise + j[1] + 1.4 * loud * wander(t, 9, 14) + (h * 0.42 - m[1]) * e), z)
-    # a scream, then the kind face again with its head on one side, then all of it at once
-    shut = at(t, (0, 0.75), (0.05, 0.55), (0.13, -0.75), (0.45, -0.5), (HUSH - 0.08, -0.65), (HUSH + 0.03, 0.92), (TAKE - 0.03, 0.96), (TAKE + 0.10, -1.2)) + 0.10 * loud * wander(t, 1, 12)
-    nod = at(t, (0, 0.20), (0.06, -0.10), (0.15, 0.09), (0.26, 0.05), (0.33, -0.09), (0.45, -0.05), (0.52, 0.10), (HUSH - 0.06, 0.06), (HUSH + 0.11, -0.19), (TAKE - 0.02, -0.22), (TAKE + 0.09, 0.06))
+    near = at(t, (0, 0.95), (0.06, 1.22), (0.16, 1.08), (0.60, 1.18), (0.66, 1.2), (0.745, 1.8))
+    j = jolts(t, (0.04, 6), (0.14, 4), (0.45, 4))
+    loud = at(t, (0.05, 0), (0.12, 1))
+    cam = (near, m, (j[0] + 1.4 * loud * wander(t, 2, 14), rise + j[1] + 1.4 * loud * wander(t, 9, 14)), z)
+    # One scream, straight out of the water, ending as she reaches you. Her mouth never shuts: bent
+    # closed from a scream it looked wrong (Ric, 2026-12-25: "just remove the mouth"), and at the floodgate the black comes before her ("the black needs to be first. with the droplets").
+    shut = at(t, (0, 0), (0.05, -0.05), (0.13, -0.75), (0.45, -0.5), (0.62, -0.65), (0.745, -1.2)) + 0.10 * loud * wander(t, 1, 12)
+    nod = at(t, (0, 0.20), (0.06, -0.10), (0.15, 0.09), (0.26, 0.05), (0.33, -0.09), (0.45, -0.05), (0.52, 0.10), (0.64, 0.07), (0.745, -0.06))
     nod *= 0.7 if k == 0 else 1
-    fly = at(t, (0, -0.8), (0.07, 0.2), (0.15, 1), (0.30, 0.25), (0.42, 0.45), (HUSH, 0.05), (TAKE, 0), (TAKE + 0.2, 1.1))  # her hair, late to everything
+    fly = at(t, (0, -0.8), (0.07, 0.2), (0.15, 1), (0.30, 0.25), (0.42, 0.45), (0.62, 0.1), (0.745, 0.9))  # her hair, late to everything
     h0, h1 = W21["hair"]
     (nx, ny), mid = W21["neck"], W21["mid"]
 
@@ -536,42 +535,40 @@ def play21(out, p, k, w, h, t, z):
     def strands(x, y):  # the hair over her face
         return x - 3.5 * np.sin(y * 0.021 - t * 13) * np.clip((y - 60) / 250, 0, 1), y
     a, b = W21["eyes"]
-    bug = at(t, (0.05, 0), (0.12, 0.42), (HUSH - 0.05, 0.3), (HUSH + 0.05, 0.05), (TAKE, 0.05), (TAKE + 0.08, 0.5))
-    roll = at(t, (0, -16), (0.10, -16), (0.19, 0), (0.44, 0), (0.50, 9), (0.60, -7), (HUSH, 0))
+    bug = at(t, (0.05, 0), (0.12, 0.42), (0.6, 0.3), (0.745, 0.5))
+    roll = at(t, (0, -16), (0.10, -16), (0.19, 0), (0.44, 0), (0.50, 9), (0.60, -7), (0.68, 0))
     big = w / 320 if k else 0.8
     # the water she brings up with her, behind her so none of it is on her face
     for i, (t0, n) in enumerate([(-0.03, 70), (0.02, 60), (0.06, 34)]):
         drops(out, z, t, t0, 30 + i, n, (w / 2, h * 0.62), (w * 0.34, h * 0.06), 330 * big, 560 * (h / 190) ** 0.5, 0.34, 1500, 1.4)
     p["face"].draw(out, cam, c, to, s, 0, [head, hair, jaw21(shut), strands,
                                          swell(*a, bug), swell(*b, bug), nudge(a[0], a[1], 40, roll * 0.7, roll), nudge(b[0], b[1], 40, roll * 0.5, roll)])
-    # Her hands come up after her, one and then the other, and close on you as she takes you under.
+    # Her hands come up after her, one and then the other, and close on you as it goes black.
     hc = (1, (w / 2, h / 2), (j[0] * 0.6, j[1] * 0.6), z)
     hs = [0.24, 0.2515, 0.27][k]
     for side, name, wrist, t0, tips in ((-1, "left", (110, 790), 0.03, [(110, 520), (70, 620), (60, 710), (215, 400), (390, 625), (190, 650)]),
                                         (1, "right", (1250, 790), 0.11, [(1210, 495), (1250, 600), (1290, 660), (1115, 350), (930, 590), (1140, 640)])):
         up = at(t, (t0 - 0.05, 1), (t0 + 0.03, -0.13), (t0 + 0.11, 0.03), (t0 + 0.2, 0))
-        big = at(t, (t0, 0.8), (t0 + 0.05, 1.22), (t0 + 0.16, 1), (HUSH - 0.05, 1.08), (HUSH + 0.1, 0.97), (TAKE, 0.95), (TAKE + 0.16, 1.9))
-        curl = at(t, (t0, -0.10), (t0 + 0.05, -0.12), (0.3, 0.05), (HUSH - 0.05, -0.06), (HUSH + 0.12, 0.12), (TAKE, 0.02), (TAKE + 0.05, -0.12), (TAKE + 0.18, 0.4))
+        big = at(t, (t0, 0.8), (t0 + 0.05, 1.22), (t0 + 0.16, 1), (0.62, 1.08), (0.745, 1.8))
+        curl = at(t, (t0, -0.10), (t0 + 0.05, -0.12), (0.3, 0.05), (0.62, -0.10), (0.745, 0.3))
         curl += 0.04 * loud * wander(t, 4 + side, 11)
-        lean = side * at(t, (t0, 0.35), (t0 + 0.06, -0.08), (HUSH, 0.03), (TAKE, 0.05), (TAKE + 0.16, -0.32)) + 0.025 * wander(t, 6 + side, 6)
-        x = w / 2 + side * (w * [0.40, 0.42, 0.40][k] - w * 0.12 * e)
+        lean = side * at(t, (t0, 0.35), (t0 + 0.06, -0.08), (0.62, 0.03), (0.745, -0.25)) + 0.025 * wander(t, 6 + side, 6)
+        x = w / 2 + side * (w * [0.40, 0.42, 0.40][k] - w * 0.10 * at(t, (0.62, 0), (0.745, 1)))
         y = h * [0.93, 0.99, 1.02][k] + (h * 0.75 * up if k else h * 0.4 * up)
         reach(out, hc, p[name], wrist, (x, y), hs * big, lean, curl, tips)
-    # what runs off her chin, and the water closing over
+    # what runs off her chin, and the water she came up through
     chin = m[1] + (W21["chin"] - (top + low) / 2) * s * near
     for i in range(34):
         t0 = 0.10 + i * 0.027
         drops(out, z, t, t0, 90 + i, 3 if t0 < 0.5 else 1, (m[0], chin - 0.02 * h), (0.17 * w if k else 0.3 * w, 0.03 * h), 12, 20, 0.26, 1500, 1.2)
-    lvl = at(t, (0, 0.40), (0.05, 0.72), (0.13, 1.12)) if t < 0.2 else at(t, (TAKE + 0.02, 1.12), (TAKE + 0.12, 0.80), (TAKE + 0.30, -0.12))
-    flood(out, z, t, lvl, 0.75)
-    out *= at(t, (TAKE + 0.24, 1), (TAKE + 0.36, 0))
+    flood(out, z, t, at(t, (0, 0.40), (0.05, 0.72), (0.13, 1.12)), 0.75)
 
 
 BLUR = {55: (1.20, 1.37)}  # the swing: each frame is several moments laid together, as a camera's would be
 
 # n: (cut, play, length, ramps)
 CAST = {50: (cut50, play50, 1.57, [1, 12, 4, 5]), 15: (cut15, play15, 1.44, [3, 12]), 55: (cut55, play55, 1.72, [13, 6, 12, 4]),
-        21: (cut21, play21, 1.58, [13, 7, 3, 5, 6])}
+        21: (cut21, play21, 0.85, [13, 7, 3, 5, 6])}
 
 
 def times(d):

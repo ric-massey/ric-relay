@@ -362,7 +362,7 @@
     GENERATED[cue] = [1, 2, 3].map(n => `generated/${cue}-${n}.wav`);
   /* The washerwoman on the mechanic's job (Ric, 2026-12-25: "her humming needs to be when she is around", "sweet old
      lady"): her hum, her five lines (rules/works.js `says` has how long each is), and what being taken sounds like. */
-  for (const cue of ["washer-hum", "washer-pull", "washer-under", "washer-glide"])
+  for (const cue of ["washer-hum", "washer-dark", "washer-scream", "washer-glide"])
     GENERATED[cue] = [`generated/${cue}-1.wav`];
   for (let n = 1; n < 6; n++) GENERATED["washer-line-" + n] = [`generated/washer-line-${n}.wav`];
   // Asset names are generated from the source-time edit recipes, never hand copied.
@@ -506,12 +506,13 @@
     about: "The washerwoman humming in the floodgate's water: louder to whoever she has picked, and then it stops."
   });
   configure("washer-glide", { loop: true, far: 14, gain: 0.7, about: "The washerwoman swimming past you." });
-  configure("washer-pull washer-under", {
+  configure("washer-dark washer-scream", {
     own: true,
     critical: true,
     tail: true,
     gain: 0.95,
-    about: "The washerwoman has your legs, and then the water over your ears."
+    about:
+      "In the black, the washerwoman humming beside you and a drop of water a second; then she stops; then her scream."
   });
   configure("washer-line-1 washer-line-2 washer-line-3 washer-line-4 washer-line-5", {
     own: true,
@@ -832,6 +833,9 @@
       duck = 1,
       observedWorld = null;
     const native = options.native === true || (typeof location !== "undefined" && location.protocol === "file:");
+    // all that each scripted silence lets through
+    const ONLY = { hall: ["hall-bell"], hers: ["washer-dark", "washer-scream", "washer-grab"] },
+      through = name => (ONLY[quiet] || []).includes(name);
     const gainAt = (name, x, y, level, extra = 1) => {
       const p = listener(),
         cue = CUES[name] || {};
@@ -840,7 +844,7 @@
         !enabled ||
         !volume ||
         (titleOn && !cue.title && !cue.ui) ||
-        (quiet && !(quiet === "hall" && name === "hall-bell")) ||
+        (quiet && !through(name)) ||
         (p.out && !cue.title && !cue.ui) ||
         (p.dead && !cue.tail && !cue.title && !cue.ui) ||
         (level != null && level !== p.level)
@@ -1035,7 +1039,7 @@
       quiet = silent;
       duck = amount;
       if (quiet) {
-        for (const v of [...voices]) if (quiet !== "hall" || v.name !== "hall-bell") remove(v, true);
+        for (const v of [...voices]) if (!through(v.name)) remove(v, true);
         loops.clear();
       }
     }
@@ -1252,8 +1256,7 @@
       }
       if (e.type === "hertakes") {
         if (e.who === p.id) {
-          play("washer-pull");
-          later(500, () => play("washer-under"));
+          play("washer-dark");
         } else play("washer-grab", e.x, e.y, e.level, 1.6);
         return;
       }
@@ -1614,6 +1617,7 @@
           53: "punch"
         };
         if (close[e.n]) play(close[e.n]);
+        if (e.n === 21) play("washer-scream"); // over the splash
       }
       if (e.type === "small" && e.what === "breath") play("gasp");
       if (e.type === "prank" && e.what === "light") play("light-switch");

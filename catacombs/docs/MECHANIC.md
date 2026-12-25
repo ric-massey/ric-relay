@@ -88,10 +88,13 @@ build-up and one big scare, set off by what the team does and never by a clock:
 4. **The gate 30 to 50% down:** she picks one of them at random. The hum swells for that one alone, stops dead, two seconds of only water.
 5. **A line at that one's ear**, a sweet old lady with water in her throat (Ric chose them): "You're soaked. Let me wring you out",
    "Hold still, dear", "Take the other end" (the legend's: the night washers ask you to help wring), "This one's mine", "Ohh. I like these".
-6. **She takes them:** close-up 21, their light out, and about **10 m down the current** (Ric: "not too far just like 10m away"). The others hear a splash.
+6. **She takes them:** the screen goes **pure black for 5 s: 4 s of her humming beside you with a drop of water a second, then she stops
+   dead and there is 1 s of nothing but a drop** (Ric, 2026-12-25; `HER.black`, `closeup.js` `black`, `sound-scene.js` `hers`). In it she pulls them about **10 m
+   down the current** (Ric: "not too far just like 10m away"). Then her face comes out of it, close-up 21, with a scream that goes on down the tunnel (`washer-scream`), and she lets go: their light
+   is out and they are somewhere else. The others hear a splash.
 7. Then she is gone for good, and the walk out is quiet.
 
 **She hurts nobody**: it scares and separates. Out of the water she cannot take you, a raised cross keeps her off, and if the one she
 picked leaves the water she picks again. Alone, it is you. No standing on the dry floor after the water has gone: she likes the water (Ric).
-Her sounds are `washer-hum`, `-line-1` to `-5`, `-pull`, `-under` and `-glide`; `HER.says` holds how long each line lasts, so change it with a take.
+Her sounds are `washer-hum`, `-line-1` to `-5`, `-dark` (the 5 s of black), `-scream` and `-glide`; `HER.says` holds how long each line lasts, so change it with a take.
 With the sound at zero the line is shown as words. Her close-up is from Ric's own video of her (`CLOSEUPS.md`).
