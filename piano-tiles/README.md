@@ -38,8 +38,9 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
   They are kept on the device and, signed in to the site account, in `piano_tiles_settings` (`account.js`, loaded only
   when signed in). Migration `20261225190000_piano_tiles_settings.sql`; without it they stay on the device.
 - Bests, initials and the sound setting are kept under the classics' `classics:` keys, so initials carry over.
-- The menu shows **your best** and nothing else: with the record there too it was "pretty crowded" (Ric, 2026-12-25).
-  The strip under Start and the results show your best and the **record**: the best score anyone has saved,
+- The menu shows **your best** and the **record** in two columns, each named once at the top (Ric, 2026-12-25: "i liked
+  the records and stuff i meant the designs", after they were cut for being crowded). So do the strip under Start and
+  the results. The record is the best score anyone has saved,
   with their initials. A better time that was never saved is still only your best.
 - Scores go to `tiles-<id>` in `worker/arcade.mjs`. Offline, scores are
   kept on the device and the page says so.
