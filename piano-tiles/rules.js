@@ -8,7 +8,10 @@
    the height at the bottom edge of the board, which shows ROWS rows. */
 (function (root) {
   'use strict';
-  const COLS = 4, ROWS = 4;
+  /* Three rows, not four, so the tiles are long (Ric, 2026-12-25: "the tiles should be longer.
+     look at white tiles 4"). The next tile waits REST of a row up, so two and a half rows of
+     what is coming still show. */
+  const COLS = 4, ROWS = 3, REST = 0.5;
   const MODES = {
     20: { goal: 20, song: 'twinkle' },
     50: { goal: 50, song: 'ode' },
@@ -18,12 +21,12 @@
   };
   /* A thumb lands a little high or low. This much of a row either side of the next tile
      still counts, so long as it is in the right column. */
-  const SLOP = 0.35;
+  const SLOP = 0.3;
   /* Endless: rows a second. It starts at a walk and never stops climbing. */
-  const speed = (t) => 2.6 + t * 0.06;
+  const speed = (t) => 2.2 + t * 0.06;
 
   function create(mode, random) {
-    return { mode, goal: MODES[mode].goal, random: random || Math.random, cols: [], next: 0, scroll: -1, t: 0, started: false, over: false, won: false, wrong: null };
+    return { mode, goal: MODES[mode].goal, random: random || Math.random, cols: [], next: 0, scroll: -REST, t: 0, started: false, over: false, won: false, wrong: null };
   }
   function column(s, i) {
     while (s.cols.length <= i) {
@@ -40,7 +43,7 @@
     s.started = true;
     s.next++;
     if (s.goal) {
-      s.scroll = s.next - 1;           /* the races move only here */
+      s.scroll = s.next - REST;          /* the races move only here */
       if (s.next === s.goal) s.over = s.won = true;
     }
     return 'hit';
@@ -83,6 +86,6 @@
   tunes.all = [].concat(tunes.ode, tunes.elise, tunes.canon, tunes.twinkle);
   function note(mode, i) { const t = tunes[MODES[mode].song]; return t[i % t.length]; }
 
-  const api = { COLS, ROWS, MODES, SLOP, speed, create, column, tap, key, advance, note, tunes };
+  const api = { COLS, ROWS, REST, MODES, SLOP, speed, create, column, tap, key, advance, note, tunes };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.PianoTiles = api;
 })(typeof globalThis === 'object' ? globalThis : this);

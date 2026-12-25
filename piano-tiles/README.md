@@ -13,7 +13,9 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 
 - `rules.js` is the whole game with no page in it; `test/rules.test.cjs` plays it. `index.html` draws it.
 - **What isn't a mistake:** a touch before Start, a black tile tapped out of turn (it does nothing), and
-  a touch up to a third of a row above or below the next tile in the right column (`SLOP`).
+  a touch up to 0.3 of a row above or below the next tile in the right column (`SLOP`).
+- **The tiles are long** (Ric, 2026-12-25: "the tiles should be longer. look at white tiles 4"): three rows show,
+  not four, each over twice as tall as it is wide. Don't go back to four rows.
 - A race is judged on where the rows are going, not mid-slide, so two fast thumbs aren't marked wrong.
 - Each tile plays the next note of a tune: Twinkle Twinkle, Ode to Joy, Für Elise, Canon in D, and all of
   them in Endless. The piano is made with Web Audio; nothing is downloaded. Sound starts on.
@@ -24,4 +26,4 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 - Bests, initials and the sound setting are kept under the classics' `classics:` keys, so initials carry over.
 - Scores go to `tiles-<mode>` in `worker/arcade.mjs`. **Those boards need a Deploy Worker run**; until then,
   and offline, scores are kept on the device and the page says so.
-- The cover, `assets/games/piano-tiles.jpg`, is real play in a wide window.
+- The cover, `assets/games/piano-tiles.jpg`, is real play on a computer.

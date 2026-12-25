@@ -29,14 +29,14 @@ test('nothing counts until Start, and a black tile out of turn is not a mistake'
   const s = P.create('20', seeded(5));
   assert.equal(P.tap(s, (P.column(s, 0) + 1) % 4, .5), ''); assert(!s.started && !s.over);
   P.tap(s, P.column(s, 0), .5);
-  assert.equal(P.tap(s, P.column(s, 3), 3.5), ''); assert.equal(s.next, 1); assert(!s.over);
+  assert.equal(P.tap(s, P.column(s, 2), 2.5), ''); assert.equal(s.next, 1); assert(!s.over);
 });
 test('a touch just outside the next tile still counts; one in the wrong column never does', () => {
   const s = P.create('20', seeded(9)); P.tap(s, P.column(s, 0), .5);
   assert.equal(P.tap(s, P.column(s, 1), 1 - P.SLOP + .01), 'hit');
 });
 test('Endless waits for Start, keeps getting faster, and ends when a tile gets away', () => {
-  const s = P.create('endless', seeded(2)); P.advance(s, 10); assert.equal(s.scroll, -1);
+  const s = P.create('endless', seeded(2)); P.advance(s, 10); assert.equal(s.scroll, -P.REST);
   for (let t = 0; t < 600; t += 10) assert(P.speed(t + 10) > P.speed(t));
   P.tap(s, P.column(s, 0), .5);
   for (let i = 0; i < 60 * 60 && !s.over; i++) { P.advance(s, 1 / 60); while (s.next < s.scroll + 1) P.tap(s, P.column(s, s.next), mid(s)); }

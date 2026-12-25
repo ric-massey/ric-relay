@@ -29,7 +29,7 @@ button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:mani
 [hidden]{display:none!important}
 :focus-visible{outline:3px solid #1769d2;outline-offset:-3px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.app{position:fixed;inset:0;margin:auto;width:min(100vw,max(62vh,340px));background:var(--white);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.app{position:fixed;inset:0;margin:auto;width:min(100vw,max(54vh,300px));background:var(--white);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 .screen{flex:1;min-height:0;display:flex;flex-direction:column}
 
 .menu header{padding:18px 16px 14px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line)}
@@ -48,7 +48,7 @@ h1{white-space:nowrap;font-size:clamp(24px,8vw,30px);line-height:1.1;font-weight
 .foot{height:48px;flex:none;border-bottom:0}
 /* relay-return.js pins its control to the bottom-left corner, which is a column of the
    board. Here it is plain text in the menu's foot, and gone while you play. */
-body .relay-return{position:fixed;left:max(8px,calc(50vw - max(31vh,170px) + 8px));bottom:calc(env(safe-area-inset-bottom) + 2px);height:44px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--black);box-shadow:none;backdrop-filter:none;font:14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;transition:none}
+body .relay-return{position:fixed;left:max(8px,calc(50vw - max(27vh,150px) + 8px));bottom:calc(env(safe-area-inset-bottom) + 2px);height:44px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--black);box-shadow:none;backdrop-filter:none;font:14px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:0;text-transform:none;transition:none}
 body .relay-return:hover,body .relay-return:focus-visible{transform:none;background:none;color:var(--black);box-shadow:none;text-decoration:underline}
 .foot{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 8px}
 .foot a,.foot button{font-size:14px;color:var(--black);text-decoration:none;padding:0 8px;min-height:44px;display:inline-flex;align-items:center}
@@ -114,7 +114,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   const P = PianoTiles, $ = (id) => document.getElementById(id);
   const ORDER = ['20', '50', '100', '200', 'endless'];
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let s = null, mode = '20', shown = -1, began = 0, took = 0, last = 0, ended = 0, paused = false, frame = 0, pending = null, turn = 0;
+  let s = null, mode = '20', shown = 0, began = 0, took = 0, last = 0, ended = 0, paused = false, frame = 0, pending = null, turn = 0;
 
   /* ---- kept on this phone. The classics' keys, so your initials carry over ---- */
   const store = {
@@ -176,7 +176,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   }
 
   function start(m) {
-    turn++; mode = m; s = P.create(m); shown = -1; began = took = ended = 0; paused = false; pending = null;
+    turn++; mode = m; s = P.create(m); shown = -P.REST; began = took = ended = 0; paused = false; pending = null;
     at('play'); size(); count();
     $('board').focus({ preventScroll: true });
     last = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(loop);
