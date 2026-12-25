@@ -4013,11 +4013,46 @@
           [34, 56, 58],
           [40, 64, 66]
         ];
+      /* Her head from above, facing along x: the washing cap Ric's video gave her (2026-12-25), its frill all round, her wet
+         hair out from under it, and in front of it her brow, nose and those two eyes. `up` how far she looks up at you. */
+      const WCAP = ramp(206, 204, 178),
+        WSHIFT = ramp(118, 132, 126),
+        WFACE = ramp(158, 182, 160);
+      function crone(x, t, up, long, sway) {
+        for (let n = 0; n < 9; n++)
+          cap(
+            x - 0.05,
+            (n - 4) * 0.026,
+            x - long * (0.62 + 0.19 * ((n * 5) % 3)),
+            (n - 4) * 0.05 + sway * Math.sin(t * 2.6 + n * 0.9),
+            0.018,
+            WHAIR,
+            false
+          );
+        oval(x + 0.05 + 0.05 * up, 0, 0.1, 0.1, WFACE);
+        cap(x + 0.1 + 0.06 * up, 0, x + 0.15 + 0.05 * up, 0, 0.016, WNAIL, false);
+        if (up)
+          for (const e of [-1, 1]) {
+            oval(x + 0.125, e * 0.055, 0.036, 0.034, K.pit, false);
+            oval(x + 0.13, e * 0.055, 0.02, 0.02, WEYES, false);
+          }
+        for (let n = 0; n < 9; n++) {
+          const a = (n / 9) * Math.PI * 2;
+          oval(x - 0.035 - 0.025 * up + 0.095 * Math.cos(a), 0.105 * Math.sin(a), 0.036, 0.036, WCAP);
+        }
+        oval(x - 0.035 - 0.025 * up, 0, 0.1, 0.108, WCAP, false);
+        cap(x + 0.03, -0.07, x + 0.03, 0.07, 0.008, WSHIFT, false);
+      }
+      const WEYES = [
+        [200, 206, 188],
+        [224, 228, 208],
+        [240, 240, 222]
+      ];
       function washer(m, light, t) {
         begin(light, 0.3, m.dir);
+        // under the water, only a paler patch and the cap
         if (m.phase === "under") {
           cloth(0, 0, 0.34, 0.2, 8, 0.1, t * 0.8, WDARK);
-          oval(0.2, 0, 0.12, 0.1, WHEAD, false);
           for (let n = 0; n < 7; n++)
             cap(
               0.1,
@@ -4028,29 +4063,32 @@
               WHAIR,
               false
             );
+          oval(0.2, 0, 0.12, 0.1, WHEAD, false);
           return stamp();
         }
-        /* going by in the floodgate's current: long and pale, arms back along her, her hair and shift trailing after */
+        /* Going by in the floodgate's current: face down and long, her shift trailing off her legs, one arm reaching and the
+           other drawn back, and the whole of her bending as an eel does. */
         if (m.phase === "glide") {
-          const q = Math.sin(t * 3.2);
-          for (const e of [-1, 1]) cap(-0.4, e * 0.06, -0.95, e * (0.12 + 0.06 * q), 0.055, WSKIN, false);
-          cloth(-0.2, 0, 0.42, 0.19, 9, 0.1, t * 2.4, ramp(150, 168, 156));
+          at(0.11, 0);
+          const w = t * 3.4,
+            bend = x => 0.05 * Math.sin(w + x * 3.2) * (0.5 - x);
           for (const e of [-1, 1]) {
-            cap(0.14, e * 0.16, -0.1, e * (0.36 + 0.03 * q), 0.045, WSKIN, false);
-            cap(-0.1, e * (0.36 + 0.03 * q), -0.45, e * (0.3 + 0.05 * q), 0.036, WNAIL, false);
+            const k = 0.05 * Math.sin(w * 1.6 + e);
+            cap(-0.5, e * 0.06 + bend(-0.5), -0.8, e * 0.07 + bend(-0.8) + k, 0.042, WSKIN, false);
+            cap(-0.8, e * 0.07 + bend(-0.8) + k, -1.02, e * 0.08 + bend(-1) + k * 1.6, 0.03, WNAIL, false);
           }
-          oval(0.36, 0, 0.13, 0.115, ramp(170, 186, 174));
-          oval(0.29, 0, 0.12, 0.11, WHAIR, false);
-          for (let n = 0; n < 7; n++)
-            cap(
-              0.3,
-              (n - 3) * 0.026,
-              -0.2 - 0.13 * ((n * 5) % 3),
-              (n - 3) * 0.05 + 0.06 * Math.sin(t * 2.8 + n * 0.9),
-              0.017,
-              WHAIR,
-              false
-            );
+          cloth(-0.42, bend(-0.42), 0.3, 0.17, 9, 0.16, t * 2.6, WSHIFT);
+          cloth(-0.08, bend(-0.08), 0.28, 0.17, 8, 0.07, t * 1.6, WSHIFT);
+          for (const e of [-1, 1]) {
+            const s = 0.5 + 0.5 * Math.sin(w * 0.8 + (e > 0 ? 0 : Math.PI)), // one hand out while the other comes back
+              ex = 0.24 + 0.16 * s,
+              hx = 0.02 + 0.68 * s;
+            cap(0.12, e * 0.15, ex, e * (0.3 - 0.06 * s), 0.042, WSKIN, false);
+            cap(ex, e * (0.3 - 0.06 * s), hx, e * (0.32 - 0.14 * s), 0.034, WSKIN, false);
+            for (const f of [-1, 0, 1])
+              cap(hx, e * (0.32 - 0.14 * s), hx + 0.09, e * (0.32 - 0.14 * s) + f * 0.03, 0.011, WNAIL, false);
+          }
+          crone(0.32, t, 0, 0.62, 0.05);
           return stamp();
         }
         if (m.phase === "swim") {
@@ -4058,7 +4096,6 @@
           at(0, 0.1 * q, 0.15 * q);
           cloth(0, 0, 0.34, 0.18, 8, 0.1, t * 2, WDARK);
           for (const e of [-1, 1]) cap(0.05, e * 0.1, 0.3 * -e * q + 0.12, e * 0.34, 0.03, WHEAD, false);
-          oval(0.2, 0, 0.12, 0.1, WHEAD, false);
           for (let n = 0; n < 7; n++)
             cap(
               0.1,
@@ -4069,51 +4106,25 @@
               WHAIR,
               false
             );
+          oval(0.2, 0, 0.12, 0.1, WHEAD, false);
           return stamp();
         }
         if (m.phase === "watch") {
           at(0.03 * Math.sin(t * 1.1), 0);
-          cloth(-0.05, 0, 0.2, 0.2, 8, 0.08, t, [
-            [16, 30, 34],
-            [22, 40, 44],
-            [28, 50, 54]
-          ]);
-          oval(0.04, 0, 0.12, 0.11, ramp(120, 134, 126));
-          for (const e of [-1, 1]) {
-            oval(0.08, e * 0.042, 0.026, 0.02, K.pit, false);
-            oval(
-              0.085,
-              e * 0.042,
-              0.01,
-              0.01,
-              [
-                [190, 210, 200],
-                [210, 226, 216],
-                [220, 236, 226]
-              ],
-              false
-            );
-          }
-          oval(-0.04, 0, 0.11, 0.12, K.black, false);
-          for (let n = 0; n < 7; n++)
-            cap(-0.05, (n - 3) * 0.03, -0.3, (n - 3) * 0.11 + 0.03 * Math.sin(t + n), 0.016, K.black, false);
+          cloth(-0.05, 0, 0.2, 0.24, 8, 0.07, t, WSHIFT);
+          crone(0.05, t * 0.4, 1, 0.42, 0.03);
           return stamp();
         }
         const hold = m.phase === "hold",
           u = hold ? 1 : 0.5 + 0.5 * Math.sin(t * 0.9),
           y = hold ? 0.1 : 0.2,
           x = 0.28 + 0.3 * u;
-        cloth(-0.06, 0, 0.26, 0.26, 9, 0.08, t * 1.5, ramp(84, 100, 98));
+        cloth(-0.06, 0, 0.26, 0.26, 9, 0.08, t * 1.5, WSHIFT);
         for (const e of [-1, 1]) {
           cap(0, e * 0.18, x, e * y, 0.045, WSKIN);
           for (const f of [-0.4, 0, 0.4]) cap(x, e * y, x + 0.1, e * y + f * 0.1, 0.012, WNAIL, false);
         }
-        for (let n = 0; n < 9; n++)
-          cap(0, (n - 4) * 0.02, -0.35 + 0.05 * Math.sin(t * 2 + n), (n - 4) * 0.09, 0.02, K.black, false);
-        oval(0.06, 0, 0.125, 0.115, ramp(140, 152, 142));
-        for (const e of [-1, 1]) oval(0.1, e * 0.04, 0.02, 0.02, K.pit, false);
-        oval(0.15, 0, 0.02, 0.03, K.pit, false);
-        oval(-0.02, 0, 0.11, 0.12, K.black, false);
+        crone(0.06, t, 1, 0.45, 0.03);
         return stamp();
       }
 

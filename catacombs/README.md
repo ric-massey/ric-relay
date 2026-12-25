@@ -123,6 +123,7 @@ test/               the suites .github/checks.mjs runs
 | `tools/make-closeups.mjs` | copies the close-ups the game uses out of the mockup (`--check` says if they match) |
 | `tools/pixelate-closeup.py` | turns a drawn or generated picture (Gemini) into a close-up draft in the game's pixels: fitted to the three close-up sizes, near-black made background, every pixel snapped to `closeups.js`'s ramps with its checker, clean-up and outlines, and `--compare N` beside close-up N as it is now. Offline, needs Pillow and numpy; the game gains nothing to load (`docs/CLOSEUPS.md`, 2026-12-18) |
 | `tools/drawn-closeup.py` | makes a close-up's moving frames from a picture of Ric's (`docs/mockups/catacombs/drawn/<n>.webp`): cut into parts (head, jaw, hands, shovel, stones) that each move, bent where it is flesh. The buried man, the wall dead and the third man since 2026-12-19; then run `make-closeups.mjs` |
+| `tools/washer-peek.py` | makes the washerwoman's face at the edge of the floodgate's screen (`draw/washer-peek.png`) from a frame of Ric's video, and prints where her eyes are, for `works.js` `EYES` |
 | `tools/third-trail.mjs` | finds the third man's trail from the plaque about 90 s across floor 2, and where he lies, to paste into `ground.js` (`TRAIL`, `BODY`); `--check` says the trail is still open ground. About 15 s |
 | `tools/reader-rooms.mjs` | finds the man reading's small bare rooms on floor 2, to paste into `mobs.js` (`READS`); `--check` says whether they still are |
 | `docs/DIRECTION.md` | the direction change under discussion |

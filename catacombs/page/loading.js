@@ -19,7 +19,13 @@
     OPTIONAL = /\/(visit|relay-return|effects|account)\.js|\/atlas\/config\.js/, // the game plays without these
     PICTURES = ["sheet.jpg", "floor-1.png", "floor-2.png", "floor-3.png", "floor-4.png"]
       .map(f => "map/" + f)
-      .concat("draw/skull-wall.webp", "draw/skull-wall-13.webp", "draw/red-face.png", "draw/red-hand-poses.png"),
+      .concat(
+        "draw/skull-wall.webp",
+        "draw/skull-wall-13.webp",
+        "draw/red-face.png",
+        "draw/red-hand-poses.png",
+        "draw/washer-peek.png"
+      ),
     FONTS = ["Jacques Francois", "UnifrakturMaguntia", "Reenie Beanie", "Cedarville Cursive", "Nothing You Could Do"],
     SLOW = 8000, // nothing new for this long: say what it is waiting on
     STUCK = 20000; // and for this long: offer a way on
