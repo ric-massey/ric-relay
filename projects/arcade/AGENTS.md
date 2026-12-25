@@ -51,7 +51,7 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   games but I want it in arcade. Next to the games that I have made."). They had
   gone in as a plain grid above everything, which pushed KONDRITE's hero down the
   page and made the storefront look like two sites. Catacombs leads (2026-12-23: "Catacombs goes
-  first"), then the other originals, then the nine classics. `pages.test.cjs` holds that order.
+  first"), then the other originals, then Piano Tiles (2026-12-25, `piano-tiles/README.md`), then the nine classics. `pages.test.cjs` holds that order.
   **Typing a game's name in the terminal opens it**, one word or two: `run()` tries
   the whole line as a project name as well as its first word, so `tic tac toe`
   and `mine sweeper` work, and `arcade`, `games` and `classics` (the old link's

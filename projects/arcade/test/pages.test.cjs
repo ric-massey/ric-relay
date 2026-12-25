@@ -106,7 +106,7 @@ test('all front-door game previews use the real engines without loading game pag
 test('the nine sit after Ric’s own games, in the Arcade’s own design',()=>{
   const arcade=read('arcade.html');
   const menu=arcade.slice(arcade.indexOf('<div class="menu">'),arcade.indexOf('</ul>'));
-  const mine=['catacombs','offramp','starfield','kondrite','farlight'];
+  const mine=['catacombs','offramp','starfield','kondrite','farlight','piano-tiles'];
   const rows=[...menu.matchAll(/<a id="([\w-]+)" href="([\w-]+)\/index\.html"/g)];
   assert.deepEqual(rows.map(m=>m[2]),[...mine,...ids]);
   for(const m of rows)assert.equal(m[1],m[2],`arcade.html#${m[2]} lands on its row`);
@@ -138,7 +138,7 @@ test('the cabinet’s stick and buttons are extras over plain links',()=>{
    and the words a screen reader hears are the words on the screen. */
 test('every game has one short, matching description',()=>{
   const rows=[...read('arcade.html').matchAll(/data-who="([^"]+)" data-what="([^"]+)">[^<]+<span class="sr">([^<]+)</g)];
-  assert.equal(rows.length,14);
+  assert.equal(rows.length,15);
   for(const [,who,what,sr] of rows){assert(what.length<=56,what);assert.equal(sr,`. ${what} ${who}.`);}
 });
 

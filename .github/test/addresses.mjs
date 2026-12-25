@@ -39,7 +39,7 @@ function serve(p) {
 // 1 + 2: the sitemap's pages, and what each loads.
 const pages = [...readFileSync(join(ROOT, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
 // …and every page in the folders that moved, listed or not (Catacombs keeps noindex while in development).
-const MOVED = /^(catacombs|checkers|chess|classics|crossfire|farlight|how-big-everything-is|how-speed-affects-time|kondrite|minesweeper|offramp|people-sandbox|physics-sandbox|siege-conductor|snake|solitaire|spacetime|starfield|state-of-mind-line|sudoku|tetris|tictactoe|wordle)\//;
+const MOVED = /^(catacombs|checkers|chess|classics|crossfire|farlight|how-big-everything-is|how-speed-affects-time|kondrite|minesweeper|offramp|people-sandbox|piano-tiles|physics-sandbox|siege-conductor|snake|solitaire|spacetime|starfield|state-of-mind-line|sudoku|tetris|tictactoe|wordle)\//;
 const moved = execFileSync('git', ['ls-files', '*.html'], { cwd: ROOT, encoding: 'utf8' }).split('\n')
   .filter((f) => MOVED.test(f) && !/\/(test|tests|fixtures|docs)\//.test(f)).map((f) => SITE + '/' + f);
 for (const url of new Set([...pages, ...moved])) {

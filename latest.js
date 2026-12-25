@@ -29,15 +29,23 @@
 //   },
 window.RELAY_LATEST = [
   {
+    date: "2026-12-25",
+    kind: "game",
+    room: "arcade",
+    title: "Piano Tiles",
+    description: "Tap the black tiles, never the white. Four races and an Endless that keeps getting faster.",
+    href: "piano-tiles/index.html",
+  },
+  {
     date: "2026-12-23",
     kind: "update",
     room: "arcade",
     title: "The Arcade",
-    description: "It’s a real cabinet now. Push the stick, press the buttons and pick from fourteen games.",
+    description: "It’s a real cabinet now. Push the stick, press the buttons and pick from fifteen games.",
     href: "arcade.html",
     frontDoor: true,
     place: 2,
-    preview: { media: { video: "assets/frontdoor/arcade" }, thumb: "assets/frontdoor/arcade.jpg", what: "Now a real cabinet, with fourteen games.", alt: "An arcade cabinet, its stick moving down a menu of fourteen games" },
+    preview: { media: { video: "assets/frontdoor/arcade" }, thumb: "assets/frontdoor/arcade.jpg", what: "Now a real cabinet, with fifteen games.", alt: "An arcade cabinet, its stick moving down a menu of fourteen games" },
   },
   {
     date: "2026-12-16",

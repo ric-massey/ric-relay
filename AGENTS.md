@@ -213,7 +213,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox`, `people-sandbox`
   and `kondrite/leviathan.html` → Exploration;
   `autism-reflection.html`, `state-of-mind-line` and `psyche/studies.html` → Psyche; `siege-conductor` →
-  Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, and `starfield` → Arcade; `climbing`
+  Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, `piano-tiles`, and `starfield` → Arcade; `climbing`
   → Climbing (including the unlisted `climbing/board.html`); `training` is
   room data rather than a page (`apex` was too, until it was parked). Each is self-contained and may carry its own assets/fonts;
   the "no dependencies" rule is for the terminal's own room pages, not embedded projects.

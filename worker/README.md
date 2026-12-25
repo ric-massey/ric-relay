@@ -65,14 +65,15 @@ a 12–64 character alphanumeric/hyphen retry id, a known board and a positive i
 within that game's range. No account or owner token is needed. This is deliberately
 a casual, browser-reported scoreboard, not a server-verified game replay.
 
-Boards: `solitaire`, `snake`, `tetris`, `sudoku-{easy,medium,hard}`,
+Boards: `tiles-{20,50,100,200}` (Piano Tiles races, integer **milliseconds**, at least 50 a tile),
+`tiles-endless` (tiles, most first; all five added 2026-12-25), `solitaire`, `snake`, `tetris`, `sudoku-{easy,medium,hard}`,
 `mines-{easy,medium,hard,expert}`, `wordle-practice`, `wordle-YYYY-MM-DD`,
 `sudoku-daily-YYYY-MM-DD` and `solitaire-daily-YYYY-MM-DD` (UTC; expert and the two
 daily deals added 2026-11-21).
 Timed wins are integer seconds, Wordle is 1–6 guesses, Snake is multiples of ten,
 and Tetris is points. Daily boards close to new submissions after two days; dates
 must be real and within the past year. GET returns only `{scores:[{initials,score,at}]}`.
-Higher wins for Snake/Tetris; lower wins elsewhere. Ties use oldest submission, then
+Higher wins for Snake/Tetris/`tiles-endless`; lower wins elsewhere. Ties use oldest submission, then
 id. The primary id makes a retry safe; the best 100 entries per board are kept and
 daily entries over a year old are removed on writes. Reads return ten with no cache.
 

@@ -1,0 +1,27 @@
+# Piano Tiles
+
+Ric, 2026-12-25: "new game for mobile on my website … piano tiles". Four columns, one black
+tile in each row. Tap the black ones from the bottom up; touch a white one and you're out.
+
+| Mode | How it moves | Score |
+|---|---|---|
+| 20, 50, 100, 200 | One row for each right tap, never by itself | Time from the first tile to the last |
+| Endless | By itself, faster the longer you last, with no top speed | Tiles |
+
+Ric's rules, in his words: "1-4 only moves when you click the right one", "endless moves faster
+throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
+
+- `rules.js` is the whole game with no page in it; `test/rules.test.cjs` plays it. `index.html` draws it.
+- **What isn't a mistake:** a touch before Start, a black tile tapped out of turn (it does nothing), and
+  a touch up to a third of a row above or below the next tile in the right column (`SLOP`).
+- A race is judged on where the rows are going, not mid-slide, so two fast thumbs aren't marked wrong.
+- Each tile plays the next note of a tune: Twinkle Twinkle, Ode to Joy, Für Elise, Canon in D, and all of
+  them in Endless. The piano is made with Web Audio; nothing is downloaded. Sound starts on.
+- Leaving the page pauses Endless until you tap the next tile. A race's clock keeps running.
+- Keys on a computer: D F J K or 1 2 3 4; Escape goes back to the modes.
+- Everything fits one screen. "← Ric's Terminal" sits in the menu's foot and is hidden during play, as is
+  Mochi, because the corner it usually has is a column of the board.
+- Bests, initials and the sound setting are kept under the classics' `classics:` keys, so initials carry over.
+- Scores go to `tiles-<mode>` in `worker/arcade.mjs`. **Those boards need a Deploy Worker run**; until then,
+  and offline, scores are kept on the device and the page says so.
+- The cover, `assets/games/piano-tiles.jpg`, is real play in a wide window.

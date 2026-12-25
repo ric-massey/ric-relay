@@ -32,7 +32,7 @@ const ME = { '@type': 'Person', name: 'Ric Massey', url: SITE + '/' };
 // What each page is. First match wins; the path is the page's file.
 const KIND = [
   [/^index\.html$/, 'site'],
-  [/^(checkers|chess|minesweeper|snake|solitaire|sudoku|tetris|tictactoe|wordle|kondrite|farlight|starfield|offramp|catacombs)\//, 'game'],
+  [/^(checkers|chess|minesweeper|piano-tiles|snake|solitaire|sudoku|tetris|tictactoe|wordle|kondrite|farlight|starfield|offramp|catacombs)\//, 'game'],
   [/^(spacetime|how-big-everything-is|how-speed-affects-time)\/|^projects\/autism-reflection\.html$/, 'learn'],
   [/^(people-sandbox|physics-sandbox|state-of-mind-line|siege-conductor)\/|^projects\/universe\/viewer\.html$|^(weather|weather-pro)\.html$/, 'app'],
   [/^(arcade|exploration|psyche)\.html$/, 'collection'],

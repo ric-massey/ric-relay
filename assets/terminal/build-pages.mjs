@@ -45,7 +45,7 @@ const ROOM_OF = [
   // is written here, so tagging these 'mind' made both `in:mind` and
   // `in:psyche` match nothing at all.
   ['projects/psyche/', 'psyche'], ['state-of-mind-line/', 'psyche'], ['projects/autism-reflection.html', 'psyche'], ['psyche.html', 'psyche'],
-  ['solitaire/', 'arcade'], ['tictactoe/', 'arcade'], ['chess/', 'arcade'], ['wordle/', 'arcade'], ['sudoku/', 'arcade'], ['minesweeper/', 'arcade'], ['tetris/', 'arcade'], ['checkers/', 'arcade'], ['snake/', 'arcade'], ['kondrite/', 'arcade'], ['farlight/', 'arcade'], ['offramp/', 'arcade'], ['starfield/', 'arcade'], ['arcade.html', 'arcade'],
+  ['solitaire/', 'arcade'], ['tictactoe/', 'arcade'], ['chess/', 'arcade'], ['wordle/', 'arcade'], ['sudoku/', 'arcade'], ['minesweeper/', 'arcade'], ['tetris/', 'arcade'], ['checkers/', 'arcade'], ['snake/', 'arcade'], ['kondrite/', 'arcade'], ['farlight/', 'arcade'], ['piano-tiles/', 'arcade'], ['offramp/', 'arcade'], ['starfield/', 'arcade'], ['arcade.html', 'arcade'],
   ['siege-conductor/', 'workbench'], ['workbench.html', 'workbench'],
   ['entertainment', 'entertainment'], ['weather', 'weather'],
   ['captures.html', 'captures'], ['orrin.html', 'orrin'], ['cs.html', 'cs'], ['val.html', 'val'],

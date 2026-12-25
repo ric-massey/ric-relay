@@ -35,7 +35,7 @@ Project, training looks like Strava — and each is its own self-contained `.htm
 | `psyche.html` | Psyche | Human-systems field notebook — mood, criteria, and evidence |
 | `climbing.html` | Climbing | Mountain-Project-style route ledger, board sessions and clips |
 | `training.html` | Training | Strava-style feed — a calendar of every run (from Strava) and climb, notes, and the races Ric adds; no plan since 2026-12-15 |
-| `arcade.html` | Arcade | The Arcade — fourteen browser games on an old arcade machine's select menu, Catacombs first, with buttons that press and a stick that follows you (`assets/gaming/README.md`) |
+| `arcade.html` | Arcade | The Arcade — fifteen browser games on an old arcade machine's select menu, Catacombs first, with buttons that press and a stick that follows you (`assets/gaming/README.md`) |
 | `cs.html` | CS | Counter-Strike 2 — every match, round by round, with 2D replays |
 | `val.html` | VAL | VALORANT — every match and fight on the real minimap · *unlisted* |
 | `weather.html`, `weather-pro.html` | Weather | The everyday weather app and its in-depth twin |
@@ -76,6 +76,7 @@ README with the detail.
 | `catacombs/` | Arcade | Multiplayer horror in the Paris catacombs, up to five players after the King's Crown, or fixing three machines for the city |
 | `offramp/` | Arcade | All 2,551 miles of Interstate 40 as an arcade cabinet, built from OpenStreetMap (`offramp/PLAN.md`) |
 | `farlight/` | Arcade | A momentum and landing-feel prototype |
+| `piano-tiles/` | Arcade | Tap the black tiles, never the white: races of 20, 50, 100 and 200, and Endless; made for phones ([README](piano-tiles/README.md)) |
 | `starfield/` | Arcade | Relativistic rocket flight through the real solar neighbourhood |
 | `solitaire/` `tictactoe/` `chess/` `wordle/` `sudoku/` `minesweeper/` `tetris/` `checkers/` `snake/` | Arcade | The nine classics; shared rules in [`projects/arcade/README.md`](projects/arcade/README.md) |
 | `spacetime/` | Exploration | "The Geometry of Spacetime" — four interactive lessons |

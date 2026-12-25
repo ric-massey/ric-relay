@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <script src="assets/clean-address.js"></script>
   <title>Arcade — playable games</title>
-  <meta name="description" content="Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.">
+  <meta name="description" content="Fifteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.">
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#0b0b10">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="RIC//NET">
   <meta property="og:title" content="Arcade — playable games">
-  <meta property="og:description" content="Fourteen browser games on one cabinet. Pick one and play.">
+  <meta property="og:description" content="Fifteen browser games on one cabinet. Pick one and play.">
   <meta property="og:url" content="https://ricmassey.com/arcade">
   <meta property="og:image" content="https://ricmassey.com/assets/og/gaming.jpg">
   <meta property="og:image:width" content="1200">
@@ -211,8 +211,8 @@
     .menu ul { list-style: none; padding: 0; }
     .menu a { display: block; padding: 0 calc(var(--px) * .75) 0 0; color: #fff; position: relative; font-size: calc(var(--px) * 1.5); line-height: calc(var(--px) * 1.7); text-decoration: none; }
     .menu a::before { content: "▶"; visibility: hidden; margin-right: calc(var(--px) * .5); }
-    .menu li:nth-child(n+6) a { color: #ffc233; }
-    .menu a.on, .menu li:nth-child(n+6) a.on { background: var(--magenta); color: #0c0d0f; }
+    .menu li:nth-child(n+7) a { color: #ffc233; }
+    .menu a.on, .menu li:nth-child(n+7) a.on { background: var(--magenta); color: #0c0d0f; }
     .menu a.on::before { visibility: visible; }
     main a:focus-visible { outline: 3px solid #fff; outline-offset: 0; }
     /* The window takes what height the glass has left after the words, so the whole menu shows at once. */
@@ -247,7 +247,7 @@
       h2 { font-size: 24px; }
       main::before { background: var(--tube); } /* the window's own backing has to match it, or it shows as a box */
       .menu { display: flex; flex-direction: column-reverse; align-items: stretch; gap: 0; margin: 14px 0 20px; }
-      .menu a { font-size: 24px; line-height: 46px; scroll-margin-top: calc(22svh + 160px); }
+      .menu a { font-size: 24px; line-height: 46px; scroll-margin-top: calc(22svh + 160px); --in: calc(1em + var(--px) * .5); padding-left: var(--in); text-indent: calc(-1 * var(--in)); } /* a long name wraps under itself, not under the arrow */
       .view { position: sticky; z-index: 2; top: calc(var(--top) + var(--rim)); padding-top: 6px; background: var(--tube); }
       .shot { width: min(100% - 8px, 22svh * 16 / 9); }
       .about { margin-top: 10px; }
@@ -273,7 +273,7 @@
   <script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('dark');</script>
   <noscript><style>.view { display: none; }</style></noscript>
   <script src="assets/visit.js" defer></script>
-  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Arcade — playable games","url":"https://ricmassey.com/arcade","description":"Fourteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.","image":"https://ricmassey.com/assets/og/gaming.jpg","inLanguage":"en","@type":"CollectionPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Arcade — playable games","url":"https://ricmassey.com/arcade","description":"Fifteen browser games, from Catacombs multiplayer horror and Kondrite space combat to Solitaire, Chess, Wordle and six more classics.","image":"https://ricmassey.com/assets/og/gaming.jpg","inLanguage":"en","@type":"CollectionPage","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"isPartOf":{"@type":"WebSite","name":"RIC//NET","url":"https://ricmassey.com/"}}</script>
 </head>
 <body>
   <header class="bar">
@@ -315,6 +315,7 @@
         <li><a id="starfield" href="starfield/index.html" data-img="assets/games/starfield.jpg" data-clip="assets/games/starfield.mp4" data-zoom="2.2" data-who="1 player, beta" data-what="Fly a rocket near light speed, past the real stars.">Starfield<span class="sr">. Fly a rocket near light speed, past the real stars. 1 player, beta.</span></a></li>
         <li><a id="kondrite" href="kondrite/index.html" data-img="assets/gaming/kondrite.jpg" data-clip="assets/gaming/kondrite.mp4" data-who="1–5 players" data-what="Explore endless space alone, or fight friends online.">Kondrite<span class="sr">. Explore endless space alone, or fight friends online. 1–5 players.</span></a></li>
         <li><a id="farlight" href="farlight/index.html" data-img="assets/games/farlight.jpg" data-clip="assets/games/farlight.mp4" data-who="1 player, beta" data-what="Dive, launch, land flat. See how far you get.">Farlight<span class="sr">. Dive, launch, land flat. See how far you get. 1 player, beta.</span></a></li>
+        <li><a id="piano-tiles" href="piano-tiles/index.html" data-img="assets/games/piano-tiles.jpg" data-who="1 player" data-what="Tap the black tiles. One white one and you’re out.">Piano Tiles<span class="sr">. Tap the black tiles. One white one and you’re out. 1 player.</span></a></li>
         <li><a id="solitaire" href="solitaire/index.html" data-img="assets/games/solitaire.jpg" data-who="1 player" data-what="Draw one, draw three, or the daily deal.">Solitaire<span class="sr">. Draw one, draw three, or the daily deal. 1 player.</span></a></li>
         <li><a id="tictactoe" href="tictactoe/index.html" data-img="assets/games/tictactoe.jpg" data-play data-who="1–2 players" data-what="Classic or Ultimate. Play a friend online.">Tic-tac-toe<span class="sr">. Classic or Ultimate. Play a friend online. 1–2 players.</span></a></li>
         <li><a id="chess" href="chess/index.html" data-img="assets/games/chess.jpg" data-play data-who="1–2 players" data-what="Play the computer, or a friend online.">Chess<span class="sr">. Play the computer, or a friend online. 1–2 players.</span></a></li>
@@ -330,7 +331,7 @@
         <p class="about"><b></b><span></span></p>
       </div>
     </div>
-    <p class="foot"><span>14 games</span><b>Free play</b><a href="kondrite/sounds/credits.html">Sound credits</a></p>
+    <p class="foot"><span>15 games</span><b>Free play</b><a href="kondrite/sounds/credits.html">Sound credits</a></p>
   </main>
 
   <script src="projects/arcade/engine.js"></script>

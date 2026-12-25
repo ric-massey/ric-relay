@@ -64,7 +64,7 @@ const EXCLUDE = [
 const WEIGHT = [
   [/^index\.html$/, 1.0, 'daily'],
   [/^(weather|weather-pro)\.html$/, 0.9, 'daily'],
-  [/^(how-|spacetime\/|kondrite\/|offramp\/|farlight\/|starfield\/|siege-conductor\/)/, 0.9, 'monthly'],
+  [/^(how-|spacetime\/|kondrite\/|offramp\/|farlight\/|piano-tiles\/|starfield\/|siege-conductor\/)/, 0.9, 'monthly'],
   [/^(cs|arcade|captures|climbing|training|orrin|exploration|psyche|entertainment)\.html$/, 0.8, 'weekly'],
   [/^projects\//, 0.7, 'monthly'],
 ];
