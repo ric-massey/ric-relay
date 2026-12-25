@@ -8,10 +8,10 @@
    the height at the bottom edge of the board, which shows ROWS rows. */
 (function (root) {
   'use strict';
-  /* Three rows, not four, so the tiles are long (Ric, 2026-12-25: "the tiles should be longer.
-     look at white tiles 4"). The next tile waits REST of a row up, so two and a half rows of
-     what is coming still show. */
-  const COLS = 4, ROWS = 3, REST = 0.5;
+  /* Three and a half rows. Ric, 2026-12-25: four was too short ("the tiles should be longer.
+     look at white tiles 4"), then three was "a little long". The next tile waits REST of a
+     row up, so three rows from it upward show. */
+  const COLS = 4, ROWS = 3.5, REST = 0.5;
   const MODES = {
     20: { goal: 20, song: 'twinkle' },
     50: { goal: 50, song: 'ode' },
@@ -23,7 +23,7 @@
      still counts, so long as it is in the right column. */
   const SLOP = 0.3;
   /* Endless: rows a second. It starts at a walk and never stops climbing. */
-  const speed = (t) => 2.2 + t * 0.06;
+  const speed = (t) => 2.4 + t * 0.06;
 
   function create(mode, random) {
     return { mode, goal: MODES[mode].goal, random: random || Math.random, cols: [], next: 0, scroll: -REST, t: 0, started: false, over: false, won: false, wrong: null };
