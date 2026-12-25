@@ -64,7 +64,7 @@
      it is the same at 60 and 120 frames a second. It keeps its speed from one tap to the
      next, so quick taps run together into one glide (Ric, 2026-12-25: "make it move
      smoother in the ones that move when you click"). `at` is {x, v}: height and speed. */
-  const PULL = 18;
+  const PULL = 28;
   function glide(at, to, dt) {
     const x = at.x - to, c = at.v + PULL * x, e = Math.exp(-PULL * dt);
     at.x = to + (x + c * dt) * e;
@@ -99,6 +99,11 @@
   tunes.all = [].concat(tunes.ode, tunes.elise, tunes.canon, tunes.twinkle);
   function note(mode, i) { const t = tunes[MODES[mode].song]; return t[i % t.length]; }
 
-  const api = { COLS, ROWS, REST, MODES, SLOP, speed, create, column, tap, key, advance, glide, note, tunes };
+  /* A tap gives the board a shove as well, so it is moving in the very next frame (Ric, later
+     that day: "when you click it it registers imediatly"). Never so hard it would overshoot. */
+  const SHOVE = 9;
+  function shove(at, to) { at.v = Math.max(at.v, Math.min(at.v + SHOVE, PULL * (to - at.x))); }
+
+  const api = { COLS, ROWS, REST, MODES, SLOP, speed, create, column, tap, key, advance, glide, shove, note, tunes };
   if (typeof module === 'object' && module.exports) module.exports = api; else root.PianoTiles = api;
 })(typeof globalThis === 'object' ? globalThis : this);
