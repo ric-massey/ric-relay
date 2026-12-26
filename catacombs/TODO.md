@@ -245,9 +245,10 @@ Found by a bug search on 2026-12-25, each reproduced against the rules. All five
 - [x] **Dropping the headlamp while its batteries are being changed** is refused, but takes it off your head (`putDown`).
 - [x] **A tampered page can make itself unkillable**: `patch` takes any item, and one that is not a kit makes his health not a
   number. The game's own buttons only send kits.
-- [ ] **A tampered page can put anything in its own pack**, the crown included: `stow` (`rules/multi.js`) only takes a "page",
+- [x] **A tampered page can put anything in its own pack**, the crown included: `stow` (`rules/multi.js`) only takes a "page",
   but what is sent with it can say it is something else (`fresh` lets it). Carried up, that crown ends the game for everybody.
-  The account's prize looks safe, since the checker wants the earlier moments too (read, not tested). Not fixed.
+  The account's prize looks safe, since the checker wants the earlier moments too (read, not tested). Fixed the
+  same day: only the drawing is taken from what is sent (`test/cells.test.mjs`).
 
 Found playing the tutorial mockup (now `catacombs/page/tutorial.js`; the fixes came with it) on 2026-12-22, all in the mockup, not the game. All fixed the same day
 (`docs/TUTORIAL.md`, "What holds it together"):

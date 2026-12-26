@@ -49,4 +49,9 @@ for (const [how, cut] of [['giving up', (g, p) => g.goUp(p, 'quit')], ['a lost c
 { const { g, p } = down(); const h = g.stow(p, 'headlamp', { charge: .1 }); g.light(p, h.id); g.change(p); ok(g.putDown(p, h.id) === false && p.use === h.id, 'a headlamp having its batteries changed cannot be dropped, and stays on his head'); }
 { const { g, p } = down(), DO = Multi.actions(g); g.hurt(p, .3, 0); const hp = p.hp; for (const t of p.bag.filter(t => t.what !== 'kit')) DO.patch(p, t.id);
   ok(p.hp === hp, 'only a first aid kit mends: anything else sent by a page does nothing'); DO.patch(p, p.bag.find(t => t.what === 'kit').id); ok(p.hp === 1, 'and a kit still does'); }
+/* A tampered page could say the page it tore out was the crown, and end the game by carrying it up (2026-12-25). */
+{ const { g, p } = down(), DO = Multi.actions(g), had = new Set(p.bag), pic = [{ t: 'pencil', p: [10, 10, 200, 200] }];
+  DO.stow(p, 'page', { what: 'crown', id: 'mine', n: 99, pic }); DO.stow(p, 'page', { pic: 5 }); DO.stow(p, 'page'); DO.stow(p, 'crown', {});
+  const got = p.bag.filter(t => !had.has(t)); ok(got.length === 3 && got.every(t => t.what === 'page' && t.id !== 'mine' && t.n == null && Array.isArray(t.pic)), 'a torn-out page is only ever a page, whatever is sent with it');
+  ok(JSON.stringify(got[0].pic) === JSON.stringify(pic), 'and keeps its drawing'); }
 console.log(bad ? `catacombs cells: ${bad} failed` : 'catacombs cells: all ok'); process.exit(bad ? 1 : 0);

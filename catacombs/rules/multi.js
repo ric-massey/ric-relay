@@ -157,7 +157,10 @@
       drop: (p, id) => world.putDown(p, id),
       putIn: (p, id) => world.putIn(p, id),
       wield: (p, id) => world.wield(p, id),
-      stow: (p, what, more) => what === "page" && world.stow(p, "page", more),
+      // a page torn out of the sketchbook, and only its drawing is taken from what was sent: with the rest, a tampered page
+      // could say it was the crown (2026-12-25)
+      stow: (p, what, more) =>
+        what === "page" && world.stow(p, "page", { pic: more && Array.isArray(more.pic) ? more.pic : [] }),
       leaveOff: p => world.leaveOff(p),
       down: (p, id) => world.goDown(p, id),
       up: (p, how) => world.goUp(p, how === "end" ? "end" : "quit"),
