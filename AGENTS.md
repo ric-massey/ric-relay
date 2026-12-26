@@ -203,7 +203,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
 
 - **Clean addresses** (Ric, 2026-12-10: "I kinda want it to be like ricmassey.com/catacombs"): a public
   game, explainer or sandbox lives in its own top-level folder, never under `projects/`, which keeps
-  room data, tools and the forwarding pages at the old addresses (don't delete those: shared links use
+  room data, tools and the forwarding pages at the old addresses, as `piano-tiles/` does for Black Tiles (don't delete those: shared links use
   them). Room pages are addressed without `.html` (`/arcade`). After adding or moving a page run
   `node assets/build-sitemap.mjs && node assets/build-seo.mjs`; `.github/test/addresses.mjs` checks it.
   **Links in the code keep `.html`** so pages open as files; `assets/clean-address.js`, first in every page's
@@ -213,7 +213,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   `how-speed-affects-time`, `how-big-everything-is`, `physics-sandbox`, `people-sandbox`
   and `kondrite/leviathan.html` → Exploration;
   `autism-reflection.html`, `state-of-mind-line` and `psyche/studies.html` → Psyche; `siege-conductor` →
-  Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, `piano-tiles`, and `starfield` → Arcade; `climbing`
+  Workbench; the nine browser games (listed below), `catacombs`, `farlight`, `offramp`, `kondrite`, `black-tiles`, and `starfield` → Arcade; `climbing`
   → Climbing (including the unlisted `climbing/board.html`); `training` is
   room data rather than a page (`apex` was too, until it was parked). Each is self-contained and may carry its own assets/fonts;
   the "no dependencies" rule is for the terminal's own room pages, not embedded projects.
@@ -242,7 +242,7 @@ Sitemap, `robots.txt`, share cards, the first-visit shelf and `about`: read `doc
   Read its `README.md` first.
 - **Every standalone project HTML page needs a visible route back to the terminal.** Use
   `projects/relay-return.js` with the correct relative `src` and `data-home` paths so the
-  fixed “← Ric's Terminal” control works from desktop and mobile. Piano Tiles' goes to the Arcade (`data-to="arcade"`, Ric, 2026-12-25). The optional `data-egg`
+  fixed “← Ric's Terminal” control works from desktop and mobile. Black Tiles' goes to the Arcade (`data-to="arcade"`, Ric, 2026-12-25). The optional `data-egg`
   value may add a project-themed typed easter egg — but **the value has to exist in the
   `eggs` map inside `relay-return.js`**, or the page declares an egg that silently never
   fires. `offramp/index.html` declared `data-egg="offramp"` for months with no
@@ -289,7 +289,7 @@ rooms.
 2026-09-23 anybody may sign up at `account/` (terminal: `login`), the account
 arrives as a request, and Ric approves it and ticks which pages it opens —
 ATLAS, HERMISCUS and Studies' trial alerts today. An **open** page (`site_pages.open`) needs no approval: Catacombs,
-since 2026-12-10, keeps settings and prizes on any account (`catacombs/docs/ACCOUNTS.md`), and Piano Tiles its settings. The lock is `has_page_access()` in the database;
+since 2026-12-10, keeps settings and prizes on any account (`catacombs/docs/ACCOUNTS.md`), and Black Tiles its settings. The lock is `has_page_access()` in the database;
 `assets/site-gate.js` is what a page asks. Read "The door" in `atlas/README.md`
 before locking another page: a gate cannot hide content that is committed to
 this public repo, only content kept in the database behind that function.

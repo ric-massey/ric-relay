@@ -1,9 +1,9 @@
 const test = require('node:test'), assert = require('node:assert/strict');
-const PianoUnsent = require('../unsent.js');
+const TilesUnsent = require('../unsent.js');
 const row = (id) => ({ id, board: 'tiles-20', initials: 'REM', score: 2876, at: 1 });
 function make(post) {
   let kept = null; const sent = [];
-  const q = PianoUnsent({ get: () => kept, set: (r) => { kept = r; return true; }, post, sent: (r) => sent.push(r.id) });
+  const q = TilesUnsent({ get: () => kept, set: (r) => { kept = r; return true; }, post, sent: (r) => sent.push(r.id) });
   return { q, sent };
 }
 test('a score that could not be sent waits, and goes up once with the id it had', async () => {

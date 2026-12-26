@@ -41,7 +41,7 @@ nobody had linked was a page nobody could find.
   it runs from a throwaway venv and is not in the checks.
 - **The Arcade's card, `assets/og/gaming.jpg`, is a photograph of its page** (2026-12-24), lights on,
   at 1200×630, not one of `build-og.py`'s. Take it again if the cabinet changes (last: 2026-12-23, curved screen and board sides).
-- **Piano Tiles' card, `assets/og/piano-tiles.jpg`, is its own too** (2026-12-25): the game's lettering and tiles, 1200×630, not `build-og.py`'s.
+- **Black Tiles' card, `assets/og/black-tiles.jpg`, is its own too** (2026-12-25): the game's lettering and tiles, 1200×630, not `build-og.py`'s.
 - Where a piece has real art, that art is the card's background (the Arcade's covers are
   real in-game screenshots — see the rule below). Where it does not, the card is
   typographic: a screenshot of a page that is mostly prose is just small grey text. The

@@ -40,9 +40,9 @@ window.RELAY_LATEST = [
     date: "2026-12-25",
     kind: "game",
     room: "arcade",
-    title: "Piano Tiles",
+    title: "Black Tiles",
     description: "Tap the black tiles, never the white. Four races, a Speed mode that never stops speeding up, and a relaxing Endless.",
-    href: "piano-tiles/index.html",
+    href: "black-tiles/index.html",
   },
   {
     date: "2026-12-23",

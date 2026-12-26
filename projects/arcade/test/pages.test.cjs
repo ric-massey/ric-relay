@@ -106,7 +106,7 @@ test('all front-door game previews use the real engines without loading game pag
 test('the nine sit after Ric’s own games, in the Arcade’s own design',()=>{
   const arcade=read('arcade.html');
   const menu=arcade.slice(arcade.indexOf('<div class="menu">'),arcade.indexOf('</ul>'));
-  const mine=['catacombs','offramp','starfield','kondrite','farlight','piano-tiles'];
+  const mine=['catacombs','offramp','starfield','kondrite','farlight','black-tiles'];
   const rows=[...menu.matchAll(/<a id="([\w-]+)" href="([\w-]+)\/index\.html"/g)];
   assert.deepEqual(rows.map(m=>m[2]),[...mine,...ids]);
   for(const m of rows)assert.equal(m[1],m[2],`arcade.html#${m[2]} lands on its row`);

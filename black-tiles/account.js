@@ -1,4 +1,4 @@
-/* Piano Tiles on the site account: colours and sound, so they follow you to another phone
+/* Black Tiles on the site account: colours and sound, so they follow you to another phone
    (Ric, 2026-12-25). Nobody needs an account to play, and index.html loads this file only when
    this browser is signed in.
 

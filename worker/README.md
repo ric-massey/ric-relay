@@ -65,7 +65,7 @@ a 12–64 character alphanumeric/hyphen retry id, a known board and a positive i
 within that game's range. No account or owner token is needed. This is deliberately
 a casual, browser-reported scoreboard, not a server-verified game replay.
 
-Boards: `tiles-{20,50,100,200}` (Piano Tiles races, integer **milliseconds**, at least 50 a tile),
+Boards: `tiles-{20,50,100,200}` (Black Tiles races, integer **milliseconds**, at least 50 a tile),
 `tiles-endless` (the mode called Speed) and `tiles-calm` (the one called Endless; both in tiles, most first;
 all added 2026-12-25), `solitaire`, `snake`, `tetris`, `sudoku-{easy,medium,hard}`,
 `mines-{easy,medium,hard,expert}`, `wordle-practice`, `wordle-YYYY-MM-DD`,
@@ -85,8 +85,8 @@ refused, and a D1 throttle allows ten writes a minute per client address. It kee
 only a minute-specific SHA-256 hash, removed after ten minutes; raw addresses and
 analytics/browser ids are never stored in scores or returned. This limits casual
 spam, not deliberate cheating. Missing storage/failures return 503; the page labels
-its localStorage fallback as browser-only and does not silently upload it later. Piano Tiles is the
-exception (2026-12-26): it says the score will go up later, and sends it with its first id (`piano-tiles/unsent.js`).
+its localStorage fallback as browser-only and does not silently upload it later. Black Tiles is the
+exception (2026-12-26): it says the score will go up later, and sends it with its first id (`black-tiles/unsent.js`).
 
 `node worker/arcade.test.mjs` runs against real in-memory SQLite and is in both
 the quick checks and **Deploy Worker**. `dev.mjs` routes `/arcade` locally so a test

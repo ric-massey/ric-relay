@@ -111,8 +111,8 @@ const SUITES = [
   ['the entertainment finder', ['projects/entertainment/test/finder.mjs']],
   ['the worker (training-log)', ['worker/test.mjs']],
   ['the arcade game rules', ['projects/arcade/test/engine.test.cjs', 'projects/arcade/test/pages.test.cjs']],
-  ['piano tiles: six modes, one mistake, Speed only gets faster, Endless never does', ['piano-tiles/test/rules.test.cjs']],
-  ['piano tiles: a score that could not be sent waits and goes up once', ['piano-tiles/test/unsent.test.cjs']],
+  ['black tiles: six modes, one mistake, Speed only gets faster, Endless never does', ['black-tiles/test/rules.test.cjs']],
+  ['black tiles: a score that could not be sent waits and goes up once', ['black-tiles/test/unsent.test.cjs']],
   ['the arcade shared scoreboards', ['worker/arcade.test.mjs']],
   ['catacombs: the lobby touches only what changed, so nothing on it comes and goes', ['catacombs/test/lobby.test.mjs']],
   ['catacombs: a won crown asks for its check at once, and only a player with one waiting can', ['catacombs/test/bell.test.mjs', 'worker/catacombs.test.mjs']],
@@ -353,7 +353,7 @@ const started = Date.now();
    This is for an agent's verification before a push. CI still runs the
    whole lane on every push, so a suite this misses is caught there. */
 const EXTRA = {
-  'worker/arcade.test.mjs': ['projects/arcade', 'piano-tiles'],
+  'worker/arcade.test.mjs': ['projects/arcade', 'black-tiles'],
   'worker/catacombs.test.mjs': ['catacombs'],
   'worker/visitors.test.mjs': ['visitors', 'assets/visit.js'],
   'worker/test.mjs': ['projects/entertainment', 'projects/climbing', 'projects/training', 'training.html', 'entertainment'],

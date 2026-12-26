@@ -3,11 +3,11 @@
    go up when the scoreboard answers. Each keeps the id it was first sent with, so one that did
    arrive before the connection dropped is not counted twice.
 
-   PianoUnsent({ get, set, post, sent }): get() and set(rows) are the storage, post(row) sends one
+   TilesUnsent({ get, set, post, sent }): get() and set(rows) are the storage, post(row) sends one
    and throws Error('refused') if it can never be taken, sent(row, answer) hears of each success. */
 (function (root) {
   'use strict';
-  function PianoUnsent({ get, set, post, sent }) {
+  function TilesUnsent({ get, set, post, sent }) {
     let busy = null;
     /* read afresh every time: another tab may have sent some */
     const all = () => { const rows = get(); return Array.isArray(rows) ? rows : []; };
@@ -23,5 +23,5 @@
     }
     return { all, add, send() { return busy || (busy = go().finally(() => { busy = null; })); } };
   }
-  if (typeof module !== 'undefined') module.exports = PianoUnsent; else root.PianoUnsent = PianoUnsent;
+  if (typeof module !== 'undefined') module.exports = TilesUnsent; else root.TilesUnsent = TilesUnsent;
 })(typeof self !== 'undefined' ? self : this);

@@ -31,7 +31,7 @@
 - [Training](https://ricmassey.com/training): runs and the training plan
 - [Exploration](https://ricmassey.com/exploration): space, physics, science explainers
 - [Arcade](https://ricmassey.com/arcade): fifteen browser games, including Catacombs
-- [Piano Tiles](https://ricmassey.com/piano-tiles/): Tap the black tiles, never the white.
+- [Black Tiles](https://ricmassey.com/black-tiles/): Tap the black tiles, never the white.
 - [Solitaire](https://ricmassey.com/solitaire/): Draw one. Find your rhythm.
 - [Tic-tac-toe](https://ricmassey.com/tictactoe/): Three in a row, friend or computer.
 - [Chess](https://ricmassey.com/chess/): A quiet match, alone or together.

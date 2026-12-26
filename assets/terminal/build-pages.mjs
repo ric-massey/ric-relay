@@ -23,6 +23,7 @@ const EXCLUDE = [
   [/\/tests?\/|fixtures/, 'test pages'],
   [/^(admin|visitors|account|atlas)\//, "Ric's tools, behind their own sign-in"],
   [/^projects\/(catacombs|checkers|chess|classics|crossfire|farlight|how-big-everything-is|how-speed-affects-time|kondrite|minesweeper|offramp|physics-sandbox|siege-conductor|snake|solitaire|spacetime|starfield|state-of-mind-line|sudoku|tetris|tictactoe|wordle|world-builder)\//, 'forwarding pages left at the old addresses when the games and explainers moved to the top level (2026-12-10)'],
+  [/^piano-tiles\//, "Black Tiles' old address, a forwarding page (2026-12-26)"],
   [/^projects\/dads-race\//, 'HERMISCUS stays unpromoted (AGENTS.md)'],
   [/^projects\/cs\/p\//, "one page per CS player — the players aren't the site"],
   [/^(404|frontdoor|systems|updates|terminal)\.html$/, 'redirects, the 404 and the terminal itself'],
@@ -45,7 +46,7 @@ const ROOM_OF = [
   // is written here, so tagging these 'mind' made both `in:mind` and
   // `in:psyche` match nothing at all.
   ['projects/psyche/', 'psyche'], ['state-of-mind-line/', 'psyche'], ['projects/autism-reflection.html', 'psyche'], ['psyche.html', 'psyche'],
-  ['solitaire/', 'arcade'], ['tictactoe/', 'arcade'], ['chess/', 'arcade'], ['wordle/', 'arcade'], ['sudoku/', 'arcade'], ['minesweeper/', 'arcade'], ['tetris/', 'arcade'], ['checkers/', 'arcade'], ['snake/', 'arcade'], ['kondrite/', 'arcade'], ['farlight/', 'arcade'], ['piano-tiles/', 'arcade'], ['offramp/', 'arcade'], ['starfield/', 'arcade'], ['arcade.html', 'arcade'],
+  ['solitaire/', 'arcade'], ['tictactoe/', 'arcade'], ['chess/', 'arcade'], ['wordle/', 'arcade'], ['sudoku/', 'arcade'], ['minesweeper/', 'arcade'], ['tetris/', 'arcade'], ['checkers/', 'arcade'], ['snake/', 'arcade'], ['kondrite/', 'arcade'], ['farlight/', 'arcade'], ['black-tiles/', 'arcade'], ['offramp/', 'arcade'], ['starfield/', 'arcade'], ['arcade.html', 'arcade'],
   ['siege-conductor/', 'workbench'], ['workbench.html', 'workbench'],
   ['entertainment', 'entertainment'], ['weather', 'weather'],
   ['captures.html', 'captures'], ['orrin.html', 'orrin'], ['cs.html', 'cs'], ['val.html', 'val'],

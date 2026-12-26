@@ -10,6 +10,14 @@ window.TERMINAL_PAGES = [
   "room": "arcade"
  },
  {
+  "href": "black-tiles/index.html",
+  "title": "Black Tiles",
+  "keys": "RIC//NET",
+  "body": "Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.",
+  "text": "Black Tiles · Settings",
+  "room": "arcade"
+ },
+ {
   "href": "captures.html",
   "title": "/captures",
   "keys": "photographic records",
@@ -184,14 +192,6 @@ window.TERMINAL_PAGES = [
   "body": "Place hexagons on a grid, type in what each kind is and the rules they follow, and run it against a control to see whether anything copies itself.",
   "text": "The Lab · This setup · Tools · A soup to work with · Start again · Kinds · Who bonds with whom · Run an experiment · Saved in this browser · Share and keep",
   "room": null
- },
- {
-  "href": "piano-tiles/index.html",
-  "title": "Piano Tiles",
-  "keys": "RIC//NET",
-  "body": "Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.",
-  "text": "Piano Tiles · Settings",
-  "room": "arcade"
  },
  {
   "href": "projects/autism-reflection.html",

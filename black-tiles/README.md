@@ -1,7 +1,13 @@
-# Piano Tiles
+# Black Tiles
 
 Ric, 2026-12-25: "new game for mobile on my website … piano tiles". Four columns, one black
 tile in each row. Tap the black ones from the bottom up; touch a white one and you're out.
+
+**It was called Piano Tiles until 2026-12-26.** That name is a live US registered trademark for game software
+(no. 4750812, Kooapps), and so is "Don't Tap The White Tile", so neither goes back on the site. `piano-tiles/index.html`
+forwards the old address, hash and all. Kept as they were, because saved scores and settings hang on them: the
+`tiles-*` boards, the `classics:tiles:*` keys, and the account's `piano-tiles` page key and `piano_tiles_settings` table
+(`20261226140000_black_tiles_name.sql` changes only the name and link the account page shows).
 
 | Mode | How it moves | Score |
 |---|---|---|
@@ -32,7 +38,7 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 - Everything fits one screen. "← Arcade" (Ric, 2026-12-25: the menu's back button "should go back to the arcade") sits in the menu's foot and is hidden during play, as is
   Mochi, because the corner it usually has is a column of the board.
 - **Addresses** (Ric, 2026-12-25): `#20`, `#50`, `#100`, `#200`, `#speed`, `#endless` and `#settings` each open their own
-  screen, and Back goes to the modes. A shared link shows `assets/og/piano-tiles.jpg`.
+  screen, and Back goes to the modes. A shared link shows `assets/og/black-tiles.jpg`.
 - **Font** (Ric: "pick a different font. one that i maybe already have"): Futura, which every Mac and iPhone has;
   Poppins, already on the site, for everything else.
 - **Settings**: eight color sets or your own three colors, and sound. Colors too close to tell apart are refused.
@@ -51,4 +57,4 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
   device (`unsent.js`, tested), counts in the records there marked "Not sent yet", and is sent when the page next opens, comes back
   to the front or reaches the board. It used to stay on the device for good, which is how records were lost when the shared
   database refused everything on 2026-12-26; scores stranded that way before are sent too.
-- The cover, `assets/games/piano-tiles.jpg`, is real play on a computer.
+- The cover, `assets/games/black-tiles.jpg`, is real play on a computer.

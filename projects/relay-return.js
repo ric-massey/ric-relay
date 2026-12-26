@@ -3,7 +3,7 @@
   // data-home names the site root's index.html; the control says "Ric's
   // Terminal", so it goes to the terminal, which lives beside it as
   // terminal.html now that index.html is the front door. data-to="arcade" sends it to
-  // the Arcade instead (Ric, 2026-12-25, for Piano Tiles).
+  // the Arcade instead (Ric, 2026-12-25, for Black Tiles).
   const arcade = loader?.dataset.to === "arcade";
   const staticHome = (loader?.dataset.home || "../index.html").replace(/index\.html(?=#|$)/, arcade ? "arcade.html" : "terminal.html");
   const place = arcade ? "the Arcade" : "Ric's Terminal";

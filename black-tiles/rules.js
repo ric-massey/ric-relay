@@ -1,4 +1,4 @@
-/* Piano Tiles' rules, with no page in them, so test/rules.test.cjs can play whole games.
+/* Black Tiles' rules, with no page in them, so test/rules.test.cjs can play whole games.
 
    Ric, 2026-12-25: "5 different modes. 1 thats 20 tiles 2 50 tiles 3 100 tiles 4 200
    tiles 5 endless. endless moves faster throughout time. 1-4 only moves when you click
@@ -108,5 +108,5 @@
   function shove(at, to) { at.v = Math.max(at.v, Math.min(at.v + SHOVE, PULL * (to - at.x))); }
 
   const api = { COLS, ROWS, REST, MODES, SLOP, speed, create, column, tap, key, advance, glide, shove, note, tunes };
-  if (typeof module === 'object' && module.exports) module.exports = api; else root.PianoTiles = api;
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.BlackTiles = api;
 })(typeof globalThis === 'object' ? globalThis : this);

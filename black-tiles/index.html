@@ -1,0 +1,654 @@
+<!doctype html>
+<html lang="en" data-mochi-only>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <script src="../assets/clean-address.js"></script>
+  <meta name="theme-color" content="#ffffff">
+  <title>Black Tiles — RIC//NET</title>
+  <meta name="description" content="Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.">
+  <meta property="og:site_name" content="RIC//NET">
+  <meta property="og:title" content="Black Tiles — RIC//NET">
+  <meta property="og:description" content="Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ricmassey.com/black-tiles/">
+  <meta property="og:image" content="https://ricmassey.com/assets/og/black-tiles.jpg">
+  <meta property="og:image:alt" content="Black Tiles. Long black tiles in four columns.">
+  <link rel="canonical" href="https://ricmassey.com/black-tiles/">
+  <meta name="twitter:card" content="summary_large_image">
+  <script src="../assets/visit.js" defer></script>
+  <style>
+/* The menu is the board: the modes are the black tiles, one step sideways each row, and your best
+   and the record have a white tile each beside them (Ric, 2026-12-25: "i want them to have their own
+   tiles", "diagnal all the way"). The best opens your runs, the record opens the records (2026-12-26), and a
+   tap anywhere else on a row plays it. One screen; nothing scrolls. */
+/* Futura is on every Mac and iPhone. Everything else gets Poppins, the closest the site has,
+   and only those devices download it. */
+@font-face{font-family:Tiles;src:url(../assets/gaming/fonts/poppins-500-latin.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:Tiles;src:url(../assets/gaming/fonts/poppins-600-latin.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box;margin:0}
+:root{--black:#111;--white:#fff;--line:#cfcfcf;--red:#c4211b;--green:#1b7a3a;--quiet:#5c5c5c}
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#dcdcdc;color:var(--black);font:500 16px/1.3 Futura,Tiles,sans-serif;-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:manipulation}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #1769d2;outline-offset:-3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.app{position:fixed;inset:0;margin:auto;width:min(100vw,max(54vh,300px));background:var(--white);display:flex;flex-direction:column;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+.screen{flex:1;min-height:0;display:flex;flex-direction:column}
+
+.menu header{padding:18px 16px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{white-space:nowrap;font-size:clamp(22px,7.4vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr);border-top:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
+.modes .r{cursor:pointer;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:0;border-bottom:1px solid var(--line)}
+.modes button{grid-row:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:0 0 0 min(2.6vw,12px);text-align:left;white-space:nowrap}
+.modes .k{background:var(--black);color:var(--white);font-weight:700;font-size:clamp(26px,4.6vh,38px);line-height:1;letter-spacing:-.03em}
+.modes .k.w{font-size:clamp(15px,4.8vw,21px);letter-spacing:-.02em}
+.modes .k small{font-size:14px;font-weight:500;letter-spacing:0;margin-top:3px}
+.modes .k:active{background:#444}
+.modes .n:active{background:#e2e2e2}
+.modes .n{font-size:clamp(13px,4vw,17px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.modes .n small{font-size:12px;font-weight:500;letter-spacing:0;color:#555}
+.modes .n:not(:has(small+small))::after{content:"\00a0";font-size:12px}   /* no initials: keep the labels level */
+.foot{height:48px;flex:none;border-bottom:0}
+/* relay-return.js pins its control to the bottom-left corner, which is a column of the
+   board. Here it is plain text in the menu's foot, and gone while you play. */
+body .relay-return{position:fixed;left:max(8px,calc(50vw - max(27vh,150px) + 8px));bottom:calc(env(safe-area-inset-bottom) + 2px);height:44px;padding:0 8px;border:0;border-radius:0;background:none;color:var(--black);box-shadow:none;backdrop-filter:none;font:500 14px/1 Futura,Tiles,sans-serif;letter-spacing:0;text-transform:none;transition:none}
+body .relay-return:hover,body .relay-return:focus-visible{transform:none;background:none;color:var(--black);box-shadow:none;text-decoration:underline}
+.foot{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding:0 8px}
+.foot a,.foot button{font-size:14px;color:var(--black);text-decoration:none;padding:0 8px;min-height:44px;display:inline-flex;align-items:center}
+.foot a:hover,.foot button:hover{text-decoration:underline}
+/* Mochi stays on the menu: on the board he would sit on a tile. */
+body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-cat"]){display:none!important}
+
+.bar{height:52px;flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--line)}
+.bar button{height:52px;padding:0 16px;font-size:15px;justify-self:start}
+.bar output{font-size:26px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;width:6em;text-align:center;contain:layout paint}
+#play{background:var(--back,#fff);color:var(--on,#111)}
+#play .bar{border-color:var(--grid,var(--line))}
+.bar output small{font-size:13px;font-weight:500;letter-spacing:0}
+.bar output .n{display:block;line-height:1}
+.bar output:has(.n){line-height:1.05}
+#board{flex:1;min-height:0;width:100%;display:block;touch-action:none;outline:0}
+
+.result{color:#fff;padding:22px 20px 0;background:var(--black)}
+.result.won{background:var(--green)}
+.result.lost{background:var(--red)}
+.result h2{font-size:17px;font-weight:500}
+.big{font-size:clamp(44px,14vw,72px);font-weight:700;line-height:1.05;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:2px 0 4px}
+@media(min-width:500px){.big{font-size:min(68px,9vh)}}
+.result>p:not(.big){font-size:16px}
+.bests{display:flex;gap:32px;margin-top:10px;font-variant-numeric:tabular-nums}
+.bests dt{font-size:14px}
+.bests dd{margin:0;font-size:20px;font-weight:700}
+.save{display:flex;margin-top:16px;border:2px solid #fff;height:52px;flex:none}
+.save input{flex:1;min-width:0;border:0;border-radius:0;background:none;padding:0 14px;font-size:20px;font-weight:700;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.save input::placeholder{color:#fff;opacity:.85;font-weight:500;text-transform:none;font-size:16px}
+.save button{background:#fff;color:#111;padding:0 20px;font-weight:700}
+.result :focus-visible{outline-color:#fff}
+.note{min-height:21px;margin-top:8px;font-size:14px!important}
+.scores{list-style:none;padding:0;margin-top:8px;flex:1;min-height:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.scores li{display:grid;grid-template-columns:28px 1fr auto;padding:6px 0;border-top:1px solid #ffffff59;font-size:17px}
+.scores li.me{font-weight:700}
+.go{display:grid;grid-template-columns:2fr 1fr;margin:12px -20px 0;flex:none}
+.go button{height:76px;font-size:20px;font-weight:700;background:#fff;color:#111;border-top:1px solid var(--line)}
+.go #again{background:#111;color:#fff}
+@media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.modes .k{font-size:18px}.modes .k.w{font-size:16px}.modes .k small{display:none}.modes .n{font-size:12px;line-height:1.05}.modes .n small{font-size:11px}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
+
+.settings{padding:0 16px}
+.settings header{display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:0 0 0 16px;border-bottom:1px solid var(--line)}
+.settings h2{font-size:22px;font-weight:700}
+.settings header button{height:56px;padding:0 18px;font-weight:700}
+/* a bit of the board, in the colors as they are */
+.try{flex:1;min-height:90px;max-height:320px;margin:0 -16px;display:grid;grid-template:repeat(2,1fr)/repeat(4,1fr);gap:1px;background:var(--grid);border-bottom:1px solid var(--line)}
+.try i{background:var(--back)}
+.try .t{background:var(--tile);margin:0 -1px}
+.try .h{background:var(--hit);margin:0 -1px}
+.sets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px 0}
+.sets button{height:48px;display:grid;grid-template-columns:1fr 1fr;border:1px solid #8a8a8a;padding:0}
+.sets button[aria-pressed=true]{outline:3px solid #1769d2;outline-offset:1px}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:48px;border-top:1px solid var(--line)}
+.row input{width:76px;height:34px;padding:0;border:1px solid #8a8a8a;border-radius:0;background:none;cursor:pointer}
+.row input::-webkit-color-swatch-wrapper{padding:0}
+.row input::-webkit-color-swatch{border:0;border-radius:0}
+.row button{min-height:44px;font-weight:700}
+.settings .where{min-height:44px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.settings .where a{color:inherit}
+@media(max-height:520px){.settings{overflow:auto}}
+/* the records, or your runs, one screenful at a time */
+.list{overflow:hidden}
+.list>p{padding:12px 0;font-size:15px}
+.list ol{list-style:none;padding:0;flex:1;min-height:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.list li{height:44px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);font-size:17px}
+.list li span:first-child:not(:only-child){min-width:28px}
+.list li span:last-child{margin-left:auto}
+.list li.me{font-weight:700}
+.list li small{font-size:14px;font-weight:500}
+.turn{display:flex;justify-content:space-between;height:52px;flex:none;border-top:1px solid var(--line);margin:0 -16px}
+.turn button{padding:0 16px;font-weight:700}
+.turn button:disabled{visibility:hidden}
+  </style>
+  <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Black Tiles","url":"https://ricmassey.com/black-tiles/","description":"Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.","image":"https://ricmassey.com/assets/og/black-tiles.jpg","inLanguage":"en","@type":"VideoGame","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true}</script>
+</head>
+<body data-at="menu">
+  <main class="app">
+    <section id="menu" class="screen menu" aria-label="Choose a mode">
+      <header><h1>Black Tiles</h1></header>
+      <div class="modes" id="modes"></div>
+      <div class="foot"><button type="button" id="toset">Settings</button></div>
+    </section>
+    <section id="play" class="screen" aria-label="Black Tiles" hidden>
+      <div class="bar"><button type="button" id="quit">Modes</button><output id="count" aria-live="off"></output></div>
+      <canvas id="board" tabindex="0" role="application" aria-label="Four columns of tiles. Tap the lowest black tile, or press D, F, J or K for its column."></canvas>
+    </section>
+    <section id="result" class="screen result" aria-live="polite" hidden>
+      <h2 id="what"></h2>
+      <p class="big" id="big"></p>
+      <p id="line"></p>
+      <dl class="bests"><div><dt>Your best</dt><dd id="mybest"></dd></div><div><dt id="holder">Record</dt><dd id="record"></dd></div></dl>
+      <form id="save" class="save"><label class="sr" for="initials">Your initials</label><input id="initials" maxlength="3" pattern="[A-Za-z]{1,3}" required placeholder="Your initials" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done"><button>Save</button></form>
+      <p class="note" id="note" role="status"></p>
+      <ol class="scores" id="scores"></ol>
+      <div class="go"><button type="button" id="again">Again</button><button type="button" id="modesagain">Modes</button></div>
+    </section>
+    <section id="settings" class="screen settings" aria-labelledby="settitle" hidden>
+      <header><h2 id="settitle">Settings</h2><button type="button" id="done">Done</button></header>
+      <div class="try" aria-hidden="true"><i></i><i class="t"></i><i></i><i></i><i></i><i></i><i></i><i class="h"></i></div>
+      <div class="sets" id="sets" role="group" aria-label="Color sets"></div>
+      <label class="row">Tiles <input type="color" id="c-tile"></label>
+      <label class="row">Background <input type="color" id="c-back"></label>
+      <label class="row">Tiles you’ve hit <input type="color" id="c-hit"></label>
+      <div class="row"><span>Sound</span><button type="button" id="sound" aria-label="Sound"></button></div>
+      <p class="where" id="where" role="status"></p>
+    </section>
+    <section id="list" class="screen settings list" aria-labelledby="listtitle" hidden>
+      <header><h2 id="listtitle"></h2><button type="button" id="listdone">Done</button></header>
+      <p id="listnote" role="status"></p>
+      <ol id="rows"></ol>
+      <div class="turn" id="turn"><button type="button" id="back"></button><button type="button" id="next"></button></div>
+    </section>
+    <noscript><p style="padding:20px">Black Tiles needs JavaScript. <a href="../arcade.html">Back to the Arcade.</a></p></noscript>
+  </main>
+  <script src="rules.js"></script>
+  <script src="unsent.js"></script>
+  <script>
+(function () {
+  'use strict';
+  const P = BlackTiles, $ = (id) => document.getElementById(id);
+  const ORDER = ['20', '50', '100', '200', 'speed', 'endless'];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let s = null, mode = '20', shown = 0, dpr = 1, roll = { x: 0, v: 0 }, began = 0, took = 0, last = 0, ended = 0, paused = false, frame = 0, pending = null, turn = 0;
+
+  /* ---- kept on this phone. The classics' keys, so your initials carry over ---- */
+  const store = {
+    get(k, or) { try { const v = localStorage.getItem('classics:' + k); return v === null ? or : JSON.parse(v); } catch { return or; } },
+    set(k, v) { try { localStorage.setItem('classics:' + k, JSON.stringify(v)); return true; } catch { return false; } },
+  };
+  const remote = location.protocol === 'file:' ? null : /^(localhost|127\.0\.0\.1)$/.test(location.hostname) ? location.origin : 'https://training-log.rmbuster82.workers.dev';
+  const free = (m) => !P.MODES[m].goal;   /* Speed and Endless: no finish, scored in tiles */
+  /* What a mode's scores are kept under, here and on the shared boards. Speed was called Endless
+     when its first scores were saved, so it keeps that name underneath and today's Endless has a new one. */
+  const id = (m) => ({ speed: 'endless', endless: 'calm' })[m] || m;
+  const boardKey = (m) => 'tiles-' + id(m);
+  const title = (m) => ({ speed: 'Speed', endless: 'Endless' })[m] || m + ' tiles';
+  const secs = (ms) => (ms / 1000).toFixed(3);
+  const show = (m, n) => (free(m) ? n.toLocaleString() : secs(n) + ' s');
+  const better = (m, a, b) => (free(m) ? a > b : a < b);
+
+  /* ---- a small piano ---- */
+  /* Off unless it is turned on in Settings (Ric, 2026-12-25). It used to start on, under the name
+     tiles:sound, and accounts saved that; `piano` is a new name so an old "on" nobody chose is ignored. */
+  let ctx = null, sound = store.get('tiles:piano', false) === true;
+  function wake() {
+    if (!sound) return;
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' }); if (ctx.state !== 'running') ctx.resume(); if (s && !notes.size) practise(mode); } catch { ctx = null; }
+  }
+  function string(f, gain, ring, type) {
+    const o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+    o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(gain, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + ring);
+    o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + ring);
+  }
+  /* Each note of the tune is worked out once, before it is needed, so a tap only has to
+     start it: one audio node instead of eight. */
+  const notes = new Map();
+  function bake(f) {
+    const rate = ctx.sampleRate, buffer = ctx.createBuffer(1, Math.ceil(rate * 1.3), rate), out = buffer.getChannelData(0);
+    for (const [times, loud, ring] of [[1, .18, 1.3], [2.001, .07, .7], [3.003, .04, .35], [5.01, .015, .12]]) {
+      const w = 2 * Math.PI * f * times / rate, k = 2 * Math.cos(w), fade = Math.pow(.0001 / loud, 1 / (ring * rate));
+      let a = 0, b = Math.sin(w), loudness = loud;
+      for (let i = 0, n = Math.min(out.length, ring * rate); i < n; i++) { out[i] += a * loudness; const c = k * b - a; a = b; b = c; loudness *= fade; }
+    }
+    for (let i = 0, n = rate * .002; i < n; i++) out[i] *= i / n;   /* no click */
+    notes.set(f, buffer);
+  }
+  function practise(m) {
+    if (!sound || !ctx) return;
+    const todo = [...new Set(Array.from({ length: P.MODES[m].goal || 400 }, (_, i) => P.note(m, i)))].filter((f) => !notes.has(f));
+    (function next() { if (todo.length) { bake(todo.shift()); setTimeout(next, 0); } })();
+  }
+  function play(f) {
+    if (!sound || !ctx || ctx.state !== 'running') return;
+    if (notes.has(f)) { const n = ctx.createBufferSource(); n.buffer = notes.get(f); n.connect(ctx.destination); n.start(); return; } string(f, .22, 1.3, 'triangle'); string(f * 2.001, .07, .7); string(f * 3.003, .03, .35); string(f * 5.01, .012, .12); }
+  function thud() { if (!sound || !ctx || ctx.state !== 'running') return; [98, 103.8, 146.8].forEach((f) => string(f, .13, .7, 'sawtooth')); }
+  function label() { $('sound').textContent = sound ? 'On' : 'Off'; $('sound').setAttribute('aria-pressed', sound); }
+  $('sound').addEventListener('click', () => { sound = !sound; store.set('tiles:piano', sound); label(); wake(); keep(); });
+  label();
+
+  /* ---- screens ---- */
+  function at(name) {
+    document.body.dataset.at = name;
+    for (const id of ['menu', 'play', 'result', 'settings', 'list']) $(id).hidden = id !== name;
+  }
+  /* a score on the menu, a dash until there is one */
+  function fill(cell, m, score, who) {
+    const small = (text) => { const t = document.createElement('small'); t.textContent = text; return t; };
+    cell.replaceChildren(small(cell.dataset.record ? 'Record' : 'Your best'), score === null ? '–' : show(m, score));
+    if (who) cell.append(small(who));
+    cell.setAttribute('aria-label', title(m) + (cell.dataset.record ? ', record ' : ', your best ') + (score === null ? 'none yet' : show(m, score)) + (who ? ' by ' + who : '') + (cell.dataset.record ? '. See the records' : '. See your runs'));
+  }
+  /* the column of each black tile, and of the best and the record beside it */
+  const STEPS = [[0, 1, 2], [1, 2, 3], [2, 0, 1], [3, 1, 2], [2, 0, 1], [1, 2, 3]];
+  function menu() {
+    turn++; cancelAnimationFrame(frame); s = null;
+    $('modes').replaceChildren(...ORDER.map((m, i) => {
+      const row = document.createElement('div'), cell = (name, col, label, go) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = name; b.style.gridColumn = col + 1;
+        if (label) b.setAttribute('aria-label', label);
+        b.addEventListener('click', (e) => { e.stopPropagation(); go(); }); return b;
+      };
+      const play = () => { wake(); open('#' + m); };
+      const best = store.get('tiles:best:' + id(m), null), r = recordOf(m);
+      const name = cell(free(m) ? 'k w' : 'k', STEPS[i][0], '', play), mine = cell('n', STEPS[i][1], '', () => open('#runs-' + m)), theirs = cell('n', STEPS[i][2], '', () => open('#records-' + m));
+      name.textContent = free(m) ? title(m) : m; name.dataset.mode = m; theirs.dataset.record = m;
+      if (!free(m)) { const t = document.createElement('small'); t.textContent = 'tiles'; name.append(t); }
+      fill(mine, m, best); fill(theirs, m, r ? r.score : null, r && r.initials);
+      row.className = 'r'; row.append(name, mine, theirs); row.addEventListener('click', play);
+      return row;
+    }));
+    at('menu');
+  }
+
+  function start(m) {
+    turn++; mode = m; s = P.create(m); shown = -P.REST; roll = { x: shown, v: 0 }; began = took = ended = 0; paused = false; pending = null;
+    was = store.get('tiles:best:' + id(m), null); held = recordOf(m);
+    at('play'); size(); count();
+    $('board').focus({ preventScroll: true });
+    last = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(loop);
+    practise(m);
+  }
+
+  /* ---- the board ---- */
+  const cv = $('board'), g = cv.getContext('2d', { alpha: false });
+  let ink = {}, W = 0, H = 0, R = null, still = false;   /* still: nothing on the board has changed since it was drawn */
+  function size() {
+    const r = cv.getBoundingClientRect(), d = dpr = Math.min(3, devicePixelRatio || 1);
+    if (!r.width) return;
+    R = r; still = false;
+    W = r.width; H = r.height; cv.width = Math.round(W * d); cv.height = Math.round(H * d);
+    g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
+  }
+  addEventListener('resize', () => { if (s) { size(); draw(performance.now()); } });
+
+  /* your best and the record, on the strip under Start: there before a run, gone as it begins */
+  let was = null, held = null;
+  function scores(y, h) {
+    const r = held, small = Math.max(12, Math.min(14, W * .037));
+    g.fillStyle = ink.on; g.textAlign = 'center'; g.textBaseline = 'middle';
+    [['Your best', was], [r ? 'Record, ' + r.initials : 'Record', r && r.score]].forEach(([name, n], i) => {
+      if (n === null || n === undefined) return;
+      const x = W * (i ? .75 : .25);
+      g.font = '500 ' + small + 'px Futura,Tiles,sans-serif'; g.fillText(name, x, y + h / 2 - small * .8);
+      g.font = '700 ' + small * 1.3 + 'px Futura,Tiles,sans-serif'; g.fillText(show(mode, n), x, y + h / 2 + small * .7);
+    });
+  }
+  function draw(now) {
+    const h = H / P.ROWS, first = Math.floor(shown);
+    const left = (c) => Math.round(W / P.COLS * c * dpr) / dpr;
+    /* every edge lands on a whole screen pixel, tiles and lines together, or they shimmer as they move */
+    const top = (r) => Math.round((H - (r + 1 - shown) * h) * dpr) / dpr;
+    /* A tile covers the lines at both its sides and leaves the one above, which parts it from
+       the next tile up. The lines go down first, so none ever crosses a tile. */
+    const box = (c, r, fill) => { const y = top(r) + 1; g.fillStyle = fill; g.fillRect(left(c), y, left(c + 1) - left(c) + 1, top(r - 1) - y); };
+    g.fillStyle = ink.back; g.fillRect(0, 0, W, H);
+    g.fillStyle = ink.grid;
+    for (let c = 1; c < P.COLS; c++) g.fillRect(left(c), 0, 1, H);
+    for (let r = first; r <= shown + P.ROWS; r++) g.fillRect(0, top(r), W, 1);
+    for (let r = first; r <= shown + P.ROWS; r++) {
+      if (r < 0) { g.fillStyle = ink.foot; g.fillRect(0, top(r), W, h + 1); continue; }
+      if (s.goal && r >= s.goal) { g.fillStyle = '#1b7a3a'; g.fillRect(0, top(r), W, h + 1); continue; }
+      const c = P.column(s, r); box(c, r, r < s.next ? ink.hit : ink.tile);
+      if (r === s.next && !s.over && (!s.started || paused)) {
+        g.fillStyle = ink.word; g.font = '700 ' + Math.min(22, W * .06) + 'px Futura,Tiles,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(paused ? 'Go on' : 'Start', (c + .5) * W / P.COLS, top(r) + h / 2);
+      }
+    }
+    if (first < 0) scores(top(-1), h * P.REST);
+    if (s.wrong && (calm || Math.floor((now - ended) / 170) % 2 === 0)) box(s.wrong.col, s.wrong.row, ink.wrong);
+  }
+  /* The clock is rewritten twenty times a second, not every frame: each rewrite is a layout. */
+  let told = '', toldAt = 0;
+  function count(now) {
+    if (now && s.goal && !s.over && now - toldAt < 50) return;
+    toldAt = now || 0;
+    if (mode === 'speed') {
+      const fast = P.speed(s).toFixed(1), n = s.next;
+      if (told !== fast + ' ' + n) { told = fast + ' ' + n; const a = document.createElement('small'), b = document.createElement('small'); a.textContent = ' tiles/s'; b.className = 'n'; b.textContent = n; $('count').replaceChildren(fast, a, b); }
+      return;
+    }
+    const t = s.goal ? secs(!s.started ? 0 : s.over ? took : performance.now() - began) : String(s.next);
+    if (t !== told) $('count').textContent = told = t;
+  }
+  function loop(now) {
+    if (!s) return;
+    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+    if (!s.goal && !s.over) { if (!paused) P.advance(s, dt); shown = s.scroll; if (s.over) finish(now); }
+    else {
+      /* a race slides to its next row; a tile missed in Endless comes back up to be seen */
+      const to = s.goal ? s.scroll : Math.min(s.scroll, s.wrong.row);
+      if (calm) shown = to;
+      else if (s.goal) {
+        P.glide(roll, to, dt);
+        if (Math.abs(roll.x - to) < .0005 && Math.abs(roll.v) < .02) roll = { x: to, v: 0 };
+        shown = roll.x;
+      }
+      else shown = to + (shown - to) * Math.exp(-dt * 30);
+    }
+    /* between taps a race is a still picture, so leave it alone */
+    if (!still || !s.goal || s.wrong) draw(now);
+    still = shown === s.scroll;
+    count(now);
+    frame = requestAnimationFrame(loop);
+  }
+
+  /* ---- hands ---- */
+  function did(what, i, when) {
+    if (what === 'hit') {
+      still = false; if (s.goal && !calm) P.shove(roll, s.scroll);
+      if (i === 0) began = when;
+      if (paused) { paused = false; last = performance.now(); }
+      play(P.note(mode, i));
+      if (s.over) { took = Math.max(1, Math.round(when - began)); finish(performance.now()); }
+    } else if (what === 'miss') finish(performance.now());
+  }
+  const stamp = (e) => (e.timeStamp > 0 && Math.abs(performance.now() - e.timeStamp) < 1000 ? e.timeStamp : performance.now());
+  cv.addEventListener('pointerdown', (e) => {
+    if (!s || s.over || e.button > 0) return;
+    e.preventDefault(); wake();
+    const r = R, i = s.next;
+    const col = Math.max(0, Math.min(P.COLS - 1, Math.floor((e.clientX - r.left) / r.width * P.COLS)));
+    /* A race is judged both on where the rows are going and on where they look to be
+       mid-glide, or a fast second thumb would be marked wrong. */
+    const up = (r.bottom - e.clientY) / r.height * P.ROWS, y = s.scroll + up;
+    if (paused && !(col === P.column(s, i) && Math.floor(y) === i)) return;
+    did(P.tap(s, col, y, shown + up), i, stamp(e));
+  });
+  /* iOS still scrolls, zooms and selects on some touches unless this is refused */
+  for (const n of ['touchstart', 'touchmove']) cv.addEventListener(n, (e) => e.preventDefault(), { passive: false });
+  cv.addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('keydown', (e) => {
+    if (document.body.dataset.at !== 'play' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Escape') { home(); return; }
+    let col = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(e.code);
+    if (col < 0) col = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
+    if (col < 0 || !s || s.over) return;
+    e.preventDefault(); wake();
+    if (paused && col !== P.column(s, s.next)) return;
+    const i = s.next; did(P.key(s, col), i, stamp(e));
+  });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && s && !s.goal && s.started && !s.over) paused = true; });
+
+  /* ---- the end ---- */
+  function finish(now) {
+    if (ended) return;
+    ended = now; if (!s.won) { thud(); if (navigator.vibrate) navigator.vibrate(80); }
+    if (s.goal && !s.won) took = performance.now() - began;
+    const mine = turn, run = s;
+    setTimeout(() => { if (mine === turn) result(run); }, run.won ? 350 : 850);
+  }
+  function result(run) {
+    cancelAnimationFrame(frame);
+    const endless = !run.goal, counts = run.won || (endless && run.next > 0), score = endless ? run.next : took;
+    const old = store.get('tiles:best:' + id(mode), null), top = counts && (old === null || better(mode, score, old));
+    if (top) store.set('tiles:best:' + id(mode), score);
+    if (run.next > 0) ran(mode, counts ? score : null, run.next);
+    const el = $('result'); el.className = 'screen result' + (endless ? '' : run.won ? ' won' : ' lost');
+    $('what').textContent = title(mode);
+    $('big').textContent = endless ? String(run.next) : run.won ? show(mode, took) : run.next + ' / ' + run.goal;
+    $('line').textContent = mode === 'speed' ? (top ? 'Your best yet. ' : '') + 'You got to ' + P.speed(run).toFixed(1) + ' tiles/s.'
+      : top ? 'Your best yet.' : endless || run.won ? 'Not your best.'
+      : run.goal - run.next === 1 ? 'Out, one tile short.' : 'Out. You hit a white tile.';
+    const best = top ? score : old;
+    $('mybest').textContent = best === null ? 'None yet' : show(mode, best);
+    record();
+    pending = counts ? { id: newId(), board: boardKey(mode), score } : null;
+    $('save').hidden = !pending; $('save').querySelector('button').disabled = false;
+    $('initials').value = store.get('initials', '') || ''; $('note').textContent = '';
+    $('scores').replaceChildren();
+    at('result');
+    /* thumbs are still flying: nothing on this screen listens for a moment */
+    el.inert = true; const mine = turn; setTimeout(() => { el.inert = false; if (mine === turn) $('again').focus({ preventScroll: true }); }, 400);
+    load();
+  }
+  $('again').addEventListener('click', () => { wake(); start(mode); });
+  $('modesagain').addEventListener('click', home);
+  $('quit').addEventListener('click', home);
+  $('toset').addEventListener('click', () => open('#settings'));
+  $('done').addEventListener('click', home);
+  /* a link straight to a mode has had no tap yet, and iOS lets sound start only as a finger lifts */
+  cv.addEventListener('touchend', wake);
+
+  /* ---- every mode has its own address: black-tiles/#speed, #20, #settings ----
+     so a link opens it, and a phone's Back goes to the modes. */
+  function route() {
+    const to = decodeURIComponent(location.hash.slice(1)).toLowerCase();
+    if (P.MODES[to]) start(to); else if (to === 'settings') settings();
+    else { const l = /^(runs|records)-(.+)$/.exec(to); if (l && P.MODES[l[2]]) lists(l[1], l[2]); else menu(); }
+  }
+  function open(hash) { history.pushState({ tiles: true }, '', hash); route(); }
+  function home() {
+    if (history.state && history.state.tiles) history.back();
+    else { history.replaceState(null, '', location.pathname + location.search); menu(); }
+  }
+  addEventListener('popstate', route);
+
+  /* ---- colors ---- */
+  const HEX = /^#[0-9a-f]{6}$/i;
+  /* tiles, background, tiles you've hit */
+  const SETS = [['Classic', '#111111', '#ffffff', '#e6e6e6'], ['Night', '#f4f4f4', '#15171c', '#2e323b'], ['Ocean', '#064c8c', '#dff3ff', '#a9d4ef'], ['Cherry', '#8f0f35', '#ffeef1', '#f2bcc9'],
+    ['Gold', '#ffc400', '#17130a', '#43370f'], ['Grape', '#6a1fd0', '#ffe14d', '#f0c419'], ['Lime', '#b6ff1a', '#10240f', '#28481f'], ['Hot pink', '#ff2d8a', '#fff7d6', '#ffd0dc']];
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, n) => { const x = rgb(a), y = rgb(b); return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * n).toString(16).padStart(2, '0')).join(''); };
+  const light = (h) => rgb(h).map((v) => ((v /= 255) <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i], 0);
+  const apart = (a, b) => { const x = light(a), y = light(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const far = (a, b) => Math.hypot(...rgb(a).map((v, i) => v - rgb(b)[i]));
+  const word = (h) => (apart(h, '#111111') > apart(h, '#ffffff') ? '#111111' : '#ffffff');
+  const good = (l) => l && [l.tile, l.back, l.hit].every((c) => HEX.test(c)) && apart(l.tile, l.back) >= 1.5 && far(l.tile, l.hit) >= 40;
+  const classic = () => ({ tile: SETS[0][1], back: SETS[0][2], hit: SETS[0][3] });
+  let look = store.get('tiles:look', null); if (!good(look)) look = classic();
+  let trying = { ...look };
+  function wear(l) {
+    const on = word(l.back);
+    /* the mistake is red, unless the board is already red there */
+    const wrong = ['#c4211b', '#ffb000', '#1769d2'].find((c) => far(c, l.back) > 120 && far(c, l.tile) > 120) || '#c4211b';
+    ink = { on, tile: l.tile, back: l.back, hit: l.hit, grid: mix(l.back, on, .14), foot: mix(l.back, on, .07), word: word(l.tile), wrong };
+    for (const [k, v] of Object.entries({ tile: l.tile, back: l.back, hit: l.hit, grid: ink.grid, on })) document.body.style.setProperty('--' + k, v);
+  }
+  function choose(l) {
+    trying = l; wear(l); paintSettings();
+    if (!good(l)) { $('where').textContent = 'Those are too close to tell apart, so they won’t be used.'; return; }
+    look = { ...l }; store.set('tiles:look', look); where(); keep();
+  }
+  function paintSettings() {
+    for (const k of ['tile', 'back', 'hit']) $('c-' + k).value = trying[k];
+    [...$('sets').children].forEach((b, i) => b.setAttribute('aria-pressed', ['tile', 'back', 'hit'].every((k, j) => trying[k].toLowerCase() === SETS[i][j + 1])));
+  }
+  $('sets').append(...SETS.map(([name, tile, back, hit]) => {
+    const b = document.createElement('button'); b.type = 'button'; b.setAttribute('aria-label', name); b.title = name;
+    b.style.background = 'linear-gradient(90deg,' + tile + ' 50%,' + back + ' 50%)';
+    b.addEventListener('click', () => choose({ tile, back, hit })); return b;
+  }));
+  for (const k of ['tile', 'back', 'hit']) $('c-' + k).addEventListener('input', (e) => {
+    const l = { ...trying, [k]: e.target.value };
+    /* the hit color follows the other two until it is picked itself */
+    if (k !== 'hit') l.hit = mix(l.back, l.tile, .14);
+    choose(l);
+  });
+  function settings() {
+    turn++; cancelAnimationFrame(frame); s = null;
+    trying = { ...look }; wear(look); paintSettings(); where(); at('settings');
+  }
+
+  /* ---- the account (account.js), fetched only if this browser is signed in ---- */
+  let account = null, said = '';
+  const signedIn = () => { try { return Object.keys(localStorage).some((k) => /^sb-.+-auth-token$/.test(k)); } catch { return false; } };
+  function where() {
+    const p = $('where');
+    if (said) { p.textContent = said; return; }
+    const a = document.createElement('a'); a.href = '../account/?for=piano-tiles'; a.textContent = 'Sign in';
+    p.replaceChildren(a, ' to save these to your account.');
+  }
+  function keep() { if (account) account.save(); }
+  function script(src) { return new Promise((ok, no) => { const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.append(t); }); }
+  if (signedIn() && remote) script('../atlas/config.js').then(() => script('account.js')).then(() => {
+    account = window.TilesAccount && TilesAccount.start({
+      get: () => ({ look, piano: sound }),
+      set(o) {
+        if (good(o.look)) { look = { tile: o.look.tile, back: o.look.back, hit: o.look.hit }; store.set('tiles:look', look); trying = { ...look }; wear(look); paintSettings(); still = false; }
+        if (typeof o.piano === 'boolean') { sound = o.piano; store.set('tiles:piano', sound); label(); }
+      },
+      say(t) { said = t; if (good(trying)) where(); },
+    });
+  }).catch(() => {});
+
+  /* ---- high scores: the Arcade's shared boards, worker/arcade.mjs ---- */
+  function newId() { return Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join(''); }
+  async function ask(query, options) {
+    if (!remote) throw Error('offline');
+    const r = await fetch(remote + '/arcade/scores' + query, { ...options, signal: AbortSignal.timeout(6000) });
+    if (!r.ok) throw Error(r.status === 429 ? 'wait' : r.status === 400 ? 'refused' : 'closed');
+    return (await r.json()).scores;
+  }
+  const rank = (m, rows) => rows.slice().sort((a, b) => (better(m, a.score, b.score) ? -1 : a.score === b.score ? (a.at || 0) - (b.at || 0) : 1));
+  const post = (row) => ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: row.id, board: row.board, initials: row.initials, score: row.score }) });
+  /* saved, but the scoreboard couldn't be reached: they wait here and go up later (unsent.js) */
+  const unsent = TilesUnsent({
+    get: () => store.get('tiles:unsent', []), set: (rows) => store.set('tiles:unsent', rows), post,
+    sent(row, rows) { const m = ORDER.find((x) => boardKey(x) === row.board); if (m) learn(m, rows); },
+  });
+  /* before 2026-12-26 those were "Saved on this device only" and stayed there. Send them too. */
+  for (const m of ORDER) {
+    const key = 'scores:' + boardKey(m), old = store.get(key, []);
+    if (Array.isArray(old) && old.length && old.every((r) => unsent.add({ id: newId(), board: boardKey(m), initials: r.initials, score: r.score, at: r.at }))) store.set(key, []);
+  }
+  /* The record is the best score anyone has saved. The last boards seen are kept on this
+     device, so the menu has them at once; the page asks for all six when it opens, and after
+     that the board each run fetches anyway keeps them right. */
+  const boards = store.get('tiles:boards', null) || Object.fromEntries(Object.entries(store.get('tiles:records', {})).map(([k, r]) => [k, r ? [r] : []]));   /* by id() */
+  const known = (m) => rank(m, (boards[id(m)] || []).concat(unsent.all().filter((r) => r.board === boardKey(m)).map((r) => ({ ...r, waiting: true }))));
+  const recordOf = (m) => known(m)[0] || null;
+  function learn(m, rows) {
+    boards[id(m)] = rows; store.set('tiles:boards', boards); refresh(m);
+  }
+  function refresh(m) {
+    const first = recordOf(m), cell = document.querySelector('[data-record="' + m + '"]');
+    if (cell) fill(cell, m, first ? first.score : null, first && first.initials);
+    if (!$('list').hidden && page.kind === 'records' && page.m === m) paintList('');
+    if (m !== mode) return;
+    held = first; if (s && !s.started) still = false;
+    record();
+  }
+  function record() {
+    const r = recordOf(mode);
+    $('holder').textContent = r ? 'Record, ' + r.initials : 'Record';
+    $('record').textContent = r ? show(mode, r.score) : 'None yet';
+  }
+
+  /* ---- the records, and your runs: what the two white tiles on the menu open ---- */
+  /* Every run since 2026-12-26, newest last: [score or null if you went out, tiles, when]. */
+  function ran(m, score, tiles) { store.set('tiles:runs:' + id(m), store.get('tiles:runs:' + id(m), []).concat([[score, tiles, Date.now()]]).slice(-2000)); }
+  const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let page = { kind: '', m: '', from: 0 };
+  function lists(kind, m) {
+    turn++; cancelAnimationFrame(frame); s = null; page = { kind, m, from: 0 };
+    $('listtitle').textContent = title(m) + (kind === 'runs' ? ', your runs' : ', records');
+    at('list'); paintList('');
+    if (kind !== 'records') return;
+    const mine = turn;
+    ask('?board=' + boardKey(m)).then((rows) => { learn(m, rows); return ''; }, () => 'Can’t reach the scoreboard. These are the last scores seen.')
+      .then((note) => { if (mine === turn) paintList(note); });
+  }
+  function paintList(note) {
+    const { kind, m } = page, best = store.get('tiles:best:' + id(m), null), runs = kind === 'runs';
+    const all = runs ? store.get('tiles:runs:' + id(m), []).slice().reverse() : known(m);
+    $('listnote').textContent = !runs ? (all.length ? note || (free(m) ? 'Longest, everyone' : 'Fastest, everyone') : note ? 'Can’t reach the scoreboard.' : 'No scores yet.')
+      : all.length ? 'Your best: ' + (best === null ? 'none yet' : show(m, best)) + '. Newest first.' : best === null ? 'No runs yet.' : 'Your best: ' + show(m, best) + '. Your next run will be the first one here.';
+    const fit = Math.max(1, Math.floor($('rows').clientHeight / 44));
+    page.fit = fit; page.from = Math.max(0, Math.min(page.from, Math.ceil(all.length / fit) * fit - fit));
+    $('rows').replaceChildren(...all.slice(page.from, page.from + fit).map((r, i) => {
+      const li = document.createElement('li'), bits = runs ? [day.format(r[2]), r[0] === null ? 'Out at ' + r[1] : show(m, r[0])] : [page.from + i + 1, r.initials, show(m, r.score)];
+      if (runs && r[0] !== null && r[0] === best) li.className = 'me';
+      li.append(...bits.map((b) => { const x = document.createElement('span'); x.textContent = b; return x; }));
+      if (r.waiting) { const x = document.createElement('small'); x.textContent = 'Not sent yet'; li.insertBefore(x, li.lastChild); }
+      return li;
+    }));
+    $('back').textContent = runs ? 'Newer' : 'Back'; $('next').textContent = runs ? 'Older' : 'More';
+    $('back').disabled = !page.from; $('next').disabled = page.from + fit >= all.length;
+  }
+  const listNote = () => $('listnote').textContent.startsWith('Can’t') ? $('listnote').textContent : '';
+  $('back').addEventListener('click', () => { page.from -= page.fit; paintList(listNote()); });
+  $('next').addEventListener('click', () => { page.from += page.fit; paintList(listNote()); });
+  $('listdone').addEventListener('click', home);
+  addEventListener('resize', () => { if (!$('list').hidden) paintList(listNote()); });
+
+  function list(rows, me) {
+    const sorted = rank(mode, rows).slice(0, 5);
+    let found = false;
+    $('scores').replaceChildren(...sorted.map((r, i) => {
+      const li = document.createElement('li');
+      if (me && !found && r.initials === me.initials && r.score === me.score) { li.className = 'me'; found = true; }
+      for (const t of [i + 1, r.initials, show(mode, r.score)]) { const x = document.createElement('span'); x.textContent = t; li.append(x); }
+      return li;
+    }));
+  }
+  async function load() {
+    const mine = turn, key = boardKey(mode), m = mode;
+    let rows, note;
+    try {
+      learn(m, await ask('?board=' + key)); rows = known(m); unsent.send();
+      if (mine === turn && pending && (!rows.length || better(m, pending.score, recordOf(m).score))) note = 'That’s a new record. Save it with your initials.';
+      else note = !rows.length ? 'No scores yet.' : free(m) ? 'Longest, everyone' : 'Fastest, everyone';
+    }
+    catch { rows = known(m); note = 'Can’t reach the scoreboard. You can still save.'; }
+    if (mine !== turn || (pending && pending.saved)) return;
+    list(rows); $('note').textContent = note;
+  }
+  $('save').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const initials = $('initials').value.trim().toUpperCase(), mine = turn, run = pending, m = mode;
+    if (!run || run.saved || !/^[A-Z]{1,3}$/.test(initials)) return;
+    const row = { ...run, initials, at: Date.now() }; run.saved = true;
+    const button = $('save').querySelector('button'); button.disabled = true; $('initials').blur(); store.set('initials', initials);
+    let rows, note = 'Saved for everyone.';
+    try { learn(m, await post(row)); }
+    catch (err) {
+      if (err.message === 'wait') { if (mine === turn) { run.saved = false; button.disabled = false; $('note').textContent = 'Too many scores. Try again in a minute.'; } return; }
+      if (err.message === 'refused') note = 'The scoreboard wouldn’t take that score.';
+      else { note = unsent.add(row) ? 'Kept on this phone. It’ll go up when the scoreboard is back.' : 'Couldn’t save.'; refresh(m); }
+    }
+    rows = known(m);
+    if (mine !== turn) return;
+    $('save').hidden = true; list(rows, row); $('note').textContent = note;
+  });
+
+  wear(look); route();
+  ORDER.forEach((m) => ask('?board=' + boardKey(m)).then((rows) => learn(m, rows), () => {}));
+  unsent.send();
+  addEventListener('online', () => unsent.send());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) unsent.send(); });
+})();
+  </script>
+  <script src="../projects/relay-return.js" data-home="../index.html" data-to="arcade"></script>
+</body>
+</html>

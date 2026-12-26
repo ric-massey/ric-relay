@@ -3,7 +3,7 @@
    published. Separate D1 tables: this handler never reads visitor records. */
 /* 2026-11-21: mines-expert (30 × 16, 99 mines), and dated boards for the daily
    Sudoku puzzle and Solitaire deal beside the daily word. */
-/* 2026-12-25: Piano Tiles, one board a mode. The races are in milliseconds. tiles-endless is the
+/* 2026-12-25: Black Tiles, one board a mode. The races are in milliseconds. tiles-endless is the
    mode now called Speed, renamed after its first scores were in; tiles-calm is the steady Endless. */
 const TILES = /^tiles-(20|50|100|200)$/;
 const MOST_WINS = new Set(['snake','tetris','tetris-timed','tiles-endless','tiles-calm']);
