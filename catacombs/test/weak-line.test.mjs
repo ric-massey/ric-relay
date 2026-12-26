@@ -37,6 +37,7 @@ function line(seed, { lose = .15, resend = .03, hold = () => 0, steady = false }
    clock. Otherwise the host steps twice every 60 Hz frame. */
 function run(secs, specs, setup, phone) {
   let now = 0, acc = 0, hostLast = 0, hostNext = 0;
+  const date = Date.now; Date.now = () => 1e6 + now; // the host answers a `miss` at most every 60 ms of this clock, not the computer's
   const hw = C.create(map, { above: true, game: 61 }); hw.goDown(hw.me, hw.entrances[1].id);
   const H = Multi.host(hw, Multi.actions(hw), (l, m, rel) => l.line.send(now, l.to, m, rel));
   const gs = specs.map((s, n) => {
@@ -60,6 +61,7 @@ function run(secs, specs, setup, phone) {
     }
   }
   for (let i = 0; i < 400; i++) { now += FRAME; for (const g of gs) { g.s.line.flush(); g.G.pump(now); } }
+  Date.now = date;
   return { hw, H, gs };
 }
 /* How evenly a guest moved: after it settled in, the share of frames that played no step at all (the world stood still
@@ -135,11 +137,16 @@ const jerk = g => { const p = g.played.slice(600); return { still: p.filter(n =>
 
 { /* A slow phone: every step of the copy drawn ahead costs it 0.4 ms (a computer about a tenth of that). The copy is made
      afresh only a few times a second, and played on between, so it never switches itself off, and what is drawn moves
-     on as smoothly as when it was made afresh every frame (the old way, which a phone could not afford). */
-  const busy = ms => { const t = performance.now(); while (performance.now() - t < ms); };
+     on as smoothly as when it was made afresh every frame (the old way, which a phone could not afford).
+     The phone's time is pretended too (2026-12-25): `predict` weighs its work by performance.now, so here that clock
+     moves on only by what the work is said to cost. It used to burn real time, and with the other suites on the same
+     computer every step cost more than it was meant to, and this failed now and then with nothing wrong. */
+  let spent = 0;
+  const real = performance.now, busy = ms => { spent += ms; };
+  performance.now = () => spent;
   const ahead = (cost, always) => {
     let loads = 0, made = 0, drawn = 0, prev = null; const jumps = [];
-    const make = () => { made++; const w = C.create(map, { above: true, game: 5 }); const tick = w.tick.bind(w), load = w.load.bind(w); w.tick = (...a) => { busy(cost); return tick(...a); }; w.load = s => { loads++; return load(s); }; return w; };
+    const make = () => { made++; const w = C.create(map, { above: true, game: 5 }); const tick = w.tick.bind(w), load = w.load.bind(w); w.tick = (...a) => { busy(cost); return tick(...a); }; w.load = s => { loads++; busy(cost * 5); return load(s); }; return w; };
     const { hw, gs } = run(20, [{ smooth: true, line: line(14) }], gs => {
       gs[0].each = (now, f) => {
         if (f < 600) return;
@@ -155,6 +162,7 @@ const jerk = g => { const p = g.played.slice(600); return { still: p.filter(n =>
     return { G: gs[0].G, same: gs[0].w.save() === hw.save(), drawn, fresh: loads - made, p99: jumps[Math.floor(jumps.length * .99)] };
   };
   const old = ahead(0, true), now = ahead(.4, false);
+  performance.now = real;
   ok(now.drawn > 500 && now.G.slowUntil === 0, `drawn ahead on ${now.drawn} frames and never switched off`);
   ok(now.fresh < now.drawn / 3, `made afresh ${now.fresh} times in ${now.drawn} frames (every ${now.G.every.toFixed(0)} ms)`);
   ok(now.p99 <= old.p99 * 1.25 + .005, `and moves on as smoothly as made afresh every frame (99% of frames move under ${now.p99.toFixed(3)} m, against ${old.p99.toFixed(3)})`);

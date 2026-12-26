@@ -194,7 +194,7 @@ and "we need the crown from the top down view since characters will be able to w
 | `test/walk.test.mjs` | the rules: `node catacombs/test/walk.test.mjs`, about 23 minutes in the full parallel check run on Ric's desktop, measured 2026-12-03 (the older three-and-a-half-minute figure is superseded) |
 | `test/save.test.mjs` | a saved world goes on exactly as the original, three people on the lower floors. About 40 s |
 | `test/multi.test.mjs` | a host and two guests over a pretend wire: joining late, actions, leaving, drift put right. Seconds |
-| `test/weak-line.test.mjs` | a pretend 5G line: steps played out evenly, missing ones asked for again, a slow phone drawing itself ahead. Seconds |
+| `test/weak-line.test.mjs` | a pretend 5G line: steps played out evenly, missing ones asked for again, a slow phone drawing itself ahead. All on a pretend clock, so a busy computer cannot fail it (2026-12-25). Seconds |
 | `test/crown-art.test.mjs` | the King's Crown is the ornate crown everywhere: the baked 144 and 48 px pictures are the crown mockup's own, close-ups take the big one. Seconds |
 | `test/signin.test.mjs` | signing in, making a ricmassey.com account, a forgotten password and coming back from an email's link, against a stand-in account service. Seconds |
 | `test/works.test.mjs` | the Mechanic's Cap: all three machines fixed alone, three hands at once, the current (on you and on monsters), the lamps, no Thing, the washerwoman from her first hum to letting go, floors 3 and 4 shut, a save in the middle, and a hand that is not one refused. Seconds |
