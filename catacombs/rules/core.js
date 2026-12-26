@@ -546,6 +546,10 @@
     function goDown(p, id) {
       const e = entrances.find(w => w.id === id);
       if (!e || !p.out) return false;
+      unswap(p);
+      /* Going up mends and refills nothing (2026-12-25): alive, he is as hurt as he was when he left, and the flashlight
+         has what it had. Only the dead start whole; a new flashlight comes with a full set in `restock`. */
+      const alive = p.hp > 0;
       Object.assign(p, {
         out: false,
         way: id,
@@ -562,13 +566,12 @@
         off: 0,
         dread: 0,
         dead: 0,
-        hp: 1,
+        hp: alive ? p.hp : 1,
         wind: 1,
         blown: false,
         breath: 0,
-        bleed: 0,
+        bleed: alive ? p.bleed : 0,
         hit: 0,
-        charge: 1,
         swap: 0,
         busy: false,
         pack: 0,
@@ -607,6 +610,7 @@
     }
     /* Back up into the air, or given up on. */
     function goUp(p, how) {
+      unswap(p);
       const t = held(p);
       if (t && t.lit) t.lit = false;
       if (how === "gone" || how === "quit") ended(p, "left");
@@ -623,6 +627,7 @@
     function away(p) {
       if (!p || p.gone) return false;
       p.away = { out: !!p.out };
+      unswap(p);
       if (crown) crown.out(p, "quit");
       Object.assign(p, { out: true, gone: true, climb: 0, vx: 0, vy: 0, speed: 0, busy: false, swap: 0 });
       return true;
@@ -730,6 +735,18 @@
       p.vx = p.vy = 0;
       events.push({ type: "changing", who: p.id });
       return true;
+    }
+    /* Cut off in the middle of changing them (up, away, dead): the new set never went in, so it goes back in his pack, or
+       at his feet, and is not counted as used (2026-12-25: it was lost). The old one never left the light. */
+    function unswap(p) {
+      if (p.swapIn != null) {
+        const set = fresh("cells", { charge: p.swapIn });
+        if (room(p, "cells", set)) pack(p, set);
+        else lay(p, set);
+        runOf(p).n[0]--;
+      }
+      p.swap = 0;
+      p.swapFor = p.swapIn = p.swapOut = null;
     }
     /* Strike a match: true if he had one. */
     function match(p) {
@@ -1006,6 +1023,7 @@
     /* Use the first aid kit: "whole" if there is nothing to mend, "empty" if it is used up, else what it gave. */
     function patch(p = me, kit = kitOf(p)) {
       if (p.out || p.dead || p.climb || p.squeeze || p.swap) return null;
+      if (kit && kit.what !== "kit") return null; // the page only sends kits; a guest's page is not to be trusted
       if (!kit || kit.left <= 0.005) return "empty";
       const need = 1 - p.hp;
       if (need < 0.01 && p.bleed <= 0) return "whole";
@@ -1084,8 +1102,8 @@
       } // his own flashlight, down
       const k = p.bag.findIndex(t => t.id === id);
       if (k < 0 || RULES.fixed.includes(p.bag[k].what)) return false;
+      if (p.swapFor === id) return false; // its batteries are being changed: it stays where it is, on his head
       if (p.use === id) p.use = null;
-      if (p.swapFor === id) return false;
       lay(p, p.bag.splice(k, 1)[0], true);
       return true;
     }
@@ -1384,6 +1402,7 @@
          used to duplicate). Deeper, he leaves it all (leaveAll) and is given the car's restock on his next way down (`lost`). */
       if (p.hp <= 0) {
         p.hp = 0;
+        unswap(p);
         if (p.level > 0) {
           drop(p);
           leaveAll(p);
@@ -3565,7 +3584,11 @@
           events,
           now: () => time,
           h32: Ground.h32,
-          game,
+          // asked for each time: a world loaded over the network or from a save takes that game's number (`load`), and a
+          // number kept from before made the gravediggers' chest differ between copies (2026-12-25)
+          get game() {
+            return game;
+          },
           RULES,
           fresh,
           room,

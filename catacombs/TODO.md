@@ -232,6 +232,23 @@ then checked by hand; none of it ran, so the game is unchanged.
 
 ## Bugs
 
+Found by a bug search on 2026-12-25, each reproduced against the rules. All five fixed the same day (`test/cells.test.mjs`, `test/proof.test.mjs`):
+
+- [x] **Opening the gravediggers' chest knocks guests out of step, and can cost an honest crown.** `crown.js` is handed the
+  game's number once (`game` in `core.js`, where the mobs and the machines ask for it live), so a world loaded from another
+  keeps its old one, and the chest's `s` comes out different. Each guest then reloads the whole world, and the prize checker
+  refuses any proof with the chest's opening in it ("the replay came apart"): the third piece, if taken soon after the chest.
+- [x] **Changing batteries and being cut off loses the new set.** Saving, giving up, dying or losing the connection in those
+  2.6 s: the set is out of the pack and never goes in (`change`, `goUp`, `away` in `core.js`; `swap` in `keep.js`).
+- [x] **Climbing out and back in fills the flashlight and heals you** (`goDown` sets `charge` and `hp` to 1), though the README
+  says going up refills nothing.
+- [x] **Dropping the headlamp while its batteries are being changed** is refused, but takes it off your head (`putDown`).
+- [x] **A tampered page can make itself unkillable**: `patch` takes any item, and one that is not a kit makes his health not a
+  number. The game's own buttons only send kits.
+- [ ] **A tampered page can put anything in its own pack**, the crown included: `stow` (`rules/multi.js`) only takes a "page",
+  but what is sent with it can say it is something else (`fresh` lets it). Carried up, that crown ends the game for everybody.
+  The account's prize looks safe, since the checker wants the earlier moments too (read, not tested). Not fixed.
+
 Found playing the tutorial mockup (now `catacombs/page/tutorial.js`; the fixes came with it) on 2026-12-22, all in the mockup, not the game. All fixed the same day
 (`docs/TUTORIAL.md`, "What holds it together"):
 

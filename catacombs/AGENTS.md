@@ -138,6 +138,8 @@ paragraph there before arguing with a rule. Add new rules here, in the group the
   `back`, `who`/`was`). **A save opens at once** (Ric, 2026-12-24: "Make saves instant"); never make playing
   wait on the checker. The checker alone says a save and a game carried on from it are real; the crown after a save
   counts, kept under the line's first game.
+- **A world's number can change after it is made** (`load`): hand `game` to a rules file as a getter, never as a value, or its
+  copies come out different (the gravediggers' chest did, 2026-12-25; `test/proof.test.mjs`).
 - **Same maths on every device:** every file in `rules/` starts `const Math = Dm.math`. **Never write
   `**` or sort by dice in `rules/`**; use `Math.pow` and `Dm.shuffle` (`test/dmath.test.mjs`).
 - **Voices** (`sounds/voice.js`, README "Voices"): proximity voice chat, the page's own like the sounds. Its setting-up

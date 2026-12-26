@@ -61,4 +61,20 @@ refused('another account claiming it', claim(), null, OTHER);
   ok(gt.size >= 2 && [...gt.keys()].every(k => k % Multi.CHECK === 0), `a guest's recorder keeps the fingerprints it plays (${gt.size})`);
   const last = Math.max(...gt.keys()); ok(G.k === H2.k && gt.get(last) != null, 'and plays the same steps as the host'); }
 
+/* The gravediggers' chest, first opened, is made from the game's number (bug found 2026-12-25): the crown kept the number
+   its world was created with, so a world loaded from another made a different chest, every guest drifted and had to load
+   the whole world again, and the checker refused any stretch with the chest's opening in it. */
+{ const w = C.create(map, { above: true, game: 4242 }); w.load(C.create(map, { above: true, game: 777 }).save());   // as the page is after a game: created with one number, playing another
+  const p = w.me, cr = w.crown; cr.prize(p, 'crown', 'lead'); cr.ready(p); w.goDown(p, w.entrances[0].id);
+  const o = w.levels[1].Q.crown().find(f => f.n === 2).things.find(t => t.what === 'chest'); cr.state.plaque.open = true; w.levels[1].gate('enfer', true);
+  const at = w.settle(w.levels[1], o.x + .5, o.y) || w.settle(w.levels[1], o.x - .5, o.y); Object.assign(p, { level: 1, x: at[0], y: at[1], climb: 0 });
+  const trail = new Map(), R = Proof.recorder(w, { prize: 'crown', mark: (k, h) => trail.set(k, h), moment: () => {} }), wire = []; let drift = 0;
+  const g = C.create(map, { above: true, game: 5 }), link = {}, H = Multi.host(w, Multi.actions(w), (l, m) => wire.push(m), { played: R.played });
+  const G = Multi.guest(g, Multi.actions(g), m => H.receive(link, m), { drift: () => drift++ }); H.add(link);
+  const go = s => { for (let i = 0; i < s * 120; i++) { H.tick({}); H.flush(); for (const m of wire.splice(0)) G.receive(JSON.parse(JSON.stringify(m))); G.pump(0); } };
+  go(3); let r = null; H.act('use', [], x => { r = x; }); go(33);
+  ok(r === 'search' && cr.state.plaque.box, `the chest is opened with a guest in the server (${r})`);
+  ok(drift === 0 && G.k === H.k, 'and the guest stays in step');
+  const v = Proof.verify(C, map, JSON.parse(JSON.stringify(R.proof('piece3'))), trail, TAG); ok(v.why === 'the moment never came', `and the checker plays through its opening to the end (${v.why})`); }
+
 if (bad) { console.error(bad + ' failed'); process.exit(1); }

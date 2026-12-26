@@ -103,9 +103,13 @@
       out = Object.assign({}, base);
     for (const key of WORLD) if (key in w) out[key] = w[key];
     const blank = base.players[0];
-    out.players = (w.players || []).map((p, i) =>
-      p ? Object.assign({}, blank, without(p, PLAYER_NOT), { id: i }) : p
-    );
+    out.players = (w.players || []).map((p, i) => {
+      if (!p) return p;
+      const q = Object.assign({}, blank, without(p, PLAYER_NOT), { id: i });
+      // saved while changing batteries: the change starts again, or the set in his hand would be lost (2026-12-25)
+      if (q.swapIn != null) q.swap = C.RULES.swap;
+      return q;
+    });
     if (base.mobs && w.mobs) {
       const state = {};
       for (const key of Object.keys(base.mobs.state))

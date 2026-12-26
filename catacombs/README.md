@@ -3030,7 +3030,10 @@ winning where the passes differ. Its "As built" says what was measured and what 
   weapon in `drop`. Anybody may pick them up, himself included once he has gone in again. Going in, he is given a new
   flashlight, a kit, chalk, three sets of batteries and 25 matches (`restock`). Since 2026-12-06 that is the only
   time anything is topped up besides joining: going up to the surface and back keeps the pack as it was and refills
-  nothing, and a death on the first floor drops nothing and keeps the pack, so neither can duplicate gear. Things on the floor that had
+  nothing, and a death on the first floor drops nothing and keeps the pack, so neither can duplicate gear. Since
+  2026-12-25 that is true of him as well (`goDown`): the flashlight has the charge it had, and alive he is as hurt and
+  bleeding as when he left (both used to come back full). Only the dead start whole. Cut off while changing batteries (up,
+  dead, or away), the new set goes back in his pack (`unswap`); a save starts the change again. Things on the floor that had
   no drawing now have one (`DROPS` in `draw/person2d.js`: the flashlight, headlamp, batteries, candle, matches,
   lantern, oil and rounds), so a body's things can be seen.
 - **A flashlight is a thing you carry** (same day). His own is still kept on him (`charge`, `lamp`, `torchless`), and
