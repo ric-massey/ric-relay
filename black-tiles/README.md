@@ -62,6 +62,8 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
   **record** have a white tile each beside them (Ric, 2026-12-25: "i want them to have their own tiles", then "remove the grey"; scores written
   on the mode's own tile was tried and wasn't it). The strip under Start and the results show both too. The record is the best score anyone has saved,
   with their initials. A better time that was never saved is still only your best.
+- **Beating the record says NEW RECORD! and sets off fireworks** (Ric, 2026-12-26: "Not new best"). Your own best is only a line of
+  text. It waits for the scoreboard's answer, so there are none offline. With reduced motion it's the words alone.
 - Scores go to `tiles-<id>` in `worker/arcade.mjs`. If it can't be reached, a saved score waits on the
   device (`unsent.js`, tested), counts in the records there marked "Not sent yet", and is sent when the page next opens, comes back
   to the front or reaches the board. It used to stay on the device for good, which is how records were lost when the shared

@@ -73,6 +73,9 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 #board{flex:1;min-height:0;width:100%;display:block;touch-action:none;outline:0}
 
 .result{color:#fff;padding:22px 20px 0;background:var(--black)}
+.result>*{position:relative;z-index:1}
+.result>.sky{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.result .new{display:block;font-size:34px;line-height:1.1;letter-spacing:-.02em}
 .result.won{background:var(--green)}
 .result.lost{background:var(--red)}
 .result h2{font-size:17px;font-weight:500}
@@ -144,6 +147,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
       <canvas id="board" tabindex="0" role="application" aria-label="Four columns of tiles. Tap the lowest black tile, or press D, F, J or K for its column."></canvas>
     </section>
     <section id="result" class="screen result" aria-live="polite" hidden>
+      <canvas class="sky" id="sky" aria-hidden="true"></canvas>
       <h2 id="what"></h2>
       <p class="big" id="big"></p>
       <p id="line"></p>
@@ -462,6 +466,49 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     el.inert = true; const mine = turn; setTimeout(() => { el.inert = false; if (mine === turn) $('again').focus({ preventScroll: true }); }, 400);
     load();
   }
+  /* The record is everybody's best, so this waits for the scoreboard to say so; your own best only gets its
+     line (Ric, 2026-12-26: "fireworks shoot and explode and it says NEW RECORD! Not new best"). */
+  function cheer() {
+    const b = document.createElement('b'); b.className = 'new'; b.textContent = 'NEW RECORD!';
+    $('line').replaceChildren(b, $('line').textContent.replace(/(Your best yet|Not your best)\. ?/, ''));
+    if (!calm) fireworks();
+  }
+  function fireworks() {
+    const c = $('sky'), x = c.getContext('2d'), mine = turn, r = c.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1), w = r.width, h = r.height;
+    const COLORS = ['#ffffff', '#ffd84a', '#ff9ec4', '#8fe3ff', '#ffb066'], G = h * .55, rnd = (a, b) => a + Math.random() * (b - a);
+    c.width = w * d; c.height = h * d; x.setTransform(d, 0, 0, d, 0, 0); x.lineCap = 'round';
+    /* a dozen, one after another, then five at once */
+    const due = Array.from({ length: 17 }, (_, i) => (i < 12 ? i * .3 : 4 + (i - 12) * .06));
+    let t = 0, before = performance.now(), rockets = [], sparks = [];
+    const line = (p, k, wide, a) => { x.globalAlpha = a; x.strokeStyle = p.color; x.lineWidth = wide; x.beginPath(); x.moveTo(p.x, p.y); x.lineTo(p.x - p.vx * k, p.y - p.vy * k); x.stroke(); };
+    (function step(now) {
+      const dt = Math.min(.05, Math.max(0, (now - before) / 1000)); before = now; t += dt;
+      x.clearRect(0, 0, w, h);
+      if (mine !== turn || document.body.dataset.at !== 'result') return;
+      while (due.length && due[0] <= t) {
+        due.shift(); const top = h * rnd(.12, .6);
+        /* just fast enough to stop at the height it bursts at */
+        rockets.push({ x: w * rnd(.15, .85), y: h, vx: rnd(-.08, .08) * w, vy: -Math.sqrt(2 * G * 2 * (h - top)), color: COLORS[Math.floor(rnd(0, COLORS.length))] });
+      }
+      rockets = rockets.filter((p) => {
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += G * 2 * dt; line(p, .06, 3, 1);
+        if (p.vy < -h * .12) return true;
+        const n = 64, fast = Math.min(w, h) * rnd(.8, 1.15), second = COLORS[Math.floor(rnd(0, COLORS.length))];
+        for (let i = 0; i < n; i++) {
+          const a = i / n * Math.PI * 2, v = fast * (i % 2 ? rnd(.9, 1) : rnd(.35, .65)), life = rnd(1, 1.6);
+          sparks.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life, left: life, color: i % 2 ? p.color : second });
+        }
+        return false;
+      });
+      sparks = sparks.filter((p) => {
+        if ((p.left -= dt) <= 0) return false;
+        const drag = Math.exp(-2.6 * dt); p.vx *= drag; p.vy = p.vy * drag + G * .35 * dt;
+        p.x += p.vx * dt; p.y += p.vy * dt; line(p, .05, 2.5, Math.min(1, p.left / p.life * 1.6)); return true;
+      });
+      x.globalAlpha = 1;
+      if (due.length || rockets.length || sparks.length) requestAnimationFrame(step);
+    })(before);
+  }
   $('again').addEventListener('click', () => { wake(); start(mode); });
   $('modesagain').addEventListener('click', home);
   $('quit').addEventListener('click', home);
@@ -647,15 +694,15 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   }
   async function load() {
     const mine = turn, key = boardKey(mode), m = mode;
-    let rows, note;
+    let rows, note, won = false;
     try {
       learn(m, await ask('?board=' + key)); rows = known(m); unsent.send();
-      if (mine === turn && pending && (!rows.length || better(m, pending.score, recordOf(m).score))) note = 'That’s a new record. Save it with your initials.';
+      if (mine === turn && pending && (!rows.length || better(m, pending.score, recordOf(m).score))) { won = true; note = 'Save it with your initials.'; }
       else note = !rows.length ? 'No scores yet.' : free(m) ? 'Longest, everyone' : 'Fastest, everyone';
     }
     catch { rows = known(m); note = 'Can’t reach the scoreboard. You can still save.'; }
     if (mine !== turn || (pending && pending.saved)) return;
-    list(rows); $('note').textContent = note;
+    list(rows); $('note').textContent = note; if (won) cheer();
   }
   $('save').addEventListener('submit', async (e) => {
     e.preventDefault();
