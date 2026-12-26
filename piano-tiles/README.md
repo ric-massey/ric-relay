@@ -38,11 +38,17 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 - **Settings**: eight color sets or your own three colors, and sound. Colors too close to tell apart are refused.
   They are kept on the device and, signed in to the site account, in `piano_tiles_settings` (`account.js`, loaded only
   when signed in). Migration `20261225190000_piano_tiles_settings.sql`; without it they stay on the device.
+- **The two white tiles open lists** (Ric, 2026-12-26: "if you click the tile records it should show the records and if you
+  click the tile your best it should show all your runs"): `#records-<mode>` is the shared top ten, `#runs-<mode>` every run on
+  this device, newest first, lost ones too ("Out at 12"). A list turns pages; it never scrolls. Runs are kept from 2026-12-26 on,
+  the last 2,000 a mode, under `tiles:runs:<id>`. The rest of a row still plays it.
 - Bests, initials and the sound setting are kept under the classics' `classics:` keys, so initials carry over.
 - The menu is a board: the modes are black tiles stepping diagonally all the way down, and **your best** and the
   **record** have a white tile each beside them (Ric, 2026-12-25: "i want them to have their own tiles", then "remove the grey"; scores written
   on the mode's own tile was tried and wasn't it). The strip under Start and the results show both too. The record is the best score anyone has saved,
   with their initials. A better time that was never saved is still only your best.
-- Scores go to `tiles-<id>` in `worker/arcade.mjs`. Offline, scores are
-  kept on the device and the page says so.
+- Scores go to `tiles-<id>` in `worker/arcade.mjs`. If it can't be reached, a saved score waits on the
+  device (`unsent.js`, tested), counts in the records there marked "Not sent yet", and is sent when the page next opens, comes back
+  to the front or reaches the board. It used to stay on the device for good, which is how records were lost when the shared
+  database refused everything on 2026-12-26; scores stranded that way before are sent too.
 - The cover, `assets/games/piano-tiles.jpg`, is real play on a computer.

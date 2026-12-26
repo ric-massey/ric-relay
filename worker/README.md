@@ -85,7 +85,8 @@ refused, and a D1 throttle allows ten writes a minute per client address. It kee
 only a minute-specific SHA-256 hash, removed after ten minutes; raw addresses and
 analytics/browser ids are never stored in scores or returned. This limits casual
 spam, not deliberate cheating. Missing storage/failures return 503; the page labels
-its localStorage fallback as browser-only and does not silently upload it later.
+its localStorage fallback as browser-only and does not silently upload it later. Piano Tiles is the
+exception (2026-12-26): it says the score will go up later, and sends it with its first id (`piano-tiles/unsent.js`).
 
 `node worker/arcade.test.mjs` runs against real in-memory SQLite and is in both
 the quick checks and **Deploy Worker**. `dev.mjs` routes `/arcade` locally so a test

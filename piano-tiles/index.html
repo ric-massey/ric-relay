@@ -20,7 +20,8 @@
   <style>
 /* The menu is the board: the modes are the black tiles, one step sideways each row, and your best
    and the record have a white tile each beside them (Ric, 2026-12-25: "i want them to have their own
-   tiles", "diagnal all the way"). A tap anywhere on a row opens it. One screen; nothing scrolls. */
+   tiles", "diagnal all the way"). The best opens your runs, the record opens the records (2026-12-26), and a
+   tap anywhere else on a row plays it. One screen; nothing scrolls. */
 /* Futura is on every Mac and iPhone. Everything else gets Poppins, the closest the site has,
    and only those devices download it. */
 @font-face{font-family:Tiles;src:url(../assets/gaming/fonts/poppins-500-latin.woff2) format("woff2");font-weight:500;font-display:swap}
@@ -40,12 +41,13 @@ button{cursor:pointer;border:0;background:none;border-radius:0;touch-action:mani
 .menu header{padding:18px 16px 16px;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 h1{white-space:nowrap;font-size:clamp(22px,7.4vw,30px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
 .modes{flex:1;min-height:0;display:grid;grid-template-rows:repeat(6,1fr);border-top:1px solid var(--line);background:repeating-linear-gradient(90deg,transparent 0 calc(25% - 1px),var(--line) calc(25% - 1px) 25%)}
-.modes button{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:0;padding:0;text-align:left;border-bottom:1px solid var(--line)}
-.modes button>*{grid-row:1;display:flex;flex-direction:column;justify-content:center;padding-left:min(2.6vw,12px);white-space:nowrap}
-.modes b{background:var(--black);color:var(--white);font-size:clamp(26px,4.6vh,38px);line-height:1;letter-spacing:-.03em}
-.modes b.w{font-size:clamp(15px,4.8vw,21px);letter-spacing:-.02em}
-.modes b small{font-size:14px;font-weight:500;letter-spacing:0;margin-top:3px}
-.modes button:active b{background:#444}
+.modes .r{cursor:pointer;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:0;border-bottom:1px solid var(--line)}
+.modes button{grid-row:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-width:0;padding:0 0 0 min(2.6vw,12px);text-align:left;white-space:nowrap}
+.modes .k{background:var(--black);color:var(--white);font-weight:700;font-size:clamp(26px,4.6vh,38px);line-height:1;letter-spacing:-.03em}
+.modes .k.w{font-size:clamp(15px,4.8vw,21px);letter-spacing:-.02em}
+.modes .k small{font-size:14px;font-weight:500;letter-spacing:0;margin-top:3px}
+.modes .k:active{background:#444}
+.modes .n:active{background:#e2e2e2}
 .modes .n{font-size:clamp(13px,4vw,17px);font-weight:700;letter-spacing:-.02em;line-height:1.25}
 .modes .n small{font-size:12px;font-weight:500;letter-spacing:0;color:#555}
 .modes .n:not(:has(small+small))::after{content:"\00a0";font-size:12px}   /* no initials: keep the labels level */
@@ -92,7 +94,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 .go{display:grid;grid-template-columns:2fr 1fr;margin:12px -20px 0;flex:none}
 .go button{height:76px;font-size:20px;font-weight:700;background:#fff;color:#111;border-top:1px solid var(--line)}
 .go #again{background:#111;color:#fff}
-@media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.modes b{font-size:18px}.modes b small{display:none}.modes .n{font-size:12px;line-height:1.05}.modes .n small{font-size:11px}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
+@media(max-height:520px){.menu header{padding:6px 16px}h1{font-size:22px}.modes .k{font-size:18px}.modes .k.w{font-size:16px}.modes .k small{display:none}.modes .n{font-size:12px;line-height:1.05}.modes .n small{font-size:11px}.go button{height:48px}.result{padding-top:8px}.big{font-size:40px}.save{height:44px;margin-top:6px}}
 
 .settings{padding:0 16px}
 .settings header{display:flex;justify-content:space-between;align-items:center;margin:0 -16px;padding:0 0 0 16px;border-bottom:1px solid var(--line)}
@@ -114,6 +116,18 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
 .settings .where{min-height:44px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
 .settings .where a{color:inherit}
 @media(max-height:520px){.settings{overflow:auto}}
+/* the records, or your runs, one screenful at a time */
+.list{overflow:hidden}
+.list>p{padding:12px 0;font-size:15px}
+.list ol{list-style:none;padding:0;flex:1;min-height:0;overflow:hidden;font-variant-numeric:tabular-nums}
+.list li{height:44px;display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);font-size:17px}
+.list li span:first-child:not(:only-child){min-width:28px}
+.list li span:last-child{margin-left:auto}
+.list li.me{font-weight:700}
+.list li small{font-size:14px;font-weight:500}
+.turn{display:flex;justify-content:space-between;height:52px;flex:none;border-top:1px solid var(--line);margin:0 -16px}
+.turn button{padding:0 16px;font-weight:700}
+.turn button:disabled{visibility:hidden}
   </style>
   <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"Piano Tiles","url":"https://ricmassey.com/piano-tiles/","description":"Tap the black tiles, never the white. Race through 20, 50, 100 or 200 tiles, go for Speed, or relax in Endless. Made for your phone.","image":"https://ricmassey.com/assets/og/piano-tiles.jpg","inLanguage":"en","@type":"VideoGame","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true}</script>
 </head>
@@ -148,9 +162,16 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
       <div class="row"><span>Sound</span><button type="button" id="sound" aria-label="Sound"></button></div>
       <p class="where" id="where" role="status"></p>
     </section>
+    <section id="list" class="screen settings list" aria-labelledby="listtitle" hidden>
+      <header><h2 id="listtitle"></h2><button type="button" id="listdone">Done</button></header>
+      <p id="listnote" role="status"></p>
+      <ol id="rows"></ol>
+      <div class="turn" id="turn"><button type="button" id="back"></button><button type="button" id="next"></button></div>
+    </section>
     <noscript><p style="padding:20px">Piano Tiles needs JavaScript. <a href="../arcade.html">Back to the Arcade.</a></p></noscript>
   </main>
   <script src="rules.js"></script>
+  <script src="unsent.js"></script>
   <script>
 (function () {
   'use strict';
@@ -218,37 +239,40 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   /* ---- screens ---- */
   function at(name) {
     document.body.dataset.at = name;
-    for (const id of ['menu', 'play', 'result', 'settings']) $(id).hidden = id !== name;
+    for (const id of ['menu', 'play', 'result', 'settings', 'list']) $(id).hidden = id !== name;
   }
   /* a score on the menu, a dash until there is one */
   function fill(cell, m, score, who) {
     const small = (text) => { const t = document.createElement('small'); t.textContent = text; return t; };
     cell.replaceChildren(small(cell.dataset.record ? 'Record' : 'Your best'), score === null ? '–' : show(m, score));
     if (who) cell.append(small(who));
+    cell.setAttribute('aria-label', title(m) + (cell.dataset.record ? ', record ' : ', your best ') + (score === null ? 'none yet' : show(m, score)) + (who ? ' by ' + who : '') + (cell.dataset.record ? '. See the records' : '. See your runs'));
   }
   /* the column of each black tile, and of the best and the record beside it */
   const STEPS = [[0, 1, 2], [1, 2, 3], [2, 0, 1], [3, 1, 2], [2, 0, 1], [1, 2, 3]];
   function menu() {
     turn++; cancelAnimationFrame(frame); s = null;
     $('modes').replaceChildren(...ORDER.map((m, i) => {
-      const key = document.createElement('button'), name = document.createElement('b'), mine = document.createElement('span'), theirs = document.createElement('span');
-      key.type = 'button'; key.dataset.mode = m; name.textContent = free(m) ? title(m) : m;
-      if (free(m)) name.className = 'w'; else { const t = document.createElement('small'); t.textContent = 'tiles'; name.append(t); }
-      [name, mine, theirs].forEach((cell, k) => { cell.style.gridColumn = STEPS[i][k] + 1; });
-      mine.className = theirs.className = 'n'; theirs.dataset.record = m;
-      const best = store.get('tiles:best:' + id(m), null), r = records[id(m)];
+      const row = document.createElement('div'), cell = (name, col, label, go) => {
+        const b = document.createElement('button'); b.type = 'button'; b.className = name; b.style.gridColumn = col + 1;
+        if (label) b.setAttribute('aria-label', label);
+        b.addEventListener('click', (e) => { e.stopPropagation(); go(); }); return b;
+      };
+      const play = () => { wake(); open('#' + m); };
+      const best = store.get('tiles:best:' + id(m), null), r = recordOf(m);
+      const name = cell(free(m) ? 'k w' : 'k', STEPS[i][0], '', play), mine = cell('n', STEPS[i][1], '', () => open('#runs-' + m)), theirs = cell('n', STEPS[i][2], '', () => open('#records-' + m));
+      name.textContent = free(m) ? title(m) : m; name.dataset.mode = m; theirs.dataset.record = m;
+      if (!free(m)) { const t = document.createElement('small'); t.textContent = 'tiles'; name.append(t); }
       fill(mine, m, best); fill(theirs, m, r ? r.score : null, r && r.initials);
-      
-      key.append(name, mine, theirs);
-      key.addEventListener('click', () => { wake(); open('#' + m); });
-      return key;
+      row.className = 'r'; row.append(name, mine, theirs); row.addEventListener('click', play);
+      return row;
     }));
     at('menu');
   }
 
   function start(m) {
     turn++; mode = m; s = P.create(m); shown = -P.REST; roll = { x: shown, v: 0 }; began = took = ended = 0; paused = false; pending = null;
-    was = store.get('tiles:best:' + id(m), null);
+    was = store.get('tiles:best:' + id(m), null); held = recordOf(m);
     at('play'); size(); count();
     $('board').focus({ preventScroll: true });
     last = performance.now(); cancelAnimationFrame(frame); frame = requestAnimationFrame(loop);
@@ -268,9 +292,9 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   addEventListener('resize', () => { if (s) { size(); draw(performance.now()); } });
 
   /* your best and the record, on the strip under Start: there before a run, gone as it begins */
-  let was = null;
+  let was = null, held = null;
   function scores(y, h) {
-    const r = records[id(mode)], small = Math.max(12, Math.min(14, W * .037));
+    const r = held, small = Math.max(12, Math.min(14, W * .037));
     g.fillStyle = ink.on; g.textAlign = 'center'; g.textBaseline = 'middle';
     [['Your best', was], [r ? 'Record, ' + r.initials : 'Record', r && r.score]].forEach(([name, n], i) => {
       if (n === null || n === undefined) return;
@@ -388,6 +412,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     const endless = !run.goal, counts = run.won || (endless && run.next > 0), score = endless ? run.next : took;
     const old = store.get('tiles:best:' + id(mode), null), top = counts && (old === null || better(mode, score, old));
     if (top) store.set('tiles:best:' + id(mode), score);
+    if (run.next > 0) ran(mode, counts ? score : null, run.next);
     const el = $('result'); el.className = 'screen result' + (endless ? '' : run.won ? ' won' : ' lost');
     $('what').textContent = title(mode);
     $('big').textContent = endless ? String(run.next) : run.won ? show(mode, took) : run.next + ' / ' + run.goal;
@@ -418,7 +443,8 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
      so a link opens it, and a phone's Back goes to the modes. */
   function route() {
     const to = decodeURIComponent(location.hash.slice(1)).toLowerCase();
-    if (P.MODES[to]) start(to); else if (to === 'settings') settings(); else menu();
+    if (P.MODES[to]) start(to); else if (to === 'settings') settings();
+    else { const l = /^(runs|records)-(.+)$/.exec(to); if (l && P.MODES[l[2]]) lists(l[1], l[2]); else menu(); }
   }
   function open(hash) { history.pushState({ tiles: true }, '', hash); route(); }
   function home() {
@@ -501,30 +527,83 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   async function ask(query, options) {
     if (!remote) throw Error('offline');
     const r = await fetch(remote + '/arcade/scores' + query, { ...options, signal: AbortSignal.timeout(6000) });
-    if (!r.ok) throw Error(r.status === 429 ? 'wait' : 'closed');
+    if (!r.ok) throw Error(r.status === 429 ? 'wait' : r.status === 400 ? 'refused' : 'closed');
     return (await r.json()).scores;
   }
-  /* The record is the best score anyone has saved. The last ones seen are kept on this
+  const rank = (m, rows) => rows.slice().sort((a, b) => (better(m, a.score, b.score) ? -1 : a.score === b.score ? (a.at || 0) - (b.at || 0) : 1));
+  const post = (row) => ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: row.id, board: row.board, initials: row.initials, score: row.score }) });
+  /* saved, but the scoreboard couldn't be reached: they wait here and go up later (unsent.js) */
+  const unsent = PianoUnsent({
+    get: () => store.get('tiles:unsent', []), set: (rows) => store.set('tiles:unsent', rows), post,
+    sent(row, rows) { const m = ORDER.find((x) => boardKey(x) === row.board); if (m) learn(m, rows); },
+  });
+  /* before 2026-12-26 those were "Saved on this device only" and stayed there. Send them too. */
+  for (const m of ORDER) {
+    const key = 'scores:' + boardKey(m), old = store.get(key, []);
+    if (Array.isArray(old) && old.length && old.every((r) => unsent.add({ id: newId(), board: boardKey(m), initials: r.initials, score: r.score, at: r.at }))) store.set(key, []);
+  }
+  /* The record is the best score anyone has saved. The last boards seen are kept on this
      device, so the menu has them at once; the page asks for all six when it opens, and after
      that the board each run fetches anyway keeps them right. */
-  const records = store.get('tiles:records', {});   /* by id() */
+  const boards = store.get('tiles:boards', null) || Object.fromEntries(Object.entries(store.get('tiles:records', {})).map(([k, r]) => [k, r ? [r] : []]));   /* by id() */
+  const known = (m) => rank(m, (boards[id(m)] || []).concat(unsent.all().filter((r) => r.board === boardKey(m)).map((r) => ({ ...r, waiting: true }))));
+  const recordOf = (m) => known(m)[0] || null;
   function learn(m, rows) {
-    const first = rows.slice().sort((a, b) => (better(m, a.score, b.score) ? -1 : 1))[0];
-    records[id(m)] = first ? { initials: first.initials, score: first.score } : null;
-    store.set('tiles:records', records);
-    const cell = document.querySelector('[data-record="' + m + '"]');
+    boards[id(m)] = rows; store.set('tiles:boards', boards); refresh(m);
+  }
+  function refresh(m) {
+    const first = recordOf(m), cell = document.querySelector('[data-record="' + m + '"]');
     if (cell) fill(cell, m, first ? first.score : null, first && first.initials);
-    if (m === mode && s && !s.started) still = false;
-    if (m === mode) record();
+    if (!$('list').hidden && page.kind === 'records' && page.m === m) paintList('');
+    if (m !== mode) return;
+    held = first; if (s && !s.started) still = false;
+    record();
   }
   function record() {
-    const r = records[id(mode)];
+    const r = recordOf(mode);
     $('holder').textContent = r ? 'Record, ' + r.initials : 'Record';
     $('record').textContent = r ? show(mode, r.score) : 'None yet';
   }
-  const local = (key) => store.get('scores:' + key, []);
+
+  /* ---- the records, and your runs: what the two white tiles on the menu open ---- */
+  /* Every run since 2026-12-26, newest last: [score or null if you went out, tiles, when]. */
+  function ran(m, score, tiles) { store.set('tiles:runs:' + id(m), store.get('tiles:runs:' + id(m), []).concat([[score, tiles, Date.now()]]).slice(-2000)); }
+  const day = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  let page = { kind: '', m: '', from: 0 };
+  function lists(kind, m) {
+    turn++; cancelAnimationFrame(frame); s = null; page = { kind, m, from: 0 };
+    $('listtitle').textContent = title(m) + (kind === 'runs' ? ', your runs' : ', records');
+    at('list'); paintList('');
+    if (kind !== 'records') return;
+    const mine = turn;
+    ask('?board=' + boardKey(m)).then((rows) => { learn(m, rows); return ''; }, () => 'Can’t reach the scoreboard. These are the last scores seen.')
+      .then((note) => { if (mine === turn) paintList(note); });
+  }
+  function paintList(note) {
+    const { kind, m } = page, best = store.get('tiles:best:' + id(m), null), runs = kind === 'runs';
+    const all = runs ? store.get('tiles:runs:' + id(m), []).slice().reverse() : known(m);
+    $('listnote').textContent = !runs ? (all.length ? note || (free(m) ? 'Longest, everyone' : 'Fastest, everyone') : note ? 'Can’t reach the scoreboard.' : 'No scores yet.')
+      : all.length ? 'Your best: ' + (best === null ? 'none yet' : show(m, best)) + '. Newest first.' : best === null ? 'No runs yet.' : 'Your best: ' + show(m, best) + '. Your next run will be the first one here.';
+    const fit = Math.max(1, Math.floor($('rows').clientHeight / 44));
+    page.fit = fit; page.from = Math.max(0, Math.min(page.from, Math.ceil(all.length / fit) * fit - fit));
+    $('rows').replaceChildren(...all.slice(page.from, page.from + fit).map((r, i) => {
+      const li = document.createElement('li'), bits = runs ? [day.format(r[2]), r[0] === null ? 'Out at ' + r[1] : show(m, r[0])] : [page.from + i + 1, r.initials, show(m, r.score)];
+      if (runs && r[0] !== null && r[0] === best) li.className = 'me';
+      li.append(...bits.map((b) => { const x = document.createElement('span'); x.textContent = b; return x; }));
+      if (r.waiting) { const x = document.createElement('small'); x.textContent = 'Not sent yet'; li.insertBefore(x, li.lastChild); }
+      return li;
+    }));
+    $('back').textContent = runs ? 'Newer' : 'Back'; $('next').textContent = runs ? 'Older' : 'More';
+    $('back').disabled = !page.from; $('next').disabled = page.from + fit >= all.length;
+  }
+  const listNote = () => $('listnote').textContent.startsWith('Can’t') ? $('listnote').textContent : '';
+  $('back').addEventListener('click', () => { page.from -= page.fit; paintList(listNote()); });
+  $('next').addEventListener('click', () => { page.from += page.fit; paintList(listNote()); });
+  $('listdone').addEventListener('click', home);
+  addEventListener('resize', () => { if (!$('list').hidden) paintList(listNote()); });
+
   function list(rows, me) {
-    const sorted = rows.slice().sort((a, b) => (better(mode, a.score, b.score) ? -1 : a.score === b.score ? (a.at || 0) - (b.at || 0) : 1)).slice(0, 5);
+    const sorted = rank(mode, rows).slice(0, 5);
     let found = false;
     $('scores').replaceChildren(...sorted.map((r, i) => {
       const li = document.createElement('li');
@@ -537,11 +616,11 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     const mine = turn, key = boardKey(mode), m = mode;
     let rows, note;
     try {
-      rows = await ask('?board=' + key); learn(m, rows);
-      if (mine === turn && pending && (!rows.length || better(m, pending.score, records[id(m)].score))) note = 'That’s a new record. Save it with your initials.';
+      learn(m, await ask('?board=' + key)); rows = known(m); unsent.send();
+      if (mine === turn && pending && (!rows.length || better(m, pending.score, recordOf(m).score))) note = 'That’s a new record. Save it with your initials.';
       else note = !rows.length ? 'No scores yet.' : free(m) ? 'Longest, everyone' : 'Fastest, everyone';
     }
-    catch { rows = local(key); note = rows.length ? 'Scores on this device' : ''; }
+    catch { rows = known(m); note = 'Can’t reach the scoreboard. You can still save.'; }
     if (mine !== turn || (pending && pending.saved)) return;
     list(rows); $('note').textContent = note;
   }
@@ -549,21 +628,25 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     e.preventDefault();
     const initials = $('initials').value.trim().toUpperCase(), mine = turn, run = pending, m = mode;
     if (!run || run.saved || !/^[A-Z]{1,3}$/.test(initials)) return;
-    const row = { ...run, initials }; run.saved = true;
+    const row = { ...run, initials, at: Date.now() }; run.saved = true;
     const button = $('save').querySelector('button'); button.disabled = true; $('initials').blur(); store.set('initials', initials);
     let rows, note = 'Saved for everyone.';
-    try { rows = await ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(row) }); learn(m, rows); }
+    try { learn(m, await post(row)); }
     catch (err) {
       if (err.message === 'wait') { if (mine === turn) { run.saved = false; button.disabled = false; $('note').textContent = 'Too many scores. Try again in a minute.'; } return; }
-      rows = local(row.board).concat({ initials, score: row.score, at: Date.now() }).sort((a, b) => (better(m, a.score, b.score) ? -1 : 1)).slice(0, 10);
-      note = store.set('scores:' + row.board, rows) ? 'Saved on this device only.' : 'Couldn’t save.';
+      if (err.message === 'refused') note = 'The scoreboard wouldn’t take that score.';
+      else { note = unsent.add(row) ? 'Kept on this phone. It’ll go up when the scoreboard is back.' : 'Couldn’t save.'; refresh(m); }
     }
+    rows = known(m);
     if (mine !== turn) return;
     $('save').hidden = true; list(rows, row); $('note').textContent = note;
   });
 
   wear(look); route();
   ORDER.forEach((m) => ask('?board=' + boardKey(m)).then((rows) => learn(m, rows), () => {}));
+  unsent.send();
+  addEventListener('online', () => unsent.send());
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) unsent.send(); });
 })();
   </script>
   <script src="../projects/relay-return.js" data-home="../index.html" data-to="arcade"></script>

@@ -112,6 +112,7 @@ const SUITES = [
   ['the worker (training-log)', ['worker/test.mjs']],
   ['the arcade game rules', ['projects/arcade/test/engine.test.cjs', 'projects/arcade/test/pages.test.cjs']],
   ['piano tiles: six modes, one mistake, Speed only gets faster, Endless never does', ['piano-tiles/test/rules.test.cjs']],
+  ['piano tiles: a score that could not be sent waits and goes up once', ['piano-tiles/test/unsent.test.cjs']],
   ['the arcade shared scoreboards', ['worker/arcade.test.mjs']],
   ['catacombs: the lobby touches only what changed, so nothing on it comes and goes', ['catacombs/test/lobby.test.mjs']],
   ['catacombs: a won crown asks for its check at once, and only a player with one waiting can', ['catacombs/test/bell.test.mjs', 'worker/catacombs.test.mjs']],
