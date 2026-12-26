@@ -30,6 +30,14 @@
 window.RELAY_LATEST = [
   {
     date: "2026-12-25",
+    kind: "update",
+    room: "arcade",
+    title: "Catacombs: The Mechanic’s Cap",
+    description: "A second prize. The quarries are flooding, and the city is paying you to go down and fix the machines.",
+    href: "catacombs/index.html",
+  },
+  {
+    date: "2026-12-25",
     kind: "game",
     room: "arcade",
     title: "Piano Tiles",

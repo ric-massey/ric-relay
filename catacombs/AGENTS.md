@@ -419,8 +419,8 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 ## The Mechanic's Cap (`docs/MECHANIC.md`; `test/works.test.mjs`)
 
 - Rules in `rules/works.js`, screens in `draw/works.js`; every hand goes through the one action `fix`. **No step may need two people.**
-- **Pushed 2026-12-24 but not open** (Ric: "u can push"; opening it waits on him): **behind a password** in the lobby (`LOCKS` in page/servers.js, same
-  day), asked making or joining a server after it; the lobby says "coming soon" by it while its line is in `LOCKS` (Ric). It is in public code, so it only keeps out people who don't look.
+- **Open to everybody since 2026-12-25** (Ric: "open it to everyone"). `LOCKS` in page/servers.js, empty now, holds a prize back behind
+  a password with "coming soon" by it in the lobby; it is public code, so it only keeps out people who don't look.
 - Generator, pump, floodgate, in that order. **Floor 1 is dry, floor 2 floods round the gate, floors 3 and 4 are shut.** The current
   slows you, slides you back a bit when you stop (Ric, 2026-12-25) and never drowns you or carries you off. **It is drawn by the
   floor shader as the water itself moving, never as marks over still water**, and comes out of the gate's opening (Ric, same day).

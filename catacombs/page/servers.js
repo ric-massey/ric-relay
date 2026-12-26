@@ -226,10 +226,10 @@ const PRIZE = () =>
     { id: "crown", name: "The King's Crown", level: "Medium", built: true },
     { id: "mechanic", name: "The Mechanic's Cap", level: "Easy", built: true }
   ];
-/* A prize that is built but not open to everybody (Ric, 2026-12-24: "the mechanics cap should be blocked by a pasword
-   which is 12345"): asked for when making a server after it or joining one, then remembered by this browser. It only keeps
-   people out who don't look: this file is public. To open the prize to everybody, take its line out. */
-const LOCKS = { mechanic: "12345" };
+/* Prizes that are built but not open to everybody, as id: password. None now: the Mechanic's Cap was here for a day, until
+   Ric opened it (2026-12-25: "open it to everyone"). One in here is asked for when making a server after it or joining one,
+   then remembered by this browser. It only keeps people out who don't look: this file is public. */
+const LOCKS = {};
 const lockedPrize = id => {
   if (!LOCKS[id]) return false;
   try {

@@ -12,7 +12,7 @@ How to add one: a short line in plain words, then anything Ric said about it in 
 
 ## The Mechanic's Cap (2026-12-24)
 
-- [x] **The second prize**: the city hires you to fix a generator, a pump and a floodgate. `docs/MECHANIC.md`.
+- [x] **The second prize**: the city hires you to fix a generator, a pump and a floodgate. `docs/MECHANIC.md`. Open to everybody since 2026-12-25.
 - [ ] **Ask: its monsters.** No Borrowed and no red ones; the rest of the cast is as it was (Ric: "dont worry about the mosnters yet").
 
 ## The red ones (2026-12-24)

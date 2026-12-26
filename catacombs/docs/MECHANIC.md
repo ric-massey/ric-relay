@@ -55,11 +55,11 @@ shimmers, if you never died on the job; blue with a black edge if you did** (Ric
 it by being within 40 m of a machine when it was fixed and still on the server at the end. The account keeps it as prize
 `mechanic`; the colour is this browser's (`catacombs:mechanic`, 1 black, 2 gold), as the crown's shimmer is.
 
-## The password
+## Open to everybody
 
-The prize is behind a password (Ric, 2026-12-24), asked when you make a server after it or join one, then remembered by that
-browser (`LOCKS` in `page/servers.js`). The site's code is public, so it keeps out people who don't look, no more. While it is
-locked the lobby says "coming soon" next to it (Ric, same day). Take its line out of `LOCKS` to open the prize to everybody. On the site the `?test=` links below wait for it too.
+Since 2026-12-25 (Ric: "open it to everyone"). For its first day it was behind a password with "coming soon" next to it in the
+lobby. That lock is still there for the next prize held back (`LOCKS` in `page/servers.js`, empty now). The `?test=` links below
+work on the site too, as the crown's do.
 
 ## Changing it
 

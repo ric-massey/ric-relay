@@ -644,7 +644,7 @@ if (/[?&]test=(pieces|crypt)\b/.test(location.search) && world.crown) {
 /* ?test=generator, pump or floodgate: the mechanic's job led, standing at that machine with the ones before it fixed. */
 {
   const n = ["generator", "pump", "floodgate"].findIndex(m => new RegExp(`[?&]test=${m}\\b`).test(location.search));
-  // on the site only once the prize is open in this browser (LOCKS in servers.js); on this computer always
+  // on the site only while the prize is open (LOCKS in servers.js; it is, since 2026-12-25); on this computer always
   const mayTest = ["localhost", "127.0.0.1"].includes(location.hostname) || !lockedPrize("mechanic");
   if (n >= 0 && mayTest && world.crown && world.works) {
     const p = world.me,
