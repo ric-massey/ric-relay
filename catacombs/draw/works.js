@@ -2081,8 +2081,105 @@
           due = 0;
         /* ---- the washerwoman (rules/works.js, `her`) ---- the face of her close-up, before the scream. It comes in at
            an edge, cap first, her eyes on your hand; her arm comes up out of the water to turn a pipe. */
-        const SKIN = ["#21403f", "#56807a", "#a9c7b6"],
-          HAIR = ["#0d0b12", "#231f2c", "#3f384c"];
+        /* Her hand and arm are drawn as everything else on this screen is, in three shades and an outline, never cut from the
+           video (Ric, 2026-12-25: "the hand should match the style of the screen not the style of the picture"); only her
+           colours are the picture's. Five turns of the wrist, the pipe at (36, 34) of each. */
+        const SKIN = ["#46574b", "#8b9e85", "#c9d1ae"],
+          NAIL = ["#7d7257", "#c4b78f", "#ece2bd"],
+          REACH = [-0.42, -0.21, 0, 0.21, 0.42].map(a =>
+            art(72, 190, ({ r, solid, flat }) => {
+              const co = Math.cos(a),
+                si = Math.sin(a),
+                at = ([x, y]) => [36 + x * co - y * si, 34 + x * si + y * co],
+                // a bone from p to q, `w0` thick at one end and `w1` at the other
+                limb = (p, q, w0, w1) => {
+                  const f = (i, j) => {
+                    const dx = q[0] - p[0],
+                      dy = q[1] - p[1],
+                      t = clamp(((i - p[0]) * dx + (j - p[1]) * dy) / (dx * dx + dy * dy));
+                    return Math.hypot(i - p[0] - dx * t, j - p[1] - dy * t) <= w0 + (w1 - w0) * t;
+                  };
+                  const m = Math.max(w0, w1) + 1;
+                  f.at = [
+                    Math.floor(Math.min(p[0], q[0]) - m),
+                    Math.floor(Math.min(p[1], q[1]) - m),
+                    Math.ceil(Math.abs(p[0] - q[0]) + 2 * m + 1),
+                    Math.ceil(Math.abs(p[1] - q[1]) + 2 * m + 1)
+                  ];
+                  return f;
+                },
+                either = (...all) => {
+                  const f = (i, j) => all.some(q => q(i, j));
+                  const x = Math.min(...all.map(q => q.at[0])),
+                    y = Math.min(...all.map(q => q.at[1]));
+                  f.at = [
+                    x,
+                    y,
+                    Math.max(...all.map(q => q.at[0] + q.at[2])) - x,
+                    Math.max(...all.map(q => q.at[1] + q.at[3])) - y
+                  ];
+                  return f;
+                },
+                wrist = at([0, 35]),
+                elbow = [41, 104];
+              // the thumb goes behind the back of the hand
+              solid(either(limb(at([6, 24]), at([15, 15]), 3.4, 2.9), limb(at([15, 15]), at([14, 4]), 2.8, 2.2)), SKIN);
+              solid(limb(at([14, 3]), at([12, -3]), 2, 1.2), NAIL);
+              // the back of her hand and the whole wet arm, one skin, two bones in it
+              solid(
+                either(
+                  limb(at([0, 34]), at([0, 20]), 4.6, 8.8),
+                  limb(at([-5, 17]), at([5, 17]), 5.2, 5.2),
+                  limb(wrist, elbow, 4.6, 6.6),
+                  limb(elbow, [37, 194], 6.6, 8)
+                ),
+                SKIN
+              );
+              for (let k = 8; k < 150; k++) {
+                const t = Math.min(1, k / 69),
+                  v = Math.max(0, (k - 69) / 90),
+                  x = wrist[0] + (elbow[0] - wrist[0]) * t - 4 * v,
+                  y = wrist[1] + (elbow[1] - wrist[1]) * t + 90 * v;
+                if (k % 17 > 3) r(Math.round(x + 1.5), Math.round(y), 1, 1, SKIN[0]);
+                if (k % 23 > 15) r(Math.round(x - 2), Math.round(y), 1, 1, SKIN[2]);
+              }
+              // four long fingers bent over the pipe, a nail on each, and the cords that work them
+              for (const [k, m, e] of [
+                [
+                  [-9, 14],
+                  [-15, 2],
+                  [-10, -9]
+                ],
+                [
+                  [8, 13],
+                  [12, 0],
+                  [8, -11]
+                ],
+                [
+                  [-3.4, 11.5],
+                  [-6, -4],
+                  [-3, -16]
+                ],
+                [
+                  [2.6, 11.5],
+                  [4, -4],
+                  [3, -17]
+                ]
+              ]) {
+                const p = at(k),
+                  q = at(m),
+                  z = at(e),
+                  tip = at([e[0] * 0.75, e[1] - 6]);
+                solid(limb(z, tip, 2.1, 1.2), NAIL);
+                solid(either(limb(p, q, 3.1, 2.6), limb(q, z, 2.6, 2.1)), SKIN);
+                flat(round(q[0], q[1], 0.8), SKIN[0]);
+                const c = at([k[0] * 0.45, 26]);
+                for (let u = 0.25; u < 1; u += 0.12)
+                  r(Math.round(p[0] + (c[0] - p[0]) * u), Math.round(p[1] + (c[1] - p[1]) * u), 1, 1, SKIN[0]);
+                r(Math.round(p[0]) - 1, Math.round(p[1]), 2, 1, SKIN[2]);
+              }
+            })
+          );
         // Her own face, a frame of the video her close-up is from (tools/washer-peek.py, which says where her eyes are)
         const FACE = typeof Image === "function" ? Object.assign(new Image(), { src: "draw/washer-peek.png" }) : null,
           EYES = [
@@ -2130,36 +2227,24 @@
             u = Math.min(ease(clamp(o.t / 0.65)), ease(clamp((K.hand - o.t) / 0.5))),
             m = mid(o.at),
             twist = ease(clamp((o.t - K.turn + 0.15) / 0.3)),
-            hx = m.x + 3 - twist * 5,
-            hy = Math.round(182 - u * (182 - m.y - 3));
+            shake = o.t > K.turn - 0.3 && o.t < K.turn + 0.2 ? Math.round(Math.sin(clock * 55)) : 0,
+            x = Math.round(m.x - 36) + shake,
+            y = Math.round(PH + 4 - u * (PH + 4 - m.y + 34));
           if (u <= 0) return;
-          for (let y = hy + 5; y < PH; y++) {
-            const v = (y - hy) / Math.max(30, PH - hy),
-              c = Math.round(hx + 13 * v * v + 1.5 * Math.sin(y * 0.09)),
-              w = Math.round(3 + 2.4 * v + (y - hy < 9 ? 1 : 0));
-            r(c - w - 1, y, 2 * w + 3, 1, "#0d1716");
-            r(c - w, y, 2 * w + 1, 1, SKIN[1]);
-            r(c - w, y, Math.max(1, w - 1), 1, SKIN[2]);
-            r(c + w - 1, y, 2, 1, SKIN[0]);
-            if (hash(y >> 1, 9) > 0.86) r(c - 1, y, 2, 1, SKIN[0]);
-          }
-          // the hand over it, four fingers and a thumb, long nails
-          for (let k = 0; k < 4; k++) {
-            const x = Math.round(hx - 7 + k * 4),
-              n = [9, 12, 12, 9][k];
-            r(x - 1, hy - n, 5, n + 3, "#0d1716");
-            r(x, hy - n + 1, 3, n + 1, SKIN[1]);
-            r(x, hy - n + 1, 1, n, SKIN[2]);
-            r(x, hy - n - 2, 2, 4, "#c9d2bd");
-          }
-          r(Math.round(hx) - 8, hy, 17, 8, "#0d1716");
-          r(Math.round(hx) - 7, hy, 15, 7, SKIN[1]);
-          r(Math.round(hx) - 7, hy, 9, 2, SKIN[2]);
-          r(Math.round(hx) + 8, hy + 1, 5, 4, "#0d1716");
-          r(Math.round(hx) + 7, hy + 2, 5, 2, SKIN[2]);
+          // as far as the water, which breaks round her arm
+          const wet = Math.max(1, Math.min(190, 163 - y));
+          g.drawImage(REACH[Math.round(4 - twist * 4)], 0, 0, 72, wet, x, y, 72, wet);
+          for (const [w, n, c] of [
+            [14, 0, 4],
+            [19, 3, 3]
+          ])
+            for (let k = -w; k <= w; k++)
+              if (hash(k + 40 + n, clock * 9) > 0.3)
+                r(x + 38 + k, 162 + n - Math.round((k * k) / (w * 9)), 1, 1, WATER[c]);
+          // and the water runs off her
           for (let k = 0; k < 5; k++) {
-            const y = hy + 6 + ((clock * 70 + k * 31) % 46);
-            if (y < PH) r(Math.round(hx) - 6 + k * 3, Math.round(y), 1, 2, WATER[4]);
+            const q = y + 60 + ((clock * 70 + k * 31) % 60);
+            if (q < 160) r(x + 32 + k * 3, Math.round(q), 1, 2, WATER[4]);
           }
         }
         const knob = () => ({ x: CRANK.x + Math.cos(M.ang) * 8, y: CRANK.y + Math.sin(M.ang) * 8 }),
