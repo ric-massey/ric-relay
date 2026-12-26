@@ -40,7 +40,7 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
 - **Runs are checked** (Ric, 2026-12-26: "Fix all 4"). The scoreboard gives a device a ticket (`tiles:ticket`); a run's id is
   the ticket and a number, and `seeded(id)` lays out its tiles. Every tap goes up with the score, and `worker/tiles.mjs` plays
   them again through `rules.js`. So `seeded`, `column`, `far` and `mark` can't change without old runs waiting on phones
-  failing the check. A run with no ticket, or that fails, is **held for Ric** in `/admin`'s Scores tab, never thrown away. The page takes only
+  failing the check. A run with no ticket, or that fails, is **held for Ric** in `/admin`'s Scores tab, never thrown away; the player is told it's under review and given Ric's email (Ric, 2026-12-26). The page takes only
   real taps and keys (`isTrusted`), so a test in the page's own script has to use a browser driver. A careful bot still gets through.
   Anyone may use any initials: "that's how old arcade games did it" (Ric).
 - Keys on a computer: D F J K or 1 2 3 4; Escape goes back to the modes.
