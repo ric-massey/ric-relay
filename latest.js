@@ -6,7 +6,7 @@
 // the front door should start the game, not open the Arcade first).
 // `place` (1, 2 or 3) puts an entry in that spot on the front door whatever its
 // date; spots nobody has claimed go to the newest. Ric, 2026-12-23: Catacombs,
-// then the Arcade, then People Sandbox. Take a `place` out when something new
+// then the Arcade, then People Sandbox; 2026-12-26, Black Tiles in the Arcade's spot. Take a `place` out when something new
 // should have the spot, or the new thing will never show.
 // Climbing log updates stay in Last climb on the front door.
 //
@@ -42,7 +42,11 @@ window.RELAY_LATEST = [
     room: "arcade",
     title: "Black Tiles",
     description: "Tap the black tiles, never the white. Four races, a Speed mode that never stops speeding up, and a relaxing Endless.",
-    href: "black-tiles/index.html",
+    href: "arcade.html#black-tiles",
+    play: "black-tiles/index.html",
+    frontDoor: true,
+    place: 2,
+    preview: { skin: "tiles", media: { video: "assets/frontdoor/tiles" }, thumb: "assets/frontdoor/tiles.jpg", what: "Tap the black tiles, never the white.", alt: "Long black tiles sliding down four white columns, turning gray as they are tapped" },
   },
   {
     date: "2026-12-23",
@@ -52,7 +56,6 @@ window.RELAY_LATEST = [
     description: "It’s a real cabinet now. Push the stick, press the buttons and pick from fifteen games.",
     href: "arcade.html",
     frontDoor: true,
-    place: 2,
     preview: { media: { video: "assets/frontdoor/arcade" }, thumb: "assets/frontdoor/arcade.jpg", what: "Now a real cabinet, with fifteen games.", alt: "An arcade cabinet, its stick moving down a menu of fourteen games" },
   },
   {

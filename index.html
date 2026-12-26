@@ -211,6 +211,11 @@
     .portal .card[data-skin="arcade"] :is(video, img) { object-position: 50% 0; }
     .portal .card[data-skin="arcade"] .txt { padding-top: 40px; background: linear-gradient(180deg, transparent, rgba(0,0,0,.9) 36px, rgba(0,0,0,.96)); }
     .card-date { color: #e0e0e0; font-size: 11px; margin-bottom: 4px; }
+    /* Black Tiles: the words on the white at the left, the board at the right */
+    .portal .card[data-skin="tiles"] .media { left: 55%; }
+    .portal .card[data-skin="tiles"] :is(video, img) { object-position: 100% 50%; }
+    .portal .card[data-skin="tiles"] .txt { right: auto; width: 54%; background: none; padding-right: 0; }
+    .portal .card[data-skin="tiles"] :is(.what, .card-date) { color: #444; }
     .rail { display: contents; }
 
     /* every room */
@@ -352,6 +357,8 @@
       --pattern: repeating-linear-gradient(0deg, rgba(255,176,0,.035) 0 1px, transparent 1px 3px); }
     [data-skin="arcade"]    { --paper: #000000; --ink: #ffffff; --muted: #a8a8a8; --accent: #ffffff; --hf: "Poppins", var(--sans); --hw: 600;
       --preview-text: "Poppins", var(--sans); }
+    [data-skin="tiles"]     { --paper: #ffffff; --ink: #111111; --muted: #555555; --accent: #111111; --hf: Futura, "Poppins", var(--sans); --hw: 700;
+      --preview-ink: var(--ink); --preview-text: Futura, "Poppins", var(--sans); }
     [data-skin="criteria"]  { --paper: #f4efe6; --ink: #1c1a17; --muted: #5a554c; --accent: #b0302a; --hf: var(--serif); --hw: 700; --hstyle: italic; --hls: -.025em; }
     [data-skin="casefile"]  { --paper: #e9dcc0; --ink: #2b2316; --muted: #5c5039; --accent: #9b2d20; --hf: var(--mono); --hw: 700; --htt: uppercase; --hls: .04em;
       --pattern: repeating-linear-gradient(0deg, rgba(43,35,22,.05) 0 1px, transparent 1px 30px); }

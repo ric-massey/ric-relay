@@ -31,7 +31,7 @@ website that is accessible from clicking", followed by the next two additions.
 
 - **Three newest clickable additions.** Feature entries marked `frontDoor: true` in
   `latest.js`, newest date first, except that an entry with a `place` (1, 2 or 3) has that
-  spot (Ric, 2026-12-23: Catacombs first, then the Arcade's update, then People Sandbox).
+  spot (Ric, 2026-12-23: Catacombs first, then the Arcade's update, then People Sandbox; 2026-12-26: Black Tiles in place of the Arcade).
   While all three are placed, a new addition shows only once a `place` is taken out. The URL must land on a room in the front-door
   directory or a section inside it. Unlisted rooms, hidden entries and terminal-only
   commands stay out. Climbing updates stay in Last climb (Ric, 2026-12-07).
@@ -70,11 +70,12 @@ website that is accessible from clicking", followed by the next two additions.
   On 2026-12-07 Ric picked the Catacombs title screen's flashlight sweep over its existing
   historical map and People Sandbox's zoom from a large generated world to a running village.
   The Arcade card shows KONDRITE and Catacombs together. The Arcade's *feature* shows
-  the cabinet itself, recorded by `assets/frontdoor/record-arcade.mjs`; record it again if the cabinet changes.
+  the cabinet itself, recorded by `assets/frontdoor/record-arcade.mjs`; record it again if the cabinet changes
+  (off the front door since 2026-12-26, kept in case it comes back). Black Tiles' is a real race, by `record-tiles.mjs`.
 - **A feature opens the thing itself** (Ric, 2026-12-10: "clicking the new catacombs brings you
   to the arcade first" — he wanted it to go straight in). An entry's `href` still names its room
   (that is what qualifies it), and its `play` is where the card and the Newest stat go:
-  Catacombs opens the game, People Sandbox opens the sandbox. Without `play` the card uses `href`.
+  Catacombs and Black Tiles open the game, People Sandbox opens the sandbox. Without `play` the card uses `href`.
 - **Directory checks.** `.github/test/frontdoor.mjs` verifies the group contents,
   that each directory item exists and has a plain link with scripts off, and that
   hidden rooms stay out. Make changes in `POSTS`, `SHELVES` and the fallback list
