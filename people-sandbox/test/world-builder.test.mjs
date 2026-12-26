@@ -240,7 +240,7 @@ if (process.argv.includes("--generations")) {
 /* ═══ the page ══════════════════════════════════════════════════════════ */
 {
   const html = readFileSync(join(here, "../index.html"), "utf8");
-  check(/src="people\.js"/.test(html) && /src="people-host\.js"/.test(html), "page: does not load the engine and its keeper");
+  check(/src="people\.js(\?v=[\w-]+)?"/.test(html) && /src="people-host\.js(\?v=[\w-]+)?"/.test(html), "page: does not load the engine and its keeper");
   check(!/src="physics\.js"/.test(html), "page: loads the physics engine, which is the Physics Sandbox's now");
   check(/physics-sandbox\/index\.html/.test(html), "page: an old #physics link is not sent on to the Physics Sandbox");
   check(/relay-return\.js"[^>]*data-egg="worlds"/.test(html), "page: no route back to the terminal");

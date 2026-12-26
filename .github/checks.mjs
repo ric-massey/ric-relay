@@ -9,6 +9,7 @@
        node .github/checks.mjs --slow     and the simulations — about ten minutes
        node .github/checks.mjs --only movie
        node .github/checks.mjs --jobs 1   one suite at a time, as it was
+       node .github/checks.mjs --shard 2/3   every third suite, from the second
 
    Suites run side by side, one per core the machine offers (2026-11-23, Ric:
    "we cant speed up those tests at all?"): one at a time, the quick lane had
@@ -317,20 +318,27 @@ const SUITES = [
 const args = process.argv.slice(2);
 /* An unknown flag stops here rather than running everything: `--help` once
    started a full 45-minute run by accident (2026-11-23). */
-const KNOWN = new Set(['--slow', '--all', '--only', '--jobs', '--changed', '--list']);
+const KNOWN = new Set(['--slow', '--all', '--only', '--jobs', '--changed', '--list', '--shard']);
 for (let i = 0; i < args.length; i++) {
-  if (args[i] === '--only' || args[i] === '--jobs') { i++; continue; }
+  if (args[i] === '--only' || args[i] === '--jobs' || args[i] === '--shard') { i++; continue; }
   if (!KNOWN.has(args[i])) {
-    console.log('node .github/checks.mjs [--slow] [--changed] [--only <name>] [--jobs <n>]\n' +
+    console.log('node .github/checks.mjs [--slow] [--changed] [--only <name>] [--jobs <n>] [--shard <k>/<n>]\n' +
       '  --slow       add the simulations\n  --changed    only the suites for areas changed since origin/main\n' +
       '  --only <s>   suites whose name contains s\n  --list       print which suites would run, and run none\n' +
-      '  --jobs <n>   how many at once (default: one per core, ' + availableParallelism() + ' here)');
+      '  --jobs <n>   how many at once (default: one per core, ' + availableParallelism() + ' here)\n' +
+      '  --shard <k>/<n>  the k-th of n shares of what would have run');
     process.exit(args[i] === '--help' || args[i] === '-h' ? 0 : 2);
   }
 }
 const slow = args.includes('--slow') || args.includes('--all');
 const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;
 const jobs = args.includes('--jobs') ? Math.max(1, Number(args[args.indexOf('--jobs') + 1]) || 1) : availableParallelism();
+
+/* --shard k/n: simulations.yml splits the People Sandbox over several machines, because its
+   hundred suites outgrew one runner's 30 minutes and were cut off unfinished (2026-12-26).
+   Shares are dealt out like cards, so a new suite always lands in exactly one. */
+const shard = args.includes('--shard') ? (/^(\d+)\/(\d+)$/.exec(args[args.indexOf('--shard') + 1] || '') || []).slice(1).map(Number) : null;
+if (shard && !(shard[0] >= 1 && shard[0] <= shard[1])) { console.log('--shard wants k/n, such as 2/3'); process.exit(2); }
 
 let ran = 0, failed = [], skipped = [];
 const started = Date.now();
@@ -435,6 +443,7 @@ const provedNothing = out => {
 /* What will be printed, in order: a heading, then one entry per file that
    fills in when its run ends. */
 const plan = [];
+let dealt = 0;
 for (const [name, files, speed] of SUITES) {
   if (!touches(files)) continue;
   if (speed === 'slow' && !slow) {
@@ -442,6 +451,7 @@ for (const [name, files, speed] of SUITES) {
     continue;
   }
   if (only && !name.includes(only)) continue;
+  if (shard && dealt++ % shard[1] !== shard[0] - 1) continue;
   plan.push({ text: `\n── ${name}` });
   for (const file of files) plan.push({ file, lines: null });
 }
@@ -487,7 +497,10 @@ const flush = () => {
     if (e.text !== undefined) console.log(e.text); else for (const l of e.lines) console.log(l);
   }
 };
-const queue = plan.filter(e => e.file);
+/* The longest start first, or one of them runs on alone at the end (measured on GitHub, 2026-12-24:
+   four to ten minutes each). Only the order they start in; what is printed keeps this file's. */
+const LONG = ['walls', 'dealings', 'faith', 'faithdeep', 'coins', 'sexes', 'irrigation', 'battle', 'war', 'lives', 'births'].map(n => `people-sandbox/test/${n}.test.mjs`);
+const queue = plan.filter(e => e.file).sort((a, b) => LONG.includes(b.file) - LONG.includes(a.file));
 let next = 0;
 const worker = async () => {
   while (next < queue.length) {
