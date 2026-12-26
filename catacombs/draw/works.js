@@ -2080,125 +2080,89 @@
         let drops = [],
           due = 0;
         /* ---- the washerwoman (rules/works.js, `her`) ---- her face comes in at an
-           edge, cap first, her eyes on your hand; her arm comes round the wall to turn a pipe. */
-        /* Her hand and arm are drawn as everything else on this screen is, in three shades and an outline, never cut from the
-           video (Ric, 2026-12-25: "the hand should match the style of the screen not the style of the picture"); only her
-           colours are the picture's. No bigger than a hand, and it comes from behind the wall (Ric: "her hand is to big and
-           should reach from behind the wall"): round the edge of the screen, as her face does, or round the side of the
-           floodgate's doorway, whichever is nearer the pipe. */
-        const SKIN = ["#46574b", "#8b9e85", "#c9d1ae"],
-          NAIL = ["#7d7257", "#c4b78f", "#ece2bd"],
-          reaches = new Map(),
-          // her arm all the way out to place `k`, `n` of five turns of the wrist; drawn once
-          reaching = (k, n) => {
-            const key = k * 5 + n;
-            if (reaches.has(key)) return reaches.get(key);
-            const m = mid(k),
-              left = m.x < GATE.x / 2,
-              from = left ? [-14, m.y + 16] : [GATE.x + 14, Math.max(m.y + 8, 108)],
-              dir = Math.atan2(m.y - from[1], m.x - from[0]),
-              a = dir + Math.PI / 2 + (n - 2) * 0.24,
-              S = 0.56,
-              co = Math.cos(a) * S,
-              si = Math.sin(a) * S,
-              at = ([x, y]) => [m.x + x * co - y * si, m.y + x * si + y * co];
-            const pic = art(PW, PH, ({ r, solid, flat }) => {
-              // a bone from p to q, `w0` thick at one end and `w1` at the other
-              const limb = (p, q, w0, w1) => {
-                  const f = (i, j) => {
-                    const dx = q[0] - p[0],
-                      dy = q[1] - p[1],
-                      t = clamp(((i - p[0]) * dx + (j - p[1]) * dy) / (dx * dx + dy * dy));
-                    return Math.hypot(i - p[0] - dx * t, j - p[1] - dy * t) <= w0 + (w1 - w0) * t;
-                  };
-                  const w = Math.max(w0, w1) + 1;
-                  f.at = [
-                    Math.floor(Math.min(p[0], q[0]) - w),
-                    Math.floor(Math.min(p[1], q[1]) - w),
-                    Math.ceil(Math.abs(p[0] - q[0]) + 2 * w + 1),
-                    Math.ceil(Math.abs(p[1] - q[1]) + 2 * w + 1)
-                  ];
-                  return f;
-                },
-                either = (...all) => {
-                  const f = (i, j) => all.some(q => q(i, j)),
-                    x = Math.min(...all.map(q => q.at[0])),
-                    y = Math.min(...all.map(q => q.at[1]));
-                  f.at = [
-                    x,
-                    y,
-                    Math.max(...all.map(q => q.at[0] + q.at[2])) - x,
-                    Math.max(...all.map(q => q.at[1] + q.at[3])) - y
-                  ];
-                  return f;
-                },
-                wrist = at([0, 36]),
-                elbow = [(wrist[0] + from[0]) / 2, (wrist[1] + from[1]) / 2 + 5];
-              // the thumb goes behind the back of the hand
-              solid(either(limb(at([6, 24]), at([15, 15]), 2, 1.8), limb(at([15, 15]), at([14, 3]), 1.8, 1.5)), SKIN);
-              // the back of her hand and the whole wet arm, one skin, a bone in it
+           edge, cap first, her eyes on your hand. */
+        const SKIN = ["#46574b", "#8b9e85", "#c9d1ae"];
+        /* Her hand, that comes up at a pipe loose in the water and drags it down, and never touches one that is set (Ric,
+           2026-12-25). Open as it comes; then its back behind the pipe and its fingers over the front of it. The pipe's middle
+           is at (20, 34) and the water at row 37. */
+        const HAND = (() => {
+          const limb = (x0, y0, x1, y1, w0, w1) => {
+              const f = (i, j) => {
+                const dx = x1 - x0,
+                  dy = y1 - y0,
+                  t = clamp(((i - x0) * dx + (j - y0) * dy) / (dx * dx + dy * dy));
+                return Math.hypot(i - x0 - dx * t, j - y0 - dy * t) <= w0 + (w1 - w0) * t;
+              };
+              f.at = [0, 0, 40, 60];
+              return f;
+            },
+            all = (...q) => {
+              const f = (i, j) => q.some(k => k(i, j));
+              f.at = [0, 0, 40, 60];
+              return f;
+            },
+            fingers = ({ solid, flat, r }, list) => {
+              for (const [a, b, c, d, e, f] of list) {
+                solid(all(limb(a, b, c, d, 2, 1.8), limb(c, d, e, f, 1.8, 1.5)), SKIN);
+                r(Math.round(c), Math.round(d), 1, 1, SKIN[0]);
+                flat(limb(e, f, e, f + (f > d ? 2 : -2), 0.8, 0.5), "#ece2bd");
+              }
+            };
+          return {
+            open: art(40, 60, p => {
+              fingers(p, [[14, 29, 9, 25, 7, 18]]);
+              p.solid(all(limb(20, 60, 20, 36, 3.6, 3), limb(20, 36, 19.5, 26, 3, 5.4)), SKIN);
+              fingers(p, [
+                [15, 24, 11.5, 15, 12, 7],
+                [18, 22, 17, 12, 18, 3],
+                [21.5, 22, 22.5, 12, 23, 4],
+                [24.5, 25, 28.5, 16, 28, 9]
+              ]);
+            }),
+            back: art(40, 60, ({ solid, r }) => {
               solid(
-                either(
-                  limb(at([0, 34]), at([0, 20]), 2.8, 4.8),
-                  limb(at([-5, 17]), at([5, 17]), 3, 3),
-                  limb(wrist, elbow, 2.8, 3.8),
-                  limb(elbow, from, 3.8, 4.4)
-                ),
+                all(limb(20, 60, 20, 34, 3.6, 3.4), limb(20, 34, 20, 21, 3.6, 5.6), limb(14, 20, 26, 20, 3, 3)),
                 SKIN
               );
-              for (const [p, q] of [
-                [wrist, elbow],
-                [elbow, from]
+              for (const x of [14, 18, 22, 26]) r(x, 20, 1, 5, SKIN[0]);
+            }),
+            front: art(40, 60, p =>
+              fingers(p, [
+                [13, 19, 10.5, 27, 12, 33],
+                [17.5, 17, 16.5, 27, 17.5, 35],
+                [22.5, 17, 23.5, 27, 22.5, 35],
+                [27, 19, 29.5, 27, 28, 33]
               ])
-                for (let k = 3; k < 50; k++)
-                  if (k % 13 > 3)
-                    r(
-                      Math.round(p[0] + ((q[0] - p[0]) * k) / 50),
-                      Math.round(p[1] + ((q[1] - p[1]) * k) / 50 + 1),
-                      1,
-                      1,
-                      SKIN[0]
-                    );
-              // four long fingers bent over the pipe, a nail on each
-              for (const [k, b, e] of [
-                [
-                  [-10, 14],
-                  [-17, 2],
-                  [-12, -10]
-                ],
-                [
-                  [9, 13],
-                  [14, 0],
-                  [10, -12]
-                ],
-                [
-                  [-3.8, 11.5],
-                  [-7, -5],
-                  [-4, -18]
-                ],
-                [
-                  [3, 11.5],
-                  [5, -5],
-                  [4, -19]
-                ]
-              ]) {
-                const p = at(k),
-                  q = at(b),
-                  z = at(e),
-                  tip = at([e[0] * 0.8, e[1] - 6]);
-                solid(either(limb(p, q, 1.8, 1.6), limb(q, z, 1.6, 1.4)), SKIN);
-                r(Math.round(q[0]), Math.round(q[1]), 1, 1, SKIN[0]);
-                flat(limb(z, tip, 0.8, 0.5), NAIL[2]);
-                const c = at([k[0] * 0.45, 26]);
-                for (let u = 0.3; u < 1; u += 0.25)
-                  r(Math.round(p[0] + (c[0] - p[0]) * u), Math.round(p[1] + (c[1] - p[1]) * u), 1, 1, SKIN[0]);
-              }
-            });
-            const got = { pic, left, dir, long: Math.hypot(m.x - from[0], m.y - from[1]) + 14, wrist: at([0, 36]) };
-            reaches.set(key, got);
-            return got;
+            )
           };
-        /* Her face, drawn the same way (Ric, 2026-12-25: "Redraw her face"): the cap, the wet hair, the sunk eyes and the rotten
+        })();
+        // where her hand is: how far below its full height, and whether it has hold
+        const claw = { x: 0, y: 0, off: 60, shut: false, at: 0 };
+        function clawing(o) {
+          const K = works().HER,
+            dt = Math.min(0.1, Math.max(0, clock - claw.at)),
+            l = o && o.k === "sink" && M.lost.find(q => q.hers || (q.sunk && !q.over));
+          claw.at = clock;
+          if (!l) {
+            claw.off = Math.min(60, claw.off + dt * 130); // somebody was quicker, or it is done
+            return;
+          }
+          Object.assign(claw, { x: Math.round(l.x), y: Math.round(l.y + Math.sin(l.a * 2.6) * 1.2) });
+          claw.shut = o.t > K.grab * 0.62;
+          claw.off = l.sunk ? sinking(l) : Math.round(37 * (1 - ease(clamp(o.t / (K.grab * 0.55)))));
+          if (claw.shut && !l.sunk) claw.x += Math.round(Math.sin(clock * 50) * 0.7);
+        }
+        // how far down a pipe she has hold of is: a jerk, and then steadily
+        const sinking = l => {
+          const t = works().HER.sunk - l.sunk;
+          return Math.round(Math.min(8, t * 40) + Math.max(0, t - 0.35) * 55);
+        };
+        function hand(part) {
+          const h = Math.round(37 - claw.off);
+          if (h > 0) g.drawImage(HAND[part], 0, 0, 40, h, claw.x - 20, claw.y - 34 + 37 - h, 40, h);
+        }
+        /* Her face, drawn as everything else on this screen is, in three shades and an outline, never cut from the video
+           (Ric, 2026-12-25: "match the style of the screen not the style of the picture"): the cap, the wet hair, the sunk eyes and the rotten
            grin of her close-up, leaning in as if round a corner. Everything is set out upright from the bridge of her nose
            and leant over by `lean`. Her pupils are not in it: `peek` puts them in, after your hand. */
         const LEAN = 0.34,
@@ -2533,33 +2497,6 @@
             r(px, py, 2, 2, "#0a0808");
           }
         }
-        function reach(r, o) {
-          if (!o || o.k !== "turn") return;
-          const K = works().HER,
-            u = Math.min(ease(clamp(o.t / 0.65)), ease(clamp((K.hand - o.t) / 0.5))),
-            twist = ease(clamp((o.t - K.turn + 0.15) / 0.3)),
-            shake = o.t > K.turn - 0.3 && o.t < K.turn + 0.2 ? Math.round(Math.sin(clock * 55)) : 0;
-          if (u <= 0) return;
-          const { pic, left, dir, long, wrist } = reaching(o.at, Math.round(4 - twist * 4)),
-            x = Math.round(-Math.cos(dir) * long * (1 - u)) + shake,
-            y = Math.round(-Math.sin(dir) * long * (1 - u));
-          g.save();
-          // behind the wall it is not seen: on the right that is all past the doorway's stones
-          g.beginPath();
-          g.rect(0, 0, left ? PW : GATE.x, PH);
-          g.clip();
-          g.drawImage(pic, x, y);
-          // and the water runs off her
-          for (let k = 0; k < 3; k++)
-            r(
-              Math.round(wrist[0]) + x + (left ? -k : k) * 9,
-              Math.round(wrist[1] + y + 5 + ((clock * 70 + k * 23) % 40)),
-              1,
-              2,
-              WATER[4]
-            );
-          g.restore();
-        }
         const knob = () => ({ x: CRANK.x + Math.cos(M.ang) * 8, y: CRANK.y + Math.sin(M.ang) * 8 }),
           has = h => M.tool.by === h.id;
         function drawHand(h) {
@@ -2712,29 +2649,41 @@
               solid(box(Math.round(o.x - v / 2), Math.round(o.y - 3), Math.round(v), 5, 1), WOOD, "#120b06");
               foam(o.x, o.y + 1, v >> 1);
             }
+            const her = state().her,
+              trick = her && her.do;
+            clawing(trick);
+            if (claw.off < 37) {
+              hand(claw.shut ? "back" : "open");
+              foam(claw.x, claw.y + 3, 9);
+            }
             for (const l of [...M.lost].sort((a, b) => a.y - b.y)) {
               const x = Math.round(l.x),
                 y = Math.round(l.y + Math.sin(l.a * 2.6) * 1.2),
                 wet = !l.vy && M.level > 0.1,
                 n = ((l.p.bend ? 10 : 0) + Math.round(Math.sin(l.a * 1.3) * 1.4) + 16) % 16; // half under
-              g.drawImage(PIECE[l.p.bend ? 1 : 0][0][n], 0, 0, 31, wet ? 18 : 31, x - 15, y - 15, 31, wet ? 18 : 31);
+              const down = l.sunk && !l.over ? sinking(l) : 0; // in her hand, going under
+              if (down > 17) continue;
+              const h = wet ? 18 - down : 31;
+              g.drawImage(PIECE[l.p.bend ? 1 : 0][0][n], 0, 0, 31, h, x - 15, y - 15 + down, 31, h);
               if (wet) foam(x, y + 2, 13);
             }
+            if (claw.off < 37 && claw.shut) hand("front");
             for (const d of drops) r(Math.round(d.x), Math.round(d.y), d.w, d.w, WATER[2 + d.c]);
-            const her = state().her,
-              trick = her && her.do,
-              face = peeping(trick);
-            reach(r, trick);
+            const face = peeping(trick);
             peek(r, trick, hands);
             g.drawImage(LAMP[1], LAMPAT[0] - 9, LAMPAT[1] - 9);
+            // bad light (Ric, 2026-12-25: "the lighting shouldnt be very good"): a wet lamp on its last legs that gutters now and
+            // then, and what your own torch shows round your hand
+            const beat = Math.floor(clock * 9),
+              low = hash(Math.floor(clock / 2.3), 5) > 0.6 && hash(beat, 6) > 0.45 ? 34 : hash(beat, 7) > 0.8 ? 8 : 0;
             dark(
               [
-                [LAMPAT[0], LAMPAT[1] + 30, 190],
-                ...(face > 0 ? [[trick.side < 0 ? 26 : PW - 26, trick.y + 4, 78]] : []),
-                ...NEEDS.map(([x]) => [x, 8, 26]),
-                ...hands.map(h => [h.x, h.y, h.me ? 110 : 55])
+                [LAMPAT[0], LAMPAT[1] + 24, 122 - low],
+                ...(face > 0 ? [[trick.side < 0 ? 26 : PW - 26, trick.y + 4, 66]] : []),
+                ...NEEDS.map(([x]) => [x, 8, 22]),
+                ...hands.map(h => [h.x, h.y, h.me ? 72 : 40])
               ],
-              0.3
+              0.1
             );
             // over the dark, because they make their own light
             for (const [x, m] of NEEDS) bulb(r, x, 8, true, works().running(m));

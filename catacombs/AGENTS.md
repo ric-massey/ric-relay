@@ -426,7 +426,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
   floor shader as the water itself moving, never as marks over still water**, and comes out of the gate's opening (Ric, same day).
 - **The pump and floodgate have red and green lamps that light the tunnel without a flashlight** (Ric, 2026-12-25): the gate's are
   POWER and PUMP, both green when it can be worked. Keep a machine's mark clear of the names on the map you go in by.
-- **No Borrowed, no red ones and no Thing on this job** (Ric: "those are the kings crown only"; the Thing 2026-12-25). Monsters on foot are held and slid back by the current as you are. **The washerwoman is its horror** (Ric, 2026-12-25; `docs/MECHANIC.md` "The washerwoman"): one build-up set off by what the team does, one of them taken 10 m, nobody hurt, no tight pipe touched.
+- **No Borrowed, no red ones and no Thing on this job** (Ric: "those are the kings crown only"; the Thing 2026-12-25). Monsters on foot are held and slid back by the current as you are. **The washerwoman is its horror** (Ric, 2026-12-25; `docs/MECHANIC.md` "The washerwoman"): one build-up set off by what the team does, one of them taken 10 m, nobody hurt, no set pipe touched (her hand drags down loose ones only: Ric, of turning set ones, "that would just be annoying").
 - It is a plain work order, 1920, all in English: no twist, no Garnier. No toolbox; the one wrench hangs on the gate's wall.
 - **Blue and gold (shimmering) if you never died on the job, blue with a black edge if you did**; the brim stays blue (Ric).
   `dress`'s fourth number: 1 and 2 the crown, 3 and 4 the cap. The next wearable takes 5 and 6.

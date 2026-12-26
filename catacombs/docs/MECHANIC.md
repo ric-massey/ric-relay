@@ -81,8 +81,8 @@ build-up and one big scare, set off by what the team does and never by a clock:
 2. **Walking up to the gate**, once both machines run: she swims past somebody, against the current as if it were not there, on to the
    gate (`by`; Ric: "what if you see her swim by when you are getting to it?", "i like her swimming"). Later a hand on a leg drags one or two
    of them back 0.9 m, and your own splashing goes on after you stop (the sound alone, `sound-scene.js` `mock`).
-3. **At the gate** she hums beside you and plays (`lurk`; Ric: "she also should kinda mess with you no?"): a loose pipe goes under and comes up on the
-   other side; her hand turns a pipe that is set and not tightened, never a tight one; and **her face comes in at the left or right edge**,
+3. **At the gate** she hums beside you and plays (`lurk`; Ric: "she also should kinda mess with you no?"): her hand comes up out of the water, closes on a loose
+   pipe and drags it under, and it comes up on the other side (take it first and she has nothing); and **her face comes in at the left or right edge**,
    always once and at most twice, her eyes on your hand. Bring a hand near and she is gone. Anybody standing behind sees her come up
    beside the gate.
 4. **The gate 30 to 50% down:** she picks one of them at random. The hum swells for that one alone, stops dead, two seconds of only water.
@@ -98,8 +98,9 @@ build-up and one big scare, set off by what the team does and never by a clock:
 picked leaves the water she picks again. Alone, it is you. No standing on the dry floor after the water has gone: she likes the water (Ric).
 Her sounds are `washer-hum`, `-line-1` to `-5`, `-dark` (the 5 s of black), `-scream` and `-glide`; `HER.says` holds how long each line lasts, so change it with a take.
 With the sound at zero the line is shown as words. Her close-up is from Ric's own video of her (`CLOSEUPS.md`).
-**On the gate's screen she is drawn like the screen, never cut from the picture** (`works.js` `FACE`, `reaching`; Ric, 2026-12-25: "the hand should
-match the style of the screen not the style of the picture", then "Redraw her face"): three shades and an outline, only her cap, colours and grin from
-the video, her pupils after your hand. Her hand is no bigger than a hand and **comes from behind the wall** (Ric: "her hand is to big and should reach
-from behind the wall"): round the left edge of the screen, or round the side of the floodgate's doorway, whichever is nearer the pipe.
+**On the gate's screen she is drawn like the screen, never cut from the picture** (`works.js` `FACE`; Ric, 2026-12-25: "match the style of the screen
+not the style of the picture"): three shades and an outline, only her cap, colours and grin from the video, her pupils after your hand. **Her hand only
+takes pipes loose in the water, and never touches one that is set**: for a day it turned set pipes, and Ric took that out ("that would just be annoying",
+then "the hands can pull down the pipes in the watter im ok with that"). Don't bring the turning back. **The light at the gate is bad on purpose** (Ric:
+"the lighting shouldnt be very good"): one guttering lamp over the board, and your own torch round your hand (`works.js`, the last `dark(`).
 From above she has the same white cap and long black hair (`person2d.js` `crone`; Ric, 2026-12-25: "Redraw them").

@@ -117,7 +117,8 @@
   const WATER = { reach: 28, edge: 0.15, most: 0.82, held: 0.62, drain: 75, slide: 1.7, feet: 0.9 };
   /* The washerwoman, this prize's horror (Ric, 2026-12-25; docs/MECHANIC.md "The washerwoman"). One build-up and one big
      scare, tied to what the team does and never to a clock: a floor 2 visit is short. She only scares and separates:
-     nobody is hurt, and nobody's work is undone but a turned pipe. */
+     nobody is hurt, and nobody's work is undone: her hand turned set pipes for a day, and Ric took that out
+     ("that would just be annoying"). */
   const HER = {
     seen: 15, // m of water from the gate at which she swims by the first to come so near
     behind: 8, // m behind him she starts
@@ -129,9 +130,8 @@
     by: 0.4, // about the gate,
     loud: 1, // and to the one she has picked
     rest: [14, 26], // s between one trick at the gate and the next
-    sunk: 2.6, // s a loose pipe is under
-    hand: 1.9, // s her hand is up, turning a pipe
-    turn: 0.9, // and when in that it turns
+    grab: 1, // s from her hand coming up at a loose pipe to pulling it down; take the pipe first and she has nothing
+    sunk: 2.6, // s it is under
     peek: 3, // s her face is at the edge
     shy: 70, // of the screen's 320: a hand nearer her than this and she is gone
     start: [0.3, 0.5], // how far the gate is down when she picks somebody
@@ -1206,6 +1206,7 @@
         let best = -1,
           bd = h.touch ? 16 : 11;
         M.lost.forEach((l, i) => {
+          if (l.sunk) return;
           const d = Math.hypot(l.x - q.x, l.y - q.y);
           if (d < bd) {
             bd = d;
@@ -1388,8 +1389,8 @@
             l.over = 1;
             l.x = l.x < 160 ? 215 + R(80) : 25 + R(80);
           }
-          l.vy = 0;
-          l.y = Math.min(205, l.y + 90 * dt);
+          l.vy = 0; // till it is under it stays where it went down, for the picture
+          if (l.over) l.y = 205;
           if (l.sunk) continue;
           l.y = 184;
         }
@@ -1842,9 +1843,8 @@
       Object.assign(H, { x, y, hum: HER.by, prey: null, next: 6 + R(6) });
       phase(H, "lurk");
     }
-    /* What she does for fun, one thing at a time. At the gate: a loose pipe pulled under and up on the other side, a hand
-       that turns a pipe you have set and not tightened, her face at one edge, once and sometimes twice. In the water: a
-       hand on a leg. */
+    /* What she does for fun, one thing at a time. At the gate: her hand comes up, pulls a loose pipe under, and it is up on the other side,
+       and her face at one edge, once and sometimes twice; never a pipe you have set. In the water: a hand on a leg. */
     function tease(H, M, dt, wet) {
       const all = at(GATE);
       // walking up to it, once each and `tugs` in a game
@@ -1870,18 +1870,6 @@
             if (q) [p.x, p.y] = q;
           }
           if (o.t > 0.35) H.do = null;
-        } else if (o.k === "turn") {
-          const q = M && M.at[o.at];
-          if (!o.did && o.t > HER.turn) {
-            o.did = true;
-            if (q && q.tight < 1 && !q.spin && !all.some(p => p.fix.on === o.at)) {
-              q.rot = (q.rot + 1) % 4;
-              q.tight = q.rattle = 0;
-              q.spin = 1;
-              snd(GATE, "turn");
-            }
-          }
-          if (o.t > HER.hand) H.do = null;
         } else if (o.k === "peek") {
           // shy: a hand near her and she is gone, and she never comes all the way
           const x = o.side < 0 ? 0 : 320;
@@ -1892,7 +1880,19 @@
             H.do = null;
             H.up = false;
           }
-        } else if (o.t > HER.sunk) H.do = null;
+        } else {
+          if (!o.did && o.t > HER.grab) {
+            o.did = true;
+            const l = M && M.lost.find(q => q.hers);
+            if (l) {
+              delete l.hers;
+              l.sunk = HER.sunk;
+              l.over = 0;
+              snd(GATE, "sink");
+            } else H.do = null;
+          }
+          if (o.t > HER.grab + HER.sunk) H.do = null;
+        }
         if (!H.do) {
           H.next = wait();
           [H.x, H.y] = under();
@@ -1904,29 +1904,20 @@
       const g = M.gate / H.start;
       // the face before she picks anybody, whatever else there was time for
       if (H.next > 0 && !(H.peeks === 0 && g > 0.3)) return;
-      const loose = M.lost.filter(l => !l.sunk && !l.vy && l.x > 20 && l.x < 300),
-        set = M.at
-          .map((q, k) => k)
-          .filter(k => M.at[k] && M.at[k].tight < 1 && !M.at[k].spin && !all.some(p => p.fix.on === k));
+      const loose = M.lost.filter(l => !l.sunk && !l.vy && l.x > 20 && l.x < 300);
       const can = [];
       if (H.peeks < 1 || (H.peeks < 2 && H.tricks > 2)) can.push("peek");
-      if (loose.length && M.level > 0.4 && H.last !== "sink") can.push("sink");
-      if (set.length && H.last !== "turn") can.push("turn");
+      if (loose.length && M.level > 0.4) can.push("sink");
       const k = H.peeks === 0 && (g > 0.3 || H.tricks > 1) ? "peek" : pick(can.length ? can : ["none"]);
       if (k === "none") {
         H.next = 4;
         return;
       }
-      H.last = k;
       H.tricks++;
       if (k === "sink") {
-        const l = pick(loose);
-        l.sunk = HER.sunk;
-        l.over = 0;
-        H.do = { k, t: 0 };
-        snd(GATE, "sink");
-      } else if (k === "turn") {
-        H.do = { k, t: 0, at: pick(set), did: false };
+        for (const l of M.lost) delete l.hers;
+        pick(loose).hers = 1;
+        H.do = { k, t: 0, did: false };
       } else {
         // the side nobody's hand is at, if there is one
         const sides = [-1, 1].filter(s => !all.some(p => Math.abs(p.fix.x - (s < 0 ? 0 : 320)) < HER.shy)),

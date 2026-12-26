@@ -140,8 +140,8 @@ test('the washerwoman: a hum far off, by you against the current, tricks, then o
     const go = () => { const c = T.current(1, a.x, a.y); return [{ mx: c.x, my: c.y }]; }; let near = 9, by = null;
     for (let t = 0; t < 20 && H().ph !== 'lurk'; t += 0.05) { g.run(0.05, go()); calm(g); if (H().ph === 'by') { by = by || [H().x, H().y]; near = Math.min(near, Math.hypot(H().x - a.x, H().y - a.y)); } }
     assert(by && near < 1.6 && near > 0.3, 'she swims by him, ' + near.toFixed(2) + ' m off');
-    g.all.forEach(p => step(g, p, 2)); const M = T.state.m[2], tight = M.at.map(q => q && q.tight >= 1 && JSON.stringify(q)); assert(until(g, () => H().peeks > 0, 150), 'her face, before anybody is taken');
-    M.at.forEach((q, k) => { if (tight[k]) assert.equal(JSON.stringify(q), tight[k], 'a tight pipe is never touched'); });
+    g.all.forEach(p => step(g, p, 2)); const M = T.state.m[2], set = M.at.map(q => q && [q, q.rot]); assert(set.some(q => q && q[0].tight < 1), 'some set and not tight'); const tight = M.at.map(q => q && q.tight >= 1 && JSON.stringify(q)); assert(until(g, () => H().peeks > 0, 150), 'her face, before anybody is taken');
+    M.at.forEach((q, k) => { if (tight[k]) assert.equal(JSON.stringify(q), tight[k], 'a tight pipe is never touched'); }); set.forEach(q => { if (q) assert.equal(q[0].rot, q[1], 'and none that is set is turned by anybody but you'); });
     M.gate = 0.6; assert(until(g, () => H().ph === 'swell', 60)); g.w.take(); const prey = g.all.find(p => p.id === H().prey); assert(prey);
     assert(until(g, () => H().ph === 'hush', 6)); assert.equal(H().hum, 0, 'the humming stops first'); assert(until(g, () => H().ph === 'says', 3)); assert(until(g, () => H().ph === 'drag', 4));
     const from = [prey.x, prey.y]; assert(prey.held && !prey.fix && !prey.lamp, 'off the gate, his light out'); assert(until(g, () => H().ph === 'gone', 6)); const far = Math.hypot(prey.x - from[0], prey.y - from[1]);
@@ -156,6 +156,12 @@ test('she is shy of a hand, she lets go of the dead, goes with the water, and is
   T.state.m[2].gate = 0.6; assert(until(g, () => T.state.her.ph === 'drag', 60)); g.w.hurt(p, 2, 0, 'bones'); g.run(0.2); assert.equal(T.state.her.ph, 'gone'); assert(!p.held);
   const d = game(1, 42); wade(d, 6); d.run(0.1); assert(d.T.state.her); d.T.state.fixed[2] = d.w.time - 80; d.run(0.1); assert.equal(d.T.state.her.ph, 'gone', 'the water is hers');
   const c = C.create(map, { above: true, game: 777 }); Object.assign(c.me, { out: false, climb: 0, level: 1, x: 217.8, y: 188 }); for (let i = 0; i < 60; i++) c.tick(DT, []); assert.equal(c.works.state.her, null);
+});
+test('her hand takes a pipe loose in the water, down and up on the other side, and gets nothing if you are quicker', () => {
+  const g = game(1, 44), p = g.all[0], T = g.T; wade(g, 6); g.run(0.1); step(g, p, 2); const M = T.state.m[2], sink = () => until(g, () => T.state.her.do && T.state.her.do.k === 'sink', 200);
+  assert(sink()); const l = M.lost.find(q => q.hers), was = l.x; assert(l && !l.sunk, 'it is still there while her hand comes'); g.run(Works.HER.grab + 0.3); assert(l.sunk > 0 && !l.hers, 'then it is under');
+  g.run(Works.HER.sunk + 0.2); assert(!l.sunk && (l.x < 160) !== (was < 160), 'and up on the other side'); const all = M.lost.length;
+  assert(sink()); const k = M.lost.findIndex(q => q.hers); M.lost.splice(k, 1); g.run(Works.HER.grab + 0.2); assert(!T.state.her.do && M.lost.length === all - 1 && !M.lost.some(q => q.sunk), 'somebody had it first');
 });
 test('a world saved while she has somebody goes on the same', () => {
   const g = game(2, 43); wade(g, 6); g.run(0.1); g.all.forEach(p => step(g, p, 2));
