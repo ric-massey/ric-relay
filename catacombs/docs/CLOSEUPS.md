@@ -149,7 +149,7 @@ their own style block, written from how those three came out. The hands are whol
 
 (Ric had made a video of her by then, and 21 is made from it; her prompts are kept in case.)
 
-21, the washerwoman, calm (what she looks like; her face at the edge of the floodgate's screen is now a frame of the video, `drawn/21-peek.webp`, `tools/washer-peek.py`):
+21, the washerwoman, calm (what she looks like; her face at the edge of the floodgate's screen is drawn in that screen's own style, `draw/works.js` `FACE`):
 
 > Pixel art portrait for a dark 2D horror game set in the Paris catacombs in the 1780s. Match the three attached pictures exactly in style: same pixel size, same amount of detail, same shading. Richly detailed, realistic, grim pixel art, like an 18th-century engraving turned into pixels: small hard square pixels, about 320 pixels across, shading in hatching and dithered dots, never smooth gradients. About 8 shades per material, cold ink-black shadows, warm lamplit highlights, one hard light from one side. No glow, no blur, no airbrush, not 3D, not plastic, not cartoonish, not cute, not perfectly symmetrical. Real wrinkled skin with pores, veins and cracks. The background is flat solid black (#000000) right to the edges: no wall, no fog, no border, no paper. Wide picture, 16:9. No text, no signature, no watermark.
 >

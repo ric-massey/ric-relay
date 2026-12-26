@@ -10,7 +10,7 @@ assert.equal(+tag[1], srcs.filter(s => !opt.test(s)).length, 'data-scripts is ho
 assert(srcs[0].endsWith('/draw/scraps.js'), 'its paper comes next');
 assert(html.indexOf('id="loading"') < tag.index && !html.slice(0, tag.index).includes('rel="stylesheet"'), 'it is on the page before page.css, which would hold it back');
 assert(srcs.filter(s => /\/page\//.test(s)).at(-1).endsWith('/page/tutorial.js') && js.includes('"/page/tutorial.js"'), 'the last of the page scripts is the one it takes as the end');
-for (const f of ['draw/skull-wall.webp', 'draw/red-face.png', 'draw/red-hand-poses.png', 'draw/washer-peek.png', ...js.match(/PICTURES = \[([^\]]+)\]/)[1].match(/[\w-]+\.\w+/g).map(f => 'map/' + f)]) assert(existsSync(at(f)), f + ' exists');
+for (const f of ['draw/skull-wall.webp', 'draw/red-face.png', 'draw/red-hand-poses.png', ...js.match(/PICTURES = \[([^\]]+)\]/)[1].match(/[\w-]+\.\w+/g).map(f => 'map/' + f)]) assert(existsSync(at(f)), f + ' exists');
 const css = readFileSync(at('page/page.css'), 'utf8'); for (const f of js.match(/FONTS = \[([^\]]+)\]/)[1].match(/"[^"]+"/g)) assert(css.includes('font-family: ' + f), f + ' is a face page.css names');
 /* Firefox has no way to say a build is done but a fence, and stops drawing while it builds (Ric, 2026-12-22): it is never
    asked without one, and the whole light is not begun at the start (README, "The light on Windows") */

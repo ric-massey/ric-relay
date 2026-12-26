@@ -97,8 +97,9 @@ build-up and one big scare, set off by what the team does and never by a clock:
 **She hurts nobody**: it scares and separates. Out of the water she cannot take you, a raised cross keeps her off, and if the one she
 picked leaves the water she picks again. Alone, it is you. No standing on the dry floor after the water has gone: she likes the water (Ric).
 Her sounds are `washer-hum`, `-line-1` to `-5`, `-dark` (the 5 s of black), `-scream` and `-glide`; `HER.says` holds how long each line lasts, so change it with a take.
-With the sound at zero the line is shown as words. Her close-up is from Ric's own video of her (`CLOSEUPS.md`), and so is the
-face at the edge of the gate's screen: an earlier frame of it (`draw/washer-peek.png`, made by `tools/washer-peek.py`), half behind the edge, her
-pupils drawn by the game so they follow your hand. **Her hand at the pipes is drawn like the screen, not like
-the picture** (`works.js` `REACH`; Ric, 2026-12-25: "the hand should match the style of the screen not the style of the picture"): three shades and an
-outline, five turns of the wrist, only her colours from the video. From above she has the same white cap and long black hair (`person2d.js` `crone`; Ric, 2026-12-25: "Redraw them").
+With the sound at zero the line is shown as words. Her close-up is from Ric's own video of her (`CLOSEUPS.md`).
+**On the gate's screen she is drawn like the screen, never cut from the picture** (`works.js` `FACE`, `reaching`; Ric, 2026-12-25: "the hand should
+match the style of the screen not the style of the picture", then "Redraw her face"): three shades and an outline, only her cap, colours and grin from
+the video, her pupils after your hand. Her hand is no bigger than a hand and **comes from behind the wall** (Ric: "her hand is to big and should reach
+from behind the wall"): round the left edge of the screen, or round the side of the floodgate's doorway, whichever is nearer the pipe.
+From above she has the same white cap and long black hair (`person2d.js` `crone`; Ric, 2026-12-25: "Redraw them").
