@@ -2139,6 +2139,7 @@
         // where her hand is: how far below its full height, and whether it has hold
         const claw = { x: 0, y: 0, off: 60, shut: false, at: 0 };
         function clawing(o) {
+          if (clock - claw.at > 0.5) claw.off = 60; // you were not looking
           const K = works().HER,
             dt = Math.min(0.1, Math.max(0, clock - claw.at)),
             l = o && o.k === "sink" && M.lost.find(q => q.hers || (q.sunk && !q.over));
@@ -2674,7 +2675,7 @@
             g.drawImage(LAMP[1], LAMPAT[0] - 9, LAMPAT[1] - 9);
             // bad light (Ric, 2026-12-25: "the lighting shouldnt be very good"): a wet lamp on its last legs that gutters now and
             // then, and what your own torch shows round your hand
-            const beat = Math.floor(clock * 9),
+            const beat = Math.floor(clock * 5), // slow: nothing in this game flashes
               low = hash(Math.floor(clock / 2.3), 5) > 0.6 && hash(beat, 6) > 0.45 ? 34 : hash(beat, 7) > 0.8 ? 8 : 0;
             dark(
               [

@@ -548,6 +548,11 @@ function sceneWorld() {
   assert.equal(asked(), a0 + 1, 'and it is kept: no third download');
   console.log('ok a sound that failed to download is asked for again the next time it plays');
 }
+// her humming in the black goes with it, if you die there
+{ const env = { self: {} }; vm.runInNewContext(readFileSync(at('sounds/catalogue.js'), 'utf8'), env); vm.runInNewContext(readFileSync(at('sounds/sound-scene.js'), 'utf8'), env); const cut = [];
+  const read = env.self.CatacombsSoundScene({ music: [], random: () => .5, mix() {}, play() {}, cancel(t) { cut.push(t); }, keep() {} }).read, p = { id: 0, level: 1, x: 0, y: 0 };
+  const world = { me: p, time: 1, levels: [{}, {}], floorAt: () => 'stone', works: { live: () => false, HER: { by: .4 }, state: { her: { ph: 'drag', prey: 0, hum: 0 } } } };
+  try { read(world); } catch (e) {} assert(!cut.includes('hers:dark'), 'she hums while she has you'); p.dead = 9; world.time = 1.1; read(world); assert(cut.includes('hers:dark'), 'and not over your death'); console.log('ok her humming stops if you die in the black'); }
 // a sound asked for by a name with no recording is silent and says nothing: the wall's "rattle" was, until 2026-12-24
 { const { S } = setup(); let n = 0;
   for (const d of ['draw/', 'page/']) for (const f of readdirSync(at(d)).filter(f => f.endsWith('.js') && f !== 'guide.js'))   // guide.js's go through papers.js's own names

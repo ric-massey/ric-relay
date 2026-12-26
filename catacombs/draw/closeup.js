@@ -134,6 +134,9 @@
       black,
       lift,
       load,
+      get dark() {
+        return !!(cur && cur.black);
+      },
       get playing() {
         return !!cur;
       }

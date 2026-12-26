@@ -1256,7 +1256,7 @@
       }
       if (e.type === "hertakes") {
         if (e.who === p.id) {
-          play("washer-dark");
+          play("washer-dark", null, null, null, 1, false, "hers:dark");
         } else play("washer-grab", e.x, e.y, e.level, 1.6);
         return;
       }

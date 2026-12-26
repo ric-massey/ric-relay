@@ -89,7 +89,7 @@ build-up and one big scare, set off by what the team does and never by a clock:
 5. **A line at that one's ear**, a sweet old lady with water in her throat (Ric chose them): "You're soaked. Let me wring you out",
    "Hold still, dear", "Take the other end" (the legend's: the night washers ask you to help wring), "This one's mine", "Ohh. I like these".
 6. **She takes them:** the screen goes **pure black for 5 s: 4 s of her humming beside you with a drop of water a second, then she stops
-   dead and there is 1 s of nothing but a drop** (Ric, 2026-12-25; `HER.black`, `closeup.js` `black`, `sound-scene.js` `hers`). In it she pulls them about **10 m
+   dead and there is 1 s of nothing but a drop** (Ric, 2026-12-25; `HER.black`, `closeup.js` `black`, `sound-scene.js` `hers`). Die in it, or leave, and the black and the humming go at once (`page/loop.js`, `closeups.dark`). In it she pulls them about **10 m
    down the current** (Ric: "not too far just like 10m away"). Then her face comes out of it, close-up 21, with a scream that goes on down the tunnel (`washer-scream`), and she lets go: their light
    is out and they are somewhere else. The others hear a splash.
 7. Then she is gone for good, and the walk out is quiet.

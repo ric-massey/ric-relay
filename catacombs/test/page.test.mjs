@@ -29,7 +29,7 @@ function page(realScreens = false, opt = {}) {
     moveMap: (...args) => calls.push(['moveMap', ...args]), turn: dir => calls.push(['turn', dir]) };
   let crownScreens = { showing: null, show(what) { this.showing = what; }, away() { this.showing = null; }, paint() {}, sheet() {}, shape() {} };
   const screenRoot = {}; if (realScreens) new Function('self', 'document', readFileSync(at('draw/crown.js'), 'utf8'))(screenRoot, document);
-  const env = { performance: { now: () => now }, document, location: opt.location || { search: '' }, history: { replaceState: (a, b, u) => calls.push(['url', u]) }, matchMedia: () => ({ matches: false }), localStorage: { getItem: k => (opt.store || {})[k] ?? null, setItem: (k, v) => { if (opt.store) opt.store[k] = v; } }, navigator: opt.navigator, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js'), CatacombsGround: require('../rules/ground.js') },
+  const env = { performance: { now: () => now }, document, location: opt.location || { search: '' }, history: { replaceState: (a, b, u) => calls.push(['url', u]) }, matchMedia: () => ({ matches: false }), localStorage: { getItem: k => (opt.store || {})[k] ?? null, setItem: (k, v) => { if (opt.store) opt.store[k] = v; } }, navigator: opt.navigator, innerWidth: 1280, innerHeight: 800, self: { CatacombsMulti: require('../rules/multi.js'), CatacombsGround: require('../rules/ground.js'), ...opt.self },
     requestAnimationFrame: f => { frame.push(f); }, setTimeout: (f, ms = 0) => { timers.push({ f, t: now + ms }); return timers.length; }, clearTimeout() {}, addEventListener: (t, f) => (on[t] = on[t] || []).push(f),
     CATACOMBS_MAP: map, Catacombs: { ...C, create: (m, o) => C.create(m, { ...o, game: 1 }) }, CatacombsView2D: () => ({ draw: () => { draws++; return { sx: 0, sy: 0 }; }, splash() { blood++; }, clearBlood() { blood = 0; }, snap() {}, hideTags() {} }), CatacombsPapers: (el, w, s, h) => { hooks = h; return papers; },
     CatacombsWorksScreen: () => ({ showing: false, tick() {}, event() {}, away() {}, pad() {} }),
@@ -53,6 +53,10 @@ function page(realScreens = false, opt = {}) {
   ok(!g.papers.showing && g.draws() > n, 'damage closes the map and immediately resumes cave drawing');
   g.papers.open('map'); const m = g.draws(); g.papers.open(null); g.run(.05);
   ok(g.draws() > m, 'putting the map away also resumes drawing'); }
+
+// the washerwoman's black lifts the moment she has not got you: dead in it, it hid the death screen for up to 20 s (2026-12-25)
+{ let up = false; const g = page(false, { self: { CatacombsCloseups: () => ({ get dark() { return up; }, black() { up = true; }, lift() { up = false; }, play() {}, load() {} }) } }); g.enter(); const w = g.G.world, p = w.me; p.climb = 0;
+  p.held = { by: 'her', struggle: 0 }; up = true; g.run(.5); ok(up, 'black for as long as she has you'); w.hurt(p, 2, 0); p.held = null; g.run(.05); ok(!up, 'and gone if you die in it'); }
 
 /* every line that names a key marks it to be drawn as one (Ric, 2026-12-22: "the box around the button") */
 { const src = ['loop', 'world'].map(n => readFileSync(new URL(`../page/${n}.js`, import.meta.url), 'utf8')).join('\n').replace(/\/\*[\s\S]*?\*\//g, ''); ok(!/(Press|Tap|Hold) (\$\{|Pack\b|Chalk\b)|"Press " \+/.test(src) && /Press \[\[/.test(src), "the game's own lines box the key they name"); }

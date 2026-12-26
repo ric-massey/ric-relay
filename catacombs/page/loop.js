@@ -108,6 +108,8 @@ function frame(now) {
   t0 = now;
   if (document.hidden) return;
   clock += dt;
+  // the washerwoman's black is only for as long as she has you: die in it, or leave, and nobody sends word (`herlets`)
+  if (closeups.dark && !(world.me.held && world.me.held.by === "her")) closeups.lift();
   netShow(dt); // `?net` (page/basics.js), up top as well as below
   // there is one world and it does not wait: it goes on behind every menu
   /* the touch buttons are looked at again four times a second, so a step that missed them (Ric's iPhone, 2026-12-03:

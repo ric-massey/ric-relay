@@ -130,6 +130,7 @@
       const step = Math.max(0, Math.min(1, time - lastTime));
       lastTime = time;
       if (p.out) {
+        audio.cancel("hers:dark");
         reset();
         hall = false;
         signals.clear();
@@ -145,6 +146,7 @@
       // from the black till she lets go: nothing but her humming and the drops, then nothing but her scream
       const mad = world.works && world.works.state && world.works.state.her,
         hers = mad && mad.ph === "drag" && mad.prey === p.id;
+      if (!hers || p.dead) audio.cancel("hers:dark"); // dead or gone in the black: her humming goes with it
       audio.mix(inHall ? "hall" : hers ? "hers" : hush, p.hum && !p.swap ? 0.18 : cartNear ? 0.5 : 1);
       if (p.dead) {
         song = null;
