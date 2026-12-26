@@ -173,6 +173,8 @@ refuses every query after that until midnight UTC. The counter's report is what 
 one reads the range fifteen times (about 25,000 rows in December 2026), forty with `full=1`.
 On 2026-12-26 open dashboards used the day up and the Arcade's scoreboards went down with them.
 Both pages now rerun it every 15 minutes, and ask `/stats/live` in between.
+Ric moved the account to the paid Workers plan the same day, which lifts the daily limit; keep the
+reports slow anyway, since the paid plan counts rows read too.
 `npx wrangler@latest d1 insights visitors --timePeriod=1d --sort-by=reads` shows what is reading.
 
 With no `STATS` binding the Worker runs as before: `/hit` answers 204 and
