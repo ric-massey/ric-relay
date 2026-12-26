@@ -388,8 +388,9 @@
   // every FULL_EVERY while the page is in front; in between only who is
   // online (/stats/live, one tiny table). Nothing at all while it is hidden.
   // The full report reads every row in the range about forty times, and D1
-  // bills rows read — this is what keeps a tab left open all day cheap.
-  const LIVE_EVERY = 60 * 1000, FULL_EVERY = 5 * 60 * 1000;
+  // counts rows read: five million a day free, shared with the Arcade's
+  // scoreboards, which went down with it on 2026-12-26. Five minutes was too often.
+  const LIVE_EVERY = 60 * 1000, FULL_EVERY = 15 * 60 * 1000;
   const FILTER_KEYS = ['path', 'ref', 'src', 'country', 'region', 'city', 'device', 'browser', 'os', 'lang', 'screen'];
   const RANGES = new Set(['today', '7d', '30d', '90d', 'all']);
   const S = {
@@ -495,7 +496,7 @@
     if (!S.on) return;
     if (document.visibilityState !== 'visible') return schedule();   // picked up again on visibilitychange
     if (S.state === 'door') return schedule();                        // never redraw a password half typed
-    if (Date.now() - S.lastFull >= FULL_EVERY || S.state !== 'ok') return load();
+    if (Date.now() - S.lastFull >= FULL_EVERY) return load();
     try {
       const r = await call('/stats/live');
       if (r.ok && S.data) {
@@ -515,6 +516,7 @@
   async function load() {
     clearTimeout(S.timer);
     if (!S.on) return;
+    S.lastFull = Date.now();   // a refused one waits its turn too, not a minute
     try {
       const r = await call('/stats?' + query());
       if (r.status === 401) {

@@ -499,7 +499,7 @@ export async function handleVisitors(request, env, parts, url, isOwner, json) {
 
   /* ---------- ?full=1 — everything else, for ricmassey.com/admin ----------
      Heavy: around forty queries over the range. The admin page asks for it
-     when opened, on a range or filter change, and every five minutes while it
+     when opened, on a range or filter change, and every 15 minutes while it
      is in front — and asks /stats/live in between. D1 bills rows READ, and a
      dashboard left open that re-reads a month every minute is the one thing
      here that could run up a bill. */

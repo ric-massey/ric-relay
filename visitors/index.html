@@ -355,15 +355,35 @@
         `<td class="r">${esc(f ? refName(r) : '·')}${c ? ' ' + flag(c) : ''}</td></tr>`).join('') + '</table>'
         : '<div class="empty">nothing yet</div>';
 
-      $('stamp').textContent = `updated ${new Date(d.now).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })} · refreshes every 30 seconds` +
+      $('stamp').textContent = `updated ${new Date(d.now).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', second: '2-digit' })} · who’s online updates every minute, the rest every 15` +
         (d.since ? ` · counting since ${new Date(d.since).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : '');
     }
 
     function notice(text) { $('notice').hidden = !text; $('notice').textContent = text || ''; }
 
+    /* The full report reads the range about fifteen times over, and D1's free plan allows five
+       million rows a day for the whole account. Rerun every 30 seconds and on every return to the
+       tab, an open page used that up on 2026-12-26 and took the Arcade's scoreboards down with
+       it. So the report reruns every FULL_EVERY, and in between only who is online is asked for
+       (/stats/live, one tiny table), as the admin page does. Nothing while the tab is hidden. */
+    const LIVE_EVERY = 60 * 1000, FULL_EVERY = 15 * 60 * 1000;
+    let lastFull = 0;
+    async function tick() {
+      clearTimeout(timer);
+      if (!Owner.on() || document.visibilityState !== 'visible') return;
+      if (Date.now() - lastFull >= FULL_EVERY) return load();
+      try {
+        const r = await fetch(`${HOST}/stats/live`, { headers: Owner.headers(), cache: 'no-store' });
+        if (r.status === 401) { Owner.signOut(); return; }
+        if (r.ok && data) { data.live = (await r.json()).live; render(); }
+      } catch (e) { /* the next one may get through */ }
+      clearTimeout(timer); timer = setTimeout(tick, LIVE_EVERY);
+    }
+
     async function load() {
       clearTimeout(timer);
       if (!Owner.on()) return;
+      lastFull = Date.now();   /* a refused one waits its turn too */
       try {
         const r = await fetch(`${HOST}/stats?range=${range}&tz=${tz}&me=${encodeURIComponent(myId())}`, { headers: Owner.headers(), cache: 'no-store' });
         if (r.status === 401) { Owner.signOut(); return; }
@@ -382,9 +402,7 @@
           render();
         }
       } catch (e) { notice('Could not reach the Worker — showing the last numbers loaded.'); }
-      /* Not while the tab is hidden: every refresh reads the whole range from
-         D1, which bills rows read. visibilitychange below picks it back up. */
-      timer = setTimeout(() => { if (document.visibilityState === 'visible') load(); }, 30000);
+      clearTimeout(timer); timer = setTimeout(tick, LIVE_EVERY);
     }
 
     function show() {
@@ -412,7 +430,7 @@
       load();
     });
     $('signout').addEventListener('click', () => Owner.signOut());
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Owner.on()) load(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tick(); });
 
     Owner.init({ host: HOST, onChange: show });
     Owner.mountBox($('box'), { title: 'Site password' });

@@ -168,6 +168,13 @@ npx wrangler@latest d1 create visitors     # once; prints a database_id
 npx wrangler@latest deploy
 ```
 
+**D1's free plan reads five million rows a day, for everything in the account together**, and
+refuses every query after that until midnight UTC. The counter's report is what costs: each
+one reads the range fifteen times (about 25,000 rows in December 2026), forty with `full=1`.
+On 2026-12-26 open dashboards used the day up and the Arcade's scoreboards went down with them.
+Both pages now rerun it every 15 minutes, and ask `/stats/live` in between.
+`npx wrangler@latest d1 insights visitors --timePeriod=1d --sort-by=reads` shows what is reading.
+
 With no `STATS` binding the Worker runs as before: `/hit` answers 204 and
 keeps nothing, and the dashboard says the database is missing.
 

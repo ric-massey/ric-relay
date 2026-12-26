@@ -57,7 +57,7 @@ not a visitor), with a "Count it again" link in case that is wrong.
 - **Jump bar** across the top (sticky) for the long page, especially on a phone.
 - **Download CSV** on Recent visits, Pages and Regulars.
 - **It is cheap to leave open.** The full report loads on opening, on any
-  change, on Refresh, and every five minutes while the tab is in front; between
+  change, on Refresh, and every 15 minutes while the tab is in front; between
   those it asks only who is online. Nothing at all while the tab is hidden. (D1
   bills rows read, and the full report reads the range about forty times — a
   minute-by-minute refresh left open would have used up the free tier in hours.)
