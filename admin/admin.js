@@ -17,6 +17,7 @@
   const V = window.AdminView;
   const K = window.KondriteAdmin;
   const A = window.AdminAnalytics;
+  const B = window.AdminScores;
   const db = window.SiteGate.db();
   const CFG = window.CONFIG || {};
   const FN_URL = String(CFG.SUPABASE_URL || '').replace(/\/+$/, '') + '/functions/v1/site-admin';
@@ -185,19 +186,21 @@
 
   function draw() {
     for (const t of document.querySelectorAll('.tab')) t.setAttribute('aria-selected', String(t.dataset.tab === S.tab));
-    // Analytics is not a list of people: none of the list's tools apply.
-    const numbers = S.tab === 'analytics';
+    // Analytics and Scores are not lists of people: none of the list's tools apply.
+    const numbers = S.tab === 'analytics' || S.tab === 'scores';
     $('tools').hidden = numbers;
     if (numbers) {
       $('notice').hidden = true;
       $('stats').innerHTML = '';
       $('bulk').hidden = true; document.body.classList.remove('bulk-on');
-      return A.show($('body'), async () => {
+      const [on, off] = S.tab === 'scores' ? [B, A] : [A, B];
+      off.hide();
+      return on.show($('body'), async () => {
         const { data: { session } } = await db.auth.getSession();
         return session ? session.access_token : '';
       });
     }
-    A.hide();
+    A.hide(); B.hide();
     $('invite').hidden = S.tab !== 'site';
     $('invite').disabled = !S.server;
     $('notice').hidden = !(S.tab === 'site' && !S.server && !S.siteLoading);

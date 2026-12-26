@@ -270,8 +270,27 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     at('menu');
   }
 
+  /* The scoreboard checks a run by playing its taps again (worker/tiles.mjs). It gives this device a ticket; a run is the
+     ticket and a number, and that text lays out the tiles. The ticket is kept, so a run played with no signal can
+     still be checked later. With no ticket yet the game plays the same, and Ric looks at the score instead. */
+  let ticket = store.get('tiles:ticket', null), asking = null;
+  function fresh(m) {
+    const kept = store.get('tiles:ticket', null); if (kept && ticket && kept.id === ticket.id) ticket = kept;   /* another tab may have counted on */
+    let run = null;
+    if (ticket) { ticket = { ...ticket, n: ticket.n + 1 }; store.set('tiles:ticket', ticket); run = ticket.id + '-' + ticket.n; }
+    const g = P.create(m, run ? P.seeded(run) : undefined); g.run = run; g.taps = []; g.told = 0; return g;
+  }
+  function getTicket() {
+    if (!remote || asking || (ticket && Date.now() - ticket.at < 30 * 864e5)) return;
+    asking = fetch(remote + '/arcade/runs', { method: 'POST', signal: AbortSignal.timeout(6000) }).then((r) => (r.ok ? r.json() : null)).then((got) => {
+      if (!got || !/^[0-9a-f]{24}$/.test(got.ticket)) return;
+      ticket = { id: got.ticket, at: Date.now(), n: 0 }; store.set('tiles:ticket', ticket);
+      if (s && !s.run && !s.started) { s = fresh(mode); still = false; }   /* the very first game, not begun yet */
+    }).catch(() => {}).finally(() => { asking = null; });
+  }
+
   function start(m) {
-    turn++; mode = m; s = P.create(m); shown = -P.REST; roll = { x: shown, v: 0 }; began = took = ended = 0; paused = false; pending = null;
+    turn++; mode = m; s = fresh(m); shown = -P.REST; roll = { x: shown, v: 0 }; began = took = ended = 0; paused = false; pending = null;
     was = store.get('tiles:best:' + id(m), null); held = recordOf(m);
     at('play'); size(); count();
     $('board').focus({ preventScroll: true });
@@ -342,11 +361,14 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   }
   function loop(now) {
     if (!s) return;
-    const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+    /* Real time, however slowly this device draws: it used to count at most a twentieth of a second a frame, so a
+       slowed-down browser got a slowed-down Speed (2026-12-26). Endless waits if the whole page froze. */
+    const dt = Math.max(0, (now - last) / 1000); last = now;
+    if (mode === 'endless' && s.started && !s.over && dt > 1) paused = true;
     if (!s.goal && !s.over) { if (!paused) P.advance(s, dt); shown = s.scroll; if (s.over) finish(now); }
     else {
       /* a race slides to its next row; a tile missed in Endless comes back up to be seen */
-      const to = s.goal ? s.scroll : Math.min(s.scroll, s.wrong.row);
+      const to = s.goal || !s.wrong ? s.scroll : Math.min(s.scroll, s.wrong.row);
       if (calm) shown = to;
       else if (s.goal) {
         P.glide(roll, to, dt);
@@ -369,12 +391,14 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
       if (i === 0) began = when;
       if (paused) { paused = false; last = performance.now(); }
       play(P.note(mode, i));
-      if (s.over) { took = Math.max(1, Math.round(when - began)); finish(performance.now()); }
+      const ms = Math.max(s.told, Math.round(s.goal ? when - began : s.t * 1000));
+      s.taps.push(P.mark(P.column(s, i), ms - s.told)); s.told = ms;
+      if (s.over) { took = Math.max(1, ms); finish(performance.now()); }
     } else if (what === 'miss') finish(performance.now());
   }
   const stamp = (e) => (e.timeStamp > 0 && Math.abs(performance.now() - e.timeStamp) < 1000 ? e.timeStamp : performance.now());
   cv.addEventListener('pointerdown', (e) => {
-    if (!s || s.over || e.button > 0) return;
+    if (!s || s.over || e.button > 0 || !e.isTrusted) return;   /* a hand, not a script */
     e.preventDefault(); wake();
     const r = R, i = s.next;
     const col = Math.max(0, Math.min(P.COLS - 1, Math.floor((e.clientX - r.left) / r.width * P.COLS)));
@@ -388,7 +412,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   for (const n of ['touchstart', 'touchmove']) cv.addEventListener(n, (e) => e.preventDefault(), { passive: false });
   cv.addEventListener('contextmenu', (e) => e.preventDefault());
   addEventListener('keydown', (e) => {
-    if (document.body.dataset.at !== 'play' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.body.dataset.at !== 'play' || !e.isTrusted || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
     if (e.key === 'Escape') { home(); return; }
     let col = ['KeyD', 'KeyF', 'KeyJ', 'KeyK'].indexOf(e.code);
     if (col < 0) col = ['Digit1', 'Digit2', 'Digit3', 'Digit4'].indexOf(e.code);
@@ -397,12 +421,18 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     if (paused && col !== P.column(s, s.next)) return;
     const i = s.next; did(P.key(s, col), i, stamp(e));
   });
-  document.addEventListener('visibilitychange', () => { if (document.hidden && s && !s.goal && s.started && !s.over) paused = true; });
+  /* Leaving pauses Endless. It ends Speed, and what you had counts: a pause there was a rest and a
+     look at the next tiles, as often as you liked (2026-12-26). */
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden || !s || s.goal || !s.started || s.over) return;
+    if (mode === 'endless') { paused = true; return; }
+    s.over = s.left = true; finish(performance.now());
+  });
 
   /* ---- the end ---- */
   function finish(now) {
     if (ended) return;
-    ended = now; if (!s.won) { thud(); if (navigator.vibrate) navigator.vibrate(80); }
+    ended = now; if (!s.won && !s.left) { thud(); if (navigator.vibrate) navigator.vibrate(80); }
     if (s.goal && !s.won) took = performance.now() - began;
     const mine = turn, run = s;
     setTimeout(() => { if (mine === turn) result(run); }, run.won ? 350 : 850);
@@ -416,13 +446,13 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     const el = $('result'); el.className = 'screen result' + (endless ? '' : run.won ? ' won' : ' lost');
     $('what').textContent = title(mode);
     $('big').textContent = endless ? String(run.next) : run.won ? show(mode, took) : run.next + ' / ' + run.goal;
-    $('line').textContent = mode === 'speed' ? (top ? 'Your best yet. ' : '') + 'You got to ' + P.speed(run).toFixed(1) + ' tiles/s.'
+    $('line').textContent = mode === 'speed' ? (run.left ? 'Leaving the page ends a Speed run. ' : '') + (top ? 'Your best yet. ' : '') + 'You got to ' + P.speed(run).toFixed(1) + ' tiles/s.'
       : top ? 'Your best yet.' : endless || run.won ? 'Not your best.'
       : run.goal - run.next === 1 ? 'Out, one tile short.' : 'Out. You hit a white tile.';
     const best = top ? score : old;
     $('mybest').textContent = best === null ? 'None yet' : show(mode, best);
     record();
-    pending = counts ? { id: newId(), board: boardKey(mode), score } : null;
+    pending = counts ? { id: run.run || newId(), board: boardKey(mode), score, taps: run.run ? run.taps.join('') : undefined } : null;
     $('save').hidden = !pending; $('save').querySelector('button').disabled = false;
     $('initials').value = store.get('initials', '') || ''; $('note').textContent = '';
     $('scores').replaceChildren();
@@ -528,10 +558,12 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     if (!remote) throw Error('offline');
     const r = await fetch(remote + '/arcade/scores' + query, { ...options, signal: AbortSignal.timeout(6000) });
     if (!r.ok) throw Error(r.status === 429 ? 'wait' : r.status === 400 ? 'refused' : 'closed');
-    return (await r.json()).scores;
+    const got = await r.json();
+    if (got.held) got.scores.held = true;   /* kept, but not on the board until Ric has looked at it */
+    return got.scores;
   }
   const rank = (m, rows) => rows.slice().sort((a, b) => (better(m, a.score, b.score) ? -1 : a.score === b.score ? (a.at || 0) - (b.at || 0) : 1));
-  const post = (row) => ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: row.id, board: row.board, initials: row.initials, score: row.score }) });
+  const post = (row) => ask('', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: row.id, board: row.board, initials: row.initials, score: row.score, taps: row.taps }) });
   /* saved, but the scoreboard couldn't be reached: they wait here and go up later (unsent.js) */
   const unsent = TilesUnsent({
     get: () => store.get('tiles:unsent', []), set: (rows) => store.set('tiles:unsent', rows), post,
@@ -631,7 +663,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     const row = { ...run, initials, at: Date.now() }; run.saved = true;
     const button = $('save').querySelector('button'); button.disabled = true; $('initials').blur(); store.set('initials', initials);
     let rows, note = 'Saved for everyone.';
-    try { learn(m, await post(row)); }
+    try { const got = await post(row); if (got.held) note = 'Saved. It’ll go up once Ric has checked it.'; learn(m, got); }
     catch (err) {
       if (err.message === 'wait') { if (mine === turn) { run.saved = false; button.disabled = false; $('note').textContent = 'Too many scores. Try again in a minute.'; } return; }
       if (err.message === 'refused') note = 'The scoreboard wouldn’t take that score.';
@@ -642,11 +674,11 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
     $('save').hidden = true; list(rows, row); $('note').textContent = note;
   });
 
-  wear(look); route();
+  wear(look); route(); getTicket();
   ORDER.forEach((m) => ask('?board=' + boardKey(m)).then((rows) => learn(m, rows), () => {}));
   unsent.send();
-  addEventListener('online', () => unsent.send());
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) unsent.send(); });
+  addEventListener('online', () => { getTicket(); unsent.send(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { getTicket(); unsent.send(); } });
 })();
   </script>
   <script src="../projects/relay-return.js" data-home="../index.html" data-to="arcade"></script>

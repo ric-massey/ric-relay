@@ -84,3 +84,19 @@ test('Endless keeps one steady pace, three tiles a second, however long you last
   assert(!s.over); for (let i = 1; i < at.length; i++) assert(Math.abs(at[i] - at[i - 1] - 180) < 1e-6); assert.equal(P.speed(s), 3);
   assert.equal(P.tap(s, (P.column(s, s.next) + 1) % 4, mid(s)), 'miss', 'a white tile still ends it');
 });
+/* 2026-12-26: the scoreboard plays runs again (worker/tiles.mjs), so all of this has to stay repeatable. */
+test('the same run id lays out the same tiles, another one different ones, spread evenly', () => {
+  const lay = (id, n) => { const s = P.create('endless', P.seeded(id)); P.column(s, n - 1); return s.cols; };
+  assert.deepEqual(lay('abc-1', 300), lay('abc-1', 300)); assert.notDeepEqual(lay('abc-1', 300), lay('abc-2', 300));
+  const seen = [0, 0, 0, 0]; for (let i = 0; i < 400; i++) for (const c of lay('t-' + i, 20)) seen[c]++;
+  for (const n of seen) assert(Math.abs(n - 2000) < 200, String(seen));
+});
+test('Speed and Endless are where the clock says, at any frame rate, and the console cannot slow them', () => {
+  for (const mode of ['speed', 'endless']) for (const hz of [5, 20, 60, 120]) {
+    const s = P.create(mode, seeded(8)); P.key(s, P.column(s, 0));
+    for (let i = 0; i < hz * 60; i++) { while (s.next < s.scroll + 3) P.key(s, P.column(s, s.next)); P.advance(s, 1 / hz); }
+    assert(!s.over); assert(Math.abs(s.scroll - P.reach(mode, 60)) < 1e-6, mode + ' at ' + hz);
+  }
+  assert.throws(() => { 'use strict'; P.MODES.speed.rate = () => .01; });
+  assert(Object.isFrozen(P) && Object.isFrozen(P.MODES));
+});

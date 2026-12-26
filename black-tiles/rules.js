@@ -14,19 +14,30 @@
   const COLS = 4, ROWS = 3.5, REST = 0.5;
   /* Speed was called Endless until Ric renamed it the same day and asked for an Endless that is
      "slow but not too slow and its consistant … its suppose to be relaxing". `rate` is rows a
-     second after t seconds: Speed starts at a walk and never stops climbing. */
+     second after t seconds: Speed starts at a walk and never stops climbing. `far` is how many rows
+     that comes to by then; the scoreboard (worker/tiles.mjs) checks a run's taps against it. */
   const MODES = {
     20: { goal: 20, song: 'twinkle' },
     50: { goal: 50, song: 'ode' },
     100: { goal: 100, song: 'elise' },
     200: { goal: 200, song: 'canon' },
-    speed: { goal: 0, song: 'all', rate: (t) => 2.4 + t * 0.06 },
-    endless: { goal: 0, song: 'all', rate: () => 3 },
+    speed: { goal: 0, song: 'all', rate: (t) => 2.4 + t * 0.06, far: (t) => 2.4 * t + .03 * t * t },
+    endless: { goal: 0, song: 'all', rate: () => 3, far: (t) => 3 * t },
   };
   /* A thumb lands a little high or low. This much of a row either side of the next tile
      still counts, so long as it is in the right column. */
   const SLOP = 0.3;
+  const reach = (mode, t) => MODES[mode].far(t) - REST;
   const speed = (s) => MODES[s.mode].rate(s.t);
+
+  /* The same text always gives the same tiles, so the scoreboard can lay out a run's board again. */
+  function seeded(text) {
+    let h = 1779033703 ^ text.length;
+    for (let i = 0; i < text.length; i++) { h = Math.imul(h ^ text.charCodeAt(i), 3432918353); h = h << 13 | h >>> 19; }
+    return () => { h = h + 0x6D2B79F5 | 0; let t = Math.imul(h ^ h >>> 15, 1 | h); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  }
+  /* One tap as it is sent: the column as a letter, then the milliseconds since the tap before. */
+  const mark = (col, ms) => 'ABCD'[col] + ms.toString(36);
 
   function create(mode, random) {
     return { mode, goal: MODES[mode].goal, random: random || Math.random, cols: [], next: 0, scroll: -REST, t: 0, started: false, over: false, won: false, wrong: null };
@@ -107,6 +118,8 @@
   const SHOVE = 9;
   function shove(at, to) { at.v = Math.max(at.v, Math.min(at.v + SHOVE, PULL * (to - at.x))); }
 
-  const api = { COLS, ROWS, REST, MODES, SLOP, speed, create, column, tap, key, advance, glide, shove, note, tunes };
+  const api = { COLS, ROWS, REST, MODES, SLOP, speed, reach, seeded, mark, create, column, tap, key, advance, glide, shove, note, tunes };
+  for (const m of Object.values(MODES)) Object.freeze(m);   /* so the console can't slow the game down */
+  Object.freeze(MODES); Object.freeze(api);
   if (typeof module === 'object' && module.exports) module.exports = api; else root.BlackTiles = api;
 })(typeof globalThis === 'object' ? globalThis : this);

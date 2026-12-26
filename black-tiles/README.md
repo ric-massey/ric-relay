@@ -33,7 +33,16 @@ throughout time", "any of them a mistake is wrong", "there are only 4 tiles".
   is turned on in Settings, which is its only switch (Ric, 2026-12-25: "have it in settings with it normally off").
 - **Keep it cheap** (Ric, 2026-12-25: "it needs to be uber efficient"): nothing is redrawn while a race is still,
   the clock is rewritten twenty times a second, and each note is worked out once so a tap adds one audio node.
-- Leaving the page pauses Speed and Endless until you tap the next tile. A race's clock keeps running.
+- Leaving the page pauses Endless until you tap the next tile. **It ends a Speed run**, and what you had counts: a pause there
+  was a rest and a look at the next tiles, as often as you liked (2026-12-26). A race's clock keeps running.
+- **Speed and Endless run on real time** however slowly the device draws (2026-12-26). They used to count at most a twentieth
+  of a second a frame, so a browser slowed to 5 frames a second played Speed at a quarter of its pace.
+- **Runs are checked** (Ric, 2026-12-26: "Fix all 4"). The scoreboard gives a device a ticket (`tiles:ticket`); a run's id is
+  the ticket and a number, and `seeded(id)` lays out its tiles. Every tap goes up with the score, and `worker/tiles.mjs` plays
+  them again through `rules.js`. So `seeded`, `column`, `far` and `mark` can't change without old runs waiting on phones
+  failing the check. A run with no ticket, or that fails, is **held for Ric** in `/admin`'s Scores tab, never thrown away. The page takes only
+  real taps and keys (`isTrusted`), so a test in the page's own script has to use a browser driver. A careful bot still gets through.
+  Anyone may use any initials: "that's how old arcade games did it" (Ric).
 - Keys on a computer: D F J K or 1 2 3 4; Escape goes back to the modes.
 - Everything fits one screen. "← Arcade" (Ric, 2026-12-25: the menu's back button "should go back to the arcade") sits in the menu's foot and is hidden during play, as is
   Mochi, because the corner it usually has is a column of the board.

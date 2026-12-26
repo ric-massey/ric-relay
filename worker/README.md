@@ -63,7 +63,7 @@ Added 2026-11-13 for Ric's request for simple games with initials and scoreboard
 with JSON `{id, board, initials, score}`. POST accepts 1–3 uppercase ASCII letters,
 a 12–64 character alphanumeric/hyphen retry id, a known board and a positive integer
 within that game's range. No account or owner token is needed. This is deliberately
-a casual, browser-reported scoreboard, not a server-verified game replay.
+a casual, browser-reported scoreboard, not a server-verified game replay, except for Black Tiles (below).
 
 Boards: `tiles-{20,50,100,200}` (Black Tiles races, integer **milliseconds**, at least 50 a tile),
 `tiles-endless` (the mode called Speed) and `tiles-calm` (the one called Endless; both in tiles, most first;
@@ -75,13 +75,13 @@ Timed wins are integer seconds, Wordle is 1–6 guesses, Snake is multiples of t
 and Tetris is points. Daily boards close to new submissions after two days; dates
 must be real and within the past year. GET returns only `{scores:[{initials,score,at}]}`.
 Higher wins for Snake/Tetris/`tiles-endless`/`tiles-calm`; lower wins elsewhere. Ties use oldest submission, then
-id. The primary id makes a retry safe; the best 100 entries per board are kept and
-daily entries over a year old are removed on writes. Reads return ten with no cache.
+id. The primary id makes a retry safe. **Every score is kept** (2026-12-26): boards used to be cut to
+their best 100, so a hundred made-up scores deleted the real ones for good. Only daily entries over a year old are removed, on writes. Reads return ten with no cache.
 
 The existing `STATS` D1 binding creates `arcade_scores` / `arcade_ranking` and
 `arcade_rate` automatically. **No visitor table is read or written by this handler.**
 Bodies are capped at 2 KiB, methods/routes are fixed, cross-site browser writes are
-refused, and a D1 throttle allows ten writes a minute per client address. It keeps
+refused, and a D1 throttle allows ten writes a minute per client address (a whole IPv6 /64 counts as one). It keeps
 only a minute-specific SHA-256 hash, removed after ten minutes; raw addresses and
 analytics/browser ids are never stored in scores or returned. This limits casual
 spam, not deliberate cheating. Missing storage/failures return 503; the page labels
@@ -92,6 +92,20 @@ exception (2026-12-26): it says the score will go up later, and sends it with it
 the quick checks and **Deploy Worker**. `dev.mjs` routes `/arcade` locally so a test
 score never lands on production. Deploy the existing **Deploy Worker** workflow
 after publishing; there is no new secret, binding or manual migration.
+
+### Black Tiles runs are checked (2026-12-26)
+
+`POST /arcade/runs` gives a device `{ticket}`. A run's id is `<ticket>-<n>`, which also lays out its tiles, and the score
+is sent with `taps`: a column letter and base-36 milliseconds for each. `tiles.mjs` plays them again through
+`black-tiles/rules.js` (so the deploy checks that file out too) and works out the score itself. It turns down a wrong column, a tile
+that wasn't on the board at that moment, more than 20 taps in 0.9 s, gaps too even for a hand, and more playing time than the
+ticket has existed. That takes well under a millisecond. Bodies with taps may be 600 KB; Speed is capped at 3,300 tiles.
+
+What fails, or comes with no taps, is **held**: the answer has `held: true`, the board doesn't show it, and it waits in
+`arcade_aside` for Ric. Held, not refused, because it may be honest: saved by an older page, or before the phone had a ticket.
+
+`/arcade/admin` is Ric's (`x-admin-session`, as `/stats`): GET `?board=` lists ids, held and removed; POST
+`{action: remove|restore|discard, id}`. Nothing is deleted, so each undoes. The page is `/admin`'s Scores tab.
 
 ## Arcade online rooms (Chess and Checkers)
 

@@ -11,6 +11,7 @@ KONDRITE's pilots. Type `admin` or `accounts` on the terminal, or go to
 | `admin.js` | Sign-in, the admin check, the lists, the buttons. |
 | `kondrite.js` | KONDRITE's pilots (its own Supabase project, "crossfire"). |
 | `analytics.js` | The **Analytics** tab: every number the visitor counter keeps (`worker/visitors.mjs`). |
+| `scores.js` | The **Scores** tab: take a made-up score off an Arcade board, put it back, or let on a Black Tiles score the Worker held (`worker/README.md`). Nothing is deleted. Needs the Worker deployed. |
 | `test/admin.test.mjs` | All of the above, plus the server function. In `node .github/checks.mjs`. |
 | `../atlas/supabase/functions/site-admin/index.ts` | The server half: invite, edit, reset, ban, delete, email. Holds the service key, so it lives in Supabase, never the page. |
 | `../kondrite/supabase/admin.sql` | KONDRITE's admin functions. |

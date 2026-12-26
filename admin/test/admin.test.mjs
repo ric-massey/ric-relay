@@ -528,7 +528,7 @@ test('wiring: `admin` and `accounts` open /admin/', () => {
 
 test('wiring: the admin page loads its scripts in order and is kept out of search', () => {
   const page = read('admin/index.html');
-  const order = ['../atlas/config.js', '../assets/site-gate.js', '../kondrite/config.js', 'view.js', 'kondrite.js', 'analytics.js', 'admin.js']
+  const order = ['../atlas/config.js', '../assets/site-gate.js', '../kondrite/config.js', 'view.js', 'kondrite.js', 'analytics.js', 'scores.js', 'admin.js']
     .map((s) => page.indexOf(`src="${s}"`));
   assert.ok(order.every((i) => i > 0) && order.every((v, i) => i === 0 || v > order[i - 1]), String(order));
   assert.match(page, /<meta name="robots" content="noindex,nofollow,noarchive">/);
@@ -597,7 +597,7 @@ test('wiring: account/ no longer carries the admin panels, and links admins to /
 });
 
 test('wiring: no email address is written into the admin files', () => {
-  for (const f of ['admin/admin.js', 'admin/view.js', 'admin/kondrite.js', 'admin/analytics.js', 'admin/index.html', 'kondrite/supabase/admin.sql']) {
+  for (const f of ['admin/admin.js', 'admin/view.js', 'admin/kondrite.js', 'admin/analytics.js', 'admin/scores.js', 'admin/index.html', 'kondrite/supabase/admin.sql']) {
     assert.ok(!/[\w.+-]+@[\w-]+\.(com|net|org|io|me)\b/.test(read(f)), f);
   }
 });
@@ -679,6 +679,18 @@ test('wiring: the analytics tab reaches only the visitor Worker, with the admin 
   assert.ok(src.includes("headers['x-admin-session'] = session"));
   // The session token goes to the Worker and nowhere else: one fetch helper.
   assert.equal((src.match(/fetch\(/g) || []).length, 3);   // call() twice (session, then password) + the password check
+});
+
+// ═══ scores.js ═════════════════════════════════════════════════════════════
+
+test('scores: held, listed and removed scores each get their buttons, and hostile text is escaped', () => {
+  const box = { window: {}, location: { hostname: 'ricmassey.com' } };
+  vm.createContext(box); vm.runInContext(read('admin/scores.js'), box);
+  const bad = '<img src=x onerror=1>', one = (id) => ({ id, board: 'tiles-20', initials: bad, score: 2876, at: 1, why: bad });
+  const html = box.window.AdminScores.draw({ scores: [one('a"b')], total: 1, held: [one('h')], removed: [one('r')] }, 'tiles-20', bad);
+  assert.ok(!html.includes('<img') && !html.includes('a"b') && html.includes('2.876 s'));
+  assert.deepEqual([...html.matchAll(/data-score-act="(\w+)"/g)].map((m) => m[1]), ['restore', 'discard', 'remove', 'restore']);
+  assert.ok(box.window.AdminScores.draw(null, 'snake').includes('Loading'));
 });
 
 for (const [name, fn] of tests) {

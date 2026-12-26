@@ -36,11 +36,13 @@ jobs:
           # assets/scrub-media.js is imported by worker.mjs — the photo
           # scrub is one file shared with the page. mesogrid.js is the
           # mesoanalysis file's format, which worker/test.mjs builds its
-          # /meso uploads with.
+          # /meso uploads with. black-tiles/rules.js is the game itself,
+          # which tiles.mjs plays a run's taps back through.
           sparse-checkout: |
             /worker/
             /assets/scrub-media.js
             /projects/weather/mesogrid.js
+            /black-tiles/rules.js
           sparse-checkout-cone-mode: false
 
       - uses: actions/setup-node@v4

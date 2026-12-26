@@ -1,10 +1,12 @@
 /* The Arcade games' public, casual scoreboards. Browser-reported scores, not
-   verified competitive records. No account, analytics id, IP or location is
+   verified competitive records, except Black Tiles, whose runs are played again (tiles.mjs). No account, analytics id, IP or location is
    published. Separate D1 tables: this handler never reads visitor records. */
 /* 2026-11-21: mines-expert (30 × 16, 99 mines), and dated boards for the daily
    Sudoku puzzle and Solitaire deal beside the daily word. */
 /* 2026-12-25: Black Tiles, one board a mode. The races are in milliseconds. tiles-endless is the
    mode now called Speed, renamed after its first scores were in; tiles-calm is the steady Endless. */
+import { isSiteAdmin } from './visitors.mjs';
+import { isTiles, judge, MOST, RUN } from './tiles.mjs';
 const TILES = /^tiles-(20|50|100|200)$/;
 const MOST_WINS = new Set(['snake','tetris','tetris-timed','tiles-endless','tiles-calm']);
 const FIXED = new Set(['tiles-20','tiles-50','tiles-100','tiles-200','tiles-endless','tiles-calm','solitaire','snake','tetris','tetris-sprint','tetris-timed','wordle-practice','mines-expert','sudoku-expert',...['easy','medium','hard'].flatMap(d=>['sudoku-'+d,'mines-'+d])]);
@@ -23,7 +25,7 @@ export function validScore(board, score) {
   if (!Number.isSafeInteger(score) || score < 1) return false;
   if (board === 'snake') return score <= 3970 && score % 10 === 0;
   if (board === 'tetris' || board === 'tetris-timed') return score <= 10000000;
-  if (board === 'tiles-endless' || board === 'tiles-calm') return score <= 100000;
+  if (MOST[board]) return score <= MOST[board];
   // Nobody taps twenty tiles a second, and nobody takes an hour.
   const tiles = TILES.exec(board); if (tiles) return score >= (tiles[1] - 1) * 50 && score <= 3600000;
   if (board.startsWith('wordle-')) return score <= 6;
@@ -33,17 +35,49 @@ async function ensure(db) {
   if (!ready.has(db)) ready.set(db, db.batch([
     db.prepare('CREATE TABLE IF NOT EXISTS arcade_scores (id TEXT PRIMARY KEY, board TEXT NOT NULL, initials TEXT NOT NULL, score INTEGER NOT NULL, sort_score INTEGER NOT NULL, at INTEGER NOT NULL)'),
     db.prepare('CREATE INDEX IF NOT EXISTS arcade_ranking ON arcade_scores(board, sort_score, at)'),
-    db.prepare('CREATE TABLE IF NOT EXISTS arcade_rate (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)')
+    db.prepare('CREATE TABLE IF NOT EXISTS arcade_rate (key TEXT PRIMARY KEY, count INTEGER NOT NULL, expires INTEGER NOT NULL)'),
+    // 2026-12-26: a ticket is what a device's Black Tiles runs hang on; spent is the playing time it has claimed.
+    db.prepare('CREATE TABLE IF NOT EXISTS arcade_tickets (id TEXT PRIMARY KEY, at INTEGER NOT NULL, spent INTEGER NOT NULL)'),
+    // Scores off the boards: held ones wait for Ric, removed ones can be put back. Neither is public.
+    db.prepare('CREATE TABLE IF NOT EXISTS arcade_aside (id TEXT PRIMARY KEY, board TEXT NOT NULL, initials TEXT NOT NULL, score INTEGER NOT NULL, sort_score INTEGER NOT NULL, at INTEGER NOT NULL, state TEXT NOT NULL, why TEXT NOT NULL)')
   ]).catch(e=>{ready.delete(db);throw e;}));
   return ready.get(db);
 }
-async function readBody(request) {
-  if (Number(request.headers.get('content-length')) > 2048) return null;
+async function readBody(request, most = 2048) {
+  if (Number(request.headers.get('content-length')) > most) return null;
   const reader = request.body?.getReader(); if (!reader) return null;
   const chunks=[]; let size=0;
-  while (true) {const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>2048){await reader.cancel();return null;}chunks.push(value);}
+  while (true) {const {done,value}=await reader.read();if(done)break;size+=value.length;if(size>most){await reader.cancel();return null;}chunks.push(value);}
   const all=new Uint8Array(size);let offset=0;for(const chunk of chunks){all.set(chunk,offset);offset+=chunk.length;}
   try{return JSON.parse(new TextDecoder().decode(all));}catch{return null;}
+}
+/* Whose write it is, for the throttle. A home's IPv6 line hands out addresses by the billion, all under one
+   /64, so that is what counts as one place (2026-12-26). */
+export function place(request) {
+  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  if (!ip.includes(':')) return ip;
+  const [head, tail] = ip.split('::'), a = head ? head.split(':') : [], b = tail ? tail.split(':') : [];
+  const all = tail === undefined ? a : [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill('0'), ...b];
+  return all.slice(0, 4).map(x => (parseInt(x, 16) || 0).toString(16)).join(':');
+}
+/* A minute-specific hash is kept for at most ten minutes to rate-limit writes across isolates. The raw
+   address is never stored or returned. */
+async function tooMany(db, request, now, what, most) {
+  const key = await sha(what + Math.floor(now/60000) + ':' + place(request));
+  await db.prepare('DELETE FROM arcade_rate WHERE expires < ?').bind(now).run();
+  const rate = await db.prepare('INSERT INTO arcade_rate (key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(key,now+600000).first();
+  return rate.count > most;
+}
+/* null if the run holds up, or why it doesn't. A ticket can't have been played for longer than it has existed,
+   counting every run saved on it, so scores can't be made up faster than they could be played. */
+async function doubt(db, body, now) {
+  const run = RUN.exec(body.id);
+  if (!run) return 'sent without its taps';
+  const played = judge(body.board, body.id, body.taps);
+  if (played.why) return played.why;
+  if (played.score !== body.score) return 'the taps say ' + played.score;
+  const paid = await db.prepare('UPDATE arcade_tickets SET spent = spent + ? WHERE id = ? AND at + spent + ? <= ? RETURNING id').bind(played.ms, run[1], played.ms, now + 3000).first();
+  return paid ? null : 'more playing than there was time for';
 }
 async function scores(db,board) {
   return (await db.prepare('SELECT initials, score, at FROM arcade_scores WHERE board = ? ORDER BY sort_score, at, id LIMIT 10').bind(board).all()).results;
@@ -51,6 +85,8 @@ async function scores(db,board) {
 export async function arcadeRoute(request, env, parts, url, {json,cors}) {
   const origin=request.headers.get('origin');
   if (parts[1]==='rooms') return roomRoute(request, env, parts, url, {json,cors});
+  if (parts.length===2 && parts[1]==='runs') return ticketRoute(request, env, {json,cors});
+  if (parts.length===2 && parts[1]==='admin') return adminRoute(request, env, url, {json,cors});
   if (parts.length!==2 || parts[1]!=='scores') return json({error:'not found'},404,origin);
   if (request.method==='OPTIONS') return new Response(null,{status:204,headers:cors(origin)});
   if (!['GET','POST'].includes(request.method)) return json({error:'method not allowed'},405,origin);
@@ -58,32 +94,93 @@ export async function arcadeRoute(request, env, parts, url, {json,cors}) {
   let body;
   if(request.method==='POST'){
     if(!/^application\/json\b/i.test(request.headers.get('content-type')||''))return json({error:'send JSON'},415,origin);
-    body=await readBody(request);
+    // Every tap of a long Endless run is a few hundred kilobytes; nothing else needs more than two.
+    body=await readBody(request,600000);
+    if(body&&!(isTiles(body.board)&&typeof body.taps==='string')&&JSON.stringify(body).length>2048)body=null;
     if(!body||typeof body!=='object'||Array.isArray(body)||!validBoard(body.board)||!validScore(body.board,body.score)||!/^[A-Z]{1,3}$/.test(body.initials||'')||!/^[a-zA-Z0-9-]{12,64}$/.test(body.id||''))return json({error:'invalid score'},400,origin);
     if(dateOf(body.board)&&Date.parse(dateOf(body.board))<Date.now()-2*DAY)return json({error:'this daily board is closed'},400,origin);
   }
   const board=request.method==='GET'?url.searchParams.get('board'):body.board;
   if(!validBoard(board))return json({error:'unknown board'},400,origin);
   if(!env.STATS)return json({error:'scoreboard storage is not configured'},503,origin);
+  let held=false;
   try{
     const db=env.STATS;await ensure(db);
     if(request.method==='POST'){
-      const now=Date.now(),minute=Math.floor(now/60000);
-      // A minute-specific hash is kept for at most ten minutes to rate-limit
-      // writes across isolates. The raw address is never stored or returned.
-      const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(minute+':'+(request.headers.get('cf-connecting-ip')||'local')));
-      const key=Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
-      await db.prepare('DELETE FROM arcade_rate WHERE expires < ?').bind(now).run();
-      const rate=await db.prepare('INSERT INTO arcade_rate (key,count,expires) VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1 RETURNING count').bind(key,now+600000).first();
-      if(rate.count>10)return json({error:'too many scores — wait a minute'},429,origin,{'retry-after':'60'});
+      const now=Date.now();
+      if(await tooMany(db,request,now,'',10))return json({error:'too many scores — wait a minute'},429,origin,{'retry-after':'60'});
       const order=MOST_WINS.has(board)?-body.score:body.score;
-      await db.batch([
-        db.prepare('INSERT OR IGNORE INTO arcade_scores (id,board,initials,score,sort_score,at) VALUES (?,?,?,?,?,?)').bind(body.id,board,body.initials,body.score,order,now),
-        db.prepare('DELETE FROM arcade_scores WHERE board = ? AND id NOT IN (SELECT id FROM arcade_scores WHERE board = ? ORDER BY sort_score, at, id LIMIT 100)').bind(board,board),
-        db.prepare("DELETE FROM arcade_scores WHERE (board GLOB 'wordle-????-??-??' OR board GLOB 'sudoku-daily-????-??-??' OR board GLOB 'solitaire-daily-????-??-??') AND at < ?").bind(now-366*DAY)
-      ]);
+      const known=await db.prepare("SELECT 'on' AS state FROM arcade_scores WHERE id = ? UNION ALL SELECT state FROM arcade_aside WHERE id = ?").bind(body.id,body.id).first();
+      // A score that can't be shown to be real waits for Ric in /admin rather than being refused: it may be an
+      // honest one from before runs were checked, or from a phone that had no signal.
+      const why=known?null:isTiles(board)?await doubt(db,body,now):null;
+      held=known?known.state==='held':!!why;
+      if(!known){
+        if(why)await db.prepare("INSERT OR IGNORE INTO arcade_aside (id,board,initials,score,sort_score,at,state,why) VALUES (?,?,?,?,?,?,'held',?)").bind(body.id,board,body.initials,body.score,order,now,why).run();
+        else await db.prepare('INSERT OR IGNORE INTO arcade_scores (id,board,initials,score,sort_score,at) VALUES (?,?,?,?,?,?)').bind(body.id,board,body.initials,body.score,order,now).run();
+      }
+      // Every score is kept. Boards used to be cut to their best 100, so a hundred made-up ones wiped the real ones for
+      // good (Ric, 2026-12-26). Only daily boards over a year old go; nothing can ask for them.
+      await db.prepare("DELETE FROM arcade_scores WHERE (board GLOB 'wordle-????-??-??' OR board GLOB 'sudoku-daily-????-??-??' OR board GLOB 'solitaire-daily-????-??-??') AND at < ?").bind(now-366*DAY).run();
     }
-    return json({scores:await scores(env.STATS,board)},200,origin,{'cache-control':'no-store'});
+    return json({scores:await scores(env.STATS,board),...(held?{held:true}:{})},200,origin,{'cache-control':'no-store'});
+  }catch{return json({error:'scoreboard temporarily unavailable'},503,origin);}
+}
+
+/* POST /arcade/runs: a ticket for this device's Black Tiles runs. The page keeps it, numbers its runs from it
+   (<ticket>-<n>), and asks for another after a month. One nobody has touched for a year is dropped. */
+async function ticketRoute(request, env, {json,cors}) {
+  const origin=request.headers.get('origin');
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
+  if(request.method!=='POST')return json({error:'method not allowed'},405,origin);
+  if(origin&&!ORIGIN.test(origin))return json({error:'origin refused'},403,origin);
+  if(!env.STATS)return json({error:'scoreboard storage is not configured'},503,origin);
+  try{
+    const db=env.STATS,now=Date.now();await ensure(db);
+    if(await tooMany(db,request,now,'ticket:',20))return json({error:'too many tickets — wait a minute'},429,origin,{'retry-after':'60'});
+    const ticket=hex(crypto.getRandomValues(new Uint8Array(12)));
+    await db.batch([
+      db.prepare('INSERT INTO arcade_tickets (id,at,spent) VALUES (?,?,0)').bind(ticket,now),
+      db.prepare('DELETE FROM arcade_tickets WHERE at < ?').bind(now-366*DAY)
+    ]);
+    return json({ticket},200,origin,{'cache-control':'no-store'});
+  }catch{return json({error:'scoreboard temporarily unavailable'},503,origin);}
+}
+
+/* /arcade/admin: Ric's own view of the boards, from /admin's Scores tab, let in the way /stats is (visitors.mjs).
+   GET ?board= lists a board with its ids, and everything held or removed. POST {action,id}: remove takes a
+   score off its board, restore puts a held or removed one on, discard moves a held one to the removed. Nothing is
+   ever deleted, so any of them can be undone. */
+async function adminRoute(request, env, url, {json,cors}) {
+  const origin=request.headers.get('origin'),quiet={'cache-control':'no-store'};
+  if(request.method==='OPTIONS')return new Response(null,{status:204,headers:cors(origin)});
+  if(!['GET','POST'].includes(request.method))return json({error:'method not allowed'},405,origin);
+  if(origin&&!ORIGIN.test(origin))return json({error:'origin refused'},403,origin);
+  if(!await isSiteAdmin(request.headers.get('x-admin-session')||'',env))return json({error:'nope'},401,origin,quiet);
+  if(!env.STATS)return json({error:'scoreboard storage is not configured'},503,origin);
+  try{
+    const db=env.STATS;await ensure(db);
+    if(request.method==='POST'){
+      const body=await readBody(request),id=body?.id,action=body?.action;
+      if(typeof id!=='string'||!/^[a-zA-Z0-9-]{12,64}$/.test(id)||!['remove','restore','discard'].includes(action))return json({error:'invalid request'},400,origin);
+      const done=action==='remove'?await db.batch([
+        db.prepare("INSERT OR REPLACE INTO arcade_aside SELECT id,board,initials,score,sort_score,at,'removed','' FROM arcade_scores WHERE id = ? RETURNING id").bind(id),
+        db.prepare('DELETE FROM arcade_scores WHERE id = ?').bind(id)
+      ]):action==='restore'?await db.batch([
+        db.prepare('INSERT OR IGNORE INTO arcade_scores SELECT id,board,initials,score,sort_score,at FROM arcade_aside WHERE id = ? RETURNING id').bind(id),
+        db.prepare('DELETE FROM arcade_aside WHERE id = ?').bind(id)
+      ]):[await db.prepare("UPDATE arcade_aside SET state = 'removed' WHERE id = ? AND state = 'held' RETURNING id").bind(id).all()];
+      if(!done[0].results.length)return json({error:'that score is not there any more'},404,origin,quiet);
+      return json({ok:true},200,origin,quiet);
+    }
+    const board=url.searchParams.get('board');
+    if(!validBoard(board))return json({error:'unknown board'},400,origin);
+    const aside=async state=>(await db.prepare('SELECT id,board,initials,score,at,why FROM arcade_aside WHERE state = ? ORDER BY at DESC LIMIT 200').bind(state).all()).results;
+    return json({
+      scores:(await db.prepare('SELECT id,initials,score,at FROM arcade_scores WHERE board = ? ORDER BY sort_score, at, id LIMIT 100').bind(board).all()).results,
+      total:(await db.prepare('SELECT COUNT(*) AS n FROM arcade_scores WHERE board = ?').bind(board).first()).n,
+      held:await aside('held'),removed:await aside('removed')
+    },200,origin,quiet);
   }catch{return json({error:'scoreboard temporarily unavailable'},503,origin);}
 }
 
