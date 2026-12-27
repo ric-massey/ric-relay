@@ -11,6 +11,13 @@
 // kind: "run result" | "build" | "design" | "note"
 window.ORRIN_UPDATES = [
   {
+    date: "2026-12-26",
+    kind: "build",
+    title: "Run 15 starts by re-reading his last life",
+    body: "Run 14's memories were mostly notes about himself plus junk from an old sentence parser, so I reset him for Run 15. What he actually read was worth keeping, though. The opening text of the 935 Wikipedia pages he read last life is now saved through the reset, and when he is born he reads them again, in the background, through the same parser he uses on live pages. In a test he started with about 600 things and 430 links between them, and real topics ready to look into. That matters because the old starter list of topics is gone. About half of the definitions he gets this way are good; the rest are the parser's own mistakes. Doing this turned up a bug: his knowledge graph holds 600 things, and once it was full, a new fact could push itself out and lose the rest of the page, about one page in five. That is fixed and tested. His core values were also cleaned back to growth, curiosity, honesty and usefulness. Next: Run 15.",
+    href: "https://github.com/ric-massey/orrin_v3/commit/1e4d9a2",
+  },
+  {
     date: "2026-12-23",
     kind: "build",
     title: "Four bugs fixed before Run 15",
