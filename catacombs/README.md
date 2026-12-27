@@ -794,7 +794,8 @@ asked whether floor 4 should copy pieces of the sheet or be new in its style, "n
 - **Step 3 of the build order: lights (2026-12-01).** Ric's words, which `RULES` in `core.js` quotes beside the numbers:
   - **Batteries are found**: "Start with 3, find more". Each set is a thing in the pack (tap it, or the old key, to put it
     in); since 2026-12-06 only joining and going in again after a death below the first floor (`restock`) bring them back
-    up to three, never an ordinary trip up and down. With none left, there is nothing to change them with.
+    up to three, never an ordinary trip up and down. With none left, there is nothing to change them with. With no flashlight
+    and no headlamp on, there is nothing to put them in, and the set stays in the pack (`change`, 2026-12-26).
   - **Matches**: "you should start with matches have like 25 of them". The same restock brings them back to 25. A candle or the
     lantern takes one each time it is lit.
   - **A candle** "last 15 min but is the most dim. you can set them down too": all round, 2.4 m, the dimmest light, and it

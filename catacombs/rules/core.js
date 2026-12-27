@@ -715,10 +715,14 @@
     const lightOf = p => (p.dead ? 0 : Math.max(lifted(p) > 0.5 || p.busy ? power(p) : 0, Math.min(1, glow(p) * 1.6)));
     /* Change the batteries in the light in hand (the flashlight's if he is holding a candle or the lantern). The set he
        chose (`id`, a set tapped in the pack), else the fullest, comes out of the pack as he starts; "none" if there is
-       none. The set that was in the light goes into the pack when he is done, at whatever it had left (Ric, 2026-12-17:
-       "when you remove a battery you put it in your backpack at whatever percent it was"), flat ones too. */
+       none, "nolight" with no flashlight and no headlamp on, and he keeps the set (2026-12-26: it was lost). The set that
+       was in the light goes into the pack when he is done, at whatever it had left (Ric, 2026-12-17: "when you remove a
+       battery you put it in your backpack at whatever percent it was"), flat ones too. */
     function change(p = me, id) {
       if (p.out || p.dead || p.climb || p.squeeze || p.swap) return false;
+      const t = held(p),
+        head = !!t && t.what === "headlamp";
+      if (!head && p.torchless) return "nolight";
       let k = id ? p.bag.findIndex(t => t.id === id && t.what === "cells") : -1;
       if (k < 0)
         for (let i = 0; i < p.bag.length; i++)
@@ -726,10 +730,9 @@
       if (k < 0) return "none";
       const set = p.bag.splice(k, 1)[0];
       used(p, 0);
-      const t = held(p);
-      p.swapFor = t && t.what === "headlamp" ? t.id : null;
+      p.swapFor = head ? t.id : null;
       p.swapIn = cellCharge(set);
-      p.swapOut = t && t.what === "headlamp" ? t.charge || 0 : p.torchless ? null : p.charge;
+      p.swapOut = head ? t.charge || 0 : p.charge;
       p.swap = RULES.swap;
       p.busy = false;
       p.vx = p.vy = 0;
@@ -777,7 +780,10 @@
       } // his own flashlight: switched, or out of the pack
       const t = p.bag.find(q => q.id === id);
       if (!t) return null;
-      if (t.what === "cells") return change(p, t.id) === true ? "changing" : "none";
+      if (t.what === "cells") {
+        const r = change(p, t.id);
+        return r === true ? "changing" : r === "nolight" ? r : "none";
+      }
       // the cross: held up ten seconds at a time, cracking a little each time; three uses (the mockup's "The cross")
       if (t.what === "cross") {
         if (p.cross > time) return "held";
@@ -2994,6 +3000,10 @@
       p.search = 0;
       p.into = null;
     }
+    /* Somebody's own thing is in this box: it is not filled again while it is there (`refill`). */
+    const keepIn = (b, t) => {
+      b.put = (b.put || []).filter(i => b.slots.some(q => q && q.id === i)).concat(t.id);
+    };
     /* Take what is in one of the places he has turned over: into the pack, or a weapon into his hand (and the one that
        was there into the pack, or into that place if the pack is full). Gives what he took, or null. */
     function grab(p, k) {
@@ -3001,7 +3011,9 @@
       if (!b || !(k >= 0 && k < b.shown) || !b.slots[k]) return null;
       const t = b.slots[k];
       if (RULES.arms[t.what]) {
-        b.slots[k] = sheathe(p) ? null : asThing(p);
+        const left = sheathe(p) ? null : asThing(p);
+        b.slots[k] = left;
+        if (left) keepIn(b, left); // his own, so the chest never fills again over it (2026-12-26)
         p.arm = t.what;
         p.loaded = t.loaded || 0;
         p.swing = 0;
@@ -3060,7 +3072,7 @@
         if (t.on) t.on = false;
       }
       b.slots[k] = t;
-      b.put = (b.put || []).filter(i => b.slots.some(q => q && q.id === i)).concat(t.id);
+      keepIn(b, t);
       events.push({ type: "putin", who: p.id, what: t.what });
       return t.what;
     }

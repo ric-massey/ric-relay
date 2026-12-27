@@ -1771,7 +1771,7 @@
       }
       if (H.ph === "gone") return;
       const p = players.find(q => q && q.id === H.prey);
-      if (!p || (H.ph !== "drag" && !inWater(p))) {
+      if (!p || p.out || (H.ph !== "drag" && !inWater(p))) {
         // he got out of the water, or died, or left: she looks for somebody else
         if (H.ph === "drag") return leave(H);
         H.prey = null;

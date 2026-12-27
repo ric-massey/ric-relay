@@ -232,6 +232,17 @@ then checked by hand; none of it ran, so the game is unchanged.
 
 ## Bugs
 
+Found by a bug search on 2026-12-26, each reproduced against the rules. All three fixed the same day (`test/cells.test.mjs`,
+`test/works.test.mjs`, `test/putin.test.mjs`):
+
+- [x] **Changing batteries with no flashlight eats the set.** Drop the flashlight, use batteries: the set leaves the pack, and
+  picking the flashlight up again puts its old charge back (`change` in `core.js` never checks `torchless`).
+- [x] **Quitting while the washerwoman has you leaves the title black.** She keeps dragging a player who has left, so her black
+  stays over the menu for five seconds, then her face comes up on it (`goUp` in `core.js` keeps `p.held`; the drag in
+  `herStep`, `works.js`, never checks `p.out`). Seen in the page too. `docs/MECHANIC.md` says leaving ends it at once.
+- [x] **A weapon swapped into a chest is lost when the chest refills.** With a full pack, taking a weapon leaves yours in the
+  chest, but `grab` in `core.js` doesn't add it to `b.put` as `putIn` does, so `refill` clears it 20 minutes later.
+
 Found by a bug search on 2026-12-25, each reproduced against the rules. All five fixed the same day (`test/cells.test.mjs`, `test/proof.test.mjs`):
 
 - [x] **Opening the gravediggers' chest knocks guests out of step, and can cost an honest crown.** `crown.js` is handed the

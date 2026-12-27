@@ -49,6 +49,10 @@ for (const [how, cut] of [['giving up', (g, p) => g.goUp(p, 'quit')], ['a lost c
 { const { g, p } = down(); const h = g.stow(p, 'headlamp', { charge: .1 }); g.light(p, h.id); g.change(p); ok(g.putDown(p, h.id) === false && p.use === h.id, 'a headlamp having its batteries changed cannot be dropped, and stays on his head'); }
 { const { g, p } = down(), DO = Multi.actions(g); g.hurt(p, .3, 0); const hp = p.hp; for (const t of p.bag.filter(t => t.what !== 'kit')) DO.patch(p, t.id);
   ok(p.hp === hp, 'only a first aid kit mends: anything else sent by a page does nothing'); DO.patch(p, p.bag.find(t => t.what === 'kit').id); ok(p.hp === 1, 'and a kit still does'); }
+/* With no flashlight the set went nowhere (found by a bug search, 2026-12-26). */
+{ const { g, p } = down(); p.charge = .4; g.putDown(p, 'torch'); const n = sets(p).length; ok(p.torchless && g.change(p) === 'nolight' && !p.swap && sets(p).length === n && p.run.n[0] === 0, 'with no flashlight, no batteries are changed and the set stays in the pack');
+  ok(g.light(p, sets(p)[0].id) === 'nolight' && sets(p).length === n, 'nor by tapping a set'); const c = g.stow(p, 'candle', { left: .5, lit: false }); g.light(p, c.id); ok(g.change(p) === 'nolight' && sets(p).length === n, 'nor with a candle in his hand'); g.light(p, c.id);
+  const h = g.stow(p, 'headlamp', { charge: .1 }); g.light(p, h.id); ok(g.change(p) === true, 'a headlamp still takes them'); finish(g, p); ok(pct(h) > 98 && p.charge === .4 && sets(p).length === n, 'and they go into it, not the flashlight he put down'); }
 /* A tampered page could say the page it tore out was the crown, and end the game by carrying it up (2026-12-25). */
 { const { g, p } = down(), DO = Multi.actions(g), had = new Set(p.bag), pic = [{ t: 'pencil', p: [10, 10, 200, 200] }];
   DO.stow(p, 'page', { what: 'crown', id: 'mine', n: 99, pic }); DO.stow(p, 'page', { pic: 5 }); DO.stow(p, 'page'); DO.stow(p, 'crown', {});

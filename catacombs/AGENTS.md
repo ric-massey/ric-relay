@@ -453,7 +453,7 @@ floor 4's chests, rifle only off a hooded man, revolver only from the roulette t
 - **Nothing is dragged.** A click takes from a search; everything drops down **Use · Drop · Inspect**
   (no Throw there), **except the Crown's papers, which have no Drop and cannot be put down** (`RULES.fixed`, `putDown`; Ric, 2026-12-09: "you shouldnt be able to drop those type of notes"); Inspect never gives a puzzle away. Don't replace the click list with buttons.
 - **Beside a search the list is Put in chest · Drop · Inspect** (`putIn`; Ric, 2026-12-24). What is put in is never lost: `refill`
-  skips a box holding any of it (`b.put`). `RULES.fixed` and `RULES.unboxed` (the crown, the third man's skull) don't go in.
+  skips a box holding any of it (`b.put`), and so for a weapon left there by a swap with a full pack (`keepIn`). `RULES.fixed` and `RULES.unboxed` (the crown, the third man's skull) don't go in.
 - **Papers are tucked in the notebook** (`RULES.tucked`), not in the twelve places. **The notebook opens flat**
   (`draw/notebook.js`, Ric, 2026-12-09; mockup `docs/mockups/catacombs/notebook.html`, change it first): your notes, then
   each paper taped in as crown.js draws it, index tabs down the edge, the ribbon to compare two. Its tabs and pages are

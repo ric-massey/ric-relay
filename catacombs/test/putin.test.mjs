@@ -29,6 +29,11 @@ const D = C.create(map, { game: 4, calm: true }); D.load(g.save()); const e = D.
 D.me.into = chest; for (let k = 0; k < n; k++) if (e.slots[k]) D.grab(D.me, k);
 ok(D.me.bag.some(t => t.id === candle.id) && D.me.bag.some(t => t.what === 'flashlight') && D.me.arm === 'bat', 'and anybody can take it all back');
 wait(D); ok(D.box(chest) !== e, 'emptied, it fills again as any chest does');
+// his own weapon, left in the chest by a swap with a full pack, was lost when it filled again (2026-12-26)
+{ const F = C.create(map, { game: 4, calm: true }), q = F.me; Object.assign(q, { out: false, level: 0, into: chest, arm: 'pick' }); const f = F.box(chest); f.shown = n; f.slots.fill(null); f.slots[0] = { id: 'found', what: 'crowbar' };
+  while (F.placesIn(q) < 12) F.stow(q, 'headlamp', { charge: .5 });
+  ok(F.grab(q, 0) === 'crowbar' && q.arm === 'crowbar' && f.slots[0].what === 'pick', 'with a full pack, a weapon taken out leaves his own in its place'); const own = f.slots[0].id;
+  const S = C.create(map, { game: 4, calm: true }); S.load(F.save()); wait(S); ok(S.box(chest).slots.some(t => t && t.id === own), 'and it is still there however long the chest is left'); }
 p.into = chest; for (let k = 0; k < n; k++) if (!b.slots[k]) b.slots[k] = g.fresh ? g.fresh('bone') : { id: 'x' + k, what: 'bone' };
 const m = p.bag.find(t => t.what === 'matches'); g.take();
 ok(g.putIn(p, m.id) === null && p.bag.includes(m) && g.take().some(x => x.type === 'boxfull' && !x.shut), 'full, it takes nothing and says so');

@@ -137,6 +137,7 @@ papers = CatacombsPapers($("papers"), world, M.sheet, {
     act("change", [], r => {
       if (r === true) say("You change the batteries.", 3);
       else if (r === "none") say("You have no batteries left.", 3);
+      else if (r === "nolight") say("You have no flashlight to put them in.", 3);
     });
   },
   use: t => {
@@ -509,6 +510,7 @@ function lit2(t, r) {
   const SAY = {
     changing: "You change the batteries.",
     none: "You have no batteries left.",
+    nolight: "You have no flashlight to put them in.",
     matches: `${t.n} ${t.n === 1 ? "match" : "matches"}.`,
     headon: "You put the headlamp on.",
     headflat: "You put the headlamp on. Its batteries are dead.",

@@ -154,6 +154,10 @@ test('the washerwoman: a hum far off, by you against the current, tricks, then o
 test('she is shy of a hand, she lets go of the dead, goes with the water, and is on no other prize', () => {
   const g = game(1, 41), p = g.all[0], T = g.T; wade(g, 6); g.run(0.1); step(g, p, 2); assert(until(g, () => T.state.her.do && T.state.her.do.k === 'peek' && T.state.her.do.t > 0.6, 200)); const o = T.state.her.do; hand(g, p, 'm', o.side < 0 ? 10 : 310, 90); g.run(0.5); assert.notEqual(T.state.her.do, o, 'gone from a hand');
   T.state.m[2].gate = 0.6; assert(until(g, () => T.state.her.ph === 'drag', 60)); g.w.hurt(p, 2, 0, 'bones'); g.run(0.2); assert.equal(T.state.her.ph, 'gone'); assert(!p.held);
+  // quitting in her black, or being cut off: she kept him, and her face came up over the title (2026-12-26)
+  for (const how of ['quit', 'gone']) { const e = game(2, 45), q = e.all[1]; wade(e, 6); // (a world with nobody left in it stops)
+    e.run(0.1); Object.assign(e.T.state.her, { ph: 'says', t: 9, prey: q.id }); e.run(0.5); assert.equal(e.T.state.her.ph, 'drag'); e.w.goUp(q, how); const at = [q.x, q.y]; e.run(7);
+    assert.equal(e.T.state.her.ph, 'gone'); assert(!q.held); assert.deepEqual([q.x, q.y], at, 'not pulled any further'); const ev = e.w.take().filter(x => x.who === q.id).map(x => x.type); assert(ev.includes('herlets') && !ev.includes('closeup'), 'the black goes and no face comes: ' + how); }
   const d = game(1, 42); wade(d, 6); d.run(0.1); assert(d.T.state.her); d.T.state.fixed[2] = d.w.time - 80; d.run(0.1); assert.equal(d.T.state.her.ph, 'gone', 'the water is hers');
   const c = C.create(map, { above: true, game: 777 }); Object.assign(c.me, { out: false, climb: 0, level: 1, x: 217.8, y: 188 }); for (let i = 0; i < 60; i++) c.tick(DT, []); assert.equal(c.works.state.her, null);
 });
