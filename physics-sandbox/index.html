@@ -8,6 +8,7 @@
 <meta name="description" content="A world of hexagons: choose how strong gravity is, whether anything bonds, how heat moves and what happens when two things hit, then run it and reach in.">
 <meta name="theme-color" content="#0c1113">
 <script src="../assets/visit.js" defer></script>
+<script src="../assets/plays.js"></script>
 <style>
   /* PHYSICS SANDBOX
      Its own look, on purpose (the site's rule 3): a dark table with a world on
@@ -542,8 +543,22 @@
     if (!fit()) requestAnimationFrame(() => { if (world) { sizeCanvas(); fit(); } });
     last = performance.now();
     raf = requestAnimationFrame(frame);
+    counted();
   }
+  /* The Games tab on /admin (assets/plays.js): that a world was run, for how long, and how much was done to it.
+     Never its seed, its settings or anything in it. */
+  let fromLink = false;
+  function counted() {
+    if (!window.PLAYS) return;
+    const plain = ENGINES[mode].api.clean({}), skip = ["seed", "rate"];
+    PLAYS.begin("physics", { facts: { start: preset ? "preset" : "custom", linked: fromLink ? 1 : undefined,
+      changes: preset ? 0 : Object.keys(plain).filter(k => !skip.includes(k) && plain[k] !== values[k]).length } });
+    PLAYS.ask = () => PLAYS.note(world ? { seconds: world.stats().time } : {});
+    fromLink = false;
+  }
+  function uncounted() { if (window.PLAYS && PLAYS.on()) { PLAYS.ask && PLAYS.ask(); PLAYS.end("done"); } }
   function stopRun() {
+    uncounted();
     if (raf) cancelAnimationFrame(raf); raf = 0;
   }
 
@@ -605,6 +620,7 @@
   const brushReach = () => Math.max(0.8, 20 / cam.s);
   function useTool(wx, wy, first) {
     const w = world;
+    if (first) window.PLAYS?.add("acts");
     if ((tool === "place" || tool === "throw") && !$("palette").querySelector("input").reportValidity()) return;
     if (tool === "place") {
       const mass = brushKind * brushMass, rad = w.settings.sized ? 0.5 * Math.sqrt(mass) : 0.5;
@@ -644,7 +660,7 @@
     pane();
   }
 
-  $("to-setup").addEventListener("click", () => { show("setup"); refresh(); });
+  $("to-setup").addEventListener("click", () => { uncounted(); show("setup"); refresh(); });
   $("again").addEventListener("click", startRun);
   $("fit").addEventListener("click", fit);
   if (window.ResizeObserver) {
@@ -659,6 +675,7 @@
     $("pause").textContent = paused ? "Resume" : "Pause"; $("pause").setAttribute("aria-pressed", String(paused));
   });
   $("share").addEventListener("click", () => {
+    window.PLAYS?.add("copied");
     const url = location.href.split("#")[0] + toHash(true);
     const done = () => { $("share").textContent = "Copied"; setTimeout(() => { $("share").textContent = "Copy link"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => window.prompt("Link to this world", url));
@@ -986,7 +1003,7 @@
     /* No chooser any more: the page opens on its own settings. */
     const h = fromHash();
     openSetup("physics", h ? h.set : null);
-    if (h && h.run) startRun();
+    if (h && h.run) { fromLink = true; startRun(); }
   }
   window.addEventListener("hashchange", () => { const h = fromHash(); if (h && screens.run.hidden && screens.setup.hidden) arrive(); });
   arrive();

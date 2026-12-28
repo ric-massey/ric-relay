@@ -1077,6 +1077,7 @@ async function saveGame(replace) {
       replace
     );
     savedAt = Date.now();
+    if (self.CatacombsPlays) CatacombsPlays.saved();
     mySaves = null;
     done = true;
     $("psaved").classList.add("flash");

@@ -82,6 +82,7 @@ test/               the suites .github/checks.mjs runs
 | `rules/proof.js` | proving a prize's moments for a site account: the page's recorder and the checker's replay (`docs/ACCOUNTS.md`), and a save's check |
 | `rules/keep.js` | a saved game: made from the world, opened into a fresh one on the rules of today, everybody but the host away until they come back |
 | `account.js` | the site account, if you want one: settings kept on it, the fingerprint trail and the proofs, Garnier's word |
+| `plays.js` | counts trips down for Ric's Games tab (`../worker/README.md`, "Inside the games"): looks at the world once a second, never writes to it. The page tells it of deaths, ways out and saves |
 | `tools/check-claims.mjs` | the prize checker, run by the `catacombs-claims` Action when the game rings for it (`../worker/catacombs.mjs`): replays proofs, writes prizes, clears old trails |
 | `rules/dmath.js` | sin, cos, atan2, exp, log, pow and hypot in + − × ÷ and √ only, so every device works a world out to the same bit; and `shuffle`. Every rules file starts `const Math = Dm.math` |
 | `rules/digger.js` | browser only: digs the ground in a worker, round every player and round whoever is about to appear, so the game does not stop to dig |
@@ -250,7 +251,7 @@ together. It is run by hand when a file has drifted, never as a build step, and 
 
 ```
 npx prettier@3 --print-width 120 --arrow-parens avoid --trailing-comma none --write catacombs/page/*.js catacombs/page/page.css \
-  catacombs/rules/*.js catacombs/draw/*.js catacombs/sounds/sounds.js catacombs/sounds/sound-scene.js catacombs/sounds/voice.js catacombs/account.js
+  catacombs/rules/*.js catacombs/draw/*.js catacombs/sounds/sounds.js catacombs/sounds/sound-scene.js catacombs/sounds/voice.js catacombs/account.js catacombs/plays.js
 ```
 
 Never run it over the generated files (`map/`, `closeups/meta.js`, `sounds/catalogue.js`, `sounds/library.js`): their

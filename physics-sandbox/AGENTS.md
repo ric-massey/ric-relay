@@ -102,3 +102,4 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   **spent breaking**, the cumulative irreversible work of fracture.
   **It is not on the front door or in `latest.js` yet** — it has an Exploration card and
   the terminal's `physics-sandbox`; the front door waits on Ric having looked at it.
+- **`counted()` / `uncounted()`** tell `/admin`'s Games tab a world was run and for how long, never its seed or settings (`worker/README.md`, "Inside the games").

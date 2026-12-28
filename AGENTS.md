@@ -399,6 +399,7 @@ back; they show the committed history. (Corrected 2026-10-29, bug sweep D4-4.)
 - [ ] All internal links resolve (files exist; current page marked `here`).
 - [ ] The menu label set is identical across all room pages.
 - [ ] A new page loads `assets/clean-address.js` in `<head>` and `assets/visit.js` (or is left out on purpose — see `worker/README.md`).
+- [ ] A new game loads `assets/plays.js` and tells it of rounds (`worker/README.md`, "Inside the games").
 - [ ] A new room is in `ROOMS`; a new project is in `PROJECTS` **and** linked from
       exactly one room **and** loads `relay-return.js`.
 - [ ] Any `data-egg` you added has a matching entry in `relay-return.js` and a line in

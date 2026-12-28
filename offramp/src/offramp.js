@@ -2557,6 +2557,8 @@
     drawCarCard();
 
     S.newBest = S.run.banked > best;
+    /* the Games tab on /admin (assets/plays.js) */
+    window.PLAYS?.end("lost", { score: S.run.banked, km: S.run.km, exits: S.run.exits, pb: !best ? "first" : S.newBest ? "beat" : "no" });
     if (S.newBest) {
       best = Math.floor(S.run.banked);
       try { localStorage.setItem(BEST_KEY, String(best)); } catch (e) { /* private mode */ }
@@ -3607,6 +3609,7 @@
     if (S.mode !== "play" && S.mode !== "pause") return;
     Skill.endRun();
     const run = Score.end("left");
+    window.PLAYS?.end("quit", { score: run.banked, km: run.km, exits: run.exits });
     Progress.endRun({ banked: run.banked, km: run.km, exits: run.exits });
   }
 
@@ -3649,6 +3652,7 @@
       return;
     }
     audioStart(); reset("play"); showPanel(null);
+    window.PLAYS?.begin("offramp");
   }
 
   /* ══════════════════════════════════════════════════════════════════

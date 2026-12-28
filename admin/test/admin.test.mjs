@@ -528,7 +528,7 @@ test('wiring: `admin` and `accounts` open /admin/', () => {
 
 test('wiring: the admin page loads its scripts in order and is kept out of search', () => {
   const page = read('admin/index.html');
-  const order = ['../atlas/config.js', '../assets/site-gate.js', '../kondrite/config.js', 'view.js', 'kondrite.js', 'analytics.js', 'scores.js', 'admin.js']
+  const order = ['../atlas/config.js', '../assets/site-gate.js', '../kondrite/config.js', 'view.js', 'kondrite.js', 'analytics.js', 'games.js', 'scores.js', 'admin.js']
     .map((s) => page.indexOf(`src="${s}"`));
   assert.ok(order.every((i) => i > 0) && order.every((v, i) => i === 0 || v > order[i - 1]), String(order));
   assert.match(page, /<meta name="robots" content="noindex,nofollow,noarchive">/);
@@ -597,7 +597,7 @@ test('wiring: account/ no longer carries the admin panels, and links admins to /
 });
 
 test('wiring: no email address is written into the admin files', () => {
-  for (const f of ['admin/admin.js', 'admin/view.js', 'admin/kondrite.js', 'admin/analytics.js', 'admin/scores.js', 'admin/index.html', 'kondrite/supabase/admin.sql']) {
+  for (const f of ['admin/admin.js', 'admin/view.js', 'admin/kondrite.js', 'admin/analytics.js', 'admin/games.js', 'admin/scores.js', 'admin/index.html', 'kondrite/supabase/admin.sql']) {
     assert.ok(!/[\w.+-]+@[\w-]+\.(com|net|org|io|me)\b/.test(read(f)), f);
   }
 });
@@ -691,6 +691,36 @@ test('scores: held, listed and removed scores each get their buttons, and hostil
   assert.ok(!html.includes('<img') && !html.includes('a"b') && html.includes('2.876 s'));
   assert.deepEqual([...html.matchAll(/data-score-act="(\w+)"/g)].map((m) => m[1]), ['restore', 'discard', 'remove', 'restore']);
   assert.ok(box.window.AdminScores.draw(null, 'snake').includes('Loading'));
+});
+
+// ═══ games.js ══════════════════════════════════════════════════════════════
+
+const gamesTab = () => {
+  const box = { window: {}, location: { hostname: 'ricmassey.com' } };
+  vm.createContext(box); vm.runInContext(read('admin/games.js'), box);
+  return box.window.AdminGames;
+};
+const aGame = (game, more = {}) => ({ game, rounds: 10, carried: 0, players: 4, visits: 5, active: 4000, visitSeconds: 300, retry: { n: 3, of: 8 },
+  carriedOn: { n: 0, of: 0 }, back: { n: 0, of: 0 }, ends: { '': { lost: 8, left: 2 } }, facts: {}, ...more });
+const aReport = (...games) => ({ since: 1e12, games, total: { players: 4, active: 4000, rounds: 10, visits: 5, retry: { n: 3, of: 8 }, back: { n: 0, of: 0 } } });
+
+test('games: playtime, tried again and came back lead, and a share of a few is never a percentage', () => {
+  const G = gamesTab(), html = G.draw(aReport(aGame('snake')), '30d');
+  const three = ['Active playtime', 'Tried again', 'Came back'].map((s) => html.indexOf(s));
+  assert.ok(three[0] > 0 && three[0] < three[1] && three[1] < three[2] && three[2] < html.indexOf('By game'), String(three));
+  assert.ok(html.includes('38%') && html.includes('3 of 8') && html.includes('Too soon'));
+  assert.equal(G.share(1, 1), '1 of 1'); assert.equal(G.share(0, 0), '—'); assert.equal(G.share(1, 4), '1 of 4'); assert.equal(G.share(2, 5), '40%');
+  assert.ok(G.draw(null, '30d').includes('Loading')); assert.ok(G.draw(aReport(), '30d').includes('Nobody'));
+});
+test('games: the Catacombs tutorial is no part of the escape rate', () => {
+  const html = gamesTab().draw(aReport(aGame('catacombs', { ends: { alone: { died: 6, surfaced: 1, won: 1 }, tutorial: { won: 9, died: 3 } } })), 'all');
+  assert.ok(html.includes('2 of 8 trips that ended'), html);
+});
+test('games: hostile text is escaped wherever it lands', () => {
+  const bad = '<img src=x onerror=1>', f = { words: [[bad, 2]] };
+  const html = gamesTab().draw(aReport(aGame(bad, { ends: { [bad]: { [bad]: 1 }, b: { lost: 1 } } }), aGame('catacombs', { facts: { cause: f, prize: f, job: f, place: f } }),
+    aGame('chess', { facts: { vs: f, level: f } }), aGame('people', { facts: { start: f } })), 'all', bad);
+  assert.ok(!html.includes('<img'));
 });
 
 for (const [name, fn] of tests) {

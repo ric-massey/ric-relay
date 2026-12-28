@@ -8,6 +8,7 @@
 <meta name="description" content="Hundreds of people who farm, trade, talk, pair up and grow old. Set how long they live, how money works and who leads, then run the world and watch what they make of it.">
 <meta name="theme-color" content="#0c1113">
 <script src="../assets/visit.js" defer></script>
+<script src="../assets/plays.js"></script>
 <style>
   /* PEOPLE SANDBOX (people-sandbox/; the folder kept World Builder's name)
      Its own look, on purpose (the site's rule 3): a dark table with a world on
@@ -1653,8 +1654,22 @@
     keeper.send({ t: "start", values: values });
     last = performance.now();
     raf = requestAnimationFrame(frame);
+    counted();
   }
+  /* The Games tab on /admin (assets/plays.js): that a world was run, for how long, and how much was done to it.
+     Never its seed, its settings or anything in it. */
+  let fromLink = false;
+  function counted() {
+    if (!window.PLAYS) return;
+    const plain = ENGINES[mode].api.clean({}), skip = ["seed", "rate"];
+    PLAYS.begin("people", { facts: { start: preset ? "preset" : "custom", linked: fromLink ? 1 : undefined,
+      changes: preset ? 0 : Object.keys(plain).filter(k => !skip.includes(k) && plain[k] !== values[k]).length, people: values.people } });
+    PLAYS.ask = () => PLAYS.note(snap && snap.days >= 0 ? { days: snap.days } : {});
+    fromLink = false;
+  }
+  function uncounted() { if (window.PLAYS && PLAYS.on()) { PLAYS.ask && PLAYS.ask(); PLAYS.end("done"); } }
   function stopRun() {
+    uncounted();
     if (raf) cancelAnimationFrame(raf); raf = 0;
     /* Leaving a People world ends it, and its thread with it. */
     if (keeper) { keeper.stop(); keeper = null; making = 0; world = null; }
@@ -1824,6 +1839,7 @@
   function dropAt(x, y) {
     const d = dropKind(), size = Math.min(d[5], Math.max(d[4], +$("drop-size").value || d[3])), years = Math.min(30, Math.max(1, Math.round(+$("drop-years").value || 2)));
     dropSizes[d[0]] = size; $("drop-size").value = size;
+    window.PLAYS?.add("acts");
     keeper.send({ t: "do", seq: ++seq, what: "strike", a: [d[0], x, y, size, years] });
   }
   $("drop-kind").addEventListener("change", dropShow);
@@ -1947,7 +1963,7 @@
     pane();
   }
 
-  $("to-setup").addEventListener("click", () => { show("setup"); refresh(); });
+  $("to-setup").addEventListener("click", () => { uncounted(); show("setup"); refresh(); });
   $("again").addEventListener("click", startRun);
   /* The key is a note, not furniture: it folds back to the clock line. */
   $("legend-shut").addEventListener("click", () => {
@@ -1977,6 +1993,7 @@
     pauseLook();
   });
   $("share").addEventListener("click", () => {
+    window.PLAYS?.add("copied");
     const url = location.href.split("#")[0] + toHash(true);
     const done = () => { $("share").textContent = "Copied"; setTimeout(() => { $("share").textContent = "Copy link"; }, 1500); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, () => window.prompt("Link to this world", url));
@@ -3970,6 +3987,7 @@
          world at that moment; the panel is drawn again when it says it has
          (`hear`, "did"), with whatever the other side answered. */
       ruleMsg = "";
+      window.PLAYS?.add("acts");
       if (a[0] === "live") {
         const it = window.WBPeople.SCHEMA.flatMap(g => g.items).find(i => i.key === a[1]), S = paneData && paneData.settings, dir = +a[2];
         if (!it || !S) return;
@@ -4799,7 +4817,7 @@
     /* No chooser any more: the page opens on its own settings. */
     const h = fromHash();
     openSetup("people", h ? h.set : null);
-    if (h && h.run) startRun();
+    if (h && h.run) { fromLink = true; startRun(); }
   }
   window.addEventListener("hashchange", () => {
     if (/^#physics\b/.test(location.hash)) { location.replace("../physics-sandbox/index.html" + location.hash); return; }

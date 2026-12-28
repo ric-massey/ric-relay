@@ -25,6 +25,7 @@
    of writes a day from one person, which sits far inside the free plan. */
 
 import { handleHit, handleVisitors, handlePopular, isSiteAdmin } from './visitors.mjs';
+import { handlePlay } from './plays.mjs';
 import { tmdbRoute } from './tmdb.mjs';
 import { arcadeRoute } from './arcade.mjs';
 import { catacombsRoute } from './catacombs.mjs';
@@ -2059,7 +2060,7 @@ async function wxProxy(request, env, ctx, parts, url) {
 /* Paths the outside world may reach. A whitelist rather than a blacklist,
    because the only thing standing between the internet and /strava-ingest is
    this line — and a blacklist is one forgotten entry away from being wrong. */
-const PUBLIC_PATHS = new Set(['log', 'climb', 'auth', 'strava', 'board', 'media', 'todo', 'races', 'movies', 'garmin', 'trials', 'wx', 'hit', 'stats', 'popular', 'cs', 'meso', 'rap', 'tmdb', 'universe', 'photo', 'arcade', 'claims']);
+const PUBLIC_PATHS = new Set(['log', 'climb', 'auth', 'strava', 'board', 'media', 'todo', 'races', 'movies', 'garmin', 'trials', 'wx', 'hit', 'play', 'stats', 'popular', 'cs', 'meso', 'rap', 'tmdb', 'universe', 'photo', 'arcade', 'claims']);
 
 /* ── /cs/replay/<match id> — the CS room's replays, kept in R2 ──
    One file per match (projects/cs/matches/<id>.js, written by parse-demos.py),
@@ -2469,6 +2470,8 @@ export default {
        and whether the caller is Ric is asked of the object's /auth for the
        same reason /media asks it: one throttle for the one password. */
     if (parts[0] === 'hit') return handleHit(request, env, ctx);
+    /* rounds of the games, the same way (plays.mjs); read back at /stats/games */
+    if (parts[0] === 'play') return handlePlay(request, env, ctx);
     /* the order pages are used in, for the front door to sort by — order only, public (visitors.mjs) */
     if (parts[0] === 'popular') return handlePopular(request, env, ctx, json);
     if (parts[0] === 'stats') {

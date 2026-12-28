@@ -74,6 +74,8 @@ const SUITES = [
   /* The Physics Sandbox was World Builder's physics half until 2026-11-25. Its
      settings, presets and conservation checks are seconds, so they run here. */
   ['physics-sandbox settings, presets and conservation', ['physics-sandbox/test/physics.test.mjs']],
+  /* Playtime, retries and return visits, for the Games tab on /admin (2026-12-28). */
+  ['counting the games: what a round sends, active time, who is left out, and Catacombs on a real world', ['.github/test/plays.test.mjs']],
   ['catacombs: nobody walks through stone, four floors, the end can be reached', ['catacombs/test/walk.test.mjs']],
   ['catacombs page: dying, searchable Crown slot, papers in the notebook, the pack Use / Drop / Inspect list, the pack and searching polish, the pack drawn as a pack, cached named maps, and changed controls', ['catacombs/test/page.test.mjs']],
   ['catacombs: the loading page comes first and counts what it waits for', ['catacombs/test/loading.test.mjs']],
@@ -120,6 +122,7 @@ const SUITES = [
   ['the media location scrub', ['.github/test/scrub-media.mjs']],
   ['nothing tracked is ignored', ['.github/test/tracked-ignored.mjs']],
   ['the visitor counter', ['worker/visitors.test.mjs']],
+  ["the Worker's games report: rounds, retries, carried on, came back, ignored devices", ['worker/plays.test.mjs']],
   /* Not live.mjs: that one asks the real ClinicalTrials.gov, so it runs in
      its own lane (.github/workflows/studies-live.yml), not here. */
   ['the psyche studies client', ['projects/psyche/test/trials.test.mjs', 'projects/psyche/test/watch-policy.test.mjs']],
@@ -364,6 +367,7 @@ const EXTRA = {
   'worker/arcade.test.mjs': ['projects/arcade', 'black-tiles'],
   'worker/catacombs.test.mjs': ['catacombs'],
   'worker/visitors.test.mjs': ['visitors', 'assets/visit.js'],
+  'worker/plays.test.mjs': ['assets/plays.js'],
   'worker/test.mjs': ['projects/entertainment', 'projects/climbing', 'projects/training', 'training.html', 'entertainment'],
   'projects/weather/test/wx.test.mjs': ['worker'],
   'projects/entertainment/test/write-path.mjs': ['worker', 'room.js'],

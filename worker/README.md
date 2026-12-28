@@ -20,6 +20,7 @@ is historical — every room that writes anything writes here:
 | `/garmin` | Training (owner bar) | Ric's Garmin export, token to read **and** write; `/garmin/_pull` starts the Actions job (`projects/training/garmin/`) |
 | `/trials` | Psyche → Studies | `/trials/search` and `/trials/study/<NCT>` pass ClinicalTrials.gov API v2 through, cached five minutes. The watchlist is on the site account, not here (`projects/psyche/README.md`) |
 | `/hit` | every page | page-view beacons from `assets/visit.js`, into D1 (`visitors.mjs`) |
+| `/play` | every game | rounds played, from `assets/plays.js`, into D1 (`plays.mjs`, "Inside the games" below); read back at `/stats/games` |
 | `/stats` | `visitors/`, `admin/` | the visitor numbers, owner only; `?full=1` adds everything the admin Analytics tab draws (with `path=`, `ref=`, `country=`… filters, the previous period, and `seen=` for "since you last looked"), `/stats/live` is only who is online, `/stats/visitor?id=` is one browser's history, `/stats/exclude` is "ignore this device" |
 | `/popular` | Public ranking | the ORDER pages were used in over the last 30 days — people, not views, Ric's ignored devices left out, the front door and private tools never listed. Public, so order only: no counts, no visitors. Cached an hour (`visitors.mjs`, "Most used first" below) |
 | `/wx` | Weather | the weather room's providers passed through and cached (`projects/weather/README.md`, "How a request travels") |
@@ -147,6 +148,31 @@ own invocation log of every request, `/hit` included, for its retention period
 `assets/clean-address.js` takes `.html` off the address before the counter runs, so
 `visit.js` reports `ARRIVED_PATH`, the path as the visitor arrived at it. That keeps a
 page's history under the name it already had.
+
+### Inside the games: `/play` and `/stats/games`
+
+Ric, 2026-12-28: "The three metrics I'd prioritize above everything else: active playtime,
+voluntary retries, and voluntary return rate." Every game page loads `assets/plays.js`; the
+game says when a round really began and how it ended, and one round is one row in `plays`
+(same database, same browser id). A round sends a beacon at 15 seconds, every five minutes,
+when the page is put away and at the end, each holding the whole round so far, so a lost one
+costs nothing. `/admin`'s **Games** tab reads `/stats/games` (owner only).
+
+- **Active** is the page in front with a hand on it in the last minute.
+- **Tried again** is another round in the same visit after one ended. A round the page was
+  closed on is not asked.
+- **Came back** is a later day within a week of the first round, over the last 13 weeks,
+  asked only of people who have had that week.
+- **Left out**: ignored devices (their past rounds too), `navigator.webdriver`, bots, files, frames.
+- `GAMES` in `plays.mjs` lists every fact a game may send, with its range or its few words.
+  Anything else is dropped, so no name, typed text or position can be stored. **A new fact
+  goes there first**, then in the game, then in `admin/games.js`.
+- Hooks: `projects/arcade/app.js` (the nine), `catacombs/plays.js`, `kondrite/plays.js`, and a
+  few lines in Black Tiles, FARLIGHT, OFFRAMP and the two sandboxes. All are guarded, so a
+  game plays the same without the file. FARLIGHT has no end, so its rounds end as "page closed",
+  and the sandboxes keep no saves, so "links copied" and "opened from a link" stand in for them.
+
+`node worker/plays.test.mjs` holds the report, `node .github/test/plays.test.mjs` the recorder.
 
 ### Most used first: `/popular`
 

@@ -17,6 +17,7 @@
   <link rel="canonical" href="https://ricmassey.com/black-tiles/">
   <meta name="twitter:card" content="summary_large_image">
   <script src="../assets/visit.js" defer></script>
+  <script src="../assets/plays.js" defer></script>
   <style>
 /* The menu is the board: the modes are the black tiles, one step sideways each row, and your best
    and the record have a white tile each beside them (Ric, 2026-12-25: "i want them to have their own
@@ -256,6 +257,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   /* the column of each black tile, and of the best and the record beside it */
   const STEPS = [[0, 1, 2], [1, 2, 3], [2, 0, 1], [3, 1, 2], [2, 0, 1], [1, 2, 3]];
   function menu() {
+    window.PLAYS?.end('quit');
     turn++; cancelAnimationFrame(frame); s = null;
     $('modes').replaceChildren(...ORDER.map((m, i) => {
       const row = document.createElement('div'), cell = (name, col, label, go) => {
@@ -295,7 +297,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   }
 
   function start(m) {
-    turn++; mode = m; s = fresh(m); shown = -P.REST; roll = { x: shown, v: 0 }; began = took = ended = 0; paused = false; pending = null;
+    window.PLAYS?.end('quit'); turn++; mode = m; s = fresh(m); shown = -P.REST; roll = { x: shown, v: 0 }; began = took = ended = 0; paused = false; pending = null;
     was = store.get('tiles:best:' + id(m), null); held = recordOf(m);
     at('play'); size(); count();
     $('board').focus({ preventScroll: true });
@@ -393,7 +395,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   function did(what, i, when) {
     if (what === 'hit') {
       still = false; if (s.goal && !calm) P.shove(roll, s.scroll);
-      if (i === 0) began = when;
+      if (i === 0) { began = when; window.PLAYS?.begin('tiles', { mode }); }
       if (paused) { paused = false; last = performance.now(); }
       play(P.note(mode, i));
       const ms = Math.max(s.told, Math.round(s.goal ? when - began : s.t * 1000));
@@ -437,10 +439,17 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   /* ---- the end ---- */
   function finish(now) {
     if (ended) return;
+    counted();
     ended = now; if (!s.won && !s.left) { thud(); if (navigator.vibrate) navigator.vibrate(80); }
     if (s.goal && !s.won) took = performance.now() - began;
     const mine = turn, run = s;
     setTimeout(() => { if (mine === turn) result(run); }, run.won ? 350 : 850);
+  }
+  /* For the Games tab on /admin (assets/plays.js). Here and not in `result`, which a quick Again skips. */
+  function counted() {
+    const free = !s.goal, n = free ? s.next : took, best = store.get('tiles:best:' + id(mode), null), counts = free || s.won;
+    window.PLAYS?.end(free ? 'done' : s.won ? 'won' : 'lost', { tiles: s.next, score: counts ? n : undefined,
+      pb: !counts ? undefined : best === null ? 'first' : better(mode, n, best) ? 'beat' : 'no' });
   }
   function result(run) {
     cancelAnimationFrame(frame);
@@ -520,6 +529,7 @@ body:not([data-at=menu]) :is(.relay-return,[class^="relay-cat"],[class*=" relay-
   /* ---- every mode has its own address: black-tiles/#speed, #20, #settings ----
      so a link opens it, and a phone's Back goes to the modes. */
   function route() {
+    window.PLAYS?.end('quit');
     const to = decodeURIComponent(location.hash.slice(1)).toLowerCase();
     if (P.MODES[to]) start(to); else if (to === 'settings') settings();
     else { const l = /^(runs|records)-(.+)$/.exec(to); if (l && P.MODES[l[2]]) lists(l[1], l[2]); else menu(); }

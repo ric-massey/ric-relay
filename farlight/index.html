@@ -115,6 +115,7 @@
   @media (prefers-reduced-motion: reduce){.go{animation:none;opacity:.9}}
 </style>
   <script src="../assets/visit.js" defer></script>
+  <script src="../assets/plays.js" defer></script>
   <link rel="canonical" href="https://ricmassey.com/farlight/">
   <script type="application/ld+json" data-seo>{"@context":"https://schema.org","name":"FARLIGHT","url":"https://ricmassey.com/farlight/","description":"FARLIGHT is Ric's playable experiment in momentum, contact, and clean landings.","image":"https://ricmassey.com/assets/og/farlight.jpg","inLanguage":"en","@type":"VideoGame","author":{"@type":"Person","name":"Ric Massey","url":"https://ricmassey.com/"},"gamePlatform":"Web browser","applicationCategory":"Game","operatingSystem":"Any","isAccessibleForFree":true}</script>
 </head>
@@ -660,6 +661,9 @@ const hintEl=document.getElementById('hint');
 function start(){
   if(started) return;
   started=true;
+  /* There is no end to a run, so it is counted until the page is left (assets/plays.js). */
+  const was=bestDist; window.PLAYS?.begin('farlight');
+  if(window.PLAYS) PLAYS.ask=()=>PLAYS.note({score:Math.max(0,state.x-state.startX),pb:!was?'first':bestDist>was?'beat':'no'});
   overlay.classList.add('hidden');
   if(!AC){ initAudio(); }              // create context on gesture (stays off until unmuted)
   if(AC&&AC.state==='suspended') AC.resume();

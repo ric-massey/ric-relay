@@ -58,7 +58,23 @@
      make the fastest board; Show timer puts the clock back on screen. */
   function clocked(){return ['solitaire','sudoku','minesweeper'].includes(game?.id);}
   function clockShown(){return game?.id==='minesweeper'||(clocked()&&opts.showTimer);}
-  function beginClock(){if(clockStart||finished)return;clockStart=Date.now();clock=setInterval(updateMetric,250);}
+  /* ---- counting a round (assets/plays.js, for the Games tab on /admin; 2026-12-28) ----
+     `played()` is called from the first real move, never when a board is laid out.
+     `carried` says this board came out of a save, or was put back after a mine. */
+  let carried=false;
+  function played(){
+    if(!game||finished||!window.PLAYS||PLAYS.on())return;
+    if(mode==='online'&&sanList.length>1)carried=true; // the page was reopened on a game already going
+    PLAYS.begin(game.id,{mode,resumed:carried,facts:{level:vsCpu()?opts.level||'medium':undefined,vs:!['chess','checkers','tictactoe'].includes(game.id)?undefined:vsCpu()?'computer':mode==='online'?'online':'friend'}});carried=false;
+  }
+  function playedOut(outcome,value,best){
+    if(!window.PLAYS)return;
+    const higher=action()&&!(game.id==='tetris'&&mode==='sprint');
+    PLAYS.end(['won','lost','drawn'].includes(outcome)?outcome:outcome==='draw'?'drawn':'done',{
+      score:value??undefined,lines:game.id==='tetris'?s.lines:undefined,resigned:/ resigned$/.test(chessEnd||'')?1:undefined,
+      pb:value===null?undefined:best==null?'first':(higher?value>best:value<best)?'beat':'no'});
+  }
+  function beginClock(opened=false){if(finished)return;if(!opened)played();if(clockStart)return;clockStart=Date.now();clock=setInterval(updateMetric,250);}
   function seconds(){return Math.max(1,Math.floor((elapsed+(clockStart?Date.now()-clockStart:0))/1000));}
   function stopClock(){if(clockStart)elapsed+=Date.now()-clockStart;clockStart=0;clearInterval(clock);clock=null;}
   function updateMetric(){
@@ -89,7 +105,7 @@
      ('X', 'White', 'Light') or 'draw' with two players; null for Snake/Tetris.
      value: a time, guess count or score, for "best". */
   function record(outcome,value=null){
-    const st=stats();st.played=(st.played||0)+1;
+    const st=stats();playedOut(outcome,value,st.best);st.played=(st.played||0)+1;
     if(mode==='two'||mode==='table'){st.sides=st.sides||{};st.sides[outcome]=(st.sides[outcome]||0)+1;}
     else if(outcome){st[outcome]=(st[outcome]||0)+1;st.streak=outcome==='won'?(st.streak||0)+1:outcome==='drawn'?(st.streak||0):0;st.bestStreak=Math.max(st.bestStreak||0,st.streak);}
     if(value!==null){const higher=action()&&!(game.id==='tetris'&&mode==='sprint');if(st.best==null||(higher?value>st.best:value<st.best))st.best=value;st.last=value;}
@@ -127,7 +143,7 @@
     const d=storage.get('save:'+game.id);
     if(!d||d.v!==1||!d.s||(d.mode||'')!==mode)return false;
     try{
-      resetRun();
+      resetRun();carried=true;
       s=d.s;history=d.history||[];keys=d.keys||[];elapsed=d.elapsed||0;eligible=d.eligible!==false;notes=d.notes||{};lastMove=d.lastMove||null;sanList=d.sanList||[];input=d.input||'';beforeReveal=d.beforeReveal||null;
       if(lastMove)lastMove.fresh=false;
       if(game.id==='chess'){
@@ -148,7 +164,7 @@
          field until you press Continue, and the clock starts with it (Ric:
          "it should hide the page untill you click continue"); Solitaire's and
          Sudoku's quiet clocks just carry on. */
-      if(clocked()&&elapsed&&!finished){if(game.id==='minesweeper'){resumeCover=true;renderMines();}else{beginClock();hint('Welcome back. Your game was saved, clock and all.');}}
+      if(clocked()&&elapsed&&!finished){if(game.id==='minesweeper'){resumeCover=true;renderMines();}else{beginClock(true);hint('Welcome back. Your game was saved, clock and all.');}}
       updateMetric();refreshScores();return true;
     }catch{storage.remove('save:'+game.id);return false;}
   }
@@ -228,7 +244,7 @@
   }
   /* Main actions in one row; quieter toggles (timer, helpers) on a smaller second row. */
   function toolRow(main,minor=[]){tools.replaceChildren(...main);if(minor.length){tools.append(el('span','break'));for(const b of minor){b.classList.add('minor');tools.append(b);}}}
-  function resetRun(){resumeCover=false;cleanup();stage.replaceChildren();tools.replaceChildren();stage.className='stage';selected=null;history=[];keys=[];elapsed=0;finished=false;eligible=true;flagMode=false;notesMode=false;notes={};input='';promotion=null;lastMove=null;sanList=[];hintMove=null;moved=new Set();flash=null;particles=[];lockAt=null;lockResets=0;revealRow=-1;revealUntil=0;shake=false;beforeReveal=null;face='idle';lastFinish=null;brush=0;moveLog=[];reviewAt=null;arrows=[];chessEnd=null;drawOffer=null;resignArmed=0;facing='w';clearInterval(chessTick);hint('');$('pause').hidden=true;$('pause').textContent='Pause';status('');syncLevel();}
+  function resetRun(){if(game&&window.PLAYS&&PLAYS.on())PLAYS.end('quit');carried=false;resumeCover=false;cleanup();stage.replaceChildren();tools.replaceChildren();stage.className='stage';selected=null;history=[];keys=[];elapsed=0;finished=false;eligible=true;flagMode=false;notesMode=false;notes={};input='';promotion=null;lastMove=null;sanList=[];hintMove=null;moved=new Set();flash=null;particles=[];lockAt=null;lockResets=0;revealRow=-1;revealUntil=0;shake=false;beforeReveal=null;face='idle';lastFinish=null;brush=0;moveLog=[];reviewAt=null;arrows=[];chessEnd=null;drawOffer=null;resignArmed=0;facing='w';clearInterval(chessTick);hint('');$('pause').hidden=true;$('pause').textContent='Pause';status('');syncLevel();}
   function start(){
     resetRun();storage.remove('save:'+game.id);
     switch(game.id){
@@ -283,6 +299,7 @@
   const ticCode=m=>Array.isArray(m)?'e'+m[0]+m[1]:'c'+m;
   function ticParse(v){const t=String(v);if(s.v==='ultimate'&&/^e[0-8][0-8]$/.test(t)){const m=[+t[1],+t[2]];return E.Ultimate.moves(s.b).some(x=>x[0]===m[0]&&x[1]===m[1])?m:null;}if(s.v==='classic'&&/^c[0-8]$/.test(t)){const i=+t[1];return !s.b[i]&&!E.Tic.winner(s.b)?i:null;}return null;}
   function ticPlay(m,remote=false){
+    played();
     history.push(E.copy(s));const mark=ticTurn();
     if(s.v==='ultimate'){s.b=E.Ultimate.apply(s.b,m);moved=new Set([m[0]*9+m[1]]);}else{s.b[m]=mark;moved=new Set([m]);}
     sfx('tap');if(mode==='online'&&!remote)netSend('m',ticCode(m));renderTic();
@@ -688,6 +705,7 @@
   }
   async function copyPgn(){const text=pgnText();try{await navigator.clipboard.writeText(text);hint('PGN copied. Paste it into any chess site to look at the game.');}catch{const ta=el('textarea','pgn-out');ta.value=text;ta.rows=6;ta.readOnly=true;tools.append(ta);ta.select();hint('Select and copy the PGN below.');}}
   function playChess(m,ai=false,remote=false){
+    if(!ai)played();
     const mover=s.turn;
     sfx(s.b[m.to]||m.enpassant?'capture':'tap');history.push({state:E.copy(s),keyCount:keys.length,san:sanList.length,last:lastMove,clock:chessClock&&{...chessClock}});
     sanList.push(E.Chess.san(s,m));moveLog.push({from:m.from,to:m.to,promote:m.promote||''});s=E.Chess.apply(s,m);keys.push(E.Chess.key(s));
@@ -851,7 +869,7 @@
     if(game.id==='chess'){s=E.Chess.create();keys=[E.Chess.key(s)];chessClock=null;}else if(game.id==='tictactoe'){s=ticNew(false);}else{s=E.Checkers.create();keys=[checkerKey()];}
   }
   function undoBoard(){
-    if(cpuBusy||!history.length||mode==='online')return;finished=false;
+    if(cpuBusy||!history.length||mode==='online')return;if(finished)carried=true;finished=false;
     const mine=human();
     // Against the computer, step back to the start of your own last turn (all of a multi-jump).
     let lastUndone=null;
@@ -991,6 +1009,7 @@
      route stays highlighted; each hop slides from the square it just left. The
      scoresheet writes a multi-jump as one move: 9x18x27. */
   function playChecker(m){
+    if(!(vsCpu()&&s.turn==='b'))played();
     const chained=s.chain>=0&&lastMove&&lastMove.to===m.from;
     sfx(m.capture!==undefined?'capture':'tap');history.push({state:E.copy(s),keyCount:keys.length,last:lastMove,san:sanList.length,sanText:sanList.at(-1)});
     if(chained&&sanList.length)sanList[sanList.length-1]+='x'+checkerNum(m.to);else sanList.push(checkerNum(m.from)+(m.capture!==undefined?'x':'-')+checkerNum(m.to));
@@ -1320,7 +1339,7 @@
     const slot=$('face-slot');if(slot)slot.replaceChildren(faceBtn);
     const count=$('mine-count');if(count){const left=s.mines-s.flags.filter(Boolean).length;count.textContent=look()==='terminal'?String(left).padStart(3,'0'):String(left);}
     const bits=[...(slot?[]:[faceBtn]),button(flagMode?'Flag mode: on':'Flag mode: off',()=>{flagMode=!flagMode;if(flagMode)markMode=false;renderMines();},flagMode?'on':''),button(markMode?'? mode: on':'? mode: off',()=>{markMode=!markMode;if(markMode)flagMode=false;renderMines();},markMode?'on':'')];
-    if(finished&&!s.won&&beforeReveal)bits.push(button('Take back that click',()=>{s=beforeReveal;beforeReveal=null;finished=false;eligible=false;face='idle';status('');renderMines();updateMetric();}));
+    if(finished&&!s.won&&beforeReveal)bits.push(button('Take back that click',()=>{s=beforeReveal;beforeReveal=null;carried=true;finished=false;eligible=false;face='idle';status('');renderMines();updateMetric();}));
     if(finished&&!s.won)bits.push(button('Same board again',()=>{const again=E.Mines.replay(s);resetRun();face='idle';s=again;eligible=false;renderMines();updateMetric();hint('Same mines as last time. This one stays off the board.');}));
     tools.replaceChildren(...bits);
     if(mode==='custom')tools.append(customForm());
@@ -1419,6 +1438,7 @@
       if(input.length!==5){nope('Five letters before you guess.');return;}
       if(!window.ArcadeWords.allowed.has(input)){nope('That word isn’t in the word list. Try another.');return;}
       if(s.hard){const p=hardProblem(input);if(p){nope(p);return;}}
+      if(s.guesses.length)carried=true;played();
       s.guesses.push(input);input='';saveDaily();revealRow=s.guesses.length-1;sfx('flip');
       const won=s.guesses.at(-1)===s.answer,out=won||s.guesses.length===6;
       if(out){finished=true;lastFinish={guesses:won?s.guesses.length:null};record(won?'won':'lost',won?s.guesses.length:null);}
@@ -1441,7 +1461,7 @@
     const token=++counting,cd=el('div','countdown');cd.setAttribute('aria-live','assertive');wrap.append(cd);let n=3;
     const step=()=>{if(token!==counting||finished){cd.remove();return;}if(!n){cd.remove();counting=0;go();return;}cd.textContent=String(n);cd.classList.remove('beat');void cd.offsetWidth;cd.classList.add('beat');sfx('tap');n--;setTimeout(step,430);};step();
   }
-  function beginAction(){$('action-overlay')?.remove();if(running||finished||counting)return;countdown(()=>{if(running||finished)return;running=true;paused=false;s.started=true;$('pause').hidden=false;lastFrame=performance.now();accumulator=0;frame=requestAnimationFrame(tick);status('Good luck.');});}
+  function beginAction(){$('action-overlay')?.remove();if(running||finished||counting)return;countdown(()=>{if(running||finished)return;played();running=true;paused=false;s.started=true;$('pause').hidden=false;lastFrame=performance.now();accumulator=0;frame=requestAnimationFrame(tick);status('Good luck.');});}
   /* A device's A button: start, pause or resume; after a game, deal another. */
   function primaryAction(){if(!game||!action())return;if(finished){start();return;}if(counting)return;if(!running)beginAction();else togglePause();}
   function renderAction(resumed=false){

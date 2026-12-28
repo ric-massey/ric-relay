@@ -15,6 +15,9 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   true, and it is made in the hero where it is needed rather than only in the beta
   section, where it read as a contrast with KONDRITE.
 
+- **`plays.js` only looks.** It counts flights and matches for `/admin`'s Games tab from the globals the
+  chapters share (`worker/README.md`, "Inside the games"). It is not a chapter and writes to none of them.
+
 - **A simulation's numbers are one machine's.** kondrite's front page and
   offramp's traffic fly identically on an arm64 Mac and an x86_64 runner for the
   first two minutes — same events, same tally — and have diverged by the

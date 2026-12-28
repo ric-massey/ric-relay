@@ -39,6 +39,8 @@
    from ricmassey.com/admin, by asking Supabase whether the signed-in account
    is in site_admins (`isSiteAdmin` below). */
 
+import { gamesReport } from './plays.mjs';
+
 const VIEW_WINDOW = 5 * 60 * 1000;          // "online" = seen in the last five minutes
 const DAY_MS = 86400000;
 const HOUR_MS = 3600000;
@@ -48,7 +50,7 @@ const HOUR_MS = 3600000;
    site hosted somewhere else from pouring its traffic into Ric's numbers. */
 const ORIGINS = /^(https:\/\/(www\.)?ricmassey\.com|https:\/\/ric-massey\.github\.io|http:\/\/(localhost|127\.0\.0\.1)(:\d+)?)$/;
 
-const ID = /^[a-z0-9-]{8,40}$/;
+export const ID = /^[a-z0-9-]{8,40}$/;
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|pagespeed|preview|facebookexternalhit|embedly|curl|wget|python|go-http|java\/|monitor|uptime|phantom/i;
 
 /* One promise per isolate. CREATE ... IF NOT EXISTS is cheap, and doing it here
@@ -110,7 +112,24 @@ function ensure(db) {
           path TEXT NOT NULL,
           host TEXT NOT NULL
         )`),
-        db.prepare('CREATE INDEX IF NOT EXISTS outs_ts ON outs (ts)')
+        db.prepare('CREATE INDEX IF NOT EXISTS outs_ts ON outs (ts)'),
+        /* Rounds of the games, one row each (plays.mjs says what is in it). */
+        db.prepare(`CREATE TABLE IF NOT EXISTS plays (
+          id TEXT PRIMARY KEY,
+          ts INTEGER NOT NULL,
+          visitor TEXT NOT NULL,
+          session TEXT NOT NULL,
+          game TEXT NOT NULL,
+          mode TEXT NOT NULL DEFAULT '',
+          resumed INTEGER NOT NULL DEFAULT 0,
+          seq INTEGER NOT NULL DEFAULT 0,
+          active INTEGER NOT NULL DEFAULT 0,
+          wall INTEGER NOT NULL DEFAULT 0,
+          outcome TEXT NOT NULL DEFAULT '',
+          facts TEXT NOT NULL DEFAULT '{}'
+        )`),
+        db.prepare('CREATE INDEX IF NOT EXISTS plays_ts ON plays (ts)'),
+        db.prepare('CREATE INDEX IF NOT EXISTS plays_player ON plays (visitor, game, ts)')
       ]);
       const have = new Set(((await db.prepare('PRAGMA table_info(views)').all()).results || []).map(c => c.name));
       const add = Object.keys(LATER).filter(c => !have.has(c));
@@ -180,9 +199,11 @@ const quiet = (origin) => new Response(null, {
   headers: { 'access-control-allow-origin': origin || '*' }
 });
 
-/* ── POST /hit ── public, unauthenticated, and answers 204 whatever happens:
-   a page view must never wait on, or be told about, its own counting. */
-export async function handleHit(request, env, ctx) {
+/* ── what every beacon goes through ── /hit here and /play in plays.mjs: the
+   site's own pages only, no robots, small, and a 204 whatever happens. `read`
+   turns the body into what writes it down, or nothing when it is not a real
+   one: rubbish never touches the database, not even to make its tables. */
+export async function takeBeacon(request, env, ctx, read) {
   const origin = request.headers.get('origin') || '';
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: {
@@ -206,57 +227,66 @@ export async function handleHit(request, env, ctx) {
     if (text.length > 1024) return quiet(origin);
     body = JSON.parse(text);
   } catch { return quiet(origin); }
+  if (!body || typeof body !== 'object') return quiet(origin);
 
-  const visitor = String(body.v || ''), session = String(body.s || '');
-  const path = cleanPath(body.p);
-  const kind = ['ping', 'leave', 'out'].includes(body.k) ? body.k : 'view';
-  if (!ID.test(visitor) || !ID.test(session) || !path) return quiet(origin);
-  const vid = ID.test(String(body.i || '')) ? String(body.i) : '';
-  const num = (x, max) => Math.max(0, Math.min(max, Math.round(Number(x) || 0)));
-  const dur = num(body.t, 1800), depth = num(body.d, 100);
-
-  const ts = Date.now();
-  const work = (async () => {
-    await ensure(env.STATS);
-    const db = env.STATS;
-    const steps = [];
-    /* Leaving is not being here: only a view or a heartbeat moves `live`. */
-    if (kind === 'view' || kind === 'ping') steps.push(
-      db.prepare(`INSERT INTO live (visitor, path, ts) VALUES (?, ?, ?)
-                  ON CONFLICT(visitor) DO UPDATE SET path = excluded.path, ts = excluded.ts`)
-        .bind(visitor, path, ts));
-    /* Heartbeats and the last word on leaving carry how long the page has
-       been in front and how far down it got. Both only ever grow. */
-    if ((kind === 'ping' || kind === 'leave') && vid && (dur || depth)) steps.push(
-      db.prepare('UPDATE views SET dur = MAX(dur, ?), depth = MAX(depth, ?) WHERE vid = ? AND visitor = ?')
-        .bind(dur, depth, vid, visitor));
-    if (kind === 'out') {
-      const host = cleanRef(body.o);
-      if (host) steps.push(db.prepare('INSERT INTO outs (ts, visitor, session, path, host) VALUES (?, ?, ?, ?, ?)')
-        .bind(ts, visitor, session, path, host));
-    }
-    if (kind === 'view') {
-      const { device, browser, os } = describeAgent(ua);
-      const cf = request.cf || {};
-      let country = String(cf.country || '').slice(0, 2).toUpperCase();
-      if (!/^[A-Z]{2}$/.test(country) || country === 'XX' || country === 'T1') country = '';
-      const lang = /^[a-z]{2,3}$/.test(String(body.l || '')) ? String(body.l) : '';
-      const screen = ['S', 'M', 'L', 'XL'].includes(body.w) ? body.w : '';
-      steps.push(
-        db.prepare(`INSERT INTO views (ts, visitor, session, first, path, ref, country, browser, os, device,
-                                       vid, lang, screen, src, camp, region, city, dur, depth)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`)
-          .bind(ts, visitor, session, body.f ? 1 : 0, path, cleanRef(body.r), country, browser, os, device,
-                vid, lang, screen, cleanTag(body.u), cleanTag(body.c),
-                country ? cleanPlace(cf.region) : '', country ? cleanPlace(cf.city) : ''),
-        db.prepare('DELETE FROM live WHERE ts < ?').bind(ts - HOUR_MS)
-      );
-    }
-    if (steps.length) await db.batch(steps);
-  })().catch(e => console.error('visitors: hit not recorded —', e && e.message));
-
+  const write = read(body, ua);
+  if (!write) return quiet(origin);
+  const work = (async () => { await ensure(env.STATS); await write(env.STATS); })()
+    .catch(e => console.error('visitors: beacon not recorded —', e && e.message));
   if (ctx && ctx.waitUntil) ctx.waitUntil(work); else await work;
   return quiet(origin);
+}
+
+/* ── POST /hit ── public, unauthenticated, and answers 204 whatever happens:
+   a page view must never wait on, or be told about, its own counting. */
+export function handleHit(request, env, ctx) {
+  return takeBeacon(request, env, ctx, (body, ua) => {
+    const visitor = String(body.v || ''), session = String(body.s || '');
+    const path = cleanPath(body.p);
+    const kind = ['ping', 'leave', 'out'].includes(body.k) ? body.k : 'view';
+    if (!ID.test(visitor) || !ID.test(session) || !path) return;
+    const vid = ID.test(String(body.i || '')) ? String(body.i) : '';
+    const num = (x, max) => Math.max(0, Math.min(max, Math.round(Number(x) || 0)));
+    const dur = num(body.t, 1800), depth = num(body.d, 100);
+
+    const ts = Date.now();
+    return async (db) => {
+      const steps = [];
+      /* Leaving is not being here: only a view or a heartbeat moves `live`. */
+      if (kind === 'view' || kind === 'ping') steps.push(
+        db.prepare(`INSERT INTO live (visitor, path, ts) VALUES (?, ?, ?)
+                    ON CONFLICT(visitor) DO UPDATE SET path = excluded.path, ts = excluded.ts`)
+          .bind(visitor, path, ts));
+      /* Heartbeats and the last word on leaving carry how long the page has
+         been in front and how far down it got. Both only ever grow. */
+      if ((kind === 'ping' || kind === 'leave') && vid && (dur || depth)) steps.push(
+        db.prepare('UPDATE views SET dur = MAX(dur, ?), depth = MAX(depth, ?) WHERE vid = ? AND visitor = ?')
+          .bind(dur, depth, vid, visitor));
+      if (kind === 'out') {
+        const host = cleanRef(body.o);
+        if (host) steps.push(db.prepare('INSERT INTO outs (ts, visitor, session, path, host) VALUES (?, ?, ?, ?, ?)')
+          .bind(ts, visitor, session, path, host));
+      }
+      if (kind === 'view') {
+        const { device, browser, os } = describeAgent(ua);
+        const cf = request.cf || {};
+        let country = String(cf.country || '').slice(0, 2).toUpperCase();
+        if (!/^[A-Z]{2}$/.test(country) || country === 'XX' || country === 'T1') country = '';
+        const lang = /^[a-z]{2,3}$/.test(String(body.l || '')) ? String(body.l) : '';
+        const screen = ['S', 'M', 'L', 'XL'].includes(body.w) ? body.w : '';
+        steps.push(
+          db.prepare(`INSERT INTO views (ts, visitor, session, first, path, ref, country, browser, os, device,
+                                         vid, lang, screen, src, camp, region, city, dur, depth)
+                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 0)`)
+            .bind(ts, visitor, session, body.f ? 1 : 0, path, cleanRef(body.r), country, browser, os, device,
+                  vid, lang, screen, cleanTag(body.u), cleanTag(body.c),
+                  country ? cleanPlace(cf.region) : '', country ? cleanPlace(cf.city) : ''),
+          db.prepare('DELETE FROM live WHERE ts < ?').bind(ts - HOUR_MS)
+        );
+      }
+      if (steps.length) await db.batch(steps);
+    };
+  });
 }
 
 /* Start of the range, in UTC milliseconds, for a viewer `tz` minutes east of
@@ -271,7 +301,7 @@ export function rangeStart(range, now, tz) {
 }
 
 const RANGES = new Set(['today', '7d', '30d', '90d', 'all']);
-const NOT_ME = 'visitor NOT IN (SELECT visitor FROM ignored)';
+export const NOT_ME = 'visitor NOT IN (SELECT visitor FROM ignored)';
 
 /* ── the admin page's door ──
    ricmassey.com/admin signs in with the site account (Supabase), not the site
@@ -447,6 +477,10 @@ export async function handleVisitors(request, env, parts, url, isOwner, json) {
   const me = ID.test(q.get('me') || '') ? q.get('me') : '';
   const now = Date.now();
   const from = rangeStart(range, now, tz);
+  /* ---------- GET /stats/games — what happens inside the games (plays.mjs) ---------- */
+  if (parts[1] === 'games') {
+    return json({ configured: true, range, tz, from, now, ...await gamesReport(db, { from, now, tz }) }, 200, origin, { 'cache-control': 'private, no-store' });
+  }
   const today = rangeStart('today', now, tz);
   /* Hours for today, days for everything else. The page folds days into weeks
      itself when all-time gets long. */

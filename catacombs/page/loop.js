@@ -177,6 +177,7 @@ function frame(now) {
       else if ((e.type === "cup" || e.type === "crutch") && mine) view.twin({ ...e, what: "beg" });
     }
     if (e.who !== world.me.id) continue;
+    if (self.CatacombsPlays) CatacombsPlays.hear(e); // Ric's Games tab (plays.js); reads, never changes anything
     if (e.type === "hurt") {
       view.splash(e.share);
       if (papers.showing && papers.showing !== "choose") papers.open(null);

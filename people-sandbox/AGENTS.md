@@ -198,3 +198,4 @@ preset; `--generations` work is not a claim of long-term balance.
 - **The unit of decay is the building:** it wears only while nobody lives or works in it (`h.left`, `stageOf`; never upkeep hours on a lived-in place); what is there rots by `ROT_DAY`; **nothing
   is ever put in a ruin**; **scavengers never take stone**; a grudge over a ruin comes only from
   seeing or being told; a lived-in place's wall doesn't fall in peace.
+- **`counted()` / `uncounted()`** tell `/admin`'s Games tab a world was run and for how long, never its seed or settings (`worker/README.md`, "Inside the games").

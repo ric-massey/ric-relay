@@ -2,6 +2,8 @@
 
 Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make claude run more efficient"), so these rules load only when work is here instead of in every session. The root `AGENTS.md` still applies in full. Keep this project's rules in this file, not in the root.
 
+- **Rounds are counted in `app.js`** (`played`, `playedOut`; 2026-12-28) for `/admin`'s Games tab: a round starts
+  at the first real move, never when a board is dealt, and a restored one is `carried`. See `worker/README.md`, "Inside the games".
 - **The nine browser games each have their own page in the Arcade** (2026-11-13,
   Ric: “I don’t like it being the classics put each having its own page on the arcade”).
   `solitaire/`, `tictactoe/`, `chess/`, `wordle/`, `sudoku/`, `minesweeper/`,

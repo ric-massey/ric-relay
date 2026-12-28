@@ -253,6 +253,21 @@
     .an-csv { font-size:12px; }
     .an-all { margin:10px 0 0; }
     @media (max-width:420px) { .brand { display:none; } }
+    /* ── games ── */
+    .an-kpis.gm-three { grid-template-columns:repeat(3, minmax(0,1fr)); }
+    .gm-facts { display:grid; grid-template-columns:repeat(auto-fill, minmax(140px, 1fr)); gap:14px 16px; margin:0 0 18px; }
+    .gm-facts dt { color:var(--dim); font-size:12px; }
+    .gm-facts dd { margin:2px 0 0; font-size:17px; font-weight:600; }
+    .gm-facts small { display:block; color:var(--dim); font-size:12px; font-weight:400; }
+    .gm-split { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap:18px 24px; }
+    .gm-split h4 { margin:0 0 6px; font-size:13px; font-weight:600; }
+    .gm-hist { display:flex; align-items:flex-end; gap:2px; height:84px; border-bottom:1px solid var(--line); margin-top:4px; }
+    .gm-hist .an-col { height:100%; }
+    .gm-hist .an-col i { left:0; right:0; background:var(--accent); }
+    .gm-each span { flex:1 1 0; text-align:center; }
+    .gm-title { margin:0 0 12px !important; font-size:16px !important; text-transform:none !important; letter-spacing:0 !important; color:var(--ink) !important; }
+    .gm-panel { scroll-margin-top:70px; }
+    @media (max-width:480px) { .an-kpis.gm-three { grid-template-columns:minmax(0,1fr); } .gm-facts { grid-template-columns:repeat(2, minmax(0,1fr)); } }
     .an-door h2 { margin:0 0 6px; font-size:18px; }
     .an-dlg { width:min(760px, calc(100vw - 24px)); max-height:calc(100vh - 40px); }
     .an-dlg-in { padding:0 22px 22px; overflow:auto; max-height:calc(100vh - 42px); }
@@ -282,6 +297,7 @@
     @media (max-width:720px) {
       .bar { gap:10px; }
       .tab { padding:8px 9px; flex:0 0 auto; }
+      .me { flex:none; }
       .me span { display:none; }
       .stats { grid-template-columns:repeat(2, minmax(0,1fr)); }
       .toggle { grid-template-columns:32px minmax(0,1fr) auto 16px; }
@@ -325,6 +341,7 @@
           <button class="tab" role="tab" id="tab-site" data-tab="site" aria-selected="true">Site</button>
           <button class="tab" role="tab" id="tab-kondrite" data-tab="kondrite" aria-selected="false">KONDRITE</button>
           <button class="tab" role="tab" id="tab-analytics" data-tab="analytics" aria-selected="false">Analytics</button>
+          <button class="tab" role="tab" id="tab-games" data-tab="games" aria-selected="false">Games</button>
           <button class="tab" role="tab" id="tab-scores" data-tab="scores" aria-selected="false">Scores</button>
         </nav>
         <div class="me"><span id="me-email"></span><button class="btn" id="signout" type="button">Sign out</button></div>
@@ -423,6 +440,7 @@
   <script src="view.js"></script>
   <script src="kondrite.js"></script>
   <script src="analytics.js"></script>
+  <script src="games.js"></script>
   <script src="scores.js"></script>
   <script src="admin.js"></script>
 </body>
