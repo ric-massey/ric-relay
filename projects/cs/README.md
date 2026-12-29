@@ -101,7 +101,13 @@ by itself (Ric's call, 2026-10-14). It pushes only commits that touch nothing bu
 the room's data; if other work is waiting to go out it pushes nothing and says
 so. If GitHub moved on meanwhile it rebases its commits on top first, and if that
 won't go cleanly — or GitHub changed a file you have uncommitted edits in, where
-putting your edits back would leave conflict markers — it leaves everything for you. `"push": false` in
+putting your edits back would leave conflict markers — it leaves everything for you.
+One exception (2026-12-29): when the rebase fails but GitHub left `cs-data.js` and
+`matches/` alone, the conflicts are only in what the sync rebuilds anyway (`llm/`,
+`p/`, `stats.js` — someone changed `cards.py` or `export-llm.py` and pushed its
+output). Then it moves `main` to GitHub's, puts the match data back, rebuilds those
+with GitHub's scripts and pushes one commit. Before that, one such change on
+2026-12-23 stopped every push for days. `"push": false` in
 `cs-account.json` stops the push; `"commit": false` stops both.
 
 **If anything goes wrong you get a Windows toast** (`notify.py`, Ric's call,

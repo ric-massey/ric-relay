@@ -48,7 +48,10 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   nothing if any unpushed commit touches other files, and `"push": false` in
   `cs-account.json` turns it off. VALORANT's sync pushes the same way since
   2026-10-29 (Ric: "VAL pushes like CS") — its unpushed commits used to switch
-  this one off. A failed
+  this one off. If its rebase fails only because GitHub rebuilt `llm/`, `p/` or
+  `stats.js` (a changed `cards.py`/`export-llm.py`), it rebuilds them on GitHub's
+  main and pushes (`rebuild_on_github`, 2026-12-29) — don't take that out, or one
+  script change upstream stops every CS push again. A failed
   step, commit or push — or a push held back — raises a Windows toast
   (`notify.py`); the log is otherwise the only place it shows.
 - **The radar is the game's own.** `extract-radars.py` unpacks CS2's radar images and

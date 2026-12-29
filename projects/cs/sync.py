@@ -23,6 +23,8 @@ commits those files and only those (on main, never mid-merge), then pushes
 those commits so the session shows up on the site (set "push": false in
 cs-account.json to stop that). It pushes only its own data commits: on this repo
 a push is a publish, so anything else waiting to go out is left for Ric.
+If the rebase onto GitHub fails only over llm/, p/ or stats.js, which it rebuilds
+anyway, it rebuilds them on GitHub's main instead (rebuild_on_github).
 
 Anything that fails or is held back — a step exiting non-zero, a commit that
 didn't happen, a push that was refused or skipped — is also collected and raised
@@ -40,6 +42,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 PY = sys.executable
 DATA = ["projects/cs/cs-data.js", "projects/cs/matches", "projects/cs/llm", "projects/cs/stats.js", "projects/cs/p"]
+# rewritten whole from the data on every sync, so safe to rebuild (rebuild_on_github)
+GENERATED = ["projects/cs/llm", "projects/cs/p", "projects/cs/stats.js"]
 # Run from pythonw (no console), every child would otherwise flash a window.
 QUIET = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
 PROBLEMS = []  # one line each, toasted together at the end of the run
@@ -94,6 +98,40 @@ def commit():
         problem("commit: " + r.stderr.strip())
 
 
+def rebuild_on_github():
+    """When the match commits won't rebase, start again from GitHub's main.
+
+    llm/, p/ and stats.js are rewritten whole by export-llm.py and cards.py on every
+    sync, so when someone changes one of those scripts and pushes its output,
+    every local sync commit conflicts with it file by file. On 2026-12-23
+    "No .html in any address" did exactly that, and the sync gave up on every
+    run for days — five sessions sat unpublished until Ric noticed (fixed
+    2026-12-29). The real data is what
+    matters — cs-data.js and matches/ — so: if GitHub hasn't touched those, move
+    main to GitHub's, put our data back on top, and rebuild the rest with
+    GitHub's scripts.
+
+    `reset --keep` refuses rather than touch a file Ric is editing, and the
+    old commits stay in the reflog. Returns False to leave it all for Ric."""
+    source = [p for p in DATA if p not in GENERATED]
+    if git("diff", "--name-only", "HEAD...origin/main", "--", *source).stdout.strip():
+        return False                    # a real data change upstream: a person should look
+    old = git("rev-parse", "HEAD").stdout.strip()
+    if git("reset", "-q", "--keep", "origin/main").returncode:
+        return False
+    # our data as it was. Only paths the old commit has: one pathspec that
+    # matches nothing (matches/ once R2 holds the replays) makes restore do nothing.
+    kept = [p for p in source if git("ls-tree", "--name-only", old, "--", p).stdout.strip()]
+    if kept and git("restore", f"--source={old}", "--staged", "--worktree", "--", *kept).returncode:
+        git("reset", "-q", "--keep", old)   # put it back as it was
+        return False
+    print("push: GitHub rewrote the generated pages — rebuilding them on top of its main")
+    step("llm", str(HERE / "export-llm.py"))
+    step("cards", str(HERE / "cards.py"))
+    commit()
+    return True
+
+
 def publish():
     """Push the sync's own commits so a session shows up on the site by itself
     (Ric's call, 2026-10-14; it used to wait for him). It only ever pushes
@@ -139,8 +177,12 @@ def publish():
         r = git("pull", "--rebase", "--autostash", "-q", "origin", "main")
         if r.returncode:
             git("rebase", "--abort")
-            problem("push: couldn't line up with GitHub (" + (r.stderr.strip().splitlines() or ["?"])[-1] + ") — left for you")
-            return
+            if not rebuild_on_github():
+                problem("push: couldn't line up with GitHub (" + (r.stderr.strip().splitlines() or ["?"])[-1] + ") — left for you")
+                return
+    ahead = git("rev-list", "origin/main..HEAD").stdout.split()
+    if not ahead:
+        return
     r = git("push", "-q", "origin", "main")
     if r.returncode == 0:
         print(f"push: {len(ahead)} commit(s) published")
