@@ -4,7 +4,7 @@ By in-game name, as the scoreboard showed it. Results and scores are from each p
 
 ## Yallzbalz — 16 games
 
-Best game (all their rounds scored together): Vertigo, best round 11 — won a 1v1 · 2 kills · on an eco · +63 pts win chance. Best rounds: Office round 7 (won a 1v1 · 3 kills, 1 HS · +106 pts win chance); Train round 8 (won a 1v1 · 3 kills · +87 pts win chance); Mirage round 10 (won a 1v1 · 2 kills · +88 pts win chance). Why they died (232 deaths): flashed 2%, shot from outside their view 9%, outnumbered 16%, died alone, untraded 26%, lost the duel 48%.
+Best game (all their rounds scored together): Vertigo, best round 11 — won a 1v1 · 2 kills · on an eco · +62 pts win chance. Best rounds: Office round 7 (won a 1v1 · 3 kills, 1 HS · +106 pts win chance); Train round 8 (won a 1v1 · 3 kills · +88 pts win chance); Mirage round 10 (won a 1v1 · 2 kills · +88 pts win chance). Why they died (232 deaths): flashed 2%, shot from outside their view 9%, outnumbered 16%, died alone, untraded 26%, lost the duel 48%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -27,7 +27,7 @@ Best game (all their rounds scored together): Vertigo, best round 11 — won a 1
 
 ## henry glopp — 7 games
 
-Best game (all their rounds scored together): Mirage, best round 22 — won a 1v2 · 3 kills, 1 HS · +103 pts win chance. Best rounds: Mirage round 22 (won a 1v2 · 3 kills, 1 HS · +103 pts win chance); Anubis round 1 (3 kills, 1 HS · +45 pts win chance); Inferno round 11 (2 kills, 1 HS · +36 pts win chance). Why they died (90 deaths): flashed 4%, shot from outside their view 9%, outnumbered 11%, died alone, untraded 22%, lost the duel 53%.
+Best game (all their rounds scored together): Mirage, best round 22 — won a 1v2 · 3 kills, 1 HS · +103 pts win chance. Best rounds: Mirage round 22 (won a 1v2 · 3 kills, 1 HS · +103 pts win chance); Anubis round 1 (3 kills, 1 HS · +44 pts win chance); Inferno round 11 (2 kills, 1 HS · +36 pts win chance). Why they died (90 deaths): flashed 4%, shot from outside their view 9%, outnumbered 11%, died alone, untraded 22%, lost the duel 53%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -41,7 +41,7 @@ Best game (all their rounds scored together): Mirage, best round 22 — won a 1v
 
 ## sectnik — 4 games
 
-Best game (all their rounds scored together): Anubis, best round 8 — won a 1v4 · 5 kills, 1 HS · +113 pts win chance. Best rounds: Anubis round 8 (won a 1v4 · 5 kills, 1 HS · +113 pts win chance); Mirage round 4 (won a 1v1 · 2 kills, 1 HS · +62 pts win chance); Mirage round 9 (3 kills · +52 pts win chance). Why they died (41 deaths): flashed 0%, shot from outside their view 12%, outnumbered 22%, died alone, untraded 27%, lost the duel 39%.
+Best game (all their rounds scored together): Anubis, best round 8 — won a 1v4 · 5 kills, 1 HS · +113 pts win chance. Best rounds: Anubis round 8 (won a 1v4 · 5 kills, 1 HS · +113 pts win chance); Mirage round 4 (won a 1v1 · 2 kills, 1 HS · +61 pts win chance); Mirage round 9 (3 kills · +52 pts win chance). Why they died (41 deaths): flashed 0%, shot from outside their view 12%, outnumbered 22%, died alone, untraded 27%, lost the duel 39%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -62,7 +62,7 @@ Best game (all their rounds scored together): Inferno, best round 13 — won a 1
 
 ## TYLER — 3 games
 
-Best game (all their rounds scored together): Anubis, best round 19 — won a 1v2 · 3 kills, 1 HS · +70 pts win chance. Best rounds: Anubis round 19 (won a 1v2 · 3 kills, 1 HS · +70 pts win chance); Ancient round 10 (4 kills, 2 HS · +82 pts win chance); Mirage round 20 (2 kills · +42 pts win chance). Why they died (45 deaths): flashed 7%, shot from outside their view 0%, outnumbered 16%, died alone, untraded 36%, lost the duel 42%.
+Best game (all their rounds scored together): Anubis, best round 19 — won a 1v2 · 3 kills, 1 HS · +69 pts win chance. Best rounds: Anubis round 19 (won a 1v2 · 3 kills, 1 HS · +69 pts win chance); Ancient round 10 (4 kills, 2 HS · +82 pts win chance); Mirage round 20 (2 kills · +42 pts win chance). Why they died (45 deaths): flashed 7%, shot from outside their view 0%, outnumbered 16%, died alone, untraded 36%, lost the duel 42%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -99,7 +99,7 @@ Best game (all their rounds scored together): Anubis, best round 2 — won a 1v3
 
 ## Jumping Beep Beep — 2 games
 
-Best game (all their rounds scored together): Train, best round 16 — won a 1v4 · 4 kills, 1 HS · +60 pts win chance. Best rounds: Train round 16 (won a 1v4 · 4 kills, 1 HS · +60 pts win chance); Train round 5 (3 kills, 3 HS · +57 pts win chance). Why they died (29 deaths): flashed 7%, shot from outside their view 17%, outnumbered 10%, died alone, untraded 31%, lost the duel 34%.
+Best game (all their rounds scored together): Train, best round 16 — won a 1v4 · 4 kills, 1 HS · +59 pts win chance. Best rounds: Train round 16 (won a 1v4 · 4 kills, 1 HS · +59 pts win chance); Train round 5 (3 kills, 3 HS · +57 pts win chance). Why they died (29 deaths): flashed 7%, shot from outside their view 17%, outnumbered 10%, died alone, untraded 31%, lost the duel 34%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -193,7 +193,7 @@ Best game (all their rounds scored together): Inferno, best round 9 — 2 kills,
 
 ## /:-] — 1 game
 
-Best game (all their rounds scored together): Anubis, best round 17 — 3 kills, 2 HS · +26 pts win chance. Best rounds: Anubis round 17 (3 kills, 2 HS · +26 pts win chance). Why they died (14 deaths): flashed 14%, shot from outside their view 7%, outnumbered 7%, died alone, untraded 21%, lost the duel 50%.
+Best game (all their rounds scored together): Anubis, best round 17 — 3 kills, 2 HS · +27 pts win chance. Best rounds: Anubis round 17 (3 kills, 2 HS · +27 pts win chance). Why they died (14 deaths): flashed 14%, shot from outside their view 7%, outnumbered 7%, died alone, untraded 21%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -233,7 +233,7 @@ Best game (all their rounds scored together): Train, best round 18 — 1 kill ·
 
 ## 4 Iced Teas — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 5 — won a 1v2 · 2 kills · +70 pts win chance. Best rounds: Inferno round 5 (won a 1v2 · 2 kills · +70 pts win chance). Why they died (18 deaths): flashed 6%, shot from outside their view 33%, outnumbered 6%, died alone, untraded 6%, lost the duel 50%.
+Best game (all their rounds scored together): Inferno, best round 5 — won a 1v2 · 2 kills · +69 pts win chance. Best rounds: Inferno round 5 (won a 1v2 · 2 kills · +69 pts win chance). Why they died (18 deaths): flashed 6%, shot from outside their view 33%, outnumbered 6%, died alone, untraded 6%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -241,7 +241,7 @@ Best game (all their rounds scored together): Inferno, best round 5 — won a 1v
 
 ## 4skin — 1 game
 
-Best game (all their rounds scored together): Train, best round 7 — 2 kills, 2 HS · +45 pts win chance. Best rounds: Train round 7 (2 kills, 2 HS · +45 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 25%, outnumbered 12%, died alone, untraded 25%, lost the duel 38%.
+Best game (all their rounds scored together): Train, best round 7 — 2 kills, 2 HS · +44 pts win chance. Best rounds: Train round 7 (2 kills, 2 HS · +44 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 25%, outnumbered 12%, died alone, untraded 25%, lost the duel 38%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -321,7 +321,7 @@ Best game (all their rounds scored together): Inferno, best round 7 — 3 kills,
 
 ## Alias Popeye.- — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 11 — won a 1v2 · 2 kills, 1 HS · +72 pts win chance. Best rounds: Ancient round 11 (won a 1v2 · 2 kills, 1 HS · +72 pts win chance). Why they died (11 deaths): flashed 0%, shot from outside their view 27%, outnumbered 18%, died alone, untraded 0%, lost the duel 55%.
+Best game (all their rounds scored together): Ancient, best round 11 — won a 1v2 · 2 kills, 1 HS · +71 pts win chance. Best rounds: Ancient round 11 (won a 1v2 · 2 kills, 1 HS · +71 pts win chance). Why they died (11 deaths): flashed 0%, shot from outside their view 27%, outnumbered 18%, died alone, untraded 0%, lost the duel 55%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -439,6 +439,14 @@ Best game (all their rounds scored together): Dust II, best round 11 — 2 kills
 |---|---|---|---|---|---|---|
 | 2026-10-11 01:03 UTC | Dust II | against Ric | 13:3 win | 12-11-2 | 85 | [report](3847604825298567197.md) |
 
+## Baldipop — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 2 — won a 1v1 · 3 kills, 2 HS · +86 pts win chance. Best rounds: Cbble round 2 (won a 1v1 · 3 kills, 2 HS · +86 pts win chance). Why they died (16 deaths): flashed 6%, shot from outside their view 12%, outnumbered 12%, died alone, untraded 31%, lost the duel 38%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | with Ric | 10:13 loss | 32-17-4 | 151 | [report](gsi-20261229T044209.md) |
+
 ## Baljeet — 1 game
 
 Best game (all their rounds scored together): Anubis, best round 11 — won a 1v1 · 2 kills · +68 pts win chance. Best rounds: Anubis round 11 (won a 1v1 · 2 kills · +68 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 7%, outnumbered 0%, died alone, untraded 27%, lost the duel 67%.
@@ -513,7 +521,7 @@ Best game (all their rounds scored together): Train, best round 4 — 2 kills ·
 
 ## Ben — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 24 — won a 1v1 · 3 kills, 2 HS · +101 pts win chance. Best rounds: Dust II round 24 (won a 1v1 · 3 kills, 2 HS · +101 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 6%, outnumbered 6%, died alone, untraded 24%, lost the duel 59%.
+Best game (all their rounds scored together): Dust II, best round 24 — won a 1v1 · 3 kills, 2 HS · +100 pts win chance. Best rounds: Dust II round 24 (won a 1v1 · 3 kills, 2 HS · +100 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 6%, outnumbered 6%, died alone, untraded 24%, lost the duel 59%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -529,11 +537,19 @@ Best game (all their rounds scored together): Train, best round 16 — 1 kill, 1
 
 ## Bestgamer73 — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 16 — 3 kills, 2 HS · +42 pts win chance. Best rounds: Inferno round 16 (3 kills, 2 HS · +42 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 6%, died alone, untraded 47%, lost the duel 35%.
+Best game (all their rounds scored together): Inferno, best round 16 — 3 kills, 2 HS · +41 pts win chance. Best rounds: Inferno round 16 (3 kills, 2 HS · +41 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 6%, died alone, untraded 47%, lost the duel 35%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
 | 2026-11-03 01:48 UTC | Inferno | against Ric | 10:13 loss | 19-17-2 | 84 | [report](gsi-20261103T014806.md) |
+
+## big hamster — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 1 — won a 1v1 · 2 kills, 1 HS · +64 pts win chance. Best rounds: Cbble round 1 (won a 1v1 · 2 kills, 1 HS · +64 pts win chance). Why they died (18 deaths): flashed 6%, shot from outside their view 22%, outnumbered 11%, died alone, untraded 22%, lost the duel 39%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | with Ric | 10:13 loss | 16-18-3 | 84 | [report](gsi-20261229T044209.md) |
 
 ## Big P — 1 game
 
@@ -585,7 +601,7 @@ Best game (all their rounds scored together): Ancient, best round 6 — won a 1v
 
 ## Black Beetles — 1 game
 
-Best game (all their rounds scored together): Train, best round 8 — won a 1v1 · 3 kills · +83 pts win chance. Best rounds: Train round 8 (won a 1v1 · 3 kills · +83 pts win chance). Why they died (12 deaths): flashed 17%, shot from outside their view 8%, outnumbered 17%, died alone, untraded 33%, lost the duel 25%.
+Best game (all their rounds scored together): Train, best round 8 — won a 1v1 · 3 kills · +82 pts win chance. Best rounds: Train round 8 (won a 1v1 · 3 kills · +82 pts win chance). Why they died (12 deaths): flashed 17%, shot from outside their view 8%, outnumbered 17%, died alone, untraded 33%, lost the duel 25%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -609,7 +625,7 @@ Best game (all their rounds scored together): Mirage, best round 9 — 2 kills, 
 
 ## BlueMiltank — 1 game
 
-Best game (all their rounds scored together): Train, best round 5 — 2 kills, 2 HS · +31 pts win chance. Best rounds: Train round 5 (2 kills, 2 HS · +31 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 6%, died alone, untraded 24%, lost the duel 59%.
+Best game (all their rounds scored together): Train, best round 5 — 2 kills, 2 HS · +30 pts win chance. Best rounds: Train round 5 (2 kills, 2 HS · +30 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 6%, died alone, untraded 24%, lost the duel 59%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -657,7 +673,7 @@ Best game (all their rounds scored together): Mirage, best round 4 — won a 1v1
 
 ## buttmuncher942 — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 11 — won a 1v1 · 3 kills · +53 pts win chance. Best rounds: Mirage round 11 (won a 1v1 · 3 kills · +53 pts win chance). Why they died (6 deaths): flashed 17%, shot from outside their view 0%, outnumbered 50%, died alone, untraded 17%, lost the duel 17%.
+Best game (all their rounds scored together): Mirage, best round 11 — won a 1v1 · 3 kills · +52 pts win chance. Best rounds: Mirage round 11 (won a 1v1 · 3 kills · +52 pts win chance). Why they died (6 deaths): flashed 17%, shot from outside their view 0%, outnumbered 50%, died alone, untraded 17%, lost the duel 17%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -761,7 +777,7 @@ Best game (all their rounds scored together): Inferno, best round 15 — 3 kills
 
 ## ComicalAcorn243 — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 6 — 2 kills, 1 HS · +42 pts win chance. Best rounds: Dust II round 6 (2 kills, 1 HS · +42 pts win chance). Why they died (14 deaths): flashed 7%, shot from outside their view 7%, outnumbered 0%, died alone, untraded 0%, lost the duel 86%.
+Best game (all their rounds scored together): Dust II, best round 6 — 2 kills, 1 HS · +41 pts win chance. Best rounds: Dust II round 6 (2 kills, 1 HS · +41 pts win chance). Why they died (14 deaths): flashed 7%, shot from outside their view 7%, outnumbered 0%, died alone, untraded 0%, lost the duel 86%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -817,7 +833,7 @@ Best game (all their rounds scored together): Train, best round 14 — 1 kill ·
 
 ## Corrupted_username — 1 game
 
-Best game (all their rounds scored together): Office, best round 3 — 2 kills, 2 HS · +55 pts win chance. Best rounds: Office round 3 (2 kills, 2 HS · +55 pts win chance). Why they died (7 deaths): flashed 0%, shot from outside their view 43%, outnumbered 0%, died alone, untraded 14%, lost the duel 43%.
+Best game (all their rounds scored together): Office, best round 3 — 2 kills, 2 HS · +54 pts win chance. Best rounds: Office round 3 (2 kills, 2 HS · +54 pts win chance). Why they died (7 deaths): flashed 0%, shot from outside their view 43%, outnumbered 0%, died alone, untraded 14%, lost the duel 43%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -847,9 +863,17 @@ Best game (all their rounds scored together): Train, best round 21 — won a 1v2
 |---|---|---|---|---|---|---|
 | 2026-10-13 17:22 UTC | Train | with Ric | 9:13 loss | 26-16-2 | 123 | [report](3848102062252359905.md) |
 
+## Crew — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 18 — 3 kills, 1 HS · +71 pts win chance. Best rounds: Cbble round 18 (3 kills, 1 HS · +71 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 11%, outnumbered 6%, died alone, untraded 33%, lost the duel 50%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | with Ric | 10:13 loss | 13-19-4 | 58 | [report](gsi-20261229T044209.md) |
+
 ## crow — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 4 — 2 kills, 1 HS · +63 pts win chance. Best rounds: Mirage round 4 (2 kills, 1 HS · +63 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 11%, outnumbered 6%, died alone, untraded 11%, lost the duel 72%.
+Best game (all their rounds scored together): Mirage, best round 4 — 2 kills, 1 HS · +64 pts win chance. Best rounds: Mirage round 4 (2 kills, 1 HS · +64 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 11%, outnumbered 6%, died alone, untraded 11%, lost the duel 72%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -897,7 +921,7 @@ Best game (all their rounds scored together): Dust II, best round 7 — 3 kills,
 
 ## David Rapestein — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 13 — 3 kills · +30 pts win chance. Best rounds: Mirage round 13 (3 kills · +30 pts win chance). Why they died (15 deaths): flashed 7%, shot from outside their view 7%, outnumbered 20%, died alone, untraded 13%, lost the duel 53%.
+Best game (all their rounds scored together): Mirage, best round 13 — 3 kills · +29 pts win chance. Best rounds: Mirage round 13 (3 kills · +29 pts win chance). Why they died (15 deaths): flashed 7%, shot from outside their view 7%, outnumbered 20%, died alone, untraded 13%, lost the duel 53%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -913,7 +937,7 @@ Best game (all their rounds scored together): Mirage, best round 10 — won a 1v
 
 ## Degrade Me Mommy — 1 game
 
-Best game (all their rounds scored together): Anubis, best round 19 — won a 1v3 · 3 kills · +91 pts win chance. Best rounds: Anubis round 19 (won a 1v3 · 3 kills · +91 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 8%, outnumbered 15%, died alone, untraded 31%, lost the duel 46%.
+Best game (all their rounds scored together): Anubis, best round 19 — won a 1v3 · 3 kills · +92 pts win chance. Best rounds: Anubis round 19 (won a 1v3 · 3 kills · +92 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 8%, outnumbered 15%, died alone, untraded 31%, lost the duel 46%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -921,7 +945,7 @@ Best game (all their rounds scored together): Anubis, best round 19 — won a 1v
 
 ## DeL — 1 game
 
-Best game (all their rounds scored together): Train, best round 13 — won a 1v2 · 2 kills, 2 HS · +68 pts win chance. Best rounds: Train round 13 (won a 1v2 · 2 kills, 2 HS · +68 pts win chance). Why they died (9 deaths): flashed 0%, shot from outside their view 11%, outnumbered 0%, died alone, untraded 33%, lost the duel 56%.
+Best game (all their rounds scored together): Train, best round 13 — won a 1v2 · 2 kills, 2 HS · +67 pts win chance. Best rounds: Train round 13 (won a 1v2 · 2 kills, 2 HS · +67 pts win chance). Why they died (9 deaths): flashed 0%, shot from outside their view 11%, outnumbered 0%, died alone, untraded 33%, lost the duel 56%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -961,7 +985,7 @@ Best game (all their rounds scored together): Dust II, best round 3 — 2 kills,
 
 ## Devin — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 14 — 3 kills, 1 HS · +64 pts win chance. Best rounds: Mirage round 14 (3 kills, 1 HS · +64 pts win chance). Why they died (9 deaths): flashed 0%, shot from outside their view 22%, outnumbered 22%, died alone, untraded 11%, lost the duel 44%.
+Best game (all their rounds scored together): Mirage, best round 14 — 3 kills, 1 HS · +65 pts win chance. Best rounds: Mirage round 14 (3 kills, 1 HS · +65 pts win chance). Why they died (9 deaths): flashed 0%, shot from outside their view 22%, outnumbered 22%, died alone, untraded 11%, lost the duel 44%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -977,7 +1001,7 @@ Best game (all their rounds scored together): Anubis, best round 10 — 2 kills,
 
 ## Dingus — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 9 — 2 kills, 1 HS · on an eco · +41 pts win chance. Best rounds: Inferno round 9 (2 kills, 1 HS · on an eco · +41 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 11%, outnumbered 17%, died alone, untraded 28%, lost the duel 44%.
+Best game (all their rounds scored together): Inferno, best round 9 — 2 kills, 1 HS · on an eco · +40 pts win chance. Best rounds: Inferno round 9 (2 kills, 1 HS · on an eco · +40 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 11%, outnumbered 17%, died alone, untraded 28%, lost the duel 44%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -993,7 +1017,7 @@ Best game (all their rounds scored together): Inferno, best round 1 — won a 1v
 
 ## dirt — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 12 — won a 1v2 · 2 kills, 2 HS · +84 pts win chance. Best rounds: Mirage round 12 (won a 1v2 · 2 kills, 2 HS · +84 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 0%, died alone, untraded 29%, lost the duel 53%.
+Best game (all their rounds scored together): Mirage, best round 12 — won a 1v2 · 2 kills, 2 HS · +83 pts win chance. Best rounds: Mirage round 12 (won a 1v2 · 2 kills, 2 HS · +83 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 0%, died alone, untraded 29%, lost the duel 53%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1001,7 +1025,7 @@ Best game (all their rounds scored together): Mirage, best round 12 — won a 1v
 
 ## dm7y — 1 game
 
-Best game (all their rounds scored together): Anubis, best round 19 — 3 kills · +61 pts win chance. Best rounds: Anubis round 19 (3 kills · +61 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 18%, died alone, untraded 18%, lost the duel 47%.
+Best game (all their rounds scored together): Anubis, best round 19 — 3 kills · +60 pts win chance. Best rounds: Anubis round 19 (3 kills · +60 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 18%, died alone, untraded 18%, lost the duel 47%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1025,7 +1049,7 @@ Best game (all their rounds scored together): Mirage, best round 10 — won a 1v
 
 ## DON7IC — 1 game
 
-Best game (all their rounds scored together): Train, best round 13 — 1 kill · +9 pts win chance. Best rounds: Train round 13 (1 kill · +9 pts win chance). Why they died (21 deaths): flashed 5%, shot from outside their view 5%, outnumbered 14%, died alone, untraded 38%, lost the duel 38%.
+Best game (all their rounds scored together): Train, best round 13 — 1 kill · +8 pts win chance. Best rounds: Train round 13 (1 kill · +8 pts win chance). Why they died (21 deaths): flashed 5%, shot from outside their view 5%, outnumbered 14%, died alone, untraded 38%, lost the duel 38%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1081,7 +1105,7 @@ Best game (all their rounds scored together): Ancient, best round 14 — 3 kills
 
 ## Dumb — 1 game
 
-Best game (all their rounds scored together): Anubis, best round 26 — 2 kills · +47 pts win chance. Best rounds: Anubis round 26 (2 kills · +47 pts win chance). Why they died (19 deaths): flashed 0%, shot from outside their view 26%, outnumbered 5%, died alone, untraded 16%, lost the duel 53%.
+Best game (all their rounds scored together): Anubis, best round 26 — 2 kills · +48 pts win chance. Best rounds: Anubis round 26 (2 kills · +48 pts win chance). Why they died (19 deaths): flashed 0%, shot from outside their view 26%, outnumbered 5%, died alone, untraded 16%, lost the duel 53%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1097,7 +1121,7 @@ Best game (all their rounds scored together): Train, best round 3 — 3 kills, 2
 
 ## EA_Charmine — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 15 — 3 kills, 2 HS · +46 pts win chance. Best rounds: Mirage round 15 (3 kills, 2 HS · +46 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 20%, outnumbered 20%, died alone, untraded 47%, lost the duel 13%.
+Best game (all their rounds scored together): Mirage, best round 15 — 3 kills, 2 HS · +45 pts win chance. Best rounds: Mirage round 15 (3 kills, 2 HS · +45 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 20%, outnumbered 20%, died alone, untraded 47%, lost the duel 13%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1145,7 +1169,7 @@ Best game (all their rounds scored together): Mirage, best round 18 — won a 1v
 
 ## f0rest — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 1 — 1 kill · +37 pts win chance. Best rounds: Dust II round 1 (1 kill · +37 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 12%, outnumbered 0%, died alone, untraded 38%, lost the duel 50%.
+Best game (all their rounds scored together): Dust II, best round 1 — 1 kill · +36 pts win chance. Best rounds: Dust II round 1 (1 kill · +36 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 12%, outnumbered 0%, died alone, untraded 38%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1161,7 +1185,7 @@ Best game (all their rounds scored together): Anubis, best round 18 — 3 kills 
 
 ## Fart — 1 game
 
-Best game (all their rounds scored together): Vertigo, best round 18 — 4 kills, 2 HS · +58 pts win chance. Best rounds: Vertigo round 18 (4 kills, 2 HS · +58 pts win chance). Why they died (18 deaths): flashed 11%, shot from outside their view 6%, outnumbered 0%, died alone, untraded 17%, lost the duel 67%.
+Best game (all their rounds scored together): Vertigo, best round 18 — 4 kills, 2 HS · +57 pts win chance. Best rounds: Vertigo round 18 (4 kills, 2 HS · +57 pts win chance). Why they died (18 deaths): flashed 11%, shot from outside their view 6%, outnumbered 0%, died alone, untraded 17%, lost the duel 67%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1177,7 +1201,7 @@ Best game (all their rounds scored together): Inferno, best round 13 — 4 kills
 
 ## FifthLynx892234 — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 14 — 1 kill, 1 HS · +19 pts win chance. Best rounds: Mirage round 14 (1 kill, 1 HS · +19 pts win chance). Why they died (14 deaths): flashed 7%, shot from outside their view 7%, outnumbered 7%, died alone, untraded 43%, lost the duel 36%.
+Best game (all their rounds scored together): Mirage, best round 14 — 1 kill, 1 HS · +18 pts win chance. Best rounds: Mirage round 14 (1 kill, 1 HS · +18 pts win chance). Why they died (14 deaths): flashed 7%, shot from outside their view 7%, outnumbered 7%, died alone, untraded 43%, lost the duel 36%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1217,7 +1241,7 @@ Best game (all their rounds scored together): Train, best round 1 — 2 kills, 1
 
 ## fruithoopz — 1 game
 
-Best game (all their rounds scored together): Train, best round 11 — 1 kill · +23 pts win chance. Best rounds: Train round 11 (1 kill · +23 pts win chance). Why they died (20 deaths): flashed 5%, shot from outside their view 25%, outnumbered 5%, died alone, untraded 35%, lost the duel 30%.
+Best game (all their rounds scored together): Train, best round 11 — 1 kill · +22 pts win chance. Best rounds: Train round 11 (1 kill · +22 pts win chance). Why they died (20 deaths): flashed 5%, shot from outside their view 25%, outnumbered 5%, died alone, untraded 35%, lost the duel 30%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1273,7 +1297,7 @@ Best game (all their rounds scored together): Train, best round 4 — 2 kills, 2
 
 ## Gary Stu — 1 game
 
-Best game (all their rounds scored together): Anubis, best round 13 — won a 1v1 · 2 kills, 1 HS · +49 pts win chance. Best rounds: Anubis round 13 (won a 1v1 · 2 kills, 1 HS · +49 pts win chance). Why they died (22 deaths): flashed 5%, shot from outside their view 18%, outnumbered 9%, died alone, untraded 27%, lost the duel 41%.
+Best game (all their rounds scored together): Anubis, best round 13 — won a 1v1 · 2 kills, 1 HS · +48 pts win chance. Best rounds: Anubis round 13 (won a 1v1 · 2 kills, 1 HS · +48 pts win chance). Why they died (22 deaths): flashed 5%, shot from outside their view 18%, outnumbered 9%, died alone, untraded 27%, lost the duel 41%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1289,7 +1313,7 @@ Best game (all their rounds scored together): Mirage, best round 6 — won a 1v1
 
 ## generik — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 23 — 2 kills, 1 HS · +40 pts win chance. Best rounds: Inferno round 23 (2 kills, 1 HS · +40 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 7%, outnumbered 27%, died alone, untraded 20%, lost the duel 47%.
+Best game (all their rounds scored together): Inferno, best round 23 — 2 kills, 1 HS · +39 pts win chance. Best rounds: Inferno round 23 (2 kills, 1 HS · +39 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 7%, outnumbered 27%, died alone, untraded 20%, lost the duel 47%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1305,7 +1329,7 @@ Best game (all their rounds scored together): Office, best round 16 — won a 1v
 
 ## Get_packed — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 6 — 3 kills, 1 HS · +60 pts win chance. Best rounds: Mirage round 6 (3 kills, 1 HS · +60 pts win chance). Why they died (20 deaths): flashed 10%, shot from outside their view 25%, outnumbered 10%, died alone, untraded 15%, lost the duel 40%.
+Best game (all their rounds scored together): Mirage, best round 6 — 3 kills, 1 HS · +59 pts win chance. Best rounds: Mirage round 6 (3 kills, 1 HS · +59 pts win chance). Why they died (20 deaths): flashed 10%, shot from outside their view 25%, outnumbered 10%, died alone, untraded 15%, lost the duel 40%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1361,7 +1385,7 @@ Best game (all their rounds scored together): Ancient, best round 19 — won a 1
 
 ## goo — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 12 — won a 1v4 · 4 kills, 1 HS · +78 pts win chance. Best rounds: Dust II round 12 (won a 1v4 · 4 kills, 1 HS · +78 pts win chance). Why they died (13 deaths): flashed 15%, shot from outside their view 8%, outnumbered 8%, died alone, untraded 31%, lost the duel 38%.
+Best game (all their rounds scored together): Dust II, best round 12 — won a 1v4 · 4 kills, 1 HS · +77 pts win chance. Best rounds: Dust II round 12 (won a 1v4 · 4 kills, 1 HS · +77 pts win chance). Why they died (13 deaths): flashed 15%, shot from outside their view 8%, outnumbered 8%, died alone, untraded 31%, lost the duel 38%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1369,7 +1393,7 @@ Best game (all their rounds scored together): Dust II, best round 12 — won a 1
 
 ## GoochJuice — 1 game
 
-Best game (all their rounds scored together): Anubis, best round 5 — won a 1v1 · 3 kills, 1 HS · +68 pts win chance. Best rounds: Anubis round 5 (won a 1v1 · 3 kills, 1 HS · +68 pts win chance). Why they died (21 deaths): flashed 5%, shot from outside their view 5%, outnumbered 10%, died alone, untraded 19%, lost the duel 62%.
+Best game (all their rounds scored together): Anubis, best round 5 — won a 1v1 · 3 kills, 1 HS · +67 pts win chance. Best rounds: Anubis round 5 (won a 1v1 · 3 kills, 1 HS · +67 pts win chance). Why they died (21 deaths): flashed 5%, shot from outside their view 5%, outnumbered 10%, died alone, untraded 19%, lost the duel 62%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1377,7 +1401,7 @@ Best game (all their rounds scored together): Anubis, best round 5 — won a 1v1
 
 ## Google Gemini — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 4 — won a 1v2 · 4 kills, 2 HS · +98 pts win chance. Best rounds: Ancient round 4 (won a 1v2 · 4 kills, 2 HS · +98 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 6%, outnumbered 28%, died alone, untraded 39%, lost the duel 28%.
+Best game (all their rounds scored together): Ancient, best round 4 — won a 1v2 · 4 kills, 2 HS · +97 pts win chance. Best rounds: Ancient round 4 (won a 1v2 · 4 kills, 2 HS · +97 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 6%, outnumbered 28%, died alone, untraded 39%, lost the duel 28%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1433,7 +1457,7 @@ Best game (all their rounds scored together): Mirage, best round 2 — 2 kills �
 
 ## HazeyNightXXxx — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 8 — 2 kills, 1 HS · +35 pts win chance. Best rounds: Ancient round 8 (2 kills, 1 HS · +35 pts win chance). Why they died (6 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 17%, lost the duel 83%.
+Best game (all their rounds scored together): Ancient, best round 8 — 2 kills, 1 HS · +34 pts win chance. Best rounds: Ancient round 8 (2 kills, 1 HS · +34 pts win chance). Why they died (6 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 17%, lost the duel 83%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1446,6 +1470,14 @@ Best game (all their rounds scored together): Dust II, best round 1 — 2 kills,
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
 | 2026-10-11 01:03 UTC | Dust II | with Ric | 3:13 loss | 12-17-6 | 114 | [report](3847604825298567197.md) |
+
+## Herb — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 23 — won a 1v2 · 2 kills, 1 HS · on an eco · +54 pts win chance. Best rounds: Cbble round 23 (won a 1v2 · 2 kills, 1 HS · on an eco · +54 pts win chance). Why they died (19 deaths): flashed 5%, shot from outside their view 11%, outnumbered 5%, died alone, untraded 26%, lost the duel 53%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | against Ric | 13:10 win | 14-19-7 | 85 | [report](gsi-20261229T044209.md) |
 
 ## herecomestheweenus — 1 game
 
@@ -1529,7 +1561,7 @@ Best game (all their rounds scored together): Inferno, best round 13 — 4 kills
 
 ## ibags — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 7 — 2 kills, 1 HS · +13 pts win chance. Best rounds: Mirage round 7 (2 kills, 1 HS · +13 pts win chance). Why they died (6 deaths): flashed 0%, shot from outside their view 0%, outnumbered 17%, died alone, untraded 33%, lost the duel 50%.
+Best game (all their rounds scored together): Mirage, best round 7 — 2 kills, 1 HS · +14 pts win chance. Best rounds: Mirage round 7 (2 kills, 1 HS · +14 pts win chance). Why they died (6 deaths): flashed 0%, shot from outside their view 0%, outnumbered 17%, died alone, untraded 33%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1553,7 +1585,7 @@ Best game (all their rounds scored together): Train, best round 7 — won a 1v1 
 
 ## Idkman123 — 1 game
 
-Best game (all their rounds scored together): Train, best round 1 — 2 kills, 2 HS · +48 pts win chance. Best rounds: Train round 1 (2 kills, 2 HS · +48 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 0%, died alone, untraded 35%, lost the duel 53%.
+Best game (all their rounds scored together): Train, best round 1 — 2 kills, 2 HS · +47 pts win chance. Best rounds: Train round 1 (2 kills, 2 HS · +47 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 0%, died alone, untraded 35%, lost the duel 53%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1585,7 +1617,7 @@ Best game (all their rounds scored together): Mirage, best round 3 — won a 1v1
 
 ## imaginathan — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 17 — won a 1v1 · 3 kills, 1 HS · on an eco · +106 pts win chance. Best rounds: Mirage round 17 (won a 1v1 · 3 kills, 1 HS · on an eco · +106 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 12%, died alone, untraded 24%, lost the duel 47%.
+Best game (all their rounds scored together): Mirage, best round 17 — won a 1v1 · 3 kills, 1 HS · on an eco · +105 pts win chance. Best rounds: Mirage round 17 (won a 1v1 · 3 kills, 1 HS · on an eco · +105 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 12%, died alone, untraded 24%, lost the duel 47%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1601,7 +1633,7 @@ Best game (all their rounds scored together): Train, best round 9 — 1 kill · 
 
 ## InHaleBudz — 1 game
 
-Best game (all their rounds scored together): Train, best round 14 — 2 kills, 1 HS · +38 pts win chance. Best rounds: Train round 14 (2 kills, 1 HS · +38 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 7%, outnumbered 7%, died alone, untraded 36%, lost the duel 50%.
+Best game (all their rounds scored together): Train, best round 14 — 2 kills, 1 HS · +37 pts win chance. Best rounds: Train round 14 (2 kills, 1 HS · +37 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 7%, outnumbered 7%, died alone, untraded 36%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1633,7 +1665,7 @@ Best game (all their rounds scored together): Dust II, best round 4 — won a 1v
 
 ## isacsf02 — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 19 — won a 1v1 · 2 kills, 1 HS · +50 pts win chance. Best rounds: Mirage round 19 (won a 1v1 · 2 kills, 1 HS · +50 pts win chance). Why they died (12 deaths): flashed 8%, shot from outside their view 0%, outnumbered 8%, died alone, untraded 50%, lost the duel 33%.
+Best game (all their rounds scored together): Mirage, best round 19 — won a 1v1 · 2 kills, 1 HS · +49 pts win chance. Best rounds: Mirage round 19 (won a 1v1 · 2 kills, 1 HS · +49 pts win chance). Why they died (12 deaths): flashed 8%, shot from outside their view 0%, outnumbered 8%, died alone, untraded 50%, lost the duel 33%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1665,7 +1697,7 @@ Best game (all their rounds scored together): Dust II, best round 4 — 1 kill, 
 
 ## Its Pineapples3 — 1 game
 
-Best game (all their rounds scored together): Train, best round 14 — won a 1v1 · 2 kills, 1 HS · +68 pts win chance. Best rounds: Train round 14 (won a 1v1 · 2 kills, 1 HS · +68 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 13%, outnumbered 0%, died alone, untraded 53%, lost the duel 33%.
+Best game (all their rounds scored together): Train, best round 14 — won a 1v1 · 2 kills, 1 HS · +67 pts win chance. Best rounds: Train round 14 (won a 1v1 · 2 kills, 1 HS · +67 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 13%, outnumbered 0%, died alone, untraded 53%, lost the duel 33%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1673,7 +1705,7 @@ Best game (all their rounds scored together): Train, best round 14 — won a 1v1
 
 ## ItsBurnEm — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 13 — won a 1v3 · 4 kills, 2 HS · +86 pts win chance. Best rounds: Mirage round 13 (won a 1v3 · 4 kills, 2 HS · +86 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 17%, outnumbered 17%, died alone, untraded 39%, lost the duel 28%.
+Best game (all their rounds scored together): Mirage, best round 13 — won a 1v3 · 4 kills, 2 HS · +85 pts win chance. Best rounds: Mirage round 13 (won a 1v3 · 4 kills, 2 HS · +85 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 17%, outnumbered 17%, died alone, untraded 39%, lost the duel 28%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1711,6 +1743,14 @@ Best game (all their rounds scored together): Train, best round 4 — 2 kills, 1
 |---|---|---|---|---|---|---|
 | 2026-10-11 02:48 UTC | Train | against Ric | 8:13 loss | 25-17-2 | 128 | [report](3847618294316007431.md) |
 
+## JAM35 — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 18 — 3 kills, 1 HS · +62 pts win chance. Best rounds: Cbble round 18 (3 kills, 1 HS · +62 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 44%, lost the duel 56%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | against Ric | 13:10 win | 16-20-3 | 81 | [report](gsi-20261229T044209.md) |
+
 ## Jar Jar Binks — 1 game
 
 Best game (all their rounds scored together): Mirage, best round 7 — 2 kills, 1 HS · +13 pts win chance. Best rounds: Mirage round 7 (2 kills, 1 HS · +13 pts win chance). Why they died (7 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 43%, lost the duel 57%.
@@ -1737,7 +1777,7 @@ Best game (all their rounds scored together): Mirage, best round 2 — 2 kills, 
 
 ## jebus_rice — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 8 — 2 kills, 2 HS · +47 pts win chance. Best rounds: Mirage round 8 (2 kills, 2 HS · +47 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 19%, outnumbered 6%, died alone, untraded 12%, lost the duel 62%.
+Best game (all their rounds scored together): Mirage, best round 8 — 2 kills, 2 HS · +46 pts win chance. Best rounds: Mirage round 8 (2 kills, 2 HS · +46 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 19%, outnumbered 6%, died alone, untraded 12%, lost the duel 62%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1769,7 +1809,7 @@ Best game (all their rounds scored together): Mirage, best round 1 — 3 kills, 
 
 ## Jie Ace's — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 6 — 1 kill · +22 pts win chance. Best rounds: Inferno round 6 (1 kill · +22 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 24%, outnumbered 0%, died alone, untraded 24%, lost the duel 47%.
+Best game (all their rounds scored together): Inferno, best round 6 — 1 kill · +21 pts win chance. Best rounds: Inferno round 6 (1 kill · +21 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 24%, outnumbered 0%, died alone, untraded 24%, lost the duel 47%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1889,7 +1929,7 @@ Best game (all their rounds scored together): Mirage, best round 1 — 1 kill, 1
 
 ## Kelpy G — 1 game
 
-Best game (all their rounds scored together): Train, best round 14 — 2 kills, 1 HS · +31 pts win chance. Best rounds: Train round 14 (2 kills, 1 HS · +31 pts win chance). Why they died (16 deaths): flashed 6%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 25%, lost the duel 50%.
+Best game (all their rounds scored together): Train, best round 14 — 2 kills, 1 HS · +32 pts win chance. Best rounds: Train round 14 (2 kills, 1 HS · +32 pts win chance). Why they died (16 deaths): flashed 6%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 25%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1897,7 +1937,7 @@ Best game (all their rounds scored together): Train, best round 14 — 2 kills, 
 
 ## Kelsey — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 7 — 3 kills, 2 HS · +71 pts win chance. Best rounds: Mirage round 7 (3 kills, 2 HS · +71 pts win chance). Why they died (3 deaths): flashed 0%, shot from outside their view 0%, outnumbered 33%, died alone, untraded 0%, lost the duel 67%.
+Best game (all their rounds scored together): Mirage, best round 7 — 3 kills, 2 HS · +70 pts win chance. Best rounds: Mirage round 7 (3 kills, 2 HS · +70 pts win chance). Why they died (3 deaths): flashed 0%, shot from outside their view 0%, outnumbered 33%, died alone, untraded 0%, lost the duel 67%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -1961,7 +2001,7 @@ Best game (all their rounds scored together): Dust II, best round 6 — 3 kills,
 
 ## Kirito — 1 game
 
-Best game (all their rounds scored together): Train, best round 4 — 3 kills, 1 HS · +30 pts win chance. Best rounds: Train round 4 (3 kills, 1 HS · +30 pts win chance). Why they died (1 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 0%, lost the duel 100%.
+Best game (all their rounds scored together): Train, best round 4 — 3 kills, 1 HS · +31 pts win chance. Best rounds: Train round 4 (3 kills, 1 HS · +31 pts win chance). Why they died (1 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 0%, lost the duel 100%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2065,7 +2105,7 @@ Best game (all their rounds scored together): Train, best round 13 — 2 kills, 
 
 ## liluzisquirts — 1 game
 
-Best game (all their rounds scored together): Train, best round 12 — 2 kills · +42 pts win chance. Best rounds: Train round 12 (2 kills · +42 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 8%, outnumbered 0%, died alone, untraded 58%, lost the duel 33%.
+Best game (all their rounds scored together): Train, best round 12 — 2 kills · +41 pts win chance. Best rounds: Train round 12 (2 kills · +41 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 8%, outnumbered 0%, died alone, untraded 58%, lost the duel 33%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2097,7 +2137,7 @@ Best game (all their rounds scored together): Mirage, best round 2 — won a 1v3
 
 ## LordIronCoq — 1 game
 
-Best game (all their rounds scored together): Train, best round 9 — won a 1v3 · 3 kills, 1 HS · +89 pts win chance. Best rounds: Train round 9 (won a 1v3 · 3 kills, 1 HS · +89 pts win chance). Why they died (16 deaths): flashed 12%, shot from outside their view 12%, outnumbered 6%, died alone, untraded 25%, lost the duel 44%.
+Best game (all their rounds scored together): Train, best round 9 — won a 1v3 · 3 kills, 1 HS · +88 pts win chance. Best rounds: Train round 9 (won a 1v3 · 3 kills, 1 HS · +88 pts win chance). Why they died (16 deaths): flashed 12%, shot from outside their view 12%, outnumbered 6%, died alone, untraded 25%, lost the duel 44%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2129,7 +2169,7 @@ Best game (all their rounds scored together): Train, best round 17 — 2 kills, 
 
 ## m1sho — 1 game
 
-Best game (all their rounds scored together): Cache, best round 5 — 2 kills, 2 HS · +22 pts win chance. Best rounds: Cache round 5 (2 kills, 2 HS · +22 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 0%, outnumbered 12%, died alone, untraded 38%, lost the duel 50%.
+Best game (all their rounds scored together): Cache, best round 5 — 2 kills, 2 HS · +23 pts win chance. Best rounds: Cache round 5 (2 kills, 2 HS · +23 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 0%, outnumbered 12%, died alone, untraded 38%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2145,7 +2185,7 @@ Best game (all their rounds scored together): Mirage, best round 1 — . Best ro
 
 ## M3rc3nary — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 18 — won a 1v2 · 3 kills, 1 HS · +92 pts win chance. Best rounds: Ancient round 18 (won a 1v2 · 3 kills, 1 HS · +92 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 0%, outnumbered 18%, died alone, untraded 24%, lost the duel 59%.
+Best game (all their rounds scored together): Ancient, best round 18 — won a 1v2 · 3 kills, 1 HS · +91 pts win chance. Best rounds: Ancient round 18 (won a 1v2 · 3 kills, 1 HS · +91 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 0%, outnumbered 18%, died alone, untraded 24%, lost the duel 59%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2185,7 +2225,7 @@ Best game (all their rounds scored together): Dust II, best round 6 — 2 kills,
 
 ## mamadouki — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 16 — 4 kills, 2 HS · +73 pts win chance. Best rounds: Inferno round 16 (4 kills, 2 HS · +73 pts win chance). Why they died (10 deaths): flashed 0%, shot from outside their view 0%, outnumbered 10%, died alone, untraded 60%, lost the duel 30%.
+Best game (all their rounds scored together): Inferno, best round 16 — 4 kills, 2 HS · +72 pts win chance. Best rounds: Inferno round 16 (4 kills, 2 HS · +72 pts win chance). Why they died (10 deaths): flashed 0%, shot from outside their view 0%, outnumbered 10%, died alone, untraded 60%, lost the duel 30%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2233,7 +2273,7 @@ Best game (all their rounds scored together): Mirage, best round 6 — 4 kills, 
 
 ## Mature Content — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 15 — 2 kills, 1 HS · on an eco · +61 pts win chance. Best rounds: Mirage round 15 (2 kills, 1 HS · on an eco · +61 pts win chance). Why they died (9 deaths): flashed 11%, shot from outside their view 0%, outnumbered 22%, died alone, untraded 33%, lost the duel 33%.
+Best game (all their rounds scored together): Mirage, best round 15 — 2 kills, 1 HS · on an eco · +60 pts win chance. Best rounds: Mirage round 15 (2 kills, 1 HS · on an eco · +60 pts win chance). Why they died (9 deaths): flashed 11%, shot from outside their view 0%, outnumbered 22%, died alone, untraded 33%, lost the duel 33%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2329,7 +2369,7 @@ Best game (all their rounds scored together): Mirage, best round 2 — . Best ro
 
 ## milk with pulp — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 18 — 2 kills · +28 pts win chance. Best rounds: Mirage round 18 (2 kills · +28 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 6%, died alone, untraded 35%, lost the duel 41%.
+Best game (all their rounds scored together): Mirage, best round 18 — 2 kills · +27 pts win chance. Best rounds: Mirage round 18 (2 kills · +27 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 18%, outnumbered 6%, died alone, untraded 35%, lost the duel 41%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2449,7 +2489,7 @@ Best game (all their rounds scored together): Mirage, best round 2 — won a 1v1
 
 ## Niko334 — 1 game
 
-Best game (all their rounds scored together): Train, best round 5 — 3 kills · +86 pts win chance. Best rounds: Train round 5 (3 kills · +86 pts win chance). Why they died (9 deaths): flashed 11%, shot from outside their view 0%, outnumbered 11%, died alone, untraded 22%, lost the duel 56%.
+Best game (all their rounds scored together): Train, best round 5 — 3 kills · +85 pts win chance. Best rounds: Train round 5 (3 kills · +85 pts win chance). Why they died (9 deaths): flashed 11%, shot from outside their view 0%, outnumbered 11%, died alone, untraded 22%, lost the duel 56%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2457,7 +2497,7 @@ Best game (all their rounds scored together): Train, best round 5 — 3 kills ·
 
 ## Noehtnap — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 7 — won a 1v1 · 1 kill · +54 pts win chance. Best rounds: Inferno round 7 (won a 1v1 · 1 kill · +54 pts win chance). Why they died (9 deaths): flashed 0%, shot from outside their view 22%, outnumbered 11%, died alone, untraded 22%, lost the duel 44%.
+Best game (all their rounds scored together): Inferno, best round 7 — won a 1v1 · 1 kill · +55 pts win chance. Best rounds: Inferno round 7 (won a 1v1 · 1 kill · +55 pts win chance). Why they died (9 deaths): flashed 0%, shot from outside their view 22%, outnumbered 11%, died alone, untraded 22%, lost the duel 44%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2470,6 +2510,14 @@ Best game (all their rounds scored together): Anubis, best round 28 — 3 kills 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
 | 2026-11-06 03:33 UTC | Anubis | with Ric | 14:16 loss | 18-17-7 | 71 | [report](gsi-20261106T033307.md) |
+
+## Nox — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 21 — 3 kills, 2 HS · +52 pts win chance. Best rounds: Cbble round 21 (3 kills, 2 HS · +52 pts win chance). Why they died (20 deaths): flashed 5%, shot from outside their view 10%, outnumbered 10%, died alone, untraded 10%, lost the duel 65%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | against Ric | 13:10 win | 11-20-5 | 54 | [report](gsi-20261229T044209.md) |
 
 ## noyre — 1 game
 
@@ -2497,7 +2545,7 @@ Best game (all their rounds scored together): Mirage, best round 3 — 4 kills, 
 
 ## OG_COBRA — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 3 — 3 kills, 2 HS · +68 pts win chance. Best rounds: Mirage round 3 (3 kills, 2 HS · +68 pts win chance). Why they died (20 deaths): flashed 10%, shot from outside their view 0%, outnumbered 10%, died alone, untraded 10%, lost the duel 70%.
+Best game (all their rounds scored together): Mirage, best round 3 — 3 kills, 2 HS · +69 pts win chance. Best rounds: Mirage round 3 (3 kills, 2 HS · +69 pts win chance). Why they died (20 deaths): flashed 10%, shot from outside their view 0%, outnumbered 10%, died alone, untraded 10%, lost the duel 70%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2529,7 +2577,7 @@ Best game (all their rounds scored together): Anubis, best round 10 — 1 kill, 
 
 ## Otis — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 15 — 1 kill · +25 pts win chance. Best rounds: Dust II round 15 (1 kill · +25 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 25%, outnumbered 8%, died alone, untraded 25%, lost the duel 42%.
+Best game (all their rounds scored together): Dust II, best round 15 — 1 kill · +26 pts win chance. Best rounds: Dust II round 15 (1 kill · +26 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 25%, outnumbered 8%, died alone, untraded 25%, lost the duel 42%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2553,7 +2601,7 @@ Best game (all their rounds scored together): Ancient, best round 7 — 4 kills,
 
 ## Pal.holii — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 16 — 3 kills, 2 HS · +35 pts win chance. Best rounds: Mirage round 16 (3 kills, 2 HS · +35 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 13%, outnumbered 20%, died alone, untraded 33%, lost the duel 33%.
+Best game (all their rounds scored together): Mirage, best round 16 — 3 kills, 2 HS · +36 pts win chance. Best rounds: Mirage round 16 (3 kills, 2 HS · +36 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 13%, outnumbered 20%, died alone, untraded 33%, lost the duel 33%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2585,7 +2633,7 @@ Best game (all their rounds scored together): Ancient, best round 9 — won a 1v
 
 ## pba-cav-sqn — 1 game
 
-Best game (all their rounds scored together): Cache, best round 8 — 2 kills · +33 pts win chance. Best rounds: Cache round 8 (2 kills · +33 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 7%, outnumbered 14%, died alone, untraded 14%, lost the duel 64%.
+Best game (all their rounds scored together): Cache, best round 8 — 2 kills · +32 pts win chance. Best rounds: Cache round 8 (2 kills · +32 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 7%, outnumbered 14%, died alone, untraded 14%, lost the duel 64%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2609,7 +2657,7 @@ Best game (all their rounds scored together): Mirage, best round 5 — 4 kills �
 
 ## Pengky — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 15 — 2 kills, 1 HS · +64 pts win chance. Best rounds: Dust II round 15 (2 kills, 1 HS · +64 pts win chance). Why they died (21 deaths): flashed 5%, shot from outside their view 10%, outnumbered 19%, died alone, untraded 24%, lost the duel 43%.
+Best game (all their rounds scored together): Dust II, best round 15 — 2 kills, 1 HS · +65 pts win chance. Best rounds: Dust II round 15 (2 kills, 1 HS · +65 pts win chance). Why they died (21 deaths): flashed 5%, shot from outside their view 10%, outnumbered 19%, died alone, untraded 24%, lost the duel 43%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2673,7 +2721,7 @@ Best game (all their rounds scored together): Train, best round 4 — 2 kills, 2
 
 ## Phys — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 11 — 2 kills, 1 HS · +26 pts win chance. Best rounds: Mirage round 11 (2 kills, 1 HS · +26 pts win chance). Why they died (2 deaths): flashed 0%, shot from outside their view 0%, outnumbered 50%, died alone, untraded 50%, lost the duel 0%.
+Best game (all their rounds scored together): Mirage, best round 11 — 2 kills, 1 HS · +25 pts win chance. Best rounds: Mirage round 11 (2 kills, 1 HS · +25 pts win chance). Why they died (2 deaths): flashed 0%, shot from outside their view 0%, outnumbered 50%, died alone, untraded 50%, lost the duel 0%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2681,7 +2729,7 @@ Best game (all their rounds scored together): Mirage, best round 11 — 2 kills,
 
 ## pigglywiggly — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 17 — won a 1v1 · 3 kills, 2 HS · +79 pts win chance. Best rounds: Dust II round 17 (won a 1v1 · 3 kills, 2 HS · +79 pts win chance). Why they died (12 deaths): flashed 8%, shot from outside their view 8%, outnumbered 8%, died alone, untraded 42%, lost the duel 33%.
+Best game (all their rounds scored together): Dust II, best round 17 — won a 1v1 · 3 kills, 2 HS · +78 pts win chance. Best rounds: Dust II round 17 (won a 1v1 · 3 kills, 2 HS · +78 pts win chance). Why they died (12 deaths): flashed 8%, shot from outside their view 8%, outnumbered 8%, died alone, untraded 42%, lost the duel 33%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2737,7 +2785,7 @@ Best game (all their rounds scored together): Dust II, best round 11 — 4 kills
 
 ## ProudFish — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 18 — 1 kill · +22 pts win chance. Best rounds: Dust II round 18 (1 kill · +22 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 29%, outnumbered 6%, died alone, untraded 29%, lost the duel 29%.
+Best game (all their rounds scored together): Dust II, best round 18 — 1 kill · +21 pts win chance. Best rounds: Dust II round 18 (1 kill · +21 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 29%, outnumbered 6%, died alone, untraded 29%, lost the duel 29%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2769,7 +2817,7 @@ Best game (all their rounds scored together): Mirage, best round 5 — 3 kills �
 
 ## Punished Saint Jerry — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 11 — 1 kill · +14 pts win chance. Best rounds: Mirage round 11 (1 kill · +14 pts win chance). Why they died (14 deaths): flashed 14%, shot from outside their view 0%, outnumbered 36%, died alone, untraded 36%, lost the duel 14%.
+Best game (all their rounds scored together): Mirage, best round 11 — 1 kill · +13 pts win chance. Best rounds: Mirage round 11 (1 kill · +13 pts win chance). Why they died (14 deaths): flashed 14%, shot from outside their view 0%, outnumbered 36%, died alone, untraded 36%, lost the duel 14%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2839,7 +2887,7 @@ Best game (all their rounds scored together): Mirage, best round 12 — won a 1v
 
 ## Rider_Twins1 — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 14 — 3 kills, 1 HS · +59 pts win chance. Best rounds: Mirage round 14 (3 kills, 1 HS · +59 pts win chance). Why they died (16 deaths): flashed 6%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 38%, lost the duel 38%.
+Best game (all their rounds scored together): Mirage, best round 14 — 3 kills, 1 HS · +58 pts win chance. Best rounds: Mirage round 14 (3 kills, 1 HS · +58 pts win chance). Why they died (16 deaths): flashed 6%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 38%, lost the duel 38%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2863,7 +2911,7 @@ Best game (all their rounds scored together): Ancient, best round 8 — won a 1v
 
 ## rosin and smirnoff — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 3 — won a 1v2 · 2 kills · +66 pts win chance. Best rounds: Mirage round 3 (won a 1v2 · 2 kills · +66 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 8%, outnumbered 0%, died alone, untraded 25%, lost the duel 67%.
+Best game (all their rounds scored together): Mirage, best round 3 — won a 1v2 · 2 kills · +65 pts win chance. Best rounds: Mirage round 3 (won a 1v2 · 2 kills · +65 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 8%, outnumbered 0%, died alone, untraded 25%, lost the duel 67%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2871,7 +2919,7 @@ Best game (all their rounds scored together): Mirage, best round 3 — won a 1v2
 
 ## Rtyr — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 9 — 2 kills · +45 pts win chance. Best rounds: Ancient round 9 (2 kills · +45 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 0%, outnumbered 17%, died alone, untraded 42%, lost the duel 42%.
+Best game (all their rounds scored together): Ancient, best round 9 — 2 kills · +44 pts win chance. Best rounds: Ancient round 9 (2 kills · +44 pts win chance). Why they died (12 deaths): flashed 0%, shot from outside their view 0%, outnumbered 17%, died alone, untraded 42%, lost the duel 42%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2893,7 +2941,7 @@ Best game (all their rounds scored together): Mirage, best round 12 — won a 1v
 
 ## Sandrone — 1 game
 
-Best game (all their rounds scored together): Train, best round 8 — 4 kills, 1 HS · +98 pts win chance. Best rounds: Train round 8 (4 kills, 1 HS · +98 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 8%, outnumbered 0%, died alone, untraded 31%, lost the duel 62%.
+Best game (all their rounds scored together): Train, best round 8 — 4 kills, 1 HS · +99 pts win chance. Best rounds: Train round 8 (4 kills, 1 HS · +99 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 8%, outnumbered 0%, died alone, untraded 31%, lost the duel 62%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2925,7 +2973,7 @@ Best game (all their rounds scored together): Mirage, best round 8 — 2 kills, 
 
 ## Schmunk — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 21 — 3 kills, 2 HS · +68 pts win chance. Best rounds: Ancient round 21 (3 kills, 2 HS · +68 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 14%, outnumbered 21%, died alone, untraded 29%, lost the duel 36%.
+Best game (all their rounds scored together): Ancient, best round 21 — 3 kills, 2 HS · +67 pts win chance. Best rounds: Ancient round 21 (3 kills, 2 HS · +67 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 14%, outnumbered 21%, died alone, untraded 29%, lost the duel 36%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2933,7 +2981,7 @@ Best game (all their rounds scored together): Ancient, best round 21 — 3 kills
 
 ## Scodzila — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 10 — 1 kill · +21 pts win chance. Best rounds: Mirage round 10 (1 kill · +21 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 7%, outnumbered 29%, died alone, untraded 29%, lost the duel 36%.
+Best game (all their rounds scored together): Mirage, best round 10 — 1 kill · +20 pts win chance. Best rounds: Mirage round 10 (1 kill · +20 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 7%, outnumbered 29%, died alone, untraded 29%, lost the duel 36%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2941,7 +2989,7 @@ Best game (all their rounds scored together): Mirage, best round 10 — 1 kill �
 
 ## ScoooterMcnutt — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 9 — won a 1v1 · 1 kill · +35 pts win chance. Best rounds: Inferno round 9 (won a 1v1 · 1 kill · +35 pts win chance). Why they died (22 deaths): flashed 0%, shot from outside their view 5%, outnumbered 18%, died alone, untraded 36%, lost the duel 41%.
+Best game (all their rounds scored together): Inferno, best round 9 — won a 1v1 · 1 kill · +34 pts win chance. Best rounds: Inferno round 9 (won a 1v1 · 1 kill · +34 pts win chance). Why they died (22 deaths): flashed 0%, shot from outside their view 5%, outnumbered 18%, died alone, untraded 36%, lost the duel 41%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2949,7 +2997,7 @@ Best game (all their rounds scored together): Inferno, best round 9 — won a 1v
 
 ## sdvanessa — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 6 — 2 kills, 1 HS · +42 pts win chance. Best rounds: Mirage round 6 (2 kills, 1 HS · +42 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 19%, outnumbered 25%, died alone, untraded 0%, lost the duel 56%.
+Best game (all their rounds scored together): Mirage, best round 6 — 2 kills, 1 HS · +41 pts win chance. Best rounds: Mirage round 6 (2 kills, 1 HS · +41 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 19%, outnumbered 25%, died alone, untraded 0%, lost the duel 56%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2957,7 +3005,7 @@ Best game (all their rounds scored together): Mirage, best round 6 — 2 kills, 
 
 ## Sebasalejo11 — 1 game
 
-Best game (all their rounds scored together): Train, best round 5 — 2 kills · +42 pts win chance. Best rounds: Train round 5 (2 kills · +42 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 0%, outnumbered 31%, died alone, untraded 23%, lost the duel 46%.
+Best game (all their rounds scored together): Train, best round 5 — 2 kills · +41 pts win chance. Best rounds: Train round 5 (2 kills · +41 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 0%, outnumbered 31%, died alone, untraded 23%, lost the duel 46%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2973,7 +3021,7 @@ Best game (all their rounds scored together): Train, best round 6 — 2 kills ·
 
 ## sepdumi — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 14 — won a 1v2 · 3 kills, 1 HS · +92 pts win chance. Best rounds: Dust II round 14 (won a 1v2 · 3 kills, 1 HS · +92 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 13%, outnumbered 33%, died alone, untraded 13%, lost the duel 40%.
+Best game (all their rounds scored together): Dust II, best round 14 — won a 1v2 · 3 kills, 1 HS · +93 pts win chance. Best rounds: Dust II round 14 (won a 1v2 · 3 kills, 1 HS · +93 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 13%, outnumbered 33%, died alone, untraded 13%, lost the duel 40%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -2981,7 +3029,7 @@ Best game (all their rounds scored together): Dust II, best round 14 — won a 1
 
 ## shack — 1 game
 
-Best game (all their rounds scored together): Train, best round 8 — won a 1v3 · 3 kills, 1 HS · +90 pts win chance. Best rounds: Train round 8 (won a 1v3 · 3 kills, 1 HS · +90 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 0%, outnumbered 12%, died alone, untraded 50%, lost the duel 38%.
+Best game (all their rounds scored together): Train, best round 8 — won a 1v3 · 3 kills, 1 HS · +89 pts win chance. Best rounds: Train round 8 (won a 1v3 · 3 kills, 1 HS · +89 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 0%, outnumbered 12%, died alone, untraded 50%, lost the duel 38%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3077,7 +3125,7 @@ Best game (all their rounds scored together): Train, best round 1 — won a 1v1 
 
 ## Slayer — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 14 — won a 1v1 · 3 kills, 1 HS · +78 pts win chance. Best rounds: Ancient round 14 (won a 1v1 · 3 kills, 1 HS · +78 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 24%, lost the duel 53%.
+Best game (all their rounds scored together): Ancient, best round 14 — won a 1v1 · 3 kills, 1 HS · +77 pts win chance. Best rounds: Ancient round 14 (won a 1v1 · 3 kills, 1 HS · +77 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 24%, lost the duel 53%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3085,7 +3133,7 @@ Best game (all their rounds scored together): Ancient, best round 14 — won a 1
 
 ## Sleepy Joe — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 10 — 3 kills, 1 HS · +29 pts win chance. Best rounds: Inferno round 10 (3 kills, 1 HS · +29 pts win chance). Why they died (14 deaths): flashed 14%, shot from outside their view 7%, outnumbered 14%, died alone, untraded 21%, lost the duel 43%.
+Best game (all their rounds scored together): Inferno, best round 10 — 3 kills, 1 HS · +28 pts win chance. Best rounds: Inferno round 10 (3 kills, 1 HS · +28 pts win chance). Why they died (14 deaths): flashed 14%, shot from outside their view 7%, outnumbered 14%, died alone, untraded 21%, lost the duel 43%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3101,7 +3149,7 @@ Best game (all their rounds scored together): Train, best round 4 — . Best rou
 
 ## SmileMore — 1 game
 
-Best game (all their rounds scored together): Cache, best round 15 — 2 kills, 1 HS · +45 pts win chance. Best rounds: Cache round 15 (2 kills, 1 HS · +45 pts win chance). Why they died (5 deaths): flashed 0%, shot from outside their view 20%, outnumbered 20%, died alone, untraded 40%, lost the duel 20%.
+Best game (all their rounds scored together): Cache, best round 15 — 2 kills, 1 HS · +44 pts win chance. Best rounds: Cache round 15 (2 kills, 1 HS · +44 pts win chance). Why they died (5 deaths): flashed 0%, shot from outside their view 20%, outnumbered 20%, died alone, untraded 40%, lost the duel 20%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3149,7 +3197,7 @@ Best game (all their rounds scored together): Dust II, best round 10 — 3 kills
 
 ## Solo. — 1 game
 
-Best game (all their rounds scored together): Office, best round 20 — won a 1v2 · 3 kills, 2 HS · +95 pts win chance. Best rounds: Office round 20 (won a 1v2 · 3 kills, 2 HS · +95 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 12%, died alone, untraded 12%, lost the duel 65%.
+Best game (all their rounds scored together): Office, best round 20 — won a 1v2 · 3 kills, 2 HS · +96 pts win chance. Best rounds: Office round 20 (won a 1v2 · 3 kills, 2 HS · +96 pts win chance). Why they died (17 deaths): flashed 0%, shot from outside their view 12%, outnumbered 12%, died alone, untraded 12%, lost the duel 65%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3157,7 +3205,7 @@ Best game (all their rounds scored together): Office, best round 20 — won a 1v
 
 ## SOULSNIPER — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 18 — 3 kills, 1 HS · +29 pts win chance. Best rounds: Inferno round 18 (3 kills, 1 HS · +29 pts win chance). Why they died (19 deaths): flashed 0%, shot from outside their view 5%, outnumbered 26%, died alone, untraded 26%, lost the duel 42%.
+Best game (all their rounds scored together): Inferno, best round 18 — 3 kills, 1 HS · +30 pts win chance. Best rounds: Inferno round 18 (3 kills, 1 HS · +30 pts win chance). Why they died (19 deaths): flashed 0%, shot from outside their view 5%, outnumbered 26%, died alone, untraded 26%, lost the duel 42%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3173,7 +3221,7 @@ Best game (all their rounds scored together): Inferno, best round 6 — 2 kills 
 
 ## squeezeEm — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 10 — 2 kills · +33 pts win chance. Best rounds: Dust II round 10 (2 kills · +33 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 6%, outnumbered 29%, died alone, untraded 29%, lost the duel 29%.
+Best game (all their rounds scored together): Dust II, best round 10 — 2 kills · +32 pts win chance. Best rounds: Dust II round 10 (2 kills · +32 pts win chance). Why they died (17 deaths): flashed 6%, shot from outside their view 6%, outnumbered 29%, died alone, untraded 29%, lost the duel 29%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3205,7 +3253,7 @@ Best game (all their rounds scored together): Mirage, best round 6 — 2 kills, 
 
 ## Stizzytron — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 4 — won a 1v1 · 3 kills, 1 HS · +99 pts win chance. Best rounds: Mirage round 4 (won a 1v1 · 3 kills, 1 HS · +99 pts win chance). Why they died (20 deaths): flashed 0%, shot from outside their view 5%, outnumbered 25%, died alone, untraded 20%, lost the duel 50%.
+Best game (all their rounds scored together): Mirage, best round 4 — won a 1v1 · 3 kills, 1 HS · +98 pts win chance. Best rounds: Mirage round 4 (won a 1v1 · 3 kills, 1 HS · +98 pts win chance). Why they died (20 deaths): flashed 0%, shot from outside their view 5%, outnumbered 25%, died alone, untraded 20%, lost the duel 50%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3309,7 +3357,7 @@ Best game (all their rounds scored together): Mirage, best round 17 — 2 kills,
 
 ## tepe — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 3 — 2 kills, 1 HS · +31 pts win chance. Best rounds: Inferno round 3 (2 kills, 1 HS · +31 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 6%, outnumbered 0%, died alone, untraded 31%, lost the duel 62%.
+Best game (all their rounds scored together): Inferno, best round 3 — 2 kills, 1 HS · +30 pts win chance. Best rounds: Inferno round 3 (2 kills, 1 HS · +30 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 6%, outnumbered 0%, died alone, untraded 31%, lost the duel 62%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3325,7 +3373,7 @@ Best game (all their rounds scored together): Vertigo, best round 2 — 3 kills 
 
 ## Tex — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 4 — 3 kills · +43 pts win chance. Best rounds: Dust II round 4 (3 kills · +43 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 0%, outnumbered 15%, died alone, untraded 46%, lost the duel 38%.
+Best game (all their rounds scored together): Dust II, best round 4 — 3 kills · +42 pts win chance. Best rounds: Dust II round 4 (3 kills · +42 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 0%, outnumbered 15%, died alone, untraded 46%, lost the duel 38%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3341,7 +3389,7 @@ Best game (all their rounds scored together): Office, best round 6 — won a 1v2
 
 ## thatsmyboy — 1 game
 
-Best game (all their rounds scored together): Train, best round 4 — won a 1v2 · 3 kills, 1 HS · +83 pts win chance. Best rounds: Train round 4 (won a 1v2 · 3 kills, 1 HS · +83 pts win chance). Why they died (14 deaths): flashed 7%, shot from outside their view 21%, outnumbered 14%, died alone, untraded 21%, lost the duel 36%.
+Best game (all their rounds scored together): Train, best round 4 — won a 1v2 · 3 kills, 1 HS · +82 pts win chance. Best rounds: Train round 4 (won a 1v2 · 3 kills, 1 HS · +82 pts win chance). Why they died (14 deaths): flashed 7%, shot from outside their view 21%, outnumbered 14%, died alone, untraded 21%, lost the duel 36%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3371,6 +3419,14 @@ Best game (all their rounds scored together): Mirage, best round 4 — 2 kills �
 |---|---|---|---|---|---|---|
 | 2026-10-06 03:20 UTC | Mirage | against Ric | 13:3 win | 8-12-7 | 76 | [report](3846694811922858158.md) |
 
+## thehatman — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 17 — 2 kills, 1 HS · +34 pts win chance. Best rounds: Cbble round 17 (2 kills, 1 HS · +34 pts win chance). Why they died (19 deaths): flashed 0%, shot from outside their view 16%, outnumbered 11%, died alone, untraded 37%, lost the duel 37%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | with Ric | 10:13 loss | 12-19-6 | 60 | [report](gsi-20261229T044209.md) |
+
 ## TheKingMasterdvd — 1 game
 
 Best game (all their rounds scored together): Mirage, best round 14 — 3 kills · on an eco · +34 pts win chance. Best rounds: Mirage round 14 (3 kills · on an eco · +34 pts win chance). Why they died (7 deaths): flashed 0%, shot from outside their view 14%, outnumbered 0%, died alone, untraded 14%, lost the duel 71%.
@@ -3381,7 +3437,7 @@ Best game (all their rounds scored together): Mirage, best round 14 — 3 kills 
 
 ## TheRed — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 11 — 3 kills · +74 pts win chance. Best rounds: Mirage round 11 (3 kills · +74 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 17%, outnumbered 6%, died alone, untraded 50%, lost the duel 28%.
+Best game (all their rounds scored together): Mirage, best round 11 — 3 kills · +75 pts win chance. Best rounds: Mirage round 11 (3 kills · +75 pts win chance). Why they died (18 deaths): flashed 0%, shot from outside their view 17%, outnumbered 6%, died alone, untraded 50%, lost the duel 28%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3457,6 +3513,14 @@ Best game (all their rounds scored together): Cache, best round 14 — won a 1v1
 |---|---|---|---|---|---|---|
 | 2026-10-13 01:12 UTC | Cache | with Ric | 2:13 loss | 2-14-1 | 23 | [report](3847977048639275147.md) |
 
+## Troxyn — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 5 — won a 1v2 · 2 kills, 2 HS · +80 pts win chance. Best rounds: Cbble round 5 (won a 1v2 · 2 kills, 2 HS · +80 pts win chance). Why they died (14 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 43%, lost the duel 57%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | against Ric | 13:10 win | 23-14-7 | 110 | [report](gsi-20261229T044209.md) |
+
 ## TUMEKILL71 — 1 game
 
 Best game (all their rounds scored together): Mirage, best round 6 — 2 kills · +30 pts win chance. Best rounds: Mirage round 6 (2 kills · +30 pts win chance). Why they died (6 deaths): flashed 0%, shot from outside their view 17%, outnumbered 17%, died alone, untraded 50%, lost the duel 17%.
@@ -3475,11 +3539,19 @@ Best game (all their rounds scored together): Train, best round 20 — won a 1v1
 
 ## unrapin cs — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 1 — 2 kills · +28 pts win chance. Best rounds: Dust II round 1 (2 kills · +28 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 12%, outnumbered 12%, died alone, untraded 12%, lost the duel 62%.
+Best game (all their rounds scored together): Dust II, best round 1 — 2 kills · +27 pts win chance. Best rounds: Dust II round 1 (2 kills · +27 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 12%, outnumbered 12%, died alone, untraded 12%, lost the duel 62%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
 | 2026-10-12 23:40 UTC | Dust II | with Ric | 4:7 loss | 6-9-1 | 52 | [report](3847965185939603496.md) |
+
+## usasaver123 — 1 game
+
+Best game (all their rounds scored together): Cbble, best round 11 — won a 1v2 · 4 kills · +104 pts win chance. Best rounds: Cbble round 11 (won a 1v2 · 4 kills · +104 pts win chance). Why they died (13 deaths): flashed 0%, shot from outside their view 15%, outnumbered 15%, died alone, untraded 15%, lost the duel 54%.
+
+| Date | Map | Side | Their result | K-D-A | ADR | Match |
+|---|---|---|---|---|---|---|
+| 2026-12-29 04:42 UTC | Cbble | against Ric | 13:10 win | 28-16-1 | 122 | [report](gsi-20261229T044209.md) |
 
 ## UUAVY — 1 game
 
@@ -3563,7 +3635,7 @@ Best game (all their rounds scored together): Train, best round 4 — 1 kill · 
 
 ## weather — 1 game
 
-Best game (all their rounds scored together): Ancient, best round 4 — 3 kills, 1 HS · +56 pts win chance. Best rounds: Ancient round 4 (3 kills, 1 HS · +56 pts win chance). Why they died (19 deaths): flashed 5%, shot from outside their view 11%, outnumbered 26%, died alone, untraded 21%, lost the duel 37%.
+Best game (all their rounds scored together): Ancient, best round 4 — 3 kills, 1 HS · +55 pts win chance. Best rounds: Ancient round 4 (3 kills, 1 HS · +55 pts win chance). Why they died (19 deaths): flashed 5%, shot from outside their view 11%, outnumbered 26%, died alone, untraded 21%, lost the duel 37%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3611,7 +3683,7 @@ Best game (all their rounds scored together): Mirage, best round 5 — 1 kill, 1
 
 ## Whitee337 — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 22 — 3 kills, 1 HS · +40 pts win chance. Best rounds: Inferno round 22 (3 kills, 1 HS · +40 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 47%, lost the duel 53%.
+Best game (all their rounds scored together): Inferno, best round 22 — 3 kills, 1 HS · +39 pts win chance. Best rounds: Inferno round 22 (3 kills, 1 HS · +39 pts win chance). Why they died (15 deaths): flashed 0%, shot from outside their view 0%, outnumbered 0%, died alone, untraded 47%, lost the duel 53%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3627,7 +3699,7 @@ Best game (all their rounds scored together): Office, best round 7 — 2 kills �
 
 ## Wlgwalker — 1 game
 
-Best game (all their rounds scored together): Mirage, best round 22 — won a 1v1 · 1 kill · +58 pts win chance. Best rounds: Mirage round 22 (won a 1v1 · 1 kill · +58 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 38%, lost the duel 44%.
+Best game (all their rounds scored together): Mirage, best round 22 — won a 1v1 · 1 kill · +59 pts win chance. Best rounds: Mirage round 22 (won a 1v1 · 1 kill · +59 pts win chance). Why they died (16 deaths): flashed 0%, shot from outside their view 6%, outnumbered 12%, died alone, untraded 38%, lost the duel 44%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3787,7 +3859,7 @@ Best game (all their rounds scored together): Inferno, best round 2 — 3 kills,
 
 ## zizou — 1 game
 
-Best game (all their rounds scored together): Inferno, best round 16 — 3 kills, 2 HS · +54 pts win chance. Best rounds: Inferno round 16 (3 kills, 2 HS · +54 pts win chance). Why they died (11 deaths): flashed 0%, shot from outside their view 0%, outnumbered 9%, died alone, untraded 36%, lost the duel 55%.
+Best game (all their rounds scored together): Inferno, best round 16 — 3 kills, 2 HS · +53 pts win chance. Best rounds: Inferno round 16 (3 kills, 2 HS · +53 pts win chance). Why they died (11 deaths): flashed 0%, shot from outside their view 0%, outnumbered 9%, died alone, untraded 36%, lost the duel 55%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3811,7 +3883,7 @@ Best game (all their rounds scored together): Mirage, best round 14 — won a 1v
 
 ## ᵗᵒˣiᶜᶜᵘᵗiᵉ — 1 game
 
-Best game (all their rounds scored together): Train, best round 5 — 2 kills, 2 HS · on an eco · +47 pts win chance. Best rounds: Train round 5 (2 kills, 2 HS · on an eco · +47 pts win chance). Why they died (7 deaths): flashed 14%, shot from outside their view 0%, outnumbered 14%, died alone, untraded 29%, lost the duel 43%.
+Best game (all their rounds scored together): Train, best round 5 — 2 kills, 2 HS · on an eco · +46 pts win chance. Best rounds: Train round 5 (2 kills, 2 HS · on an eco · +46 pts win chance). Why they died (7 deaths): flashed 14%, shot from outside their view 0%, outnumbered 14%, died alone, untraded 29%, lost the duel 43%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|
@@ -3851,7 +3923,7 @@ Best game (all their rounds scored together): Mirage, best round 19 — won a 1v
 
 ## 𝔇𝔄ℜ𝔎 — 1 game
 
-Best game (all their rounds scored together): Dust II, best round 7 — won a 1v1 · 1 kill · +54 pts win chance. Best rounds: Dust II round 7 (won a 1v1 · 1 kill · +54 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 0%, outnumbered 12%, died alone, untraded 50%, lost the duel 38%.
+Best game (all their rounds scored together): Dust II, best round 7 — won a 1v1 · 1 kill · +55 pts win chance. Best rounds: Dust II round 7 (won a 1v1 · 1 kill · +55 pts win chance). Why they died (8 deaths): flashed 0%, shot from outside their view 0%, outnumbered 12%, died alone, untraded 50%, lost the duel 38%.
 
 | Date | Map | Side | Their result | K-D-A | ADR | Match |
 |---|---|---|---|---|---|---|

@@ -13,8 +13,8 @@ Sources: Valve's match demos (full detail, 2D positions), Valve's live game feed
 | Win rate | 33% |
 | Kills / deaths | 642 / 868 |
 | K/D | 0.74 |
-| Headshot % | 38% |
-| Matches with full demo data | 57 |
+| Headshot % | 40% |
+| Matches with full demo data | 58 |
 
 **Leetify skill ratings** (read 2026-11-20): aim 48/100, positioning 33/100, utility 23/100.
 
@@ -24,7 +24,7 @@ Sources: Valve's match demos (full detail, 2D positions), Valve's live game feed
 
 | Date | Map | Mode | Score | Result | K-D-A | ADR | HLTV 1.0 | Leetify rating | Full data | Report |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-29 04:42 UTC | Cbble | Competitive | 10–13 | loss | 13-20-7 | — | — | — | no | [gsi-20261229T044209.md](gsi-20261229T044209.md) |
+| 2026-12-29 04:42 UTC | Cbble | Competitive | 10–13 | loss | 13-20-7 | 87.6 | 0.68 | — | yes | [gsi-20261229T044209.md](gsi-20261229T044209.md) |
 | 2026-12-29 03:51 UTC | Office | Competitive | 10–13 | loss | 23-19-7 | 124.7 | 1.33 | — | yes | [gsi-20261229T035143.md](gsi-20261229T035143.md) |
 | 2026-12-29 03:18 UTC | Train | Competitive | 13–11 | win | 18-18-5 | 78.1 | 0.93 | — | yes | [gsi-20261229T031821.md](gsi-20261229T031821.md) |
 | 2026-12-29 02:41 UTC | Mirage | Competitive | 10–13 | loss | 10-19-5 | 55.2 | 0.56 | — | yes | [gsi-20261229T024155.md](gsi-20261229T024155.md) |
@@ -104,25 +104,25 @@ Sources: Valve's match demos (full detail, 2D positions), Valve's live game feed
 
 ## Breakdown (every game with a saved demo)
 
-57 games, 1079 rounds, 625 kills and 834 deaths of Ric's, each with the callout both players stood at.
+58 games, 1102 rounds, 638 kills and 854 deaths of Ric's, each with the callout both players stood at.
 
 | Stat | Value |
 |---|---|
-| Rounds won as CT | 48% (254/527) |
-| Rounds won as T | 44% (240/549) |
-| Pistol rounds won | 43% (47/109) |
-| Opening duels won | 39% (64/165) |
-| Rounds won after Ric's team got the first kill | 65% (317/487) |
-| Rounds won after the enemy got the first kill | 30% (177/589) |
-| Rounds survived | 23% (245/1079) |
-| Deaths that were traded | 17% (139/834) |
-| Kills that traded a teammate | 15% (94/625) |
+| Rounds won as CT | 48% (259/539) |
+| Rounds won as T | 44% (245/560) |
+| Pistol rounds won | 43% (48/111) |
+| Opening duels won | 38% (66/172) |
+| Rounds won after Ric's team got the first kill | 65% (323/498) |
+| Rounds won after the enemy got the first kill | 30% (181/601) |
+| Rounds survived | 23% (248/1102) |
+| Deaths that were traded | 17% (144/854) |
+| Kills that traded a teammate | 15% (94/638) |
 | 1v1 clutches won | 43% (12/28) |
-| 1v2 clutches won | 23% (8/35) |
+| 1v2 clutches won | 22% (8/36) |
 | 1v3 clutches won | 3% (1/38) |
-| 1v4 clutches won | 2% (1/42) |
+| 1v4 clutches won | 2% (1/43) |
 | 1v5 clutches won | 0% (0/19) |
-| Grenades thrown | 180 smokes, 139 flashes, 34 HEs, 4 fires |
+| Grenades thrown | 183 smokes, 139 flashes, 34 HEs, 4 fires |
 | Enemies blinded per flash | 0.97 |
 | Teammates blinded by Ric's flashes | 77 |
 | Grenade damage (HE / fire) | 128 / 32 |
@@ -156,9 +156,9 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Side Hall | 4 | 11% | 4 | 13% | 1.00 |
 | Stairwell | 2 | 6% | 5 | 17% | 2.50 |
 | Bathroom | 1 | 3% | 1 | 3% | 1.00 |
+| Back Courtyard | 1 | 3% | 0 | 0% | 0.00 |
 | Office | 1 | 3% | 0 | 0% | 0.00 |
 | Conference Room | 1 | 3% | 0 | 0% | 0.00 |
-| Back Courtyard | 1 | 3% | 0 | 0% | 0.00 |
 | Storage Room | 0 | 0% | 1 | 3% | — |
 
 ### Ancient: where Ric dies and kills
@@ -174,10 +174,10 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Main Hall | 4 | 7% | 2 | 6% | 0.50 |
 | T Side Upper | 3 | 5% | 2 | 6% | 0.67 |
 | CT Spawn | 2 | 3% | 2 | 6% | 1.00 |
-| House | 2 | 3% | 2 | 6% | 1.00 |
 | T Side Lower | 2 | 3% | 2 | 6% | 1.00 |
-| Ramp | 2 | 3% | 1 | 3% | 0.50 |
+| House | 2 | 3% | 2 | 6% | 1.00 |
 | Top of Mid | 2 | 3% | 1 | 3% | 0.50 |
+| Ramp | 2 | 3% | 1 | 3% | 0.50 |
 | Outside | 1 | 2% | 3 | 9% | 3.00 |
 | Ruins | 1 | 2% | 0 | 0% | 0.00 |
 | T Spawn | 0 | 0% | 1 | 3% | — |
@@ -193,10 +193,10 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Bombsite B | 6 | 8% | 2 | 4% | 0.33 |
 | Bridge | 5 | 7% | 3 | 6% | 0.60 |
 | Bombsite A | 3 | 4% | 6 | 13% | 2.00 |
-| Mid Doors | 3 | 4% | 2 | 4% | 0.67 |
 | Palace Interior | 3 | 4% | 2 | 4% | 0.67 |
-| Back of B | 3 | 4% | 1 | 2% | 0.33 |
+| Mid Doors | 3 | 4% | 2 | 4% | 0.67 |
 | Heaven | 3 | 4% | 1 | 2% | 0.33 |
+| Back of B | 3 | 4% | 1 | 2% | 0.33 |
 | Bricks | 3 | 4% | 0 | 0% | 0.00 |
 | Main | 2 | 3% | 2 | 4% | 1.00 |
 | Street | 2 | 3% | 1 | 2% | 0.50 |
@@ -212,19 +212,31 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Bombsite B | 4 | 12% | 2 | 10% | 0.50 |
 | Mid | 4 | 12% | 0 | 0% | 0.00 |
 | Highway | 3 | 9% | 1 | 5% | 0.33 |
-| B Halls | 2 | 6% | 2 | 10% | 1.00 |
 | Fork Lift | 2 | 6% | 2 | 10% | 1.00 |
+| B Halls | 2 | 6% | 2 | 10% | 1.00 |
 | Corner | 2 | 6% | 1 | 5% | 0.50 |
-| CT Lane | 2 | 6% | 0 | 0% | 0.00 |
 | Heaven | 2 | 6% | 0 | 0% | 0.00 |
+| CT Lane | 2 | 6% | 0 | 0% | 0.00 |
 | Outside A | 1 | 3% | 3 | 15% | 3.00 |
 | B Main | 1 | 3% | 1 | 5% | 1.00 |
 | A Main | 1 | 3% | 1 | 5% | 1.00 |
-| Squeaky | 1 | 3% | 0 | 0% | 0.00 |
 | T Spawn | 1 | 3% | 0 | 0% | 0.00 |
+| Squeaky | 1 | 3% | 0 | 0% | 0.00 |
 | T Yard | 0 | 0% | 2 | 10% | — |
 | A Stairs | 0 | 0% | 1 | 5% | — |
 | Vents | 0 | 0% | 1 | 5% | — |
+
+### Cbble: where Ric dies and kills
+
+| Callout (where Ric stood) | Deaths | % of deaths | Kills | % of kills | K/D there |
+|---|---|---|---|---|---|
+| Bombsite A | 7 | 35% | 4 | 31% | 0.57 |
+| Long A | 7 | 35% | 2 | 15% | 0.29 |
+| Courtyard | 2 | 10% | 3 | 23% | 1.50 |
+| B Main | 2 | 10% | 0 | 0% | 0.00 |
+| Drop | 1 | 5% | 2 | 15% | 2.00 |
+| Bombsite B | 1 | 5% | 0 | 0% | 0.00 |
+| Middle | 0 | 0% | 2 | 15% | — |
 
 ### Dust II: where Ric dies and kills
 
@@ -247,8 +259,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Lower Tunnel | 2 | 2% | 4 | 5% | 2.00 |
 | Mid Doors | 2 | 2% | 2 | 2% | 1.00 |
 | Hole | 2 | 2% | 0 | 0% | 0.00 |
-| Pit | 1 | 1% | 0 | 0% | 0.00 |
 | T Spawn | 1 | 1% | 0 | 0% | 0.00 |
+| Pit | 1 | 1% | 0 | 0% | 0.00 |
 | Short Stairs | 0 | 0% | 4 | 5% | — |
 | CT Spawn | 0 | 0% | 1 | 1% | — |
 | Outside Tunnel | 0 | 0% | 1 | 1% | — |
@@ -269,8 +281,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Balcony | 3 | 3% | 3 | 3% | 1.00 |
 | Arch | 3 | 3% | 2 | 2% | 0.67 |
 | Back Alley | 1 | 1% | 0 | 0% | 0.00 |
-| Quad | 1 | 1% | 0 | 0% | 0.00 |
 | Library | 1 | 1% | 0 | 0% | 0.00 |
+| Quad | 1 | 1% | 0 | 0% | 0.00 |
 | T Ramp | 0 | 0% | 6 | 6% | — |
 | Lower Mid | 0 | 0% | 1 | 1% | — |
 
@@ -294,8 +306,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Palace Alley | 5 | 2% | 5 | 2% | 1.00 |
 | Top of Mid | 5 | 2% | 2 | 1% | 0.40 |
 | Scaffolding | 4 | 2% | 3 | 1% | 0.75 |
-| Snipers Nest | 3 | 1% | 2 | 1% | 0.67 |
 | Jungle | 3 | 1% | 2 | 1% | 0.67 |
+| Snipers Nest | 3 | 1% | 2 | 1% | 0.67 |
 | House | 3 | 1% | 1 | 0% | 0.33 |
 | Ladder | 2 | 1% | 3 | 1% | 1.50 |
 | Back Alley | 2 | 1% | 2 | 1% | 1.00 |
@@ -318,8 +330,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Alley | 4 | 3% | 2 | 2% | 0.50 |
 | Electrical Box | 1 | 1% | 2 | 2% | 2.00 |
 | Entrance | 1 | 1% | 2 | 2% | 2.00 |
-| Dumpster | 1 | 1% | 0 | 0% | 0.00 |
 | T Spawn | 1 | 1% | 0 | 0% | 0.00 |
+| Dumpster | 1 | 1% | 0 | 0% | 0.00 |
 
 ### Vertigo: where Ric dies and kills
 
@@ -329,40 +341,40 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Bombsite A | 3 | 20% | 0 | 0% | 0.00 |
 | T Corridor Up | 1 | 7% | 2 | 25% | 2.00 |
 | Elevator | 1 | 7% | 1 | 12% | 1.00 |
-| Mid | 1 | 7% | 0 | 0% | 0.00 |
-| Ladder Bottom | 1 | 7% | 0 | 0% | 0.00 |
-| Tunnels | 1 | 7% | 0 | 0% | 0.00 |
 | CT Spawn | 1 | 7% | 0 | 0% | 0.00 |
 | T Spawn | 1 | 7% | 0 | 0% | 0.00 |
 | Crane | 1 | 7% | 0 | 0% | 0.00 |
+| Tunnels | 1 | 7% | 0 | 0% | 0.00 |
+| Ladder Bottom | 1 | 7% | 0 | 0% | 0.00 |
+| Mid | 1 | 7% | 0 | 0% | 0.00 |
 | Ladder Top | 0 | 0% | 2 | 25% | — |
-| Top of Mid | 0 | 0% | 1 | 12% | — |
 | Connector | 0 | 0% | 1 | 12% | — |
+| Top of Mid | 0 | 0% | 1 | 12% | — |
 
 
 ## Model check
 
-The chance-of-the-round model, tested on 8370 moments from 57 games it was not fitted on (10 folds, whole matches per fold). Lower is better on both scores; the table is a plain count of how often each men-alive state was won.
+The chance-of-the-round model, tested on 8565 moments from 58 games it was not fitted on (10 folds, whole matches per fold). Lower is better on both scores; the table is a plain count of how often each men-alive state was won.
 
 |  | Brier | Log loss |
 |---|---|---|
-| model | 0.1732 | 0.5156 |
-| men-alive table | 0.1767 | 0.5231 |
+| model | 0.1736 | 0.5166 |
+| men-alive table | 0.177 | 0.5236 |
 
-Calibration is off by 1.1% on average, so the page shows chances in 1% steps. Inputs used: men, planted, econ, ct.
+Calibration is off by 1.2% on average, so the page shows chances in 1% steps. Inputs used: men, planted, econ, ct.
 
 | It said | Moments | Average it gave | Actually won |
 |---|---|---|---|
-| 0%–10% | 915 | 5% | 5% |
-| 10%–20% | 746 | 15% | 15% |
-| 20%–30% | 829 | 25% | 25% |
-| 30%–40% | 928 | 35% | 34% |
-| 40%–50% | 1120 | 45% | 43% |
-| 50%–60% | 989 | 55% | 53% |
-| 60%–70% | 815 | 65% | 64% |
-| 70%–80% | 673 | 75% | 76% |
-| 80%–90% | 636 | 85% | 84% |
-| 90%–100% | 719 | 95% | 94% |
+| 0%–10% | 928 | 5% | 4% |
+| 10%–20% | 761 | 15% | 15% |
+| 20%–30% | 853 | 25% | 25% |
+| 30%–40% | 926 | 35% | 32% |
+| 40%–50% | 1163 | 45% | 44% |
+| 50%–60% | 1024 | 55% | 52% |
+| 60%–70% | 831 | 65% | 65% |
+| 70%–80% | 692 | 75% | 75% |
+| 80%–90% | 657 | 85% | 84% |
+| 90%–100% | 730 | 95% | 93% |
 
 ## What the numbers mean
 
