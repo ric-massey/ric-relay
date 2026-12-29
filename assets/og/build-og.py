@@ -2,6 +2,7 @@
 """Writes the share images - assets/og/<slug>.jpg, 1200x630 each.
 
     python assets/og/build-og.py            write them all
+    python assets/og/build-og.py farlight   just that one
     python assets/og/build-og.py --check    exit 1 if any is missing
 
 Nobody shares a home page. The pieces people pass around are one explainer or
@@ -27,7 +28,7 @@ Needs Pillow, which nothing else here needs, so it is not in the repo:
     python -m venv .og-venv && .og-venv/Scripts/python -m pip install Pillow
     .og-venv/Scripts/python assets/og/build-og.py
 
-The fonts are read from the system (Windows) - nothing is shipped but the
+The fonts are read from the system (Windows or a Mac) - nothing is shipped but the
 finished raster. Re-run it when a piece's name or line changes; it is not in
 .github/checks.mjs because it cannot run without Pillow, so --check only
 reports which files are absent.
@@ -47,6 +48,10 @@ FONTS = Path("C:/Windows/Fonts")
 F_TITLE = FONTS / "arialbd.ttf"
 F_BODY = FONTS / "arial.ttf"
 F_MONO = FONTS / "consolab.ttf"
+if not FONTS.exists():  # a Mac has the same Arial, and Menlo for the mono
+    F_TITLE = Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf")
+    F_BODY = Path("/System/Library/Fonts/Supplemental/Arial.ttf")
+    F_MONO = Path("/System/Library/Fonts/Menlo.ttc")
 
 # A game with lettering of its own keeps it on its card (frontdoor.md: match the lettering to the
 # app shown, with its local fonts). Catacombs' title is UnifrakturMaguntia and its words Jacques
@@ -71,8 +76,8 @@ CARDS = [
      "KONDRITE \u00b7 PLAN VIEW", "The Leviathan",
      "The biggest thing in the sector, drawn end to end."),
     ("farlight", "farlight/index.html", "assets/games/farlight.jpg", "#ffcb42",
-     "GAME \u00b7 FEEL PROTOTYPE", "FARLIGHT",
-     "All momentum and all feel. Built to be played rather than finished."),
+     "GAME \u00b7 ONE BUTTON", "FARLIGHT",
+     "Smash through a falling city, giant worms and the moon. Miss once and it\u2019s over."),
     ("offramp", "offramp/index.html", "assets/games/offramp.jpg", "#7bd1ff",
      "GAME", "Interstate 40",
      "Drive I-40 from above, exit to exit \u2014 2,551 miles in true lane proportions."),
@@ -291,8 +296,11 @@ def main():
         print(f"og: {len(CARDS) - len(missing)} of {len(CARDS)} share images present"
               + ("".join("\n  missing: " + m for m in missing) if missing else ""))
         return 1 if missing else 0
+    only = [a for a in sys.argv[1:] if not a.startswith("-")]
     total = 0
     for row in CARDS:
+        if only and row[0] not in only:
+            continue
         out = card(*row)
         total += out.stat().st_size
         print(f"  {out.stat().st_size // 1024:4d} KB  assets/og/{out.name}   <- {row[1]}")

@@ -84,8 +84,8 @@ window.TERMINAL_PAGES = [
  {
   "href": "farlight/index.html",
   "title": "FARLIGHT",
-  "keys": "feel prototype",
-  "body": "FARLIGHT is Ric",
+  "keys": "",
+  "body": "Tap to smash through a falling city, giant worms and things the size of the moon. One button, one mistake.",
   "text": "",
   "room": "arcade"
  },

@@ -40,3 +40,4 @@ Moved here from the site's root `AGENTS.md` on 2026-12-06 (Ric: "we need to make
   1/30 s, and each frame is copied out as a PNG. ffmpeg (`pip install imageio-ffmpeg`)
   encodes the PNGs. Re-record a clip that way, and check it before committing:
   `ffmpeg -i clip.mp4 -vf mpdecimate -f null -` should keep nearly every frame.
+- **FARLIGHT's clip and cover** come from `node farlight/record.mjs` (2026-12-29): the same made-up clock, with no Playwright, only Chrome and ffmpeg.

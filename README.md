@@ -75,7 +75,7 @@ README with the detail.
 | `kondrite/` | Arcade | Vector-space combat for 1–5 ships: Survival, Battle Royale and a three-mission Campaign; online via a small Worker ([README](kondrite/README.md)) |
 | `catacombs/` | Arcade | Multiplayer horror in the Paris catacombs, up to five players after the King's Crown, or fixing three machines for the city |
 | `offramp/` | Arcade | All 2,551 miles of Interstate 40 as an arcade cabinet, built from OpenStreetMap (`offramp/PLAN.md`) |
-| `farlight/` | Arcade | A momentum and landing-feel prototype |
+| `farlight/` | Arcade | One button: smash towers, worms and moons, and miss once ([README](farlight/README.md)) |
 | `black-tiles/` | Arcade | Tap the black tiles, never the white: races of 20, 50, 100 and 200, Speed, and a relaxing Endless; made for phones ([README](black-tiles/README.md)) |
 | `starfield/` | Arcade | Relativistic rocket flight through the real solar neighbourhood |
 | `solitaire/` `tictactoe/` `chess/` `wordle/` `sudoku/` `minesweeper/` `tetris/` `checkers/` `snake/` | Arcade | The nine classics; shared rules in [`projects/arcade/README.md`](projects/arcade/README.md) |

@@ -29,6 +29,14 @@
 //   },
 window.RELAY_LATEST = [
   {
+    date: "2026-12-29",
+    kind: "game",
+    room: "arcade",
+    title: "FARLIGHT",
+    description: "A whole new game. One button: smash through a city, a glass worm and the moon, and don’t miss.",
+    href: "farlight/index.html",
+  },
+  {
     date: "2026-12-25",
     kind: "update",
     room: "arcade",

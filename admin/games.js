@@ -141,7 +141,7 @@
       return [perVisit + finish + (x.game === 'chess' || x.game === 'checkers' ? fact('Resigned', share(res, finished), ofWhat(res, finished, 'finished')) : '') + carried,
         parts('Against', wordsOf(F.vs)) + parts('Computer level', wordsOf(F.level))];
     }
-    return [perVisit + bests(x) + (x.game === 'farlight' || x.game === 'offramp' ? '' : finish)
+    return [perVisit + bests(x) + (x.game === 'offramp' ? '' : finish)
       + num('Distance driven', F.km, (n) => fmt(n) + ' km') + num('Exits taken', F.exits) + num('Lines cleared', F.lines) + carried, scores(x)];
   }
 

@@ -114,6 +114,7 @@ const SUITES = [
   ['the entertainment finder', ['projects/entertainment/test/finder.mjs']],
   ['the worker (training-log)', ['worker/test.mjs']],
   ['the arcade game rules', ['projects/arcade/test/engine.test.cjs', 'projects/arcade/test/pages.test.cjs']],
+  ['farlight: playing beats mashing, everything can be smashed, doing nothing ends it', ['farlight/test/smash.test.mjs']],
   ['black tiles: six modes, one mistake, Speed only gets faster, Endless never does', ['black-tiles/test/rules.test.cjs']],
   ['black tiles: a score that could not be sent waits and goes up once', ['black-tiles/test/unsent.test.cjs']],
   ['the arcade shared scoreboards', ['worker/arcade.test.mjs']],

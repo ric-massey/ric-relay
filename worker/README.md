@@ -169,8 +169,9 @@ costs nothing. `/admin`'s **Games** tab reads `/stats/games` (owner only).
   goes there first**, then in the game, then in `admin/games.js`.
 - Hooks: `projects/arcade/app.js` (the nine), `catacombs/plays.js`, `kondrite/plays.js`, and a
   few lines in Black Tiles, FARLIGHT, OFFRAMP and the two sandboxes. All are guarded, so a
-  game plays the same without the file. FARLIGHT has no end, so its rounds end as "page closed",
-  and the sandboxes keep no saves, so "links copied" and "opened from a link" stand in for them.
+  game plays the same without the file. FARLIGHT's rounds end
+  as `died`, in the mode `smash`; those with no mode are the hills game it replaced on 2026-12-29, whose score was a distance.
+  The sandboxes keep no saves, so "links copied" and "opened from a link" stand in for them.
 
 `node worker/plays.test.mjs` holds the report, `node .github/test/plays.test.mjs` the recorder.
 
