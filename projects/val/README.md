@@ -52,7 +52,10 @@ lost: the next session through the shortcut catches up on Riot's history.
 `llm/`, `maps/` (on main, never mid-merge) → push those commits, only if nothing
 else is waiting to go out (as the CS sync does; since 2026-10-29 — an unpushed
 VALORANT commit used to stop the CS auto-push). `"commit": false` in
-`val-account.json` stops the commits, `"push": false` the push. Log: `%LOCALAPPDATA%\ric-terminal\val-session.log`.
+`val-account.json` stops the commits, `"push": false` the push. If the rebase onto
+GitHub fails only over `llm/` (someone changed `export-llm.py` and pushed its output),
+it moves to GitHub's main, puts the match data back and rebuilds `llm/` there
+(2026-12-29, the same fix as the CS sync's). Log: `%LOCALAPPDATA%\ric-terminal\val-session.log`.
 
 ## By hand
 

@@ -22,4 +22,6 @@ the rest. Rules:
   AI the callout table and the transform. Keep all three in anything new.
 - The archive only grows; `sync.py` commits the room's data only and pushes those
   commits as the CS sync does (2026-10-29, bug sweep B6-4); `"push": false` in
-  `val-account.json` turns the push off.
+  `val-account.json` turns the push off. If its rebase fails only because GitHub
+  rebuilt `llm/` (a changed `export-llm.py`), it rebuilds `llm/` on GitHub's main and
+  pushes (`rebuild_on_github`, 2026-12-29, as CS does) — don't take that out.

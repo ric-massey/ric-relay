@@ -9,7 +9,9 @@ It used to commit and never push. That left an unpushed VALORANT commit on
 main after every session, and the CS sync refuses to push while anything
 outside its own data is waiting — so one VALORANT session switched off the
 CS auto-publish until Ric pushed by hand (bug sweep B6-4). Ric, 2026-10-29:
-"VAL pushes like CS". `"push": false` in val-account.json turns it off."""
+"VAL pushes like CS". `"push": false` in val-account.json turns it off.
+If the rebase onto GitHub fails only over llm/, which it rebuilds anyway, it
+rebuilds llm/ on GitHub's main instead (rebuild_on_github, 2026-12-29)."""
 
 import json
 import os
@@ -21,6 +23,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
 PY = sys.executable
 DATA = ["projects/val/val-data.js", "projects/val/matches", "projects/val/llm", "projects/val/maps"]
+# rewritten whole from the data by export-llm.py on every sync (rebuild_on_github)
+GENERATED = ["projects/val/llm"]
 QUIET = {"creationflags": 0x08000000} if sys.platform == "win32" else {}
 
 
@@ -53,6 +57,34 @@ def commit():
     git("add", "--", *paths)
     r = git("commit", "-m", "VAL: sync matches", "--only", "--", *paths)
     print("commit: " + (r.stdout.splitlines()[0] if r.returncode == 0 else r.stderr.strip()))
+
+
+def rebuild_on_github():
+    """When the match commits won't rebase, start again from GitHub's main.
+
+    llm/ is rewritten whole by export-llm.py on every sync, so a change to that
+    script pushed from elsewhere conflicts with every local sync commit, and the
+    sync would give up on every run. The CS sync did exactly that for five days
+    in December 2026 (projects/cs/sync.py, fixed 2026-12-29); this is the same
+    fix. If GitHub left the real data (val-data.js, matches/, maps/) alone, move
+    main to GitHub's, put our data back and rebuild llm/ with GitHub's script.
+    `reset --keep` refuses rather than touch a file Ric is editing, and the old
+    commits stay in the reflog. Returns False to leave it all for Ric."""
+    source = [p for p in DATA if p not in GENERATED]
+    if git("diff", "--name-only", "HEAD...origin/main", "--", *source).stdout.strip():
+        return False                    # a real data change upstream: a person should look
+    old = git("rev-parse", "HEAD").stdout.strip()
+    if git("reset", "-q", "--keep", "origin/main").returncode:
+        return False
+    # only paths the old commit has: one pathspec that matches nothing makes restore do nothing
+    kept = [p for p in source if git("ls-tree", "--name-only", old, "--", p).stdout.strip()]
+    if kept and git("restore", f"--source={old}", "--staged", "--worktree", "--", *kept).returncode:
+        git("reset", "-q", "--keep", old)   # put it back as it was
+        return False
+    print("push: GitHub rewrote llm/ — rebuilding it on top of its main")
+    step(str(HERE / "export-llm.py"))
+    commit()
+    return True
 
 
 def publish():
@@ -93,8 +125,12 @@ def publish():
         r = git("pull", "--rebase", "--autostash", "-q", "origin", "main")
         if r.returncode:
             git("rebase", "--abort")
-            print("push: couldn't line up with GitHub — left for you")
-            return
+            if not rebuild_on_github():
+                print("push: couldn't line up with GitHub — left for you")
+                return
+    ahead = git("rev-list", "origin/main..HEAD").stdout.split()
+    if not ahead:
+        return
     r = git("push", "-q", "origin", "main")
     print(f"push: {len(ahead)} commit(s) published" if r.returncode == 0 else "push: " + r.stderr.strip())
 
