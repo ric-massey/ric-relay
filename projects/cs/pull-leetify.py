@@ -7,7 +7,12 @@ demo is gone, Leetify's numbers are the only record left. This pulls them in.
 
     python projects/cs/pull-leetify.py
 
-No key needed for the public API. Every match it has ever seen stays in
+Leetify's public API needs a key since late 2026 (a 401 without one). Get it
+at leetify.com/app/developer and store it in Windows Credential Manager:
+
+    python projects/cs/creds.py set ric-terminal/leetify
+
+Every match it has ever seen stays in
 cs-data.js, so running this regularly is what makes the archive permanent.
 A match that already has a parsed demo keeps the demo's numbers; Leetify only
 adds the fields a demo doesn't give (aim and utility ratings, reaction time…).
@@ -22,14 +27,20 @@ from datetime import datetime, timezone
 
 sys.path.insert(0, str(__import__("pathlib").Path(__file__).resolve().parent))
 import csdata  # noqa: E402
+import creds  # noqa: E402
 
 API = "https://api-public.cs-prod.leetify.com"
 SIDE = {2: "T", 3: "CT"}
 
 
 def get(path):
-    req = urllib.request.Request(API + path, headers={
-        "Accept": "application/json", "User-Agent": "ric-terminal-cs/1"})
+    headers = {"Accept": "application/json", "User-Agent": "ric-terminal-cs/1"}
+    key = creds.get("ric-terminal/leetify")
+    if not key:
+        raise SystemExit("leetify: no API key - get one at leetify.com/app/developer, then "
+                         "run: python projects/cs/creds.py set ric-terminal/leetify")
+    headers["Authorization"] = "Bearer " + key  # required since late 2026; 401 without it
+    req = urllib.request.Request(API + path, headers=headers)
     for attempt in range(4):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:

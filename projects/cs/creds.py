@@ -10,6 +10,9 @@ process listing would show them). Targets used:
     ric-terminal/steam-webapi   Steam Web API key            (steam.py)
     ric-terminal/cs-match-auth  match history auth code      (steam.py)
     ric-terminal/cs-bot         the demo bot's Steam login token (fetcher/)
+    ric-terminal/leetify        Leetify public API key       (pull-leetify.py)
+
+Run `set` in a terminal and it asks for the secret without echoing it.
 """
 
 import ctypes
@@ -73,4 +76,12 @@ if __name__ == "__main__":
             raise SystemExit(1)
         sys.stdout.write(v)
     else:
-        set_(sys.argv[2], sys.stdin.read().strip())
+        if sys.stdin.isatty():
+            import getpass
+            secret = getpass.getpass(f"paste the secret for {sys.argv[2]} (hidden), then Enter: ").strip()
+        else:
+            secret = sys.stdin.read().strip()
+        if not secret:
+            raise SystemExit("nothing entered - not saved")
+        set_(sys.argv[2], secret)
+        print("saved", sys.argv[2])

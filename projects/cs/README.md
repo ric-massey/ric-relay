@@ -24,7 +24,7 @@ Three sources, most complete first. Every match records which ones it has.
 |---|---|---|
 | **Valve's demo** (`.dem`) | `parse-demos.py` | Every player's position, every kill with weapon and position, grenades, bomb plants, KAST, opening duels — and the 2D replay |
 | **Valve's live feed** (Game State Integration) | `gsi.py` | The match the moment it ends, money and loadout every round |
-| **Leetify** (public API) | `pull-leetify.py` | Games whose demo Valve already deleted; aim/utility measurements and ratings |
+| **Leetify** (public API; key in Credential Manager as `ric-terminal/leetify`, from leetify.com/app/developer — required since Dec 2026) | `pull-leetify.py` | Games whose demo Valve already deleted; aim/utility measurements and ratings |
 | **Steam Web API** (match history) | `steam.py` | Valve's own list of every match — used to list demos still to download |
 
 **The Stats section.** `stats.py` (run by `export-llm.py`, so by every sync)
@@ -74,7 +74,7 @@ doesn't know it, on map + final score + Ric's K/D.
 **Other players appear by their in-game names**, as they do on Leetify and every
 public stats site (Ric's decision, 2026-10-13). Steam ids are never written. Share
 codes stay in local state — a share code is enough to download the whole demo.
-Leetify's match id is never written either — its keyless API answers it with every
+Leetify's match id is never written either — its public API answers it with every
 player's Steam id — so the data keeps a hash of it (`csdata.leetify_key()`), and a
 Leetify-only match is published as `lt-<that hash>`.
 
