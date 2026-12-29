@@ -24,6 +24,7 @@ const EXCLUDE = [
   [/^(admin|visitors|account|atlas)\//, "Ric's tools, behind their own sign-in"],
   [/^projects\/(catacombs|checkers|chess|classics|crossfire|farlight|how-big-everything-is|how-speed-affects-time|kondrite|minesweeper|offramp|physics-sandbox|siege-conductor|snake|solitaire|spacetime|starfield|state-of-mind-line|sudoku|tetris|tictactoe|wordle|world-builder)\//, 'forwarding pages left at the old addresses when the games and explainers moved to the top level (2026-12-10)'],
   [/^piano-tiles\//, "Black Tiles' old address, a forwarding page (2026-12-26)"],
+  [/^untitled\//, 'the new game, unlisted while it is being built (2026-12-29)'],
   [/^projects\/dads-race\//, 'HERMISCUS stays unpromoted (AGENTS.md)'],
   [/^projects\/cs\/p\//, "one page per CS player — the players aren't the site"],
   [/^(404|frontdoor|systems|updates|terminal)\.html$/, 'redirects, the 404 and the terminal itself'],

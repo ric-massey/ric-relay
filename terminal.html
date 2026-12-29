@@ -1215,6 +1215,11 @@ type Sydney's cat's name for a surprise!</div>
         setTimeout(() => goTo("catacombs/index.html?test=tutorial"), 650);
         return "finding your backpack ...\nCatacombs: the tutorial.";
       },
+      // The new game, before it has a name (Ric, 2026-12-29). Unlisted until it is ready: untitled/README.md.
+      untitled: () => {
+        setTimeout(() => goTo("untitled/index.html"), 650);
+        return "opening untitled ...\nno name yet. the map comes first.";
+      },
       // The private visitor counter. Unlisted like listen — the numbers are
       // behind the site password; anybody typing this just gets a sign-in box.
       visitors: () => {

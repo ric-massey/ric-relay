@@ -1,0 +1,9 @@
+{
+ "name": "Moab",
+ "width": 4608,
+ "height": 4416,
+ "spacing": 5.5,
+ "base": 1150,
+ "step": 0.05,
+ "credit": "Ground: USGS 3D Elevation Program. Roads and water: © OpenStreetMap contributors."
+}

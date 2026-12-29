@@ -1,0 +1,88 @@
+# The brief
+
+What this game is, for any person or LLM starting work on it. Read this first, then `README.md`, which holds the
+map: where it is, what is measured, how it is made. Written 2026-12-29 from a conversation with Ric.
+
+**"Decided" is Ric's. "Suggested" came from an LLM and he has not agreed to it.** Keep the two apart. When he
+settles something, move it up with the date.
+
+## The game in short
+
+Moab's adventure sports, in 3D, in a browser, looking as good as we can make it. It is a game about four sports
+in a real landscape, not an open world with sports sprinkled on. Ric: "its a skydiving, climbing, slackline,
+highline, basejumping game. thats why moab was chosen its the adventure extreme sports."
+
+## Decided
+
+**Four sports, each with its own mechanics:**
+
+| Sport | What Ric said |
+|---|---|
+| Skydiving | "needs to feel real (we have my brother for that)" |
+| BASE jumping | "youll need to pack your chute" |
+| Slackline and highline | "all the highlining youll have to rig" |
+| Climbing | "youll need to put peices in": the player places their own gear |
+
+- Hiking, biking and probably driving are in too (`README.md`). They are how you get around, not the four sports.
+- **The map is a big deal**, and there will be several. Moab is the first. Climbing, places to rig highlines, and
+  arches matter most in it.
+- **The 3D models and animations "need to be on point."** Quality is of the most importance.
+- **It plays on Ric's website, with nothing to install, using Three.js** ("i think three.js will be the way to do it").
+- **The quality bar** is a screenshot he sent of a first-person shooter he says was made in Three.js: a hangar with
+  sun through tall windows, soft shadows, haze, dust in the air, a glossy reflecting floor, and detailed hands and
+  gun, at 144 FPS. Most of its look is light. Ask Ric for the picture; it is someone else's game, so it is not in the repo.
+
+## Open, and Ric's to answer
+
+- **How to make climbing fun.** "im not sure how to make it all fun yet specifically the climbing."
+- What the goal is, if there is one. What failing costs. What a great ten minutes looks like.
+- First or third person. Alone or with friends.
+- Whether it has to work on phones.
+- The map's layout and edges (`README.md` has the current proposal).
+- The name.
+
+## Suggested, not agreed
+
+**What ties the sports together: you set up your own safety, then trust your life to it.** Pack the chute, rig the
+line, place the gear, then find out whether you did it right. A mistake should be yours and make sense afterwards.
+
+**Climbing is decisions, not holding a button:**
+- Read the rock and pick the piece that fits the crack. A good one feels solid; a bad one might hold.
+- Stopping to place gear costs strength. Skipping it means a longer fall.
+- Falls play out: the rope catches, or a piece rips and you drop to the next.
+- The top is where you jump or rig a line, so climbing leads into the other sports.
+
+**First person.** You mostly see hands and gear, which saves a lot of character animation, and looking down between
+your feet on a highline is the point.
+
+**Computers first,** phones later if they can take it.
+
+**Prove one sport at one cliff before finishing the whole map.** Rough shapes until it is fun, then make that place
+beautiful, then grow. The sports will tell the map what it needs.
+
+## Suggested first job: the cliff test
+
+One real cliff at sunset, in first person, with the canyon running off behind it. No sports. You can:
+
+1. walk to the edge and look down;
+2. look out across miles of canyon;
+3. put your face against the rock, and it still looks like rock.
+
+It tests what the screenshot does not. That is a closed room with a flat floor; this game is miles of open land, and
+rock seen from a foot away. **It is done when Ric looks at it and says it is good enough**, at a steady 60 frames a
+second on his computer. If it is not, that is worth knowing before more map is built.
+
+## Building it: what to know
+
+- **Ric has not made a 3D game before.** Explain choices in plain words, and show him pictures or something to try.
+- **Heights alone will not make the cliffs.** A height map cannot hold an overhang, an arch or a sheer face well.
+  Those are what this game is played on, so they need real models.
+- **Light first.** Sun on still rock can be worked out ahead and saved. Haze makes far land look huge for little detail.
+- **Spend detail near the player:** hands, gear, the rock in reach. Load land as they move.
+- **Keep the first load small;** about 50 MB before playing is a suggested limit. Big files can be served from R2, as
+  the photos are, instead of the repo.
+- Serve Three.js from this site, not a CDN, and add no build step without asking Ric.
+- **Do not guess how real gear, rigging, packing or flying works.** Ask Ric about climbing and his brother about
+  skydiving. This is a game: nothing in it should read as real instruction.
+- The site's own rules are in the root `AGENTS.md`. Above all: named public landmarks only, never a place of Ric's.
+- More than one LLM may be in this folder. Run `git status` first, and do not edit files another is working on.

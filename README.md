@@ -74,6 +74,7 @@ README with the detail.
 |---|---|---|
 | `kondrite/` | Arcade | Vector-space combat for 1–5 ships: Survival, Battle Royale and a three-mission Campaign; online via a small Worker ([README](kondrite/README.md)) |
 | `catacombs/` | Arcade | Multiplayer horror in the Paris catacombs, up to five players after the King's Crown, or fixing three machines for the city |
+| `untitled/` | none yet | A new open world game with no name yet, set first in the canyon country near Moab; so far a 3D map to fly around; unlisted, opened by `untitled` in the terminal ([README](untitled/README.md)) |
 | `offramp/` | Arcade | All 2,551 miles of Interstate 40 as an arcade cabinet, built from OpenStreetMap (`offramp/PLAN.md`) |
 | `farlight/` | Arcade | One button: smash towers, worms and moons, and miss once ([README](farlight/README.md)) |
 | `black-tiles/` | Arcade | Tap the black tiles, never the white: races of 20, 50, 100 and 200, Speed, and a relaxing Endless; made for phones ([README](black-tiles/README.md)) |
