@@ -16,22 +16,22 @@ Sources: Valve's match demos (full detail, 2D positions), Valve's live game feed
 | Headshot % | 40% |
 | Matches with full demo data | 58 |
 
-**Leetify skill ratings** (read 2026-11-20): aim 48/100, positioning 33/100, utility 23/100.
+**Leetify skill ratings** (read 2026-12-29): aim 50/100, positioning 34/100, utility 22/100.
 
-**Competitive rank by map:** Cache Unranked, Dust II Silver I, Train Silver I, Office Unranked, Anubis Unranked, Mirage Silver I, Ancient Silver I, Inferno Unranked, Vertigo Unranked. Premier rating: unrated.
+**Competitive rank by map:** Cache Unranked, Cbble Unranked, Dust II Silver I, Train Silver I, Office Unranked, Anubis Unranked, Mirage Silver I, Ancient Silver I, Inferno Unranked, Vertigo Unranked. Premier rating: unrated.
 
 ## Matches (newest first)
 
 | Date | Map | Mode | Score | Result | K-D-A | ADR | HLTV 1.0 | Leetify rating | Full data | Report |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2026-12-29 04:42 UTC | Cbble | Competitive | 10–13 | loss | 13-20-7 | 87.6 | 0.68 | — | yes | [gsi-20261229T044209.md](gsi-20261229T044209.md) |
-| 2026-12-29 03:51 UTC | Office | Competitive | 10–13 | loss | 23-19-7 | 124.7 | 1.33 | — | yes | [gsi-20261229T035143.md](gsi-20261229T035143.md) |
+| 2026-12-29 04:42 UTC | Cbble | Competitive | 10–13 | loss | 13-20-7 | 87.6 | 0.68 | -4.55 | yes | [gsi-20261229T044209.md](gsi-20261229T044209.md) |
+| 2026-12-29 03:51 UTC | Office | Competitive | 10–13 | loss | 23-19-7 | 124.7 | 1.33 | +8.54 | yes | [gsi-20261229T035143.md](gsi-20261229T035143.md) |
 | 2026-12-29 03:18 UTC | Train | Competitive | 13–11 | win | 18-18-5 | 78.1 | 0.93 | — | yes | [gsi-20261229T031821.md](gsi-20261229T031821.md) |
 | 2026-12-29 02:41 UTC | Mirage | Competitive | 10–13 | loss | 10-19-5 | 55.2 | 0.56 | — | yes | [gsi-20261229T024155.md](gsi-20261229T024155.md) |
 | 2026-11-20 03:08 UTC | Anubis | Premier | 9–13 | loss | 8-20-6 | 58.6 | 0.46 | -9.11 | yes | [gsi-20261120T030802.md](gsi-20261120T030802.md) |
 | 2026-11-20 02:25 UTC | Ancient | Premier | 6–13 | loss | 2-18-6 | 32.1 | 0.13 | — | yes | [gsi-20261120T022559.md](gsi-20261120T022559.md) |
 | 2026-11-20 01:55 UTC | Mirage | Premier | 13–7 | win | 11-13-0 | 59.1 | 0.77 | — | yes | [gsi-20261120T015526.md](gsi-20261120T015526.md) |
-| 2026-11-18 06:41 UTC | Mirage | Premier | 13–3 | win | 18-7-3 | 104.5 | 1.76 | — | yes | [gsi-20261118T064130.md](gsi-20261118T064130.md) |
+| 2026-11-18 06:41 UTC | Mirage | Premier | 13–3 | win | 18-7-3 | 104.5 | 1.76 | +11.94 | yes | [gsi-20261118T064130.md](gsi-20261118T064130.md) |
 | 2026-11-18 06:09 UTC | Mirage | Premier | 7–13 | loss | 12-17-1 | 60.1 | 0.74 | — | yes | [gsi-20261118T060932.md](gsi-20261118T060932.md) |
 | 2026-11-12 03:19 UTC | Inferno | Competitive | 8–13 | loss | 9-16-3 | 62.6 | 0.61 | — | yes | [gsi-20261112T031924.md](gsi-20261112T031924.md) |
 | 2026-11-10 04:31 UTC | Cache | Premier | 13–10 | win | 8-22-4 | 55.0 | 0.33 | -7.42 | yes | [gsi-20261110T043131.md](gsi-20261110T043131.md) |
@@ -157,8 +157,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Stairwell | 2 | 6% | 5 | 17% | 2.50 |
 | Bathroom | 1 | 3% | 1 | 3% | 1.00 |
 | Back Courtyard | 1 | 3% | 0 | 0% | 0.00 |
-| Office | 1 | 3% | 0 | 0% | 0.00 |
 | Conference Room | 1 | 3% | 0 | 0% | 0.00 |
+| Office | 1 | 3% | 0 | 0% | 0.00 |
 | Storage Room | 0 | 0% | 1 | 3% | — |
 
 ### Ancient: where Ric dies and kills
@@ -174,8 +174,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Main Hall | 4 | 7% | 2 | 6% | 0.50 |
 | T Side Upper | 3 | 5% | 2 | 6% | 0.67 |
 | CT Spawn | 2 | 3% | 2 | 6% | 1.00 |
-| T Side Lower | 2 | 3% | 2 | 6% | 1.00 |
 | House | 2 | 3% | 2 | 6% | 1.00 |
+| T Side Lower | 2 | 3% | 2 | 6% | 1.00 |
 | Top of Mid | 2 | 3% | 1 | 3% | 0.50 |
 | Ramp | 2 | 3% | 1 | 3% | 0.50 |
 | Outside | 1 | 2% | 3 | 9% | 3.00 |
@@ -218,13 +218,13 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Heaven | 2 | 6% | 0 | 0% | 0.00 |
 | CT Lane | 2 | 6% | 0 | 0% | 0.00 |
 | Outside A | 1 | 3% | 3 | 15% | 3.00 |
-| B Main | 1 | 3% | 1 | 5% | 1.00 |
 | A Main | 1 | 3% | 1 | 5% | 1.00 |
-| T Spawn | 1 | 3% | 0 | 0% | 0.00 |
+| B Main | 1 | 3% | 1 | 5% | 1.00 |
 | Squeaky | 1 | 3% | 0 | 0% | 0.00 |
+| T Spawn | 1 | 3% | 0 | 0% | 0.00 |
 | T Yard | 0 | 0% | 2 | 10% | — |
-| A Stairs | 0 | 0% | 1 | 5% | — |
 | Vents | 0 | 0% | 1 | 5% | — |
+| A Stairs | 0 | 0% | 1 | 5% | — |
 
 ### Cbble: where Ric dies and kills
 
@@ -244,8 +244,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 |---|---|---|---|---|---|
 | Bombsite B | 17 | 18% | 15 | 18% | 0.88 |
 | Top of Mid | 10 | 11% | 7 | 9% | 0.70 |
-| Catwalk | 10 | 11% | 6 | 7% | 0.60 |
 | Long Doors | 10 | 11% | 6 | 7% | 0.60 |
+| Catwalk | 10 | 11% | 6 | 7% | 0.60 |
 | Long A | 7 | 7% | 10 | 12% | 1.43 |
 | Outside Long | 6 | 6% | 6 | 7% | 1.00 |
 | Extended A | 5 | 5% | 5 | 6% | 1.00 |
@@ -259,11 +259,11 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Lower Tunnel | 2 | 2% | 4 | 5% | 2.00 |
 | Mid Doors | 2 | 2% | 2 | 2% | 1.00 |
 | Hole | 2 | 2% | 0 | 0% | 0.00 |
-| T Spawn | 1 | 1% | 0 | 0% | 0.00 |
 | Pit | 1 | 1% | 0 | 0% | 0.00 |
+| T Spawn | 1 | 1% | 0 | 0% | 0.00 |
 | Short Stairs | 0 | 0% | 4 | 5% | — |
-| CT Spawn | 0 | 0% | 1 | 1% | — |
 | Outside Tunnel | 0 | 0% | 1 | 1% | — |
+| CT Spawn | 0 | 0% | 1 | 1% | — |
 
 ### Inferno: where Ric dies and kills
 
@@ -280,9 +280,9 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Ruins | 3 | 3% | 4 | 4% | 1.33 |
 | Balcony | 3 | 3% | 3 | 3% | 1.00 |
 | Arch | 3 | 3% | 2 | 2% | 0.67 |
-| Back Alley | 1 | 1% | 0 | 0% | 0.00 |
 | Library | 1 | 1% | 0 | 0% | 0.00 |
 | Quad | 1 | 1% | 0 | 0% | 0.00 |
+| Back Alley | 1 | 1% | 0 | 0% | 0.00 |
 | T Ramp | 0 | 0% | 6 | 6% | — |
 | Lower Mid | 0 | 0% | 1 | 1% | — |
 
@@ -306,8 +306,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Palace Alley | 5 | 2% | 5 | 2% | 1.00 |
 | Top of Mid | 5 | 2% | 2 | 1% | 0.40 |
 | Scaffolding | 4 | 2% | 3 | 1% | 0.75 |
-| Jungle | 3 | 1% | 2 | 1% | 0.67 |
 | Snipers Nest | 3 | 1% | 2 | 1% | 0.67 |
+| Jungle | 3 | 1% | 2 | 1% | 0.67 |
 | House | 3 | 1% | 1 | 0% | 0.33 |
 | Ladder | 2 | 1% | 3 | 1% | 1.50 |
 | Back Alley | 2 | 1% | 2 | 1% | 1.00 |
@@ -330,8 +330,8 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Alley | 4 | 3% | 2 | 2% | 0.50 |
 | Electrical Box | 1 | 1% | 2 | 2% | 2.00 |
 | Entrance | 1 | 1% | 2 | 2% | 2.00 |
-| T Spawn | 1 | 1% | 0 | 0% | 0.00 |
 | Dumpster | 1 | 1% | 0 | 0% | 0.00 |
+| T Spawn | 1 | 1% | 0 | 0% | 0.00 |
 
 ### Vertigo: where Ric dies and kills
 
@@ -341,15 +341,15 @@ Read off Valve's demo events (feats.py). There's no nut-shot banner: CS2 has no 
 | Bombsite A | 3 | 20% | 0 | 0% | 0.00 |
 | T Corridor Up | 1 | 7% | 2 | 25% | 2.00 |
 | Elevator | 1 | 7% | 1 | 12% | 1.00 |
+| Mid | 1 | 7% | 0 | 0% | 0.00 |
+| Ladder Bottom | 1 | 7% | 0 | 0% | 0.00 |
 | CT Spawn | 1 | 7% | 0 | 0% | 0.00 |
 | T Spawn | 1 | 7% | 0 | 0% | 0.00 |
 | Crane | 1 | 7% | 0 | 0% | 0.00 |
 | Tunnels | 1 | 7% | 0 | 0% | 0.00 |
-| Ladder Bottom | 1 | 7% | 0 | 0% | 0.00 |
-| Mid | 1 | 7% | 0 | 0% | 0.00 |
 | Ladder Top | 0 | 0% | 2 | 25% | — |
-| Connector | 0 | 0% | 1 | 12% | — |
 | Top of Mid | 0 | 0% | 1 | 12% | — |
+| Connector | 0 | 0% | 1 | 12% | — |
 
 
 ## Model check
