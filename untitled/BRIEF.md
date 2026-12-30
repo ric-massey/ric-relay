@@ -28,6 +28,9 @@ highline, basejumping game. thats why moab was chosen its the adventure extreme 
   arches matter most in it.
 - **The 3D models and animations "need to be on point."** Quality is of the most importance.
 - **It plays on Ric's website, with nothing to install, using Three.js** ("i think three.js will be the way to do it").
+- **Third person** (2026-12-29: "it will be third person so I will need a person model"). The person is "a normal 6 ft guy or a
+  5 8 girl". He does not want the other models, such as gear, built yet.
+- **Day and night** (2026-12-29: "can we get a day and night cycle?"), with the real night sky over Moab. `README.md`, "The light".
 - **The quality bar** is a screenshot he sent of a first-person shooter he says was made in Three.js: a hangar with
   sun through tall windows, soft shadows, haze, dust in the air, a glossy reflecting floor, and detailed hands and
   gun, at 144 FPS. Most of its look is light. Ask Ric for the picture; it is someone else's game, so it is not in the repo.
@@ -36,7 +39,7 @@ highline, basejumping game. thats why moab was chosen its the adventure extreme 
 
 - **How to make climbing fun.** "im not sure how to make it all fun yet specifically the climbing."
 - What the goal is, if there is one. What failing costs. What a great ten minutes looks like.
-- First or third person. Alone or with friends.
+- Alone or with friends.
 - Whether it has to work on phones.
 - The map's layout and edges (`README.md` has the current proposal).
 - The name.
@@ -52,9 +55,6 @@ line, place the gear, then find out whether you did it right. A mistake should b
 - Falls play out: the rope catches, or a piece rips and you drop to the next.
 - The top is where you jump or rig a line, so climbing leads into the other sports.
 
-**First person.** You mostly see hands and gear, which saves a lot of character animation, and looking down between
-your feet on a highline is the point.
-
 **Computers first,** phones later if they can take it.
 
 **Prove one sport at one cliff before finishing the whole map.** Rough shapes until it is fun, then make that place
@@ -62,7 +62,7 @@ beautiful, then grow. The sports will tell the map what it needs.
 
 ## Suggested first job: the cliff test
 
-One real cliff at sunset, in first person, with the canyon running off behind it. No sports. You can:
+One real cliff at sunset, with the canyon running off behind it. No sports. You can:
 
 1. walk to the edge and look down;
 2. look out across miles of canyon;

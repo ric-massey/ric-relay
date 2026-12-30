@@ -9,26 +9,46 @@
   const kept = (() => { try { return localStorage.getItem("untitled.detail"); } catch { return null; } })(), coarse = matchMedia("(pointer:coarse)").matches, low = kept ? kept === "low" : coarse;
   try {
     const [m, skins] = await Promise.all([loadMap("maps/moab/"), loadSkins("textures/")]);
-    map = m; land = makeLand(canvas, map, skins, low);
+    map = m; land = makeLand(canvas, map, skins, low, coarse);
   } catch (e) {
     $("step").textContent = "The map didn't load. " + e.message; console.error(e); return;
   }
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), [mw, mh] = map.size;
-  $("credit").textContent = map.info.credit;                  // OpenStreetMap has to be credited wherever its roads show
-  { const s = [0.66, 0.44, 0.61], l = Math.hypot(...s); land.sun = s.map((v) => v / l); }   // morning, from the southeast
+  $("credit").prepend(map.info.credit + " ");                  // OpenStreetMap has to be credited wherever its roads show
+
+  // The day. The sun goes over as it does here in early October: up a little south of east, down a little south of west. The
+  // moon is always full and straight across from it. Daylight lasts about half an hour and the dark about ten minutes
+  const LAT = 38.5 * Math.PI / 180, DEC = -6 * Math.PI / 180, DAY = 12.6 / 1900, NIGHT = 11.4 / 600;       // hours a second
+  const day = { hour: 16.9, going: true };                   // it opens at a low sun, 9 degrees up
+  const SUN_RA = Math.PI + Math.asin(Math.tan(-DEC) / Math.tan(23.44 * Math.PI / 180));      // where the sun is among the stars on that day, which says which stars are up
+  const setSun = () => {
+    const a = (day.hour - 12) * Math.PI / 12, c = Math.cos(DEC);
+    land.sun = [-c * Math.sin(a), Math.sin(LAT) * Math.sin(DEC) + Math.cos(LAT) * c * Math.cos(a), -(Math.cos(LAT) * Math.sin(DEC) - Math.sin(LAT) * c * Math.cos(a))];
+    const g = a + SUN_RA, cg = Math.cos(g), sg = Math.sin(g), cl = Math.cos(LAT), sl = Math.sin(LAT);
+    land.heaven = [-sg, cl * cg, sl * cg, cg, cl * sg, sl * sg, 0, sl, -cl];      // the real sky as it stands over this latitude at this hour
+  };
+  setSun();
 
   if (coarse) land.detail = 0.6;   // a phone draws the fine rock nearer to you only
 
   // it opens high over the south edge, looking north across all of it
   const cam = { p: [mw * 0.5, 9500, mh * 1.12], yaw: 0, pitch: -0.62, v: [0, 0, 0] };
   // changing it loads the page again, and puts you back where you were
-  try { const at = JSON.parse(sessionStorage.getItem("untitled.at")); sessionStorage.removeItem("untitled.at"); if (at?.p?.length === 3 && [...at.p, at.yaw, at.pitch].every(Number.isFinite)) Object.assign(cam, { p: at.p, yaw: at.yaw, pitch: at.pitch }); } catch { /* start from the top */ }
+  try { const at = JSON.parse(sessionStorage.getItem("untitled.at")); sessionStorage.removeItem("untitled.at"); if (at?.p?.length === 3 && [...at.p, at.yaw, at.pitch].every(Number.isFinite)) { Object.assign(cam, { p: at.p, yaw: at.yaw, pitch: at.pitch }); if (at.hour >= 0 && at.hour < 24) { day.hour = at.hour; day.going = at.going !== false; setSun(); } } } catch { /* start from the top */ }
   $("detail").textContent = low ? "Detail: Low" : "Detail: High"; $("detail").hidden = false;
-  $("detail").onclick = () => { try { localStorage.setItem("untitled.detail", low ? "high" : "low"); sessionStorage.setItem("untitled.at", JSON.stringify({ p: cam.p, yaw: cam.yaw, pitch: cam.pitch })); } catch { return; } location.reload(); };
+  $("detail").onclick = () => { try { localStorage.setItem("untitled.detail", low ? "high" : "low"); sessionStorage.setItem("untitled.at", JSON.stringify({ p: cam.p, yaw: cam.yaw, pitch: cam.pitch, hour: day.hour, going: day.going })); } catch { return; } location.reload(); };
+  // the clock: drag it to any time, or stop it to keep the light you like
+  let shown = ""; const showTime = () => {
+    const m = Math.floor(day.hour * 60) % 1440, h = Math.floor(m / 60), text = `${h % 12 || 12}:${String(m % 60).padStart(2, "0")} ${h < 12 ? "am" : "pm"}`; if (text === shown) return;
+    shown = text; $("clock").textContent = text; $("hour").value = m; $("hour").setAttribute("aria-valuetext", text);
+  };
+  const showGoing = () => { $("going").textContent = day.going ? "Stop" : "Go"; $("going").setAttribute("aria-label", day.going ? "Stop time" : "Let time go on"); };
+  $("hour").oninput = (e) => { day.hour = Math.min(23.99, e.target.value / 60); setSun(); showTime(); }; $("hour").onchange = () => { if (coarse) return; canvas.focus({ preventScroll: true }); };
+  $("going").onclick = () => { day.going = !day.going; showGoing(); }; showTime(); showGoing(); $("day").hidden = false;
 
   const keys = new Set(), FLY = ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
   addEventListener("keydown", (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || (e.target.matches?.("a,button") && e.code === "Space")) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || (e.target.matches?.("a,button") && e.code === "Space") || (e.target.matches?.("input") && e.code.startsWith("Arrow"))) return;
     if (FLY.includes(e.code)) { keys.add(e.code); e.preventDefault(); }
   });
   addEventListener("keyup", (e) => keys.delete(e.code));
@@ -80,7 +100,8 @@
   stick.onpointerdown = (e) => { stick.setPointerCapture(e.pointerId); lean(e); }; stick.onpointermove = (e) => { if (stick.hasPointerCapture(e.pointerId)) lean(e); };
   stick.onpointerup = stick.onpointercancel = () => { push = [0, 0]; knob.style.transform = ""; };
 
-  const best = Math.min(devicePixelRatio || 1, 2); const late = low ? 0.0195 : 0.042, early = low ? 0.0175 : 0.040; let scale = best, slow = 0, quick = 0, before = performance.now();
+  const best = Math.min(devicePixelRatio || 1, coarse ? (low ? 1.4 : 1.75) : 2); const late = low ? 0.0195 : coarse ? 0.024 : 0.042, early = low ? 0.0175 : coarse ? 0.0205 : 0.040;      // a phone on High gives up sharpness before it gives up smoothness
+  let scale = best, slow = 0, quick = 0, before = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
     const real = (now - before) / 1000, dt = Math.min(0.05, real); before = now;
@@ -98,11 +119,12 @@
     for (let i = 0; i < 3; i++) { cam.v[i] += ((f[i] * go + r[i] * across + (i === 1 ? up : 0)) * pace - cam.v[i]) * ease; cam.p[i] += cam.v[i] * dt; }
     cam.p[0] = clamp(cam.p[0], -mw * 0.5, mw * 1.5); cam.p[2] = clamp(cam.p[2], -mh * 0.5, mh * 1.5); cam.p[1] = Math.min(cam.p[1], 30000);
     if (cam.p[1] < map.height(cam.p[0], cam.p[2]) + 60) cam.p[1] = land.clear(cam.p);      // rock is solid
+    if (day.going) { day.hour = (day.hour + dt * (land.sun[1] > -0.12 ? DAY : NIGHT)) % 24; setSun(); showTime(); }
     land.camera(cam.p, f, 1.05); land.draw(now / 1000);
   }
   $("say").textContent = matchMedia("(pointer:coarse)").matches ? "Drag to look. The stick flies." : "W A S D to fly, E and Q for up and down, Shift for fast. Click, then move the mouse to look. Esc frees it.";
   $("say").hidden = false; setTimeout(() => { $("say").hidden = true; }, 9000);
   $("wait").hidden = true; canvas.focus();
   requestAnimationFrame(frame);
-  window.UNTITLED = { map, land, cam };                        // for the console
+  window.UNTITLED = { map, land, cam, day, setSun };                        // for the console
 })();

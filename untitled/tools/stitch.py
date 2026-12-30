@@ -32,6 +32,10 @@ OWN = [
 ]
 
 
+# Arches and a balanced rock, which the survey cannot see, are traced by hand and live in map.json itself (README.md, "Arches"). Kept as they are
+FORMS = json.loads((OUT / "map.json").read_text(encoding="utf-8")).get("forms", []) if (OUT / "map.json").exists() else []
+
+
 def utm(lat, lon, l0=-111):
     a = 6378137.0; f = 1 / 298.257222101; e2 = f * (2 - f); ep = e2 / (1 - e2); k = .9996
     p = math.radians(lat); dl = math.radians(lon - l0)
@@ -149,7 +153,7 @@ g = [softer(soft((own == i).astype("f4"))) for i in (1, 2, 3)]; lift = softer(so
 Image.fromarray(np.clip(np.stack([v * 255 for v in g], -1), 0, 255).astype("u1")).save(OUT / "rock.png", optimize=True)
 Image.fromarray(np.clip((lift + 256) / 2, 0, 255).astype("u1")).save(OUT / "lift.png", optimize=True)
 json.dump({"name": "Moab", "width": W, "height": H, "spacing": P, "base": BASE, "step": STEP,
-           "credit": "Ground: USGS 3D Elevation Program. Roads and water: © OpenStreetMap contributors."},
+           "credit": "Ground: USGS 3D Elevation Program. Roads and water: © OpenStreetMap contributors.", "forms": FORMS},
           open(OUT / "map.json", "w", encoding="utf8"), indent=1, ensure_ascii=False)
 print({f.name: f.stat().st_size for f in OUT.iterdir()})
 

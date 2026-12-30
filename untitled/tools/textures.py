@@ -186,7 +186,7 @@ def leaves():
     def shade(c, s=.16): k = rng.uniform(.42, 1.12) + rng.normal(0, s); return tuple(int(np.clip(v * k, 0, 255)) for v in c) + (255,)
     def scale_leaf(d, x, y, a):
         for _ in range(9):
-            b = a + rng.normal(0, .62); l = rng.uniform(16, 44); d.line([(x, y), (x + math.cos(b) * l, y - math.sin(b) * l)], fill=shade((98, 102, 66) if rng.random() < .75 else (130, 126, 82)), width=int(rng.uniform(4, 7)))
+            b = a + rng.normal(0, .62); l = rng.uniform(16, 44); d.line([(x, y), (x + math.cos(b) * l, y - math.sin(b) * l)], fill=shade((108, 116, 66) if rng.random() < .7 else (146, 146, 88)), width=int(rng.uniform(4, 7)))
     def sage_leaf(d, x, y, a):
         for _ in range(4):
             b = a + rng.normal(0, .8); l = rng.uniform(16, 40); w = 5; ex, ey = x + math.cos(b) * l, y - math.sin(b) * l; sx, sy = math.sin(b) * w, math.cos(b) * w
@@ -210,16 +210,16 @@ def leaves():
         return paint
     def grass(d, S):
         for i in range(150):
-            a = math.pi / 2 + rng.normal(0, .36); l = S * rng.uniform(.4, .93); x, y = S / 2 + rng.normal(0, S * .05), S * .99; bend = rng.normal(0, .5); w = rng.uniform(5, 10); col = shade((240, 204, 158) if rng.random() < .85 else (178, 160, 112), .10); p = [(x, y)]
+            a = math.pi / 2 + rng.normal(0, .36); l = S * rng.uniform(.4, .93); x, y = S / 2 + rng.normal(0, S * .05), S * .99; bend = rng.normal(0, .5); w = rng.uniform(5, 10); col = shade((222, 196, 152) if rng.random() < .75 else (164, 152, 104), .10); p = [(x, y)]
             for k in range(1, 9): aa = a + bend * (k / 8) ** 2; p.append((p[-1][0] + math.cos(aa) * l / 8, p[-1][1] - math.sin(aa) * l / 8))
             for k in range(8): d.line([p[k], p[k + 1]], fill=col, width=max(2, int(w * (1 - k / 9))))
     def rabbit_leaf(d, x, y, a):
         for _ in range(4):
             b = a + rng.normal(0, .5); l = rng.uniform(18, 46); d.line([(x, y), (x + math.cos(b) * l, y - math.sin(b) * l)], fill=shade((134, 132, 92) if rng.random() < .8 else (184, 160, 84), .10), width=5)
     def tea(d, S):                                              # bare green stems, jointed, all pointing up
-        for i in range(95):
-            a = math.pi / 2 + rng.normal(0, .42); l = S * rng.uniform(.35, .88); x, y = S / 2 + rng.normal(0, S * .05), S * .99; col = shade((108, 110, 76), .12)
-            for k in range(6): a += (math.pi / 2 - a) * .16 + rng.normal(0, .07); nx, ny = x + math.cos(a) * l / 6, y - math.sin(a) * l / 6; d.line([(x, y), (nx, ny)], fill=col, width=max(4, 9 - k)); x, y = nx, ny
+        for i in range(170):
+            a = math.pi / 2 + rng.normal(0, .42); l = S * rng.uniform(.35, .88); x, y = S / 2 + rng.normal(0, S * .05), S * .99; col = shade((134, 140, 84), .12)
+            for k in range(6): a += (math.pi / 2 - a) * .16 + rng.normal(0, .07); nx, ny = x + math.cos(a) * l / 6, y - math.sin(a) * l / 6; d.line([(x, y), (nx, ny)], fill=col, width=max(4, 7 - k)); x, y = nx, ny
     clump(0, 0, many(scale_leaf, (74, 58, 46, 255), 5, 1.35, .62, 10, 1)); clump(1, 0, many(sage_leaf, (112, 100, 84, 255), 8, 1.5, .58, 11, 1)); clump(0, 1, grass); clump(1, 1, many(tiny_leaf, (146, 136, 122, 255), 13, 2.0, .58, 9, 1)); clump(2, 0, tea); clump(2, 1, many(rabbit_leaf, (128, 124, 84, 255), 12, 1.3, .62, 8, 1))
     atlas.save(OUT / "leaves.webp", quality=90, method=4, exact=True)
     return np.array(atlas)
