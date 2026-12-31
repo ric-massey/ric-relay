@@ -1,4 +1,4 @@
-"""Makes the close-up surfaces in untitled/textures/: eight kinds of ground that tile, and the leaves.
+"""Makes the close-up surfaces in untitled/textures/: rock and soil that tile, and the leaves. The broken rock and dirt underfoot are scans (scans.py).
 
     python untitled/tools/textures.py [preview.png]
 
@@ -35,22 +35,6 @@ def cells(n, wx=0, wy=0):
             q = p[(j + b) % n, (i + a) % n]; d = np.hypot(i + a + q[..., 0] - u, j + b + q[..., 1] - v); near = d < d1
             d2 = np.where(near, d1, np.minimum(d2, d)); who = np.where(near, idn[(j + b) % n, (i + a) % n], who); d1 = np.minimum(d1, d)
     return d1, d2, who
-
-
-def shards(h, c, n, keep, tall, tints, flat=.5):
-    """Broken stones lying on what is there: straight-sided, each tipped its own way, never round. n across the tile."""
-    p = rng.random((n, n, 2)) * .8 + .1; own = rng.random((n, n, 5)); w = noise(6, 90, 1.5) * .05; u, v = (xx * n + w), (yy * n + w); i, j = np.floor(u).astype(int), np.floor(v).astype(int)
-    d1 = np.full((N, N), 9., "f4"); d2 = d1.copy(); dx = np.zeros((N, N), "f4"); dy = dx.copy(); who = np.zeros((N, N, 5), "f4")
-    for b in range(-2, 3):
-        for a in range(-2, 3):
-            J, I = (j + b) % n, (i + a) % n; q = p[J, I]; X, Y = u - (i + a + q[..., 0]), v - (j + b + q[..., 1]); d = np.maximum(np.maximum(np.abs(X), np.abs(Y)), np.abs(X * .72 + Y * .72) * 1.05); m = d < d1
-            d2 = np.where(m, d1, np.minimum(d2, d)); d1 = np.where(m, d, d1); dx = np.where(m, X, dx); dy = np.where(m, Y, dy); who = np.where(m[..., None], own[J, I], who)
-    on = who[..., 0] < keep; size = .24 + .26 * who[..., 1]; edge = np.minimum(d2 - d1, (size - d1) * 1.4); st = on * ss(.0, .05, edge); cell = 1. / n
-    top = (flat + who[..., 2] * .8 + (who[..., 3] - .5) * 2.2 * dx + (who[..., 4] - .5) * 2.2 * dy) * tall + noise(20, 240, 1.3) * tall * .05
-    h = h * (1 - st) + np.maximum(h + tall * .1, top * ss(0, .13, edge) + h * .3) * st; pick = (who[..., 2] * 7.3) % 1; col = np.zeros((N, N, 3), "f4")
-    for k, t in enumerate(tints): col = np.where((np.floor(pick * len(tints)) == k)[..., None], np.array(t, "f4"), col)
-    c = c * (1 - .55 * on * ss(-.13, .0, edge) * (1 - st))[..., None]
-    return h, c * (1 - st[..., None]) + col * ((.86 + .3 * who[..., 3]) * st * (1 + noise(50, 480, .6) * .07))[..., None]
 
 
 def save(name, h, col, tile, ao_gain=1.0):
@@ -121,25 +105,6 @@ def slick():
     c = np.ones((N, N, 3), "f4") * (.68, .385, .240); c = mixc(c, (.78, .53, .37), ss(-.6, 1.4, lam) * .55); c = mixc(c, (.57, .27, .155), ss(-.2, 1.8, noise(1, 14, 1.5)) * .7)
     c = mixc(c, (.30, .20, .155), ss(1.2, 2.3, noise(5, 60, 1.1)) * .5); c = mixc(c, (.30, .14, .09), crack * .7); c *= (1 + noise(80, 500, .4) * .055)[..., None]
     return h, c, 3.0
-
-
-RED = ((.50, .225, .135), (.60, .315, .195), (.56, .27, .16), (.40, .185, .125), (.66, .41, .28))
-
-
-def dirt():
-    # --- dirt: red sand, drifted a little, with broken bits of the walls lying in it
-    h = noise(1, 12, 1.9) * .010 + noise(12, 160, 1.3) * .0030 + noise(160, 512, .3) * .0009
-    c = np.ones((N, N, 3), "f4") * (.545, .250, .138); c = mixc(c, (.64, .345, .205), ss(-.8, 1.6, noise(2, 30, 1.5))); c = mixc(c, (.43, .175, .100), ss(.4, 2, noise(4, 80, 1.2)) * .5)
-    c *= (1 + noise(150, 512, .1) * .10)[..., None]
-    for n, keep, tall in ((90, .30, .004), (44, .26, .008), (20, .16, .017)): h, c = shards(h, c, n, keep, tall, RED)
-    return h, c, 2.5
-
-
-def rubble():
-    # --- rubble: the slope under a cliff. Nothing but broken rock, big pieces resting on small ones
-    h = noise(1, 10, 1.8) * .03 + noise(10, 200, 1.3) * .004; c = np.ones((N, N, 3), "f4") * (.47, .205, .118); c *= (1 + noise(100, 512, .2) * .11)[..., None]
-    for n, keep, tall in ((96, .62, .010), (48, .52, .024), (24, .42, .055), (11, .26, .12)): h, c = shards(h, c, n, keep, tall, RED)
-    return h, c, 5.0
 
 
 def soil():
@@ -229,12 +194,12 @@ def make(name):
     global rng
     rng = np.random.default_rng(29 + len(name) * 7 + ord(name[0]))
     if name == "leaves": return leaves()
-    h, c, tile = globals()[name](); return save(name, h, c, tile, .8 if name in ("dirt", "rubble") else 1.0)
+    h, c, tile = globals()[name](); return save(name, h, c, tile, 1.0)
 
 
 if __name__ == "__main__":
     from concurrent.futures import ProcessPoolExecutor
-    names = ["wall", "beds", "slick", "dirt", "crust", "soil", "rubble", "leaves", "grain"]
+    names = ["wall", "beds", "slick", "crust", "soil", "leaves", "grain"]
     with ProcessPoolExecutor(6) as ex: shown = list(ex.map(make, names))
     print({f.name: f.stat().st_size for f in sorted(OUT.iterdir())})
     if len(sys.argv) > 1:

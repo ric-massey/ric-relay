@@ -10,7 +10,7 @@ Open it by typing `untitled` in the terminal, or at `/untitled/`. Until it is re
 
 ## What is here
 
-The first map, and an editor view for flying round it. No game yet.
+The first map, an editor view for flying round it, a person to walk, run, jump, fall, skydive and parachute through it, and a jump plane. No game yet.
 
 - `index.html`, `editor.js`: the page, the camera and the time of day. W A S D, E and Q, Shift for fast, click and move the mouse to look (Esc frees it), scroll to move
   in; a stick and two buttons on a phone.
@@ -19,10 +19,15 @@ The first map, and an editor view for flying round it. No game yet.
 - `rock.js`: the rock near you as real shapes, built in workers. Also decides where stones and plants go.
 - `things.js`: the shapes of the boulders, blocks, slabs, stones, junipers (two live, one dead), sage, blackbrush, Mormon
   tea, rabbitbrush and grass.
+- `plane.js`, `plane-page.js`: the Twin Otter-inspired jump plane, its cabin and the way out into freefall. **P** boards, **V** looks out from the cabin, **Space** jumps. Its model, references and limits are in [`PLANE.md`](PLANE.md) (Ric, 2026-12-30: "make a realistic plane that people would jump out of").
+- `body.js`: what the person does (walks, runs, jumps, falls, skydives, flies his canopy), and the camera behind him; `air.js`: wing forces and the suspended payload; `flight.js`: body-segment aerodynamics; `feet.js`: where each foot is on the ground; `person.js`: his bones and moves; `ragdoll.js`: his body in a fall ("The person in it").
+- `person/`: him, his moves, his packs, the four openings and the two that go wrong, light enough for the game. Made by `tools/light.py`, `tools/togame.py` and `tools/mocap.py`, never edited by hand ("Him, from Blender to here").
+- `chart.js`: the map from above, for picking where to start.
 - `holds.js`: what a climber could hold, anywhere ("Holds").
 - `textures/`: the close-up surfaces, made by `tools/textures.py`. Painted by code from scratch, not photographs,
   but for the night sky (`tools/sky.py`; "The light") and four scans of real rock (`tools/scans.py`; "Real rock").
 - `maps/moab/`: made by `tools/stitch.py`, never edited by hand.
+- [`RIG.md`](RIG.md): his parachute rig, its canopy four ways it opens and two ways it goes wrong, made by `tools/pack.py`, `tools/canopy.py`, `tools/opening.py` and `tools/cordura.py`. He wears it and flies it here.
 
 ## What Ric has decided (2026-12-29)
 
@@ -86,8 +91,9 @@ look at all of thast"). From photographs of climbers at Indian Creek, one wall h
 a fresh scar, smooth and softly scooped; and patches where only the skin has flaked off (`worn`), rough and pocked with a
 chipped edge. Crack lips are worn round, not knife-cut.
 
-The ground: broken rock under the cliffs (`rubble`), dark living crust between the bushes (`soil`), red sand with chips
-(`dirt`). Blackbrush is the commonest bush; sage and rabbitbrush gather where water does. Junipers have full, ragged crowns nearly to the ground,
+The ground: broken rock under the cliffs (`talus`), dark living crust between the bushes (`soil`), red dirt with chips
+(`gravel`). `talus` and `gravel` are scans of real ground; the drawn ones before them did not pass (Ric, 2026-12-29: "it looks ai generated. make it look more like ground"): every
+stone had the same ragged outline and dark rim. They are laid at their true size, in shifted patches (`lay()`), and never drawn enlarged near you. Blackbrush is the commonest bush; sage and rabbitbrush gather where water does. Junipers have full, ragged crowns nearly to the ground,
 with grey trunks showing in the gaps; about one in ten is dead. Grass grows in drifts, not evenly.
 
 Ric (2026-12-29): "lets enhance the rock quality. including how it looks froma distance" and "i need you to do research as well
@@ -110,12 +116,22 @@ round you, 17 cm to about 20 m, then double with distance; past about 1.5 km it 
 alone, still painted with the same slabs. A fin a few metres through is left mostly whole, and rock may not grow above its rim (both used to make crumbs).
 
 **Fins, rims and feet** (`lay()` and `ground()` in `rock.js`): the survey has a height every 5.5 m, so a fin two or three heights wide came
-out as a smooth horn. Where there is a cliff, what is near its top is lifted and what is near its foot let down, and each block loses its own
-bit of the top; harder in Wingate and Cutler, which break sheer, than in Arches, which wears round. Three rules, each from a fault Ric saw
-(2026-12-29: "the edge of the cliffline doesnt lineup correctly"):
+out as a smooth horn. On a cliff each point borrows its height from up to 3 m along the slope, uphill near the top and downhill near the foot,
+and each block loses up to a metre or so of its top. The rules, each from a fault Ric saw (2026-12-29: "the edge of the cliffline doesnt lineup
+correctly", "the tops and bottoms of cliffs still have issues"):
 
-- Top and foot are measured against a rubble slope (`rim`, `foot`), not the lowest point nearby, or a moat with a torn lip runs along every wall.
+- Borrow a height, never work out a new one: that made humps, trenches and shards on any wall wider than one survey step or running aslant.
+- Top and foot (`rim`, `foot`) are the whole wall's, followed point to point up and down while it is too steep for rubble.
+- The curve between the survey's points (`curve()`) must not swing past them, or there is a lip above every rim and a ditch at every foot. Do not
+  cure that by cutting it off at the highest and lowest of the four corners: neighbouring squares then disagree, and square trenches appear.
+- The ground beside a wall keeps the survey's height; only the wall moves. Nothing is cut in below a wall's foot (`c.low`), or there is a ditch along it.
+- Near a rim the ground turns over from flat to sheer, and a block pushed half a metre sideways drops or rises several. So blocks step in and out less and
+  less over the last 4 m, may not stand higher than the ground just behind them (a lip, with a trench behind), and lose their tops only where the land is steep.
+- Look at it on screen as well as measuring. Two versions measured better and looked worse.
 - The slope is measured from the finished shape, not by formula, or rims come out as teeth.
+- **Nothing hangs in the air** (Ric, 2026-12-30: "there is a blob suspending and a random rock"). Two causes, both general and not one spot. A point's distance from the wall came from the
+  slope right under it, so where a wall leans back, air 4 m out passed for 1 m and a bulge or ledge formed there on its own: `awayFrom()` in `rock.js` now asks how far off the ground really gets that high. And a stone
+  on the edge of a drop was sunk to its low side, so a slab stuck out of the cliff like a beam: `scatter()` leaves those out. A few small pieces may be left; no check covers it.
 - Anything read per block must be blended between blocks or be the same from both sides, or a thin false skin stands off the wall. A
   straightened face may shift half a metre or so from the survey (`SHIFT`).
 
@@ -126,24 +142,29 @@ layers it stops or changes width (`runs()`). None on slopes. Their widths and sp
 
 **Real rock** (Ric, 2026-12-29: "when you are 15 ft camera behind a 6ft man it needs to be believable that he is climbing these walls").
 Judge walls from there: a 6 ft figure on the wall, the camera 4.6 m behind. Drawn surfaces did not pass, so `face`, `broken`, `ledge` and `grit`
-are scans of real cliffs from [Poly Haven](https://polyhaven.com/textures/rock) (CC0: free to use, no credit needed). None is from Moab: they
+are scans of real cliffs, and `talus` and `gravel` of real ground, from [Poly Haven](https://polyhaven.com/textures/rock) (CC0: free to use, no credit needed). None is from Moab: they
 keep their pattern and lose their color (`tools/scans.py`), and `land.js` tints them.
 
-- **Only Indian Creek has them so far**, as a trial Ric asked for (`real` in `groundAt()`). The rest of the map is still drawn.
+- They are on the whole map (`real` in `groundAt()`), tried at Indian Creek first. The Fishers' mudstone gets more ledges and rubble (`mud`), Arches is
+  smoother and shallower (`worn1`). From further off they are toned down (`plain`), or the eye picks out the same hollow over and over.
 - A scan is about 2 m wide, so it is laid in shifted patches (`cutAt()`), or it shows as tiles.
 - Within 16 m the eye is followed down into its hollows (`cutAt()`), and in the finest rock near you the drawn depth goes down with it (`FINE_FS`), so a
   hand can lie in a hollow. Low and phones skip both (`DEEP`), and their cubes are 9 cm, so there a hand can be some centimetres off what is drawn.
 - Varnish chips along the scan's own high and low places.
 - Cracks and fallen slabs are cut out as true distances (`cut()`), with the edge rounded to what the cubes hold. Taken off as a
-  steep step, edges were saw teeth and no crack was under 13 cm. The narrowest is now about 6 cm (12 on Low).
+  steep step, edges were saw teeth and no crack was under 13 cm. The narrowest that can be cut is about 6 cm (12 on Low).
+- **Thinner cracks are drawn, not cut** (`seam()` in `rock.js`, `crackAt()` in `land.js`), so a finger crack has its true width at any distance and on
+  Low too. Each corner of the mesh carries how far it is from the middle of the nearest crack and how wide that crack is. A corner must keep its
+  place even where the crack has closed, or the crack comes out in dashes. Indian Creek has a second, closer and thinner set of them.
+- Where one layer meets the next, `level()` places the edge exactly; without it, any layer that tilts has a row of teeth for an edge.
 
 **Holds** (`holds.js`; `land.holds(p, dir)`, a promise): what a climber can use near any point on any wall, for the animations to pick from. It covers
 1.8 m across and 2.4 m up and says jug, edge, crimp, sloper, side or crack, where, how deep and how wide, and how far the wall leans. The top of the file
 lists it all. It takes about a tenth of a second, in a worker of its own. Nothing calls it yet and nothing is marked on the map.
 
 - Low and High get the same holds: it always works at the finest size.
-- **It repeats land.js's rules for the scans** (`cutAt()`, `real1()`): change both or neither. Checked 2026-12-29 at two Indian Creek walls: holds sat
-  within a few millimetres of the drawn rock in the middle case, further off at the sides of cracks.
+- **It repeats land.js's rules for the scans** (`cutAt()`, `real1()`): change both or neither. Checked 2026-12-29 at walls in each kind of
+  rock: jugs, edges, crimps and slopers sat within 1 cm of the drawn rock in the middle case; the sides of cracks were further off.
 - The sizes that split a jug from an edge from a crimp, and a hand crack from a fist, are chosen, not measured from climbers.
 
 **Arches** (`formed()` in `rock.js`; the list is `forms` in `map.json`, which `tools/stitch.py` keeps as it is): Delicate, Landscape, North
@@ -165,8 +186,8 @@ USGS also has heights every 1 m at the four spots checked on the west side (surv
 
 ## The light
 
-**The sun goes round** (Ric, 2026-12-29: "Can the sun change places can we get a day and night cycle?"). Daylight lasts about half an
-hour and the dark about ten minutes. The map opens at 4:54 pm with the sun 9 degrees up. The clock in the corner can be dragged to
+**The sun goes round** (Ric, 2026-12-29: "Can the sun change places can we get a day and night cycle?"). Daylight lasts two
+hours and the dark half an hour (Ric, 2026-12-30: "day 2hrs night should be 30 min"; `DAY` and `NIGHT` in `editor.js`). The map opens at 4:54 pm with the sun 9 degrees up. The clock in the corner can be dragged to
 any time, or stopped. `editor.js` works out where everything is; `land.js` only draws it.
 
 - **The sun** goes over as it does at Moab's latitude in early October. It is the same day every time.
@@ -181,6 +202,60 @@ any time, or stopped. `editor.js` works out where everything is; `land.js` only 
   at the same height (-.03), when both are dark: **change both or neither.**
 - Shadows are always being made again as the light moves. Near ones are redrawn one map at a time, a few times a second. The whole
   map's are made in 60 strips, one a frame, into a spare picture that is swapped in when full (`farShade`).
+
+### Color and light by day
+
+Ric (2026-12-30): "how do we make the map look more real ... are the colors on point?" Set against ten photographs of canyon overlooks on Wikimedia Commons, sunset held up and midday did not: the darkest
+twentieth of the ground read 114 of 255 where the photographs read 3 to 31, and nearly all of it was one orange. So:
+
+- **Shade is dark by day** (`high` in `lightUp()`): lit half as much as before, with cracks and undersides darker still. It fades out as the sun gets low, so the light of sunset and night is as it was. The high sun is brighter and whiter than it was, or the lit side came out too dim.
+- **The ground is many colors** (`varied()`): tan sand, grey-brown crust and maroon clay in patches, pale and dark beds by height, and all of it a little less strong. Half as much at Arches, which really is orange.
+  Loose stones have it too. The patches are made up, not surveyed.
+- The near rock's extra sky light fades out by 900 m. It used to stop where the near rock stops, and with darker shade that showed as a straight line across the far slope.
+
+### The distant ground
+
+Ric (2026-12-30): "Do the distant ground". Real bushes and small stones are drawn to 420 m, trees and boulders to about 2 km, and a canyon floor past that was smooth sand. Drawing more of them would cost too much, so
+`farGround()` in `land.js` paints them: blackbrush, junipers and groves, blocks with their shadows on slopes steep enough for rubble, and broken ledges by height.
+
+- They are spread by the same noise as the real ones (`scatter()` in `rock.js`) and fade in where those thin out, but a painted bush is not the place of a real one. Change how thick one kind grows and change the other.
+- Anything smaller than a dot of the screen goes to its average color, or the far country sparkles as you move. Measured turning by a third of a dot at a time: 1.8 of 255 before, 1.9 with it.
+- Ledges of one height and one width read as the lines on a contour map. Wandering lines read as worms. So each breaks into blocks some 8 m long, higher or lower, thick or thin, some missing.
+
+### Clouds
+
+Ric (2026-12-30): "Do the clouds". Fair-weather heaps, their flat undersides 4,300 m above the sea, drifting on a light wind (`CLOUD` and `CLOUD_FS` in `land.js`).
+
+- **One map, `heap()`, says where they are**, and the sky, the shadows and the stars all read it. So a shadow lies under its cloud and stars don't shine through one. Change it in one place, never a copy.
+- Shadows go through `shade()`, so the land, stones, plants and him all darken together. They are fainter by a low sun, which would drag them over the whole sunset.
+- **Above 3,500 m they fade, sky and shadows both, and are gone by 4,200**: they are only drawn from below, and the game opens at 9,500 m, looking down on a clear map.
+- They are drawn on their own at half the screen's width and height (with half the steps on Low), smoothed, and laid on the sky. A third of the size looked blocky. At full size they took 6 ms of a frame.
+- They are made up: no weather is fetched.
+
+### The camera
+
+Ric (2026-12-30): "Do the camera effects". Two of them, in `LENS_FS`, `look()` and `lay()` in `land.js`.
+
+- **Glow:** the finished frame is copied, what is very bright in it (the sun, the moon, lit cloud edges) is spread through six smaller and smaller pictures, and laid back over the frame. `land.glow` is how strong it is. Sunlit rock is below the threshold on purpose: a glow on everything looks like fog.
+- **The eye:** those small pictures also say how bright the view is, the middle counting most, and `uExpose` in `tone()` opens or closes to suit: about half a second to close, a second to open.
+- **It rests at the brightness each hour was given.** `USUAL` holds how bright open views measured by the height of the sun, so noon, sunset and night look as they were tuned, and only a view darker or brighter than its hour moves the eye. It never goes below 0.80 or above 1.45. If the daylight or the night is retuned, measure `land.lens.sees` in a few open views and set `USUAL` again.
+- The brightness is read back a frame or two late, so the page never waits for the graphics card.
+- `land.lens.on = false` turns both off, as they are on a phone and on Low, where they took 3 ms of a 17 ms frame (1.3 ms on High, both at 1920 by 1080).
+
+### Dust and sounds
+
+Ric (2026-12-30): "Do dust and sounds". `dust.js` watches him and `sound.js` plays; `senses()` in `editor.js` joins them. Neither changes anything about how he moves: they only read `body`.
+
+- **One list of events makes both**, so what is heard is what is seen: a step is a foot in `feet.js` going from not held to held; a landing, a jump and a blow while tumbling come from his speed. Sliding makes a trail and a scuffing sound.
+- **The ground decides** (`land.looseAt()`): loose dirt gives dust and a crunch, bare rock a dull tap and hardly any dust. It follows the painting rules in `groundAt()` closely enough; change them together.
+- Walking raises next to nothing, running a little, a hard landing a cloud. Puffs take the light or shadow of where they are, drift with `body.wind`, and never number more than 160. All 160 at once took about 2 ms.
+- **Every sound is made in the page from noise** once it is first clicked or a key is pressed; browsers allow none before that. Ric (2026-12-30): "Sounds get from eleven labs", so these are the stand-ins: `FILES` in `sound.js` lists recordings in `sounds/` by name. One listed as `dirt`, `rock` or `thud` (blows), or `breeze`, `rush` or `scuff` (loops), takes the place of the made one; if its file doesn't come, the made one plays. Any other name plays with `sound.play(name, loud)`. `FILES` is empty until there are recordings.
+- The wind is a light breeze with gusts on the ground, stronger high up, and a roar in freefall, by the speed of the air past him. Everything goes dull as he blacks out.
+- **Sound: on / off** is a button, remembered as `untitled.sound`. It rests while the page is out of sight.
+- The jump plane has no engine sound.
+- **Recordings from ElevenLabs** (Ric, 2026-12-30: "Sounds get from eleven labs"). `tools/sounds.mjs` holds the words for all of them, and `make` turns them into `sounds/` and `sounds/made.js`; it reads the key from `ELEVENLABS_API_KEY` and never keeps it. 38 takes, about 3,600 credits. **None is made yet**: until then steps, falls and wind are the noise-made ones
+  and the parachute is silent. `cues.js` says when each parachute sound comes: the throw, the crack of it opening, the cloth in the wind, a fold, a flare, and each thing that goes wrong.
+- `node untitled/tools/dust-test.mjs` checks the events and that every made sound is clean.
 
 ## Speed
 
@@ -201,6 +276,59 @@ written down before this were too high. Another tab showing the map also spoils 
 
 Time going costs about 0.3 ms a frame on Low, and about 2 ms on the frames that redraw a near shadow (2026-12-29).
 
+**Faster again, the same picture** (Ric, 2026-12-29: "make it so the map runs way faster without loosing quality"). Old and new shaders were run turn about, frame by frame, on the
+same rock: Low takes about 45% less of the card's time, High 12 to 34% less. The two pictures differ by under 0.05 of 255 on average. The table above is from before this.
+What did it, so it is not undone:
+
+- **Shaders are made while the map downloads (`openLand()`), handed over one at a time, and none is asked after until all are.** Asked after one by one, they
+  held the page still for over a minute on a first visit. Handed over all at once, they kept the card's queue shut for about ten seconds, and the browser with it (Ric,
+  2026-12-30: "sometimes my browser frezes at 54%"); now the longest hold is about a second. Making them all, on a first visit or after any change to a shader, takes about
+  33 seconds on this PC (22 on Low, longer if the PC is busy), on a later visit about 3; the map no longer waits for the longest (`QUICK`, below). Half of the loading number is the files, half the shaders.
+- **The map opens before its four big shaders are made** (Ric, 2026-12-30: "anyway to make the loading and lag better?"). Those that paint the ground take the card over half a minute the first time. So each has a short
+  stand-in (`QUICK` in `land.js`: the same colors, light and shadows, without varnish, scans or cracks), and all four change to the full ones at once when they are made. On a first visit the map opened after 7 s and the
+  full ones came at 40; with the computer very busy, 30 and 66. On a later visit the full ones are there from the start (about 4 s in all). Change the ground's colors in `groundAt()` and change them in `QUICK` too.
+  The short ones must be looked over (`checked()`) before the full ones replace them, or every second visit fails to load.
+- `flatN()` reads one dot holding all four corners, not four dots. `slabAt()` reads four blocks at a time and is written out, not looped.
+- **Slopes (`dFdx`) are worked out once at the top of `groundAt()` and handed down.** Inside an `if`, Windows may run both sides of it, so nothing is saved.
+  `skin()`, `over()`, `crackAt()` and `raise()` take `dx, dy`: pass them, never work them out inside.
+- Where the scans cover a pixel wholly (`real` is 1), what they would cover is not painted first.
+- Stones are kept in three lots by size, and small ones drawn plainer (`SMALL`); near patches behind you are skipped.
+
+`rock.js` takes about 12% less time again since 2026-12-30: far from the surface it goes up a column sixteen steps at a time. Not bit for bit this time: 6 of 24 test tiles moved, by at most 0.3 mm. A rock worker whose
+file doesn't come is started again (`hire()`); before, what it had been given never came.
+
+**Blender spoils all of this.** With four Blender jobs running, they had about 80% of the card: the page needed 4 ms a frame, and its frames still came 35 ms apart, with stops of up to 2 seconds. Close it before judging lag.
+
+Tried and no use: drawing depth first, so nothing hidden is painted (hardly anything is); remembering the blocks in `rock.js`.
+
+**Smoother, and sharp sooner** (Ric, 2026-12-30: "everything takes a bit to load and its a bit laggy how do we make it run smoother?"). The page needed only 3 to 4 ms a
+frame, but its frames came late because nine workers crowded it out. Measured on High, on a 12-thread computer that Blender was also using:
+frames over 25 ms while flying went from 17 to 33% down to 2 to 5%, and what is in view was all there in about 7 seconds, not 12. What did it:
+
+- **Five workers while you move or look round, nine once you are still** (`FEW`, in `land.js`). Five built 95% as much as nine did.
+- **What is in view is made first**, plants and stones too, and the 72 finest tiles after the rock in view. None of the 72 can be shown until all are made,
+  and made first they held everything else up for three seconds.
+- No finest tiles are asked for above 36 m a second. It used to count metres a frame, so the answer changed with the screen.
+- `rock.js` gives the same numbers, bit for bit, in about 15% less time for rock and 45% less for plants: `solid()` keeps its last two planes, and `scatter()`
+  looks for a cliff above only where the ground is steep enough to be one.
+
+Measure with nothing else running, and never pace a test with messages from a worker: the rock workers' own then waited up to 14 seconds to be read. The
+game's own loop reads them in under a millisecond. Measured again without that, on a quiet computer: 11.9 seconds before, 6.1 now.
+
+**Rock dissolves from one level of detail to the next** (Ric, 2026-12-30: "when your base jumping you dont want the walls changing shape as your flying past
+them"). It used to swap in one frame. Now both are drawn for 0.4 seconds (`FADE`), each through its own share of a pattern of dots in the stencil (`dotted()`,
+`share()`, `mask()`), and the two shares fit together exactly, so nothing shows through. No rock shader knows of it.
+
+- `nodes` remembers which squares are split into finer ones, and since when. A square just come into view does not dissolve: there is nothing to dissolve from.
+- A square splits at one distance and joins again 6% farther off, or hovering at the edge it would change back and forth.
+- The box of 4 cm rock dissolves too, and waits while rock that touches it is dissolving: a pixel can only be shared out once. New plants and stones fade in.
+- Switching the level of everything in view changed 3.7% of the picture in one frame before, and 0.4 to 1.7% now. With some 60 squares dissolving at once the
+  card needs about 10% longer on High and 33% on Low (12.2 to 16.2 ms at 1920 by 1080, with Blender on the card too).
+- Not done: shadows still change in steps, and a plant or stone still swaps to a plainer shape at once.
+
+**A run and a jump, tested**: 60 m at a run and a fall of about 160 m, on High, at two cliffs. The frames kept up, but rock within 25 m was still unfinished in 25 to 31% of the
+frames on the way down. Nothing builds the wall ahead of a jump yet.
+
 **A correction.** This file used to say Low ran at only 44 frames a second on the Castle Valley mesa. That was measured in the app's
 browser pane, which tops out at about 77 drawing nothing at all; the card needs about 10 ms there. Don't trust frame counts from the pane.
 
@@ -211,6 +339,71 @@ most 1.75 dots to a point, the ground's fine sizes nearer, 9 cm cubes in place o
 redrawn less often. It gives up sharpness below about 42 frames a second. Against the version before, at a phone's size but **on the PC's
 card**: 23 to 30% less time a frame, sun moving, and 31 to 51% fewer triangles. Those times were taken by reading a pixel back, so only the
 comparison means anything. Nobody has timed it on a real phone yet.
+
+**After changing any script, raise every `?v=` in `index.html`** (the workers take the same number): browsers kept old copies, and Ric was looking at a version hours old.
+
+## The person in it
+
+Ric, 2026-12-30: "can you add in a person? like get ready for that?" **F, or the Walk button**, puts someone on the ground in the middle of the view, at the
+nearest place that can be stood on; F again flies from there. W A S D walks (1.4 m/s), Shift runs (4.5), Space jumps, the wheel moves the camera. On a phone the
+stick walks, and runs pushed all the way.
+
+**He is the real guy** (`PERSON.md`) since 2026-12-30, in a lighter version; before that a stand-in made of plain shapes was. Ric, the same day, on what to put in: "i think climbing is the only thing i want
+you to hold off on", and "climbing is being build by another llm". So the freefall and parachute made in Blender and a walk and run recorded from real people (`PERSON.md`) are played here, and **there is no climbing**: walls still stop him. The place for it is
+a new `doing` in `body.js` beside `sky` and `chute`, with its poses from `guy.at("climb", ...)`: add its name to the list of moves in `tools/light.py` (and see how `tools/togame.py` packs them), run both, and it is in `moves.bin`. `guy.leg()` puts a foot on an exact point; hands need the same.
+
+- **The walk and run go by the distance covered**, never the clock, or his feet slide. Slower than those, his steps get shorter and fewer (`gait()` in `person.js`), and between about
+  1.9 and 2.5 m/s he breaks into a run: nobody does half of each.
+- **A foot that lands stays where it landed** (`feet.js`). Ric, 2026-12-30: "pay attention to his feet and animations on the ground please i want it to seem lie an actual human". The hand-made moves were exact
+  only at their own speed on flat ground; starting, stopping, turning and on hills his feet slid, at up to 2 m/s. Now the move says when a foot is down and how it rolls, and the foot is held at one spot
+  and heading in the world until the move lifts it. In the air it goes from where it was to where it will land. Standing, a foot left somewhere awkward takes a small step of its own, so he stops and
+  turns with real steps. The hips come down for a foot that can't reach. His soles sit on the ground, never in it.
+- **He has weight** (`STARTS`, `STOPS`, `CORNERS` and `SPINS` in `body.js`): he takes about half a second to walking pace and a second to a full run. Running, he leans into it and sinks as he drives off, and sits back into his knees to stop (as measured from recordings of runners). At a walk he
+  hardly tips, and nothing on his feet ever swings past and comes back: `body_`'s springs stay at a damping of about 1 (Ric, 2026-12-30, of the walk: "he leans forward and sways back i need it to be realistic not arcadey or swingiy"). He brakes before turning right round, curves
+  through turns leaning in, looks where he is about to go, and steps shorter on a hill. Set by feel, a bit quicker than people really are so he does as he is told, and Ric's to change.
+- **Standing, the jump, landing and getting up are worked out in `body.js`**, not made in Blender: joints bent by hand from the poses there are. He shifts from leg to leg and looks about; dips and swings his arms before a jump; leaps with one leg out in front on the run; gathers his legs under him to get up. Animations made for them would be better.
+- **Flight is a simulation** (Ric, 2026-12-30: "i want tit all backed by real numbers and real data and how parachutes really work"). The evidence ledger, numerical assumptions, limitations and generated-asset inventory are in [`FLIGHT.md`](FLIGHT.md). `flight.js` sums forces and moments on twelve surfaces from the posed skeleton and integrates angular momentum. The live editor enables this model; `Air.falls`/`flips` remain a comparison path for older tests.
+- **Freefall**: W tracks, S backs up, A/D slide, he turns to where you look, X is a seated posture. **Shift held tucks** (Ric, 2026-12-30: "It has to use like shift. Q doesn't work"; Down on a phone): with W/S he flips, with A/D he spins. It counts only if pressed in the air, or running off an edge with Shift down would throw him into a flip. W looking steeply down is a dive, S looking up puts him on his back; on a phone the stick pushed all the way. Limb positions affect the physics; letting go cannot instantly reset a spin. He balances himself (`pilot` in `flight.js`, `means()` in `body.js`): without it the forces alone tumbled him and looking didn't turn him. `body-test.mjs live` tests this path, `steer` the older one. This is not a reproduction of the cited research simulator's validated performance.
+- **Space deploys immediately, any time he is in the air** (Up on touch screens; C still works too). Ric, 2026-12-30: "Make it so you can always deploy the parachute when falling." So from any height and out of a tumble; asked for too soon, it is remembered. The exceptions: a hop with under 2.5 m below him, knocked out or dead, and a parachute that is already out, where Space reaches for a stuck pilot chute or cuts a line instead. Thrown too low it opens too late to save him. There are four normal openings and seven things that can go wrong (`faults.js`, `RIG.md`); the hand/body and canopy tracks now come from the same source GLB. Deployment still uses the existing Blender clip plus an approximate inflation force curve, not a cloth/flow solver. Malfunction probabilities remain game estimates (`RIG.md`).
+- **Canopy / O** starts in an already inflated wing above the current view. A/D pull toggles, both flare; Shift+A/D pull front risers. The hand reaches the riser and its front suspension moves. On touch screens the stick operates the toggles. No rear-riser or harness controls yet.
+- **The wing flies relative to air** (`air.js`): 85 kg assumed mass and a 240 ft² mesh, with explicit density, lift, profile/induced drag and estimated brake/riser response. Lift stays perpendicular to airflow. The wing banks before turning, and a flare trades speed for a brief reduction in sink. Deep brakes no longer force this vented BASE wing into a collapse on a fixed timer; the manufacturer's description supports stable low-speed flight, while exact coefficients remain estimates.
+- **The canopy's cloth** (Ric, 2026-12-30: "the looks of the parachute I want to make look more realistic") is drawn in `BODY_FS`, from where each point is on the open wing: seven cells that puff between sewn, taped ribs, wrinkles gathered at the seams, ripstop squares and stitches up close, wear and dust, and sunlight through the cloth with the ribs dark in it. No pictures, so nothing more to download.
+- **The person hangs separately**: independent pendulum pitch, roll and twist react to support acceleration. This is a reduced suspended-body model, not the research poster's full nine-DOF solver. His hands stay at the toggles/risers, and fabric, suspension lines and pilot chute each move separately without full cloth/fluid simulation.
+- **Wind and density**: the main editor enables a synthetic 3.2 m/s wind in the clouds' direction; it carries the canopy and acts on the body and pilot chute. Map elevation feeds NASA's standard-atmosphere fit. Terrain roughness and collapses are still heuristic, not measured local weather or validated BASE collapse dynamics.
+- After landing the canopy settles behind him for six seconds and the game resets the pack. A wall or hard landing hands him to the ragdoll. These remain game rules, not real procedures.
+
+### Him, from Blender to here
+
+- `tools/light.py` runs in Blender on the parachute's `opening.blend` and writes him, the shut pack and the open one with fewer triangles (58,000, 40,000 and 40,000), and every bone in every move. `tools/togame.py` packs
+  that into `person/`: `guy.bin` 1.9 MB, `moves.bin` 0.2 MB, eleven pictures, 1.2 MB, and `open_<way>.bin` from the `opening_<way>.glb` files. How to run each is at its top. **Rebuild after any source changes.** `togame.py . . <rig-folder> untitled/person openings` updates the four canopy files and five body clips (`caught` is only how he moves) together, preserving the recorded walk/run; matching source hashes prevent mixing old/new halves (`FLIGHT.md`). `togame.py` leaves the recorded walk and run from `tools/mocap.py` in `moves.bin` (`handmade` puts the old ones back).
+- His clothes bend with his bones here, and ripple in the wind by how fast it is (in `BODY_VS`, worked out live). The folds and swing simulated in Blender are not in the game.
+- `land.js` draws him with one shader for him, pack and canopy (`BODY_VS`). All 16 places for pictures are full, so his are put where the close-up rock's go while he is drawn, and theirs put back.
+  He has his own light (`bodyLight()`): softer on skin, a shine on hair and leather, and less red thrown up from the ground. About one pants triangle in seven was turned inside out by thinning him, which showed as black rips, so clothes are lit by their smooth direction. A small notch at the knee seam is still there.
+
+### How the world and his body behave
+
+- **`land.depth(x, y, z)` is how the world is felt**: how many metres into rock a point is. It uses the same sums as the drawn rock, so he stands on what you see,
+  overhangs and arches included. Its 8.6 cm grid leaves out detail finer than that.
+- **Boulders, stones and juniper trunks are solid** (Ric, 2026-12-30). A stone is felt by the flat cuts it was made with (`cuts` in `things.js`), typically within 1.3 cm of what is
+  drawn and 11 cm at a worn corner; a trunk as a row of round lengths (`trunks`). Stones under 20 cm he just treads on. Bushes slow him to about half; leaves and grass do nothing.
+  The flying camera is kept out of stones and trunks too (`land.clear()`). Checked 2026-12-30: 64 runs at eight boulders of 1 to 8 m, from every side, never put his body inside one.
+- `body.js` holds the walking, jumping, falling and the camera, with no graphics. Past 5.5 m/s downward (a drop of about 1.5 m) `ragdoll.js` has him, unless there is room to skydive; when he has stopped he gets up.
+- **Falls kill, or knock him out, and never break a bone.** Ric, 2026-12-30: "falls are realistic in the death. but not broken bones. also heads being knocked out will be
+  important." It goes by how hard his head and trunk are really hit (`KILLS` in `body.js`), so the landing matters, not only the height. On to flat rock, 16 falls from each height: at 4 m
+  4 knocked out; 6 m, 11; 8 m, 15; 10 m, 6 dead; 12 m, 4 dead; 14 m, 15 dead; 16 m and up, all. The aim was half dead at four or five storeys, the figure usually given for people (from general knowledge, not looked up).
+  He is out for 5 to 16 s by the size of the knock, then unsteady, and can't run or jump for 12 s. Those times are suggestions.
+- **The screen goes black by how hard his head is hit** (Ric, 2026-12-30: "it should depend on how hard you hit your head. death should blackout as well"; `hurt()` in `editor.js`). A
+  bump at 4 m/s dims it by a third for half a second, one at nearly 7 by most of it for three; from there he is out, and it is all black until he wakes.
+- **Dead**, it goes all black, says "You died", then opens the map to pick where to start again ("after you die it says you died and shows the map to respawn"). That map can't be closed without picking.
+- **M, or the Map button, opens the map from above** (`chart.js`; "you can spawn wherever for now"): click a place and he starts there, or at the nearest spot he can stand. Scroll or pinch to zoom, drag to move.
+  It is drawn from the heights themselves. Only roads and water are on it, and an arrow for where you are: no names, climbs or highlines.
+- He steps up 42 cm, slides on anything steeper than about 52 degrees, and can't stand past about 66. Those, and the 43 cm jump, were set by feel and are Ric's to change.
+- His shadow has its own small map, drawn every frame, as a fourth layer beside the land's three. Those are only redrawn now and then, and his would have jerked.
+- Cost, measured 2026-12-30: about 0.1 ms a frame to walk and about 10 ms at worst in a fall (both with the stand-in). Drawing the real him made no difference that could be measured on High: 29 to 30 frames a second with him and without, with Blender running too. Tried on six cliffs (drops of 60 to 200 m) and
+  six slopes: he never went into the rock, and nor did the camera. `node untitled/tools/body-test.mjs` checks the rules on made-up ground; a name after it (`feet1`, `wing`: the list is in the file) runs one part, and `checks.mjs` runs its parts; `tools/flight-test.mjs` checks the new live segment/wing models and matched exports.
+- **The wall is ready before he falls past it.** With an edge up to 36 m in front, or once he is falling, `ahead()` in `body.js` works out the way down and `land.ahead` has the rock along it and the landing
+  made first, two places a frame (0.3 ms each). The same 128 m jump, rock within 25 m: something missing in 97 of 266 frames before, none of 264 after. Tumbling on down a slope he can still outrun it a little (under 2% of the rock).
+  It looks where he is heading, so a jump sideways off a rim gets less warning.
 
 ## Making the map
 

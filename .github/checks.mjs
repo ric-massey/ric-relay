@@ -115,6 +115,27 @@ const SUITES = [
   ['the worker (training-log)', ['worker/test.mjs']],
   ['the arcade game rules', ['projects/arcade/test/engine.test.cjs', 'projects/arcade/test/pages.test.cjs']],
   ['farlight: playing beats mashing, everything can be smashed, doing nothing ends it', ['farlight/test/smash.test.mjs']],
+  ['untitled: the jump plane has real scale, an open doorway and an exit into freefall', ['untitled/tools/plane-test.mjs']],
+  ['untitled: his ragdoll keeps its joints, lands and comes to rest', ['untitled/tools/ragdoll-test.mjs']],
+  ['untitled: he climbs a real wall, keeps his holds and never jerks', ['untitled/tools/climb-test.mjs']],
+  ['untitled: he gets into every thin crack, climbs it and gets out', ['untitled/tools/crack-test.mjs 012']],
+  ['untitled: and the offwidth and the chimney', ['untitled/tools/crack-test.mjs 34']],
+  ['untitled: he walks, runs and jumps on the ground and stays out of it', ['untitled/tools/body-test.mjs ground']],
+  ['untitled: he falls off things and gets up', ['untitled/tools/body-test.mjs falls']],
+  ['untitled: what a fall of 2.5 m does to him', ['untitled/tools/body-test.mjs tally2']],
+  ['untitled: what a fall of 6 m does to him', ['untitled/tools/body-test.mjs tally6']],
+  ['untitled: what a fall of 25 m does to him', ['untitled/tools/body-test.mjs tally25']],
+  ['untitled: his feet stay where they are put', ['untitled/tools/body-test.mjs feet1']],
+  ['untitled: and in turns, on hills and landing', ['untitled/tools/body-test.mjs feet2']],
+  ['untitled: he skydives and his parachute opens', ['untitled/tools/body-test.mjs air']],
+  ['untitled: dust and sounds from his steps and falls', ['untitled/tools/dust-test.mjs']],
+  ['untitled: flight forces, wind, momentum and matched Blender exports', ['untitled/tools/flight-test.mjs']],
+  ['untitled: the fall as the game runs it obeys its keys', ['untitled/tools/body-test.mjs live']],
+  ['untitled: he steers his fall with his arms and legs', ['untitled/tools/body-test.mjs steer']],
+  ['untitled: his two toggles fly it, his hands hold them, and he lands', ['untitled/tools/body-test.mjs wing']],
+  ['untitled: what goes wrong with a parachute, how often, and what he can do', ['untitled/tools/body-test.mjs tangle']],
+  ['untitled: what his parachute sounds like, and when', ['untitled/tools/body-test.mjs cues']],
+  ['untitled: rough air behind a cliff folds his canopy, and it fills again', ['untitled/tools/body-test.mjs folds']],
   ['black tiles: six modes, one mistake, Speed only gets faster, Endless never does', ['black-tiles/test/rules.test.cjs']],
   ['black tiles: a score that could not be sent waits and goes up once', ['black-tiles/test/unsent.test.cjs']],
   ['the arcade shared scoreboards', ['worker/arcade.test.mjs']],
@@ -466,10 +487,11 @@ if (args.includes('--list')) {
   process.exit(0);
 }
 
-/* One file's run, with its output kept rather than streamed. */
+/* One file's run, with its output kept rather than streamed. Words after the file's name are
+   passed to it: 'untitled/tools/body-test.mjs wing' runs one part of a long suite. */
 const run = file => new Promise(done => {
-  const t0 = Date.now();
-  const child = spawn('node', ['--test-reporter=tap', join(ROOT, file)], { cwd: ROOT });
+  const t0 = Date.now(), [name, ...part] = file.split(' ');
+  const child = spawn('node', ['--test-reporter=tap', join(ROOT, name), ...part], { cwd: ROOT });
   let stdout = '', stderr = '';
   child.stdout.on('data', d => { stdout += d; });
   child.stderr.on('data', d => { stderr += d; });

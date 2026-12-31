@@ -11,11 +11,18 @@ const ROCK = (() => {
   const P = new Float32Array(65536); for (let i = 0; i < 65536; i++) P[i] = hash(i, 77, 5) * 2 - 1;
   const flat = (x, y, s) => {                                    // smooth noise on a plane, -1..1
     const i = Math.floor(x), j = Math.floor(y); let f = x - i, g = y - j; f = f * f * (3 - 2 * f); g = g * g * (3 - 2 * g);
-    const a = P[(i * 131 + j * 7919 + s * 4099) & 65535], b = P[((i + 1) * 131 + j * 7919 + s * 4099) & 65535], c = P[(i * 131 + (j + 1) * 7919 + s * 4099) & 65535], d = P[((i + 1) * 131 + (j + 1) * 7919 + s * 4099) & 65535];
+    const o = (i * 131 + j * 7919 + s * 4099) & 65535, a = P[o], b = P[(o + 131) & 65535], c = P[(o + 7919) & 65535], d = P[(o + 8050) & 65535];
     return a + (b - a) * f + (c - a) * g + (a - b - c + d) * f * g;
   };
-  const solid = (x, y, z, s) => {                                // and in space
-    const k = Math.floor(y); let h = y - k; h = h * h * (3 - 2 * h); return flat(x + k * 37.7, z + k * 71.3, s) * (1 - h) + flat(x + (k + 1) * 37.7, z + (k + 1) * 71.3, s) * h;
+  // and in space: two of those planes, one above the other, with y between them. A column is worked out from the bottom up, so the same two planes serve
+  // many points on the trot; each kind of noise (s) keeps its last two, and most points need no new ones. It was a fifth of all the work
+  const HAD = 128, hadX = new Float64Array(HAD).fill(NaN), hadZ = new Float64Array(HAD), hadK = new Float64Array(HAD), hadA = new Float64Array(HAD), hadB = new Float64Array(HAD);
+  const solid = (x, y, z, s) => {
+    const k = Math.floor(y); let h = y - k; h = h * h * (3 - 2 * h);
+    if (hadX[s] !== x || hadZ[s] !== z || hadK[s] !== k) {
+      const up = hadX[s] === x && hadZ[s] === z && hadK[s] === k - 1; hadA[s] = up ? hadB[s] : flat(x + k * 37.7, z + k * 71.3, s); hadB[s] = flat(x + (k + 1) * 37.7, z + (k + 1) * 71.3, s); hadX[s] = x; hadZ[s] = z; hadK[s] = k;
+    }
+    return hadA[s] * (1 - h) + hadB[s] * h;
   };
   const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
@@ -23,18 +30,31 @@ const ROCK = (() => {
   const L0 = 900, LN = 16000, bedOut = new Float32Array(LN), bedPart = new Float32Array(LN), bedHard = new Float32Array(LN);
   for (let i = 0, k = 0; i < LN; k++) {
     const thick = Math.max(4, Math.round((0.5 + 5.5 * hash(k, 1, 9) ** 2.6) * 10)), o = hash(k, 2, 9) * 2 - 1, p = hash(k, 3, 9) ** 1.6, hard = hash(k, 4, 9);
-    for (let j = 0; j < thick && i < LN; j++, i++) { const e = Math.min(j, thick - j) / 10; bedOut[i] = o + 0.75 * Math.sqrt(Math.min(1, e / Math.min(1.1, thick / 20))); bedPart[i] = p * (1 - step(0, 0.32, e)); bedHard[i] = hard; }
+    // a gap has a back 20 cm high: run to a point, the cubes miss the point here and there
+    for (let j = 0; j < thick && i < LN; j++, i++) { const e = Math.max(0, Math.min(j, thick - j) / 10 - 0.1); bedOut[i] = o + 0.75 * Math.sqrt(Math.min(1, e / Math.min(1.1, thick / 20))); bedPart[i] = p * (1 - step(0, 0.26, e)); bedHard[i] = hard; }
   }
+  // Where a bed ends the rock steps in or out by up to a metre within 10 cm, far too steep for the cubes to place: an edge that is not quite level came
+  // out as a row of teeth. So where the surface is just above or below, this gives the true distance up or down to it. rest: all else that shapes the
+  // rock here; a, b: how much of out and part are in it
+  const level = (d, rest, y, a, b, r) => {
+    const v = (y - L0) * 10, i = Math.floor(v); if (i < 4 || i > LN - 6) return d; const s = d > 0; let best = r;
+    for (const w of [1, -1]) { let was = d, at = 0; for (let k = w > 0 ? i + 1 : i; ; k += w) { const t = Math.abs(k - v) / 10, g = rest + bedOut[k] * a - bedPart[k] * b; if (g > 0 !== s) { best = Math.min(best, at + ((t - at) * was) / (was - g)); break; } if (t >= best) break; was = g; at = t; } }
+    return best < r && best < Math.abs(d) ? (s ? best : -best) : d;
+  };
   const bed = (t, y) => { const v = Math.min(LN - 2, Math.max(0, (y - L0) * 10)), i = v | 0; return t[i] + (t[i + 1] - t[i]) * (v - i); };
 
   // --- joints: the country cracked into upright blocks. Which block, how far to its edge, and who is on the other side
   const J = { list: [], id: 0, edge: 0, pair: 0, r2: 0, mi: 0, mj: 0, ni: 0, nj: 0, nx: 0, nz: 0 };
+  // the middle of each block, remembered: every point asks for some thirty of them, and the points beside it for the same ones. A slot holds one block, and is
+  // worked out again if another has taken it
+  const SEEN = 4096, seenA = new Float64Array(SEEN).fill(NaN), seenB = new Float64Array(SEEN), seenS = new Float64Array(SEEN), midX = new Float64Array(SEEN), midZ = new Float64Array(SEEN);
+  const middle = (a, b, s) => { const q = ((a & 31) | ((b & 31) << 5) | ((s & 3) << 10)); if (seenA[q] !== a || seenB[q] !== b || seenS[q] !== s) { seenA[q] = a; seenB[q] = b; seenS[q] = s; midX[q] = a + 0.1 + 0.8 * hash(a, b, s); midZ[q] = b + 0.1 + 0.8 * hash(a, b, s + 1); } return q; };
   const joints = (x, z, size, s, near = 0) => {
     const u = x / size, v = z / size, ci = Math.floor(u), cj = Math.floor(v); let d1 = 9, mx = 0, mz = 0, mi = 0, mj = 0;
-    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = ci + i, b = cj + j, px = a + 0.1 + 0.8 * hash(a, b, s) - u, pz = b + 0.1 + 0.8 * hash(a, b, s + 1) - v, d = px * px + pz * pz; if (d < d1) { d1 = d; mx = px; mz = pz; mi = a; mj = b; } }
-    let e = 9, ni = 0, nj = 0, ex = 0, ez = 0; J.list.length = 0;
-    for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) { const a = mi + i, b = mj + j; if (!i && !j) continue; const px = a + 0.1 + 0.8 * hash(a, b, s) - u, pz = b + 0.1 + 0.8 * hash(a, b, s + 1) - v, dx = px - mx, dz = pz - mz, q = ((mx + px) * dx + (mz + pz) * dz) / (2 * Math.hypot(dx, dz)); if (q < e) { e = q; ni = a; nj = b; ex = dx; ez = dz; } if (near) { const w = 1 - ((px * px + pz * pz - d1) / 2) * size / near; if (w > 0) J.list.push(a, b, w); } }
-    J.id = (mi * 73856093) ^ (mj * 19349663); J.edge = e * size; J.pair = J.id ^ (ni * 73856093) ^ (nj * 19349663); J.r2 = d1; J.mi = mi; J.mj = mj; J.ni = ni; J.nj = nj; const l = Math.hypot(ex, ez) || 1; J.nx = ex / l; J.nz = ez / l;
+    for (let j = -1; j < 2; j++) for (let i = -1; i < 2; i++) { const a = ci + i, b = cj + j, k = middle(a, b, s), px = midX[k] - u, pz = midZ[k] - v, d = px * px + pz * pz; if (d < d1) { d1 = d; mx = px; mz = pz; mi = a; mj = b; } }
+    let e = 9, e2 = 9, ni = 0, nj = 0, ex = 0, ez = 0; J.list.length = 0;
+    for (let j = -2; j < 3; j++) for (let i = -2; i < 3; i++) { const a = mi + i, b = mj + j; if (!i && !j) continue; const k = middle(a, b, s), px = midX[k] - u, pz = midZ[k] - v, dx = px - mx, dz = pz - mz, q = ((mx + px) * dx + (mz + pz) * dz) / (2 * Math.hypot(dx, dz)); if (q < e) { e2 = e; e = q; ni = a; nj = b; ex = dx; ez = dz; } else if (q < e2) e2 = q; if (near) { const w = 1 - ((px * px + pz * pz - d1) / 2) * size / near; if (w > 0) J.list.push(a, b, w); } }
+    J.id = (mi * 73856093) ^ (mj * 19349663); J.edge = e * size; J.next = (e2 - e) * size; J.pair = J.id ^ (ni * 73856093) ^ (nj * 19349663); J.r2 = d1; J.mi = mi; J.mj = mj; J.ni = ni; J.nj = nj; const l = Math.hypot(ex, ez) || 1; J.nx = ex / l; J.nz = ez / l;
   };
 
   // --- slabs. land.js paints by the same rules (slabAt), so a scar's color ends where its edge does: change both or neither
@@ -43,25 +63,31 @@ const ROCK = (() => {
 
   // the survey's own surface between its points, and its slope
   const Q = { h: 0, x: 0, z: 0 };
+  // A curve through four heights that never swings past the middle two. The usual one does: beside a 100 m drop it made a lip above the rim and a ditch at the foot
+  const C = [0, 0], curve = (a, b, d, e, f) => {
+    const p = b - a, q = d - b, r = e - d, m = p * q > 0 ? Math.sign(q) * Math.min(Math.abs(p + q) / 2, 3 * Math.abs(p), 3 * Math.abs(q)) : 0, n = q * r > 0 ? Math.sign(q) * Math.min(Math.abs(q + r) / 2, 3 * Math.abs(q), 3 * Math.abs(r)) : 0, u = m + n - 2 * q, v = 3 * q - 2 * m - n;
+    C[0] = b + f * (m + f * (v + f * u)); C[1] = m + f * (2 * v + 3 * f * u);
+  }, row = [0, 0, 0, 0], tip = [0, 0, 0, 0];
   function survey(job, x, z) {
     const w = job.pw, h = job.h, u = Math.min(w - 3.001, Math.max(1, (x - job.px) / job.gap)), v = Math.min(w - 3.001, Math.max(1, (z - job.pz) / job.gap)), i = Math.floor(u), j = Math.floor(v), f = u - i, g = v - j;
-    const X0 = ((-0.5 * f + 1) * f - 0.5) * f, X1 = (1.5 * f - 2.5) * f * f + 1, X2 = ((-1.5 * f + 2) * f + 0.5) * f, X3 = (0.5 * f - 0.5) * f * f, Dx0 = (-1.5 * f + 2) * f - 0.5, Dx1 = (4.5 * f - 5) * f, Dx2 = (-4.5 * f + 4) * f + 0.5, Dx3 = (1.5 * f - 1) * f;
-    const Y0 = ((-0.5 * g + 1) * g - 0.5) * g, Y1 = (1.5 * g - 2.5) * g * g + 1, Y2 = ((-1.5 * g + 2) * g + 0.5) * g, Y3 = (0.5 * g - 0.5) * g * g, E0 = (-1.5 * g + 2) * g - 0.5, E1 = (4.5 * g - 5) * g, E2 = (-4.5 * g + 4) * g + 0.5, E3 = (1.5 * g - 1) * g;
-    let s = 0, sx = 0, sz = 0;
-    for (let k = 0; k < 4; k++) { const o = (j + k - 1) * w + i, a = h[o - 1], b = h[o], d = h[o + 1], e = h[o + 2], r = a * X0 + b * X1 + d * X2 + e * X3, y = k === 0 ? Y0 : k === 1 ? Y1 : k === 2 ? Y2 : Y3; s += r * y; sz += r * (k === 0 ? E0 : k === 1 ? E1 : k === 2 ? E2 : E3); sx += (a * Dx0 + b * Dx1 + d * Dx2 + e * Dx3) * y; }
-    Q.h = s; Q.x = sx / job.gap; Q.z = sz / job.gap;
+    for (let k = 0; k < 4; k++) { const o = (j + k - 1) * w + i; curve(h[o - 1], h[o], h[o + 1], h[o + 2], f); row[k] = C[0]; tip[k] = C[1]; }
+    curve(row[0], row[1], row[2], row[3], g); const s = g * g * (3 - 2 * g); Q.h = C[0]; Q.z = C[1] / job.gap; Q.x = (tip[1] * (1 - s) + tip[2] * s) / job.gap;
   }
-  // The survey has a height every 5.5 m, so a fin two or three heights wide came out as a smooth horn, and a rim as a round shoulder.
-  // Real ones have flat walls and broken tops. So where the ground drops a lot within a few metres, what is near the top is
-  // lifted to it and what is near the foot let down; and each block has lost its own bit of the top. A plain slope is left alone.
+  // The survey has a height every 5.5 m, so a fin two or three heights wide came out as a smooth horn, and a rim as a round shoulder. Real ones
+  // have flat walls and sharp rims. So on a cliff each point borrows its height from up to 3 m along the slope: uphill near the top, downhill near
+  // the foot. Every height is one the ground has, so this cannot make a hump or a pit; working out a new height made both, all along the cliffs (Ric,
+  // 2026-12-29: "the tops and bottoms of cliffs still have issues"). How far (pull) is worked out at the survey's points and shared evenly
+  // between them, or it starts as a trench; and it is nothing on a wall that is as steep as the cubes can hold already. A plain slope is left alone
   // hard: 1 for the rock that breaks sheer, with a sharp rim and foot (Wingate, Cutler), 0 for Arches, which wears round
   let hard = 0;
   function lay(job, x, z, id) {                                   // the height alone; true if a cliff was sharpened here
     survey(job, x, z); const w = job.pw, T = job.rim, B = job.foot, u = (x - job.px) / job.gap, v = (z - job.pz) / job.gap, i = Math.min(w - 3, Math.max(1, Math.floor(u))), j = Math.min(w - 3, Math.max(1, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j)), q = j * w + i;
     const at = (a) => (a[q] * (1 - f) + a[q + 1] * f) * (1 - g) + (a[q + w] * (1 - f) + a[q + w + 1] * f) * g;
-    const hi = at(T), lo = at(B), D = hi - lo, sheer = hard * step(18, 45, D), much = step(4, 13, D) * (0.85 + 0.12 * sheer), a0 = 0.2 + 0.08 * sheer; if (much <= 0) return false;
-    const t = Math.min(1, Math.max(0, (Q.h - lo) / D)), s = step(a0, 1 - a0, t), S = t + (s - t) * much; Q.h = lo + D * S;
-    if (id !== undefined) Q.h -= Math.max(0, P[(id + 71) & 65535] + 0.25) * Math.min(5, D * 0.13) * step(0.5, 0.95, S) * much;
+    const hi = at(T), lo = at(B), D = hi - lo, R = at(job.pull) * (0.3 + 0.7 * hard); if (D <= 4) return false; const much = step(4, 13, D), t = Math.min(1, Math.max(0, (Q.h - lo) / Math.max(D, 1))), S = step(0.15, 0.85, t);
+    const steepL = Math.hypot(Q.x, Q.z);
+    const h0 = Q.h, T1 = t + (step(0.18, 0.82, t) - t) * (0.3 + 0.7 * hard) * 0.6; Q.h = h0 + (lo + D * T1 - h0) * much;
+    // blocks missing from the top of a wall; only where the land is steep. On the gentle ground behind a rim it cut a ledge a metre high along the crest
+    if (id !== undefined) Q.h -= Math.max(0, P[(id + 71) & 65535] + 0.25) * Math.min(1.1, D * 0.05) * step(0.5, 0.95, S) * much * step(0.6, 1.6, steepL);
     return true;
   }
   // Its slope is measured from the shape as it ends up, over the width of a cube. Worked out by formula at a point it missed how sharply a rim
@@ -127,9 +153,22 @@ const ROCK = (() => {
       const T = (job.top = new Float32Array(h.length)), C = (job.cliff = new Uint8Array(h.length));
       for (let q = w + 1; q < h.length - w - 1; q++) T[q] = Math.max(h[q], h[q - 1], h[q + 1], h[q - w], h[q + w], h[q - w - 1], h[q - w + 1], h[q + w - 1], h[q + w + 1]);
       const V = (job.thin = new Float32Array(h.length)); for (let q = w; q < h.length - w; q++) V[q] = step(4, 12, Math.max(Math.min(h[q] - h[q - 1], h[q] - h[q + 1]), Math.min(h[q] - h[q - w], h[q] - h[q + w])));
-      // The top and foot a cliff here would have. Each neighbour counts less the ground's own fall to it, at the steepest that rubble lies: so a
-      // plain slope has none, and the foot of a wall is the slope it stands on. Taking the lowest point nearby dug a moat along every wall
-      const A = (job.rim = new Float32Array(h)), F = (job.foot = new Float32Array(h)), fall = 0.9 * job.gap; for (let q = w + 1; q < h.length - w - 1; q++) for (const [o, d] of [[1, fall], [w, fall], [w + 1, fall * 1.414], [w - 1, fall * 1.414]]) { const a = h[q - o], b = h[q + o]; A[q] = Math.max(A[q], a - d, b - d); F[q] = Math.min(F[q], a + d, b + d); }
+      // The top and foot of the cliff each height belongs to: up and down from neighbour to neighbour for as long as it stays too steep for rubble, up
+      // to five of them. Asking only the nearest ones, a wall wider than that, or one running aslant, came out as terraces with humps and pits between
+      let A = Float32Array.from(h), F = Float32Array.from(h), A2 = Float32Array.from(h), F2 = Float32Array.from(h), U = new Float32Array(h.length), V2 = new Float32Array(h.length), U2 = new Float32Array(h.length), V3 = new Float32Array(h.length), SA = new Float32Array(h.length), SF = new Float32Array(h.length), SA2 = new Float32Array(h.length), SF2 = new Float32Array(h.length); const WAYS = [[1, 1], [-1, 1], [w, 1], [-w, 1], [w + 1, 1.414], [-w - 1, 1.414], [w - 1, 1.414], [1 - w, 1.414]];
+      for (let j = 1; j < w - 1; j++) for (let i = 1; i < w - 1; i++) { const q = j * w + i; for (const [o, l] of WAYS) { const d = (h[q + o] - h[q]) / (l * job.gap); if (d > SA[q]) SA[q] = Math.min(d, 0.8); if (-d > SF[q]) SF[q] = Math.min(-d, 0.8); } }      // how the ground itself lies there
+      for (let turn = 0; turn < 5; turn++) {
+        for (let j = 1; j < w - 1; j++) for (let i = 1; i < w - 1; i++) {
+          const q = j * w + i, H = h[q]; let up = 0, dn = 0, a = 0, f = 0, su = 0, sd = 0, la = 0, lf = 0, ga = 0, gf = 0;      // the steepest way counts for nearly all of it: the highest rim or the lowest gully in sight would bend the ground beside them
+          for (const [o, l] of WAYS) { const d = (h[q + o] - H) / (l * job.gap); if (d > 0.9) { const e = (d - 0.9) ** 3; a += A[q + o] * e; ga += SA[q + o] * e; la += (U[q + o] + l * job.gap) * e; up += e; su = Math.max(su, d); } else if (d < -0.9) { const e = (-d - 0.9) ** 3; f += F[q + o] * e; gf += SF[q + o] * e; lf += (V2[q + o] + l * job.gap) * e; dn += e; sd = Math.max(sd, -d); } }
+          A2[q] = up > 0 ? H + (a / up - H) * step(0.9, 2.5, su) : H; F2[q] = dn > 0 ? H + (f / dn - H) * step(0.9, 2.5, sd) : H;
+          U2[q] = up > 0 ? (la / up) * step(0.9, 2.5, su) : 0; V3[q] = dn > 0 ? (lf / dn) * step(0.9, 2.5, sd) : 0;      // and how far off, on the level, they are
+          SA2[q] = up > 0 ? ga / up : SA[q]; SF2[q] = dn > 0 ? gf / dn : SF[q];
+        }
+        [A, A2] = [A2, A]; [F, F2] = [F2, F]; U.set(U2); V2.set(V3); SA.set(SA2); SF.set(SF2);
+      }
+      job.rim = A; job.foot = F; const L = (job.pull = new Float32Array(h.length)); for (let q = 0; q < h.length; q++) { const D = A[q] - F[q]; L[q] = step(4, 13, D) * Math.min(3, Math.max(0, (U[q] + V2[q] - D / 9) / 2)); }
+      for (let q = 0; q < h.length; q++) { const a = A[q] - SA[q] * U[q], f = F[q] + SF[q] * V2[q]; if (a > f) { A[q] = Math.max(h[q], a); F[q] = Math.min(h[q], f); } else A[q] = F[q] = h[q]; }      // the ground above comes down to the edge as it lies, and the rubble below goes on up to the wall
       for (let j = 1; j < w - 1; j++) for (let i = 1; i < w - 1; i++) { const q = j * w + i; if (Math.abs(h[q + 1] - h[q - 1]) + Math.abs(h[q + w] - h[q - w]) > 7) for (let b = -3; b < 4; b++) for (let a = -3; a < 4; a++) { const m = i + a, n = j + b; if (m >= 0 && n >= 0 && m < w && n < w) C[n * w + m] = 1; } }
     }
     let by = 0; if (cell < 6) { const C = job.cliff, a = (x - job.px) / job.gap, d = (z - job.pz) / job.gap, i = Math.min(w - 2, Math.max(0, Math.floor(a))), j = Math.min(w - 2, Math.max(0, Math.floor(d))), f = a - i, g = d - j, o = j * w + i; by = (C[o] * (1 - f) + C[o + 1] * f) * (1 - g) + (C[o + w] * (1 - f) + C[o + w + 1] * f) * g; }
@@ -143,26 +182,40 @@ const ROCK = (() => {
       ground(job, x, z); G0.h = Q.h; G0.x = Q.x; G0.z = Q.z; near3.length = 0; for (let k = 0; k < J.list.length; k += 3) { const G = facing(job, J.list[k], J.list[k + 1]), q = ((x - G.x) * G.tx + (z - G.z) * G.tz) * G.k, n = J.list[k + 2]; ground(job, x - q * G.tx, z - q * G.tz, idOf(J.list[k], J.list[k + 1])); keep(by); mh += Q.h * n; mg += Math.hypot(Q.x, Q.z) * n; mend += n; way(G, n); near3.push(Q.h, n); }   // blocks meet along lines and at corners: left as a jump, or with only two of the three blended, the mesh breaks into teeth
       if (mend > 0) { mh /= mend; mg /= mend; mend = mend / (1 + mend); }
     }
-    ground(job, X, Z, near ? J.id : undefined); if (near) keep(by); const s = Q.h + (mh - Q.h) * mend; if (mend > 0) { apart = Math.abs(Q.h - s); let all = 1; for (let k = 0; k < near3.length; k += 2) { apart += Math.abs(near3[k] - s) * near3[k + 1]; all += near3[k + 1]; } apart *= 2 / all; }      // how far the blocks step past each other: the same number seen from any of them
+    ground(job, X, Z, near ? J.id : undefined); if (near) keep(by); const s = Q.h + (mh - Q.h) * mend, gx0 = Q.x, gz0 = Q.z, mid0 = Q.h; if (mend > 0) { apart = Math.abs(Q.h - s); let all = 1; for (let k = 0; k < near3.length; k += 2) { apart += Math.abs(near3[k] - s) * near3[k + 1]; all += near3[k + 1]; } apart *= 2 / all; }      // how far the blocks step past each other: the same number seen from any of them
     const own = Math.hypot(Q.x, Q.z), grad = Math.max(own + (mg - own) * mend, apart / Math.max(1.1, cell * 4)), u = (X - job.px) / job.gap, v = (Z - job.pz) / job.gap, i = Math.min(w - 2, Math.max(0, Math.floor(u))), j = Math.min(w - 2, Math.max(0, Math.floor(v))), f = u - i, g = v - j;
     const mix = (q) => (q[0] * (1 - tx) + q[1] * tx) * (1 - tz) + (q[2] * (1 - tx) + q[3] * tx) * tz, kc = mix(job.rk[0]), ka = mix(job.rk[1]), kt = mix(job.rk[2]), ki = mix(job.rk[3]);
     c.h = s; c.up = 1 / Math.sqrt(1 + grad * grad);
     c.wall = step(0.75, 1.9, grad); c.slope = step(0.28, 0.9, grad);       // 1 on a cliff; on the rubble slopes under it
+    // a wall only where the land itself is steep: a knee-high step in the flat ground along a rim counted as one, and got a crack metres deep
+    if (c.wall > 0) { survey(job, x, z); c.wall *= step(0.45, 1.1, Math.hypot(Q.x, Q.z)); }
     // a fin or a spike only a few metres through is left mostly whole: full-depth cracks would cut it to crumbs
     const T = job.top, V = job.thin, tall = (() => { const a = (x - job.px) / job.gap, d = (z - job.pz) / job.gap, i = Math.min(w - 2, Math.max(0, Math.floor(a))), j = Math.min(w - 2, Math.max(0, Math.floor(d))), f = a - i, g = d - j, o = j * w + i;
       c.wall *= 1 - 0.6 * ((V[o] * (1 - f) + V[o + 1] * f) * (1 - g) + (V[o + w] * (1 - f) + V[o + w + 1] * f) * g);
       return (T[o] * (1 - f) + T[o + 1] * f) * (1 - g) + (T[o + w] * (1 - f) + T[o + w + 1] * f) * g; })();     // read here and evenly, never at the block's own X, Z or the nearest point: that jumps between blocks, and leaves a thin false skin standing off the wall
     // how high the ground gets right round here: rock may bulge out of a cliff, but not grow up past its rim
     c.top = Math.max(s, tall) + 0.7;
+    // and nothing may cut in below the ground a wall stands on: blocks set back and layers worn in dug a ditch along the foot of nearly every one
+    { const a = (x - job.px) / job.gap, d = (z - job.pz) / job.gap, i = Math.min(w - 2, Math.max(0, Math.floor(a))), j = Math.min(w - 2, Math.max(0, Math.floor(d))), f = a - i, g = d - j, o = j * w + i, B = job.foot; c.low = Math.min(s, (B[o] * (1 - f) + B[o + 1] * f) * (1 - g) + (B[o + w] * (1 - f) + B[o + w + 1] * f) * g) - 0.12; }
+    // The blocks of a wall step in and out less and less towards its rim. Where the ground turns over from wall to top, a block set back half a metre
+    // drops several, and one pushed out stands up as a shard: holes and teeth along the edge of nearly every cliff
+    if (c.wall > 0) { const a = (x - job.px) / job.gap, d = (z - job.pz) / job.gap, i = Math.min(w - 2, Math.max(0, Math.floor(a))), j = Math.min(w - 2, Math.max(0, Math.floor(d))), f = a - i, g = d - j, o = j * w + i, A = job.rim; const under = (A[o] * (1 - f) + A[o + 1] * f) * (1 - g) + (A[o + w] * (1 - f) + A[o + w + 1] * f) * g - s, near1 = c.wall; c.wall *= 0 + 1 * step(0, 4, under);
+      // and what is pushed out may not stand higher than the ground just behind it: that made a lip along the edge with a trench behind. Further down it is free to bulge
+      if (near1 > 0 && under < 9) { const l = Math.hypot(gx0, gz0) || 1, back = 0.25 + 1.2 * step(2, 9, under); lay(job, X + (gx0 / l) * back, Z + (gz0 / l) * back, near ? J.id : undefined); c.top = Math.min(c.top, s + Math.max(0, Q.h - mid0) + 0.05 + 3 * step(5, 9, under)); } }
+    // How far off, on the level, the ground really gets as high as a point above this column: its height 1, 2.2 and 4.4 m uphill (awayFrom)
+    c.far = c.wall > 0; if (c.far) { const l = Math.hypot(gx0, gz0) || 1, ux = gx0 / l, uz = gz0 / l; lay(job, x + ux, z + uz); c.f1 = Math.max(s, Q.h); lay(job, x + ux * 2.2, z + uz * 2.2); c.f2 = Math.max(c.f1, Q.h); lay(job, x + ux * 4.4, z + uz * 4.4); c.f3 = Math.max(c.f2, Q.h); }
     c.lift = mix(job.lift); c.x = x; c.z = z; c.forms = null; if (job.forms) for (const F of job.forms) if (Math.hypot(x - F.x, z - F.z) < F.r) (c.forms || (c.forms = [])).push(F);
     const J1 = kc * 1 + ki * 1.0 + kt * 0.7 + ka * 0.5;
     c.sway = flat(x * 0.006, z * 0.006, 5) * 9 + flat(x * 0.03, z * 0.03, 6) * 1.6 + flat(x * 0.13, z * 0.13, 7) * 0.35;   // layers are never quite level
-    c.hard = hard; c.open2 = 0; c.id1 = 0; c.id2 = 0; c.e1 = 9; c.e2 = 9; c.r2 = 0; c.open = 0; c.j1 = J1;
+    c.hard = hard; c.open2 = 0; c.id1 = 0; c.id2 = 0; c.e1 = 9; c.e2 = 9; c.r2 = 0; c.open = 0; c.j1 = J1; c.o2 = 0; c.o3 = 0; c.s2 = 9; c.s3 = 9;
     if (c.wall > 0 && near) {
       way(own1, 1); { const l = Math.hypot(vx, vz) || 1; vx /= l; vz /= l; }
       const cuts = () => 1 - step(0.3, 0.55, Math.abs(J.nx * vx + J.nz * vz));   // a joint that runs along behind the face would shave a sheet off it: only those that cut into it open up
       c.id1 = J.id; c.p1 = J.pair; c.n1 = (J.ni * 73856093) ^ (J.nj * 19349663); c.e1 = J.edge; c.r2 = J.r2; c.open = P[J.pair & 65535] > 0.15 ? 1 - step(0.5, 1.6, apart * c.up) : 0; c.open *= cuts();   // where two faces already step apart there is a corner, not a crack
-      if (cell < 1.5) { joints(wx + 40, wz, 5.2, 21); c.id2 = J.id; c.n2 = (J.ni * 73856093) ^ (J.nj * 19349663); c.e2 = J.edge; c.cut2 = cuts(); c.p2 = J.pair; c.open2 = P[J.pair & 65535] > 0.2 - 0.45 * ki ? hard : 0; }      // Indian Creek has the most of them
+      if (cell < 1.5) { joints(wx + 40, wz, 5.2, 21); c.id2 = J.id; c.n2 = (J.ni * 73856093) ^ (J.nj * 19349663); c.e2 = J.edge; c.cut2 = cuts(); c.p2 = J.pair; c.open2 = P[J.pair & 65535] > 0.2 - 0.45 * ki ? hard : 0;      // Indian Creek has the most of them
+        const way2 = () => (J.mi < J.ni || (J.mi === J.ni && J.mj < J.nj) ? J.edge : -J.edge), stands = J1 * step(0.5, 0.92, c.wall), runsOut = () => step(0, 0.8, J.next); c.s2 = way2(); c.o2 = c.open2 * c.cut2 * stands * runsOut();      // it closes up towards where it meets the next one, or it ends in a square stump
+        // and there, a second set, closer together and thinner, in some stretches of wall and not in others
+        if (ki > 0.3 && cell < 0.8 && flat(x * 0.017, z * 0.017, 33) > -0.25) { joints(wx - 70, wz + 30, 3.3, 27); c.s3 = way2(); c.p3 = J.pair; c.o3 = P[J.pair & 65535] > -0.35 ? hard * ki * cuts() * stands * runsOut() : 0; } }
     }
     const kl = kt * (1 - 0.65 * step(1765, 1805, s));       // the Fishers are layered; the towers above Castle Valley are Wingate, and hardly are
     c.band = Math.min(1, kl + ka * 0.45);                         // how far its layers show on a clean face: plainly at the Fishers, hardly in Wingate
@@ -181,15 +234,32 @@ const ROCK = (() => {
   // Cut a piece out: everything within the cut (inside: metres into it, less than 0 outside) down to so deep. Given as a true distance the cubes
   // follow it cleanly. Taken off as a steep step instead, edges came out as saw teeth and no crack could be thinner than 13 cm
   // k: the edge is rounded over this much; sharper than the cubes can hold and it comes out as teeth
-  const cut = (d, inside, depth, k) => (depth > 0 ? least(d, Math.max(d - depth, -inside), k) : d);
+  // Thin cracks. A crack narrower than the cubes cannot be cut out of them, so seam() says how far a point is from the middle of the nearest one (less
+  // than 0 on one side, more on the other, so it reads true between two corners of a cube) and half how wide it is. The corners carry both, land.js
+  // draws the crack from them, holds.js finds it by them. One at least as wide as the cubes can hold is cut out by shaped() instead: never both
+  const HOLDS = 0.72, seamed = [9, 0], wander = (x, y, z) => solid(x * 0.5, y * 0.35, z * 0.5, 27) * 0.035 + solid(x * 1.7, y * 1.5, z * 1.7, 26) * 0.012 + solid(x * 6, y * 5, z * 6, 28) * 0.006;
+  const wide2 = (c, le) => (0.012 + 0.057 * P[(c.p2 + 61) & 65535] ** 2) * runs(c.p2, le, 17) * step(0.12, 0.4, c.o2), wide3 = (c, le) => (0.006 + 0.022 * Math.abs(P[(c.p3 + 61) & 65535])) * runs(c.p3, le, 23) * step(0.12, 0.4, c.o3);
+  function seam(c, x, y, z, cell, s2 = c.s2, s3 = c.s3) {
+    seamed[0] = 9; seamed[1] = 0; const two = Math.abs(s2) < 1, three = Math.abs(s3) < 1; if (!(c.wall > 0) || (!two && !three)) return seamed;
+    const le = y - c.lift + c.sway, by = wander(x, y, z);      // a crack that has closed up still says where it was, with no width: forgotten, its last corner tears a hole in the one beside it
+    if (two) { const w = c.o2 > 0.12 ? wide2(c, le) : 0; seamed[0] = s2 + by; seamed[1] = w < cell * HOLDS ? w : 0; }
+    if (three) { const w = c.o3 > 0.12 ? wide3(c, le) : 0; if (w > 0 && !(seamed[1] > 0) ? true : w > 0 === seamed[1] > 0 && Math.abs(s3 + by) < Math.abs(seamed[0])) { seamed[0] = s3 + by; seamed[1] = w; } }
+    return seamed;
+  }
+  let cutIn = false; const cut = (d, inside, depth, k) => { if (!(depth > 0)) return d; const e = least(d, Math.max(d - depth, -inside), k); if (e < d - 1e-4) cutIn = true; return e; };
+  // Metres out in the open, for a point above the ground of its column. The slope right under it says too little: where a wall leans back, air 4 m from the rock
+  // passed for 1 m, and a bulge or a ledge took shape there with nothing holding it (Ric, 2026-12-30: "there is a blob suspending and a random rock"). So it is
+  // never less than the way to ground that high, but for a little slack, as a block's face may stand half a metre from the survey's
+  const awayFrom = (c, y) => { const { h, f1, f2, f3 } = c, r = y < f1 ? (y - h) / (f1 - h) : y < f2 ? 1 + (1.2 * (y - f1)) / (f2 - f1) : y < f3 ? 2.2 + (2.2 * (y - f2)) / (f3 - f2) : 4.4; return r * 0.85 - 0.4; };
   function shaped(c, y, cell) {
-    const d0 = (c.h - y) * c.up; if (d0 > REACH || d0 < -REACH) return d0; let d = d0;
+    let d0 = (c.h - y) * c.up; if (d0 > REACH || d0 < -REACH) return d0; if (d0 < 0 && c.far) d0 = Math.min(d0, -awayFrom(c, y)); let d = d0;
     const { wall, x, z } = c, le = y - c.lift + c.sway, tough = Math.max(wall, c.slope * 0.42, c.bare * 0.16);
     // most of a wall is blank; here and there it is broken up
     const busy = wall > 0 ? step(0.02, 0.42, solid(x * 0.021, y * 0.03, z * 0.021, 21) + 0.35 * solid(x * 0.07, y * 0.09, z * 0.07, 22)) : 0;
+    let bedA = 0, bedB = 0, bedD = 0; cutIn = false;
     if (tough > 0.01) {
       const o = bed(bedOut, le), p = bed(bedPart, le), show = tough * (1 - wall * (1 - c.band) * (1 - busy) * 0.9); d += (o * 0.72 - 0.25) * c.bedAmp * show;
-      if (cell < 0.8) d -= p * (0.35 + 0.75 * c.bedAmp) * show * (0.55 + 0.45 * solid(x * 0.12, le * 0.1, z * 0.12, 12));
+      bedA = 0.72 * c.bedAmp * show; if (cell < 0.8) { bedB = (0.35 + 0.75 * c.bedAmp) * show * (0.55 + 0.45 * solid(x * 0.12, le * 0.1, z * 0.12, 12)); d -= p * bedB; } bedD = o * bedA - p * bedB;
     }
     if (wall > 0 && c.e1 < 9) {
       // Every block stands a little in or out of its neighbours. Now and then a slab has dropped out between two joints:
@@ -199,10 +269,8 @@ const ROCK = (() => {
       const soft = 1 - c.hard, steep = step(0.5, 0.92, wall), e1 = c.e1 + solid(x * 1.1, y * 0.9, z * 1.1, 25) * (0.012 + 0.058 * soft); d -= (1 - step(0, 0.12 + 0.63 * soft, e1)) ** 2 * (0.05 + 0.15 * soft) * wall;   // corners wear round, and never run dead straight
       if (cell < 0.8 && c.open > 0) { const r1 = soft + c.hard * runs(c.p1, le, 26), w1 = Math.max(close ? (0.02 + 0.10 * Math.abs(P[(id + c.n1 + 61) & 65535])) * (1 + soft) : 0.13, cell * 0.72) * Math.max(1, r1) * (1 + 0.6 * solid(x * 0.06, y * 0.035, z * 0.06, 13)); if (r1 > 0) { d -= (1 - step(0, w1 * 3.5, e1)) * 0.16 * soft * c.open * c.j1 * steep; if (c.note) c.note.push(w1, e1, 2.2 * Math.min(1, r1 * 2.5) * c.open * c.j1 * steep); d = cut(d, w1 - e1, 2.2 * Math.min(1, r1 * 2.5) * c.open * c.j1 * steep, cell * 1.2); } }
       if (cell < 0.8 && c.open2 > 0 && c.e2 < 0.6) {                  // splitters: one joint, straight up a flat face, its sides parallel and its edges sharp
-        // half its width: from a finger (3 cm across) to a fist and wider
-        const r2 = runs(c.p2, le, 17), w = Math.max((0.014 + 0.055 * P[(c.p2 + 61) & 65535] ** 2) * r2, cell * 0.72), e2 = c.e2 + solid(x * 0.5, y * 0.35, z * 0.5, 27) * 0.035 + solid(x * 1.7, y * 1.5, z * 1.7, 26) * 0.012 + (close ? solid(x * 6, y * 5, z * 6, 28) * 0.006 : 0);
-        if (r2 > 0 && c.note) c.note.push(w, e2, 1.3 * Math.min(1, r2 * 2.5) * c.open2 * c.cut2 * c.j1 * steep);      // for holds.js
-        if (r2 > 0) d = cut(d, w - e2, 1.3 * Math.min(1, r2 * 2.5) * c.open2 * c.cut2 * c.j1 * steep, cell);      // never thinner than the cubes can hold, or it breaks into dashes: it ends by getting shallower
+        const w = wide2(c, le), e2 = Math.abs(c.s2 + wander(x, y, z)), in2 = 1.3 * Math.min(1, c.o2 * 2);       // a thinner one is seam()'s
+        if (w >= cell * HOLDS) { if (c.note) c.note.push(w, e2, in2); d = cut(d, w - e2, in2, cell); }
       }
       if (c.e2 < 9 && busy > 0) {
         const own = (id) => { const l = (le + (id & 127) * 0.21) / 8.5, k = Math.floor(l), t = step(0.90, 1, l - k), a = P[(id + k * 577) & 65535], b = P[(id + (k + 1) * 577) & 65535]; return a + (b - a) * t; }, a2 = own(c.id2), w = close ? 0.10 : Math.max(0.2, cell * 2);
@@ -225,7 +293,8 @@ const ROCK = (() => {
       d += flat(le * 6.5, (x + z) * 0.12, 41) * 0.016 * broken * (0.4 + 0.6 * c.band);                 // the thin layers
       d += solid(x * 3.9, y * 4.6, z * 3.9, 45) * 0.018 * broken; if (n > 0.42) d -= (n - 0.42) * 0.13 * broken * (0.5 + 0.5 * Math.min(1, c.round));   // bumps and pits
     }
-    d = d0 + (d - d0) * (1 - step(0.5, 1, Math.abs(d0) / REACH)); return d > c.top - y && d0 < REACH * 0.98 ? Math.max(c.top - y, -REACH) : d;
+    if (cell < 0.4 && !cutIn && bedA + bedB > 0.03 && d < 1.6 && d > -1.6) d = level(d, d - bedD, le, bedA, bedB, Math.max(0.1, cell * 1.2));
+    d = d0 + (d - d0) * (1 - step(0.5, 1, Math.abs(d0) / REACH)); if (d < c.low - y) d = Math.min(c.low - y, REACH); return d > c.top - y && d0 < REACH * 0.98 ? Math.max(c.top - y, -REACH) : d;
   }
 
   const cols = []; let grid = new Float32Array(1 << 20), index = new Int32Array(1 << 20);
@@ -240,7 +309,8 @@ const ROCK = (() => {
       const c = cols[q], a = Math.max(0, Math.floor(c.y0 / cell) - k0), b = Math.min(ny - 1, Math.ceil(c.y1 / cell) - k0), o = q * ny; c.a = a; c.b = b;
       for (let k = 0; k < a; k++) grid[o + k] = REACH; for (let k = b + 1; k < ny; k++) grid[o + k] = -REACH;
       if (cell > 0.5) for (let k = a; k <= b; k++) grid[o + k] = deep(c, (k + k0) * cell, cell);
-      else for (let k = a, was = 0; k <= b; k += 4) {               // four at a time where it is plainly solid or plainly air
+      else for (let k = a, was = 0; k <= b; k += 4) {               // four at a time where it is plainly solid or plainly air, and sixteen where it is so by metres: a cliff's column is mostly that
+        if (k > a && k + 16 <= b && Math.abs(was) > 3.2) { const v = deep(c, (k + 12 + k0) * cell, cell); if (v * was > 0 && Math.abs(v) > 3.2) { for (let e = 1; e <= 16; e++) grid[o + k - 4 + e] = was + ((v - was) * e) / 16; was = v; k += 12; if (k + 4 > b) for (let e = k + 1; e <= b; e++) grid[o + e] = deep(c, (e + k0) * cell, cell); continue; } }
         const v = (grid[o + k] = deep(c, (k + k0) * cell, cell));
         if (k > a) { const sure = v * was > 0 && Math.abs(v) > 1.5 && Math.abs(was) > 1.5; for (let e = 1; e < 4; e++) grid[o + k - 4 + e] = sure ? was + ((v - was) * e) / 4 : deep(c, (k - 4 + e + k0) * cell, cell); }
         was = v; if (k + 4 > b) for (let e = k + 1; e <= b; e++) grid[o + e] = deep(c, (e + k0) * cell, cell);
@@ -263,7 +333,7 @@ const ROCK = (() => {
       const q = j * w + i, at = [q, q + 1, q + w, q + w + 1], crack = Math.min(...at.map((v) => Math.min(wide[v].e1, wide[v].e2))) < 0.3;
       for (let k = 0; k < NY - 1; k++) { let lo = 1e9, hi = -1e9; for (const v of at) for (let e = 0; e < 2; e++) { const g = rough0[v * NY + k + e]; if (g < lo) lo = g; if (g > hi) hi = g; } const on = hi > -0.5 && lo < (crack ? 3.2 : 0.5); look[q * NY + k] = on ? 1 : 0; if (on) any = true; }
     }
-    if (!any) return { pos: new Float32Array(0), nor: new Int8Array(0), tri: new Uint16Array(0) };
+    if (!any) return { pos: new Float32Array(0), nor: new Int8Array(0), seam: new Int16Array(0), tri: new Uint16Array(0) };
     const x0 = job.x - (E + 1) * cell, z0 = job.z - (E + 1) * cell, k0 = Math.round(job.y0 / cell) - E - 1, ny = Math.round((job.y1 - job.y0) / cell) + 2 * E + 3; room(m * m * ny);
     for (let j = 0, q = 0; j < m; j++) for (let i = 0; i < m; i++, q++) {
       const c = cols[q] || (cols[q] = {}), x = x0 + i * cell, z = z0 + j * cell, I = Math.floor((x - X0) / BIG + 1e-6), Jz = Math.floor((z - Z0) / BIG + 1e-6), Q0 = (Jz * w + I) * NY, o = q * ny; let ready = false; c.a = ny; c.b = 0;
@@ -280,30 +350,41 @@ const ROCK = (() => {
   /** The surface through the numbers in grid. */
   function skinOf(job, E, m, ny, k0, shut) {
     const { n, cell } = job, my = m * ny;
-    const pos = [], nor = [], tri = []; let count = 0; const at = [0, 1, ny, ny + 1, my, my + 1, my + ny, my + ny + 1];
-    const EDGE = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
+    const pos = [], nor = [], tri = [], seams = [], thin = cell < 0.8; let count = 0; const at = [0, 1, ny, ny + 1, my, my + 1, my + ny, my + ny + 1];
+    const EDGES = [0, 1, 2, 3, 4, 5, 6, 7, 0, 2, 1, 3, 4, 6, 5, 7, 0, 4, 1, 5, 2, 6, 3, 7];      // the cube's twelve edges, by their two ends
     const read = (i, k, j) => grid[Math.min(m - 1, Math.max(0, j)) * my + Math.min(m - 1, Math.max(0, i)) * ny + Math.min(ny - 1, Math.max(0, k))];
     for (let j = 0; j < m - 1; j++) for (let i = 0; i < m - 1; i++) {
       const q = j * m + i, a = Math.max(0, Math.min(cols[q].a, cols[q + 1].a, cols[q + m].a, cols[q + m + 1].a) - 1), b = Math.min(ny - 2, Math.max(cols[q].b, cols[q + 1].b, cols[q + m].b, cols[q + m + 1].b) + 1);
+      const o0 = q * ny; let high = (grid[o0 + a] > 0 ? 2 : 0) | (grid[o0 + a + ny] > 0 ? 8 : 0) | (grid[o0 + a + my] > 0 ? 32 : 0) | (grid[o0 + a + my + ny] > 0 ? 128 : 0);
       for (let k = a; k <= b; k++) {
-        const o = q * ny + k; let mask = 0; for (let e = 0; e < 8; e++) if (grid[o + at[e]] > 0) mask |= 1 << e; if (mask === 0 || mask === 255) continue;
+        const o = o0 + k, low = high >> 1; high = (grid[o + 1] > 0 ? 2 : 0) | (grid[o + 1 + ny] > 0 ? 8 : 0) | (grid[o + 1 + my] > 0 ? 32 : 0) | (grid[o + 1 + my + ny] > 0 ? 128 : 0); const mask = low | high; if (mask === 0 || mask === 255) continue;      // the top of one cube is the foot of the next
         let sx = 0, sy = 0, sz = 0, s = 0;
-        for (const [p, r] of EDGE) { if (((mask >> p) & 1) === ((mask >> r) & 1)) continue; const g = grid[o + at[p]], t = g / (g - grid[o + at[r]]); sy += (p & 1) + ((r & 1) - (p & 1)) * t; sx += ((p >> 1) & 1) + (((r >> 1) & 1) - ((p >> 1) & 1)) * t; sz += (p >> 2) + ((r >> 2) - (p >> 2)) * t; s++; }
+        for (let w = 0; w < 24; w += 2) { const p = EDGES[w], r = EDGES[w + 1]; if (((mask >> p) & 1) === ((mask >> r) & 1)) continue; const g = grid[o + at[p]], t = g / (g - grid[o + at[r]]); sy += (p & 1) + ((r & 1) - (p & 1)) * t; sx += ((p >> 1) & 1) + (((r >> 1) & 1) - ((p >> 1) & 1)) * t; sz += (p >> 2) + ((r >> 2) - (p >> 2)) * t; s++; }
         sx /= s; sy /= s; sz /= s;
         const G = (e) => grid[o + at[e]]; let gx = 0, gy = 0, gz = 0;
         for (let e = 0; e < 8; e++) { const g = G(e), wx = (e >> 1) & 1, wz = e >> 2, wy = e & 1; gx += (wx ? 1 : -1) * g * (wy ? sy : 1 - sy) * (wz ? sz : 1 - sz); gy += (wy ? 1 : -1) * g * (wx ? sx : 1 - sx) * (wz ? sz : 1 - sz); gz += (wz ? 1 : -1) * g * (wx ? sx : 1 - sx) * (wy ? sy : 1 - sy); }
         const l = -1 / (Math.hypot(gx, gy, gz) || 1); gx *= l; gy *= l; gz *= l;
         // how shut in it is: step out from the rock and see whether you are clear of it yet
-        let dark = 0; for (const [r, w] of [[1.6, 0.42], [3.6, 0.36], [8, 0.3]]) { const g = read(Math.round(i + sx + gx * r), Math.round(k + sy + gy * r), Math.round(j + sz + gz * r)); dark += w * Math.min(1, Math.max(0, (g + r * cell * 0.8) / (r * cell * 0.9))); }
+        let dark = 0, slot = 0; for (const [r, w] of [[1.6, 0.42], [3.6, 0.36], [8, 0.3]]) { const g = read(Math.round(i + sx + gx * r), Math.round(k + sy + gy * r), Math.round(j + sz + gz * r)); dark += w * Math.min(1, Math.max(0, (g + r * cell * 0.8) / (r * cell * 0.9))); }
+        // the back of a gap between two layers is clear straight out, but has rock close above and below
+        if (cell < 0.4) { const I = Math.round(i + sx + gx * 1.6), Y = k + sy + gy * 1.6, K = Math.round(j + sz + gz * 1.6), r = Math.max(1, 0.17 / cell), g = Math.min(read(I, Math.round(Y + r), K), read(I, Math.round(Y - r), K)); slot = Math.min(1, Math.max(0, g / 0.05 + 0.3)); }
         if (shut) dark = 1 - (1 - dark * 0.55) * (1 - shut(job.x + (i - E - 1 + sx) * cell, (k + k0 + sy) * cell, job.z + (j - E - 1 + sz) * cell, gx, gy, gz));
-        index[o] = count++; pos.push((i - E - 1 + sx) * cell, (k + k0 + sy) * cell - job.y, (j - E - 1 + sz) * cell); nor.push(gx * 127, gy * 127, gz * 127, 127 * Math.max(0.08, 1 - dark));
+        index[o] = count++; pos.push((i - E - 1 + sx) * cell, (k + k0 + sy) * cell - job.y, (j - E - 1 + sz) * cell); nor.push(gx * 127, gy * 127, gz * 127, 127 * Math.max(0.08, (1 - dark) * (1 - 0.8 * slot)));
+        if (thin) {                                                 // read between the four columns round it; where two cracks meet the numbers jump, and there it draws none
+          const A = cols[q], B = cols[q + 1], C = cols[q + m], D = cols[q + m + 1]; let a = 9, w = 0;
+          if (A.a <= A.b && B.a <= B.b && C.a <= C.b && D.a <= D.b) {
+            const even = (n) => { const v = Math.min(A[n], B[n], C[n], D[n]), u = Math.max(A[n], B[n], C[n], D[n]); return u - v < cell * 2.6 ? (A[n] * (1 - sx) + B[n] * sx) * (1 - sz) + (C[n] * (1 - sx) + D[n] * sx) * sz : 9; };
+            [a, w] = seam(sz < 0.5 ? (sx < 0.5 ? A : B) : sx < 0.5 ? C : D, job.x + (i - E - 1 + sx) * cell, (k + k0 + sy) * cell, job.z + (j - E - 1 + sz) * cell, cell, even("s2"), even("s3"));
+          }
+          seams.push(Math.max(-1, Math.min(1, a)) * 32767, w * 32767);
+        }
       }
     }
     for (let j = 1; j < m - 1; j++) for (let i = 1; i < m - 1; i++) {
       const q = j * m + i, c = cols[q], r = cols[q + 1], t = cols[q + m], a = Math.max(1, Math.min(c.a, r.a, t.a) - 1), b = Math.min(ny - 2, Math.max(c.b, r.b, t.b) + 1);   // a cliff can fall between two columns
+      let o = 0, s = false; const quad = (r, u, v) => { if (grid[o + r] > 0 === s) return; const A = index[o], B = index[o - u], C = index[o - u - v], D = index[o - v]; s ? tri.push(A, B, C, A, C, D) : tri.push(A, C, B, A, D, C); };
       for (let k = a; k <= b; k++) {
-        const o = q * ny + k, s = grid[o] > 0;
-        const quad = (r, u, v) => { if (grid[o + r] > 0 === s) return; const A = index[o], B = index[o - u], C = index[o - u - v], D = index[o - v]; s ? tri.push(A, B, C, A, C, D) : tri.push(A, C, B, A, D, C); };
+        o = q * ny + k; s = grid[o] > 0; if (grid[o + 1] > 0 === s && grid[o + ny] > 0 === s && grid[o + my] > 0 === s) continue;      // nearly always
         if (i < m - 2 || j < m - 2) { quad(1, my, ny); } if (i < m - 1) quad(ny, 1, my); quad(my, ny, 1);
       }
     }
@@ -316,7 +397,7 @@ const ROCK = (() => {
     for (let i = 0; i < tri.length; i += 3) { const a = find(tri[i]); root[find(tri[i + 1])] = a; root[find(tri[i + 2])] = a; }
     const many = new Float64Array(count), S = n * cell; for (let i = 0; i < count; i++) many[find(i)] += pos[i * 3] < 0 || pos[i * 3 + 2] < 0 || pos[i * 3] > S || pos[i * 3 + 2] > S || (shut && (pos[i * 3 + 1] + job.y < job.y0 || pos[i * 3 + 1] + job.y > job.y1)) ? 1e6 : 1;
     let keep = 0; for (let i = 0; i < tri.length; i += 3) if (many[find(tri[i])] > 1500) { tri[keep++] = tri[i]; tri[keep++] = tri[i + 1]; tri[keep++] = tri[i + 2]; } tri.length = keep;
-    return { pos: new Float32Array(pos), nor: new Int8Array(nor), tri: count < 65536 ? new Uint16Array(tri) : new Uint32Array(tri) };
+    return { pos: new Float32Array(pos), nor: new Int8Array(nor), seam: new Int16Array(seams), tri: count < 65536 ? new Uint16Array(tri) : new Uint32Array(tri) };
   }
 
   // --- what lies and grows on it. Kinds: 0 boulder, 1 block, 2 slab, 3 stone, 4 juniper, 5 sage, 6 blackbrush, 7 grass
@@ -331,11 +412,12 @@ const ROCK = (() => {
       const gx = Math.round(job.x / gap) + i, gz = Math.round(job.z / gap) + j, R = (s) => hash(gx, gz, 100 + job.tier * 40 + s), x = (gx + R(0)) * gap, z = (gz + R(1)) * gap; if (x < 0 || z < 0) continue;
       const a = rough(x, z), wall = a.wall, slope = a.slope, up = a.up, h = a.h, ka = a.ka, grad = a.grad; let bare = a.bare; if (wall > 0.35 || job.wet(x, z)) continue;
       // is there a cliff above? then this is where its pieces ended up
-      let under = 0; for (let k = 0; k < 6; k++) { const t = k * 1.047 + 0.3; for (const r of [14, 42, 105]) { rough(x + Math.cos(t) * r, z + Math.sin(t) * r); if (c.wall > 0.4 && c.h > h) under = Math.max(under, r < 20 ? 1 : r < 50 ? 0.8 : 0.55); } }
+      let under = 0; for (let k = 0; k < 6 && under < 1; k++) { const t = k * 1.047 + 0.3; for (const r of [14, 42, 105]) { const X = x + Math.cos(t) * r, Z = z + Math.sin(t) * r; survey(far, X, Z); if (Math.hypot(Q.x, Q.z) < 0.7) continue;      // column() calls nothing this level a wall (over .4), and asking it is most of the work
+        rough(X, Z); if (c.wall > 0.4 && c.h > h) under = Math.max(under, r < 20 ? 1 : r < 50 ? 0.8 : 0.55); } }
       const slick = slickAt(job, x, z, ka, grad, under), clean = 1 - 0.88 * slick; bare = Math.max(bare, slick); const talus = Math.min(1, under * 0.9 + slope * 0.55) * clean, patch = flat(x * 0.021, z * 0.021, 41) * 0.5 + 0.5, wash = flat(x * 0.006, z * 0.006, 42) * 0.5 + 0.5, pick = R(2);
       // a rock on a slope sits down to its low side, or that side hangs in the air
       const put = (kind, size, sink) => {
-        let y = ground(x, z); if (c.forms && c.forms.some((F) => y > F.y + 5)) return; if (kind < 4) { let low = y; const r = size * 0.6; if (job.tier < 2) for (const [p, q] of [[r, 0], [-r, 0], [0, r], [0, -r]]) low = Math.min(low, ground(x + p, z + q)); else low -= Math.min(1, slope) * r; y += Math.max(low - y, -size * 0.7) * 0.85; }
+        let y = ground(x, z); if (c.forms && c.forms.some((F) => y > F.y + 5)) return; if (kind < 4) { let low = y; const r = size * 0.6; if (job.tier < 2) for (const [p, q] of [[r, 0], [-r, 0], [0, r], [0, -r]]) low = Math.min(low, ground(x + p, z + q)); else low -= Math.min(1, slope) * r; if (y - low > size * 0.66) return; y += (low - y) * 0.85; }      // but not on the edge of a drop: sunk to the foot of it, a slab stuck out of the cliff like a beam (Ric, 2026-12-30: "a random rock")
         const lean = kind < 4 ? 0.5 : 0.12; out[kind].push(x - job.x, y - sink * size - job.y, z - job.z, size, R(5) * 6.2832, (R(6) - 0.5) * lean, (R(7) - 0.5) * lean, R(8)); };
       if (job.tier === 0) {                                        // the big things, seen from far off
         const rocks = 0.035 * clean + talus * 0.62; if (pick < rocks) { const t = R(3), size = 0.8 + 5.2 * t ** 5.5 * (0.35 + talus) + t * 0.9; put(R(4) < 0.45 ? 1 : R(4) < 0.75 ? 0 : 2, size, 0.22); }
@@ -351,12 +433,12 @@ const ROCK = (() => {
     // kept in 4 by 4 blocks, so the ones by your feet can be drawn finely and the rest of the tile plainly
     return out.map((v) => { const n = v.length / 8, at = (i) => Math.min(3, Math.max(0, (v[i * 8 + 2] / S * 4) | 0)) * 4 + Math.min(3, Math.max(0, (v[i * 8] / S * 4) | 0)), o = Array.from({ length: n }, (_, i) => i).sort((a, b) => at(a) - at(b)), a = new Float32Array(n * 8), ends = new Uint32Array(16); o.forEach((i, k) => { for (let q = 0; q < 8; q++) a[k * 8 + q] = v[i * 8 + q]; ends[at(i)]++; }); return { a, ends }; });
   }
-  return { mesh, close, scatter, column, deep, flat, step, REACH, P, SLAB };
+  return { mesh, close, scatter, column, deep, seam, flat, step, REACH, P, SLAB };
 })();
 if (typeof module !== "undefined") module.exports = ROCK;
 if (typeof WorkerGlobalScope !== "undefined" && self instanceof WorkerGlobalScope) {
   self.onmessage = ({ data: job }) => {
-    if (job.what === "mesh" || job.what === "close") { const m = ROCK[job.what](job); self.postMessage({ id: job.id, ...m }, [m.pos.buffer, m.nor.buffer, m.tri.buffer]); }
+    if (job.what === "mesh" || job.what === "close") { const m = ROCK[job.what](job); self.postMessage({ id: job.id, ...m }, [m.pos.buffer, m.nor.buffer, m.seam.buffer, m.tri.buffer]); }
     else { const w = job.marks, s = job.cell * job.n; job.wet = (x, z) => { if (!w) return false; const i = Math.min(15, Math.max(0, ((x - job.x) / s * 16) | 0)), j = Math.min(15, Math.max(0, ((z - job.z) / s * 16) | 0)); return w[j * 16 + i] > 0; }; const things = ROCK.scatter(job); self.postMessage({ id: job.id, things }, things.map((t) => t.a.buffer)); }
   };
 }

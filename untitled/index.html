@@ -16,9 +16,19 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:pointer}
 canvas.looking{cursor:none}
 #say{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;background:var(--glass);border-radius:4px;padding:8px 14px}
-#credit{position:fixed;right:10px;bottom:6px;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000}
+#credit{position:fixed;right:10px;bottom:6px;max-width:calc(100% - 180px);text-align:right;font-size:11px;text-shadow:0 0 3px #000,0 0 3px #000}
 #credit a{color:inherit}
-#detail{position:fixed;right:10px;top:10px;min-height:32px;font:inherit;font-size:12px;color:inherit;background:var(--glass);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 10px;cursor:pointer}
+#detail,#walk,#map,#canopy{position:fixed;right:10px;top:10px;min-height:32px;font:inherit;font-size:12px;color:inherit;background:var(--glass);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 10px;cursor:pointer}
+#canopy{right:228px}
+#walk{right:112px}
+#sound{position:fixed;right:10px;top:98px;min-height:32px;font:inherit;font-size:12px;color:inherit;background:var(--glass);border:1px solid rgba(255,255,255,.35);border-radius:4px;padding:6px 10px;cursor:pointer}
+#died{position:fixed;inset:0;display:grid;place-content:center;font-size:44px;pointer-events:none}
+#map{right:174px}
+#chart{position:fixed;inset:0;background:var(--bg);z-index:4}
+#chart canvas{cursor:crosshair}
+#chart p{position:fixed;left:50%;top:12px;transform:translateX(-50%);margin:0;width:max-content;max-width:calc(100vw - 32px);background:var(--glass);border-radius:4px;padding:8px 14px;text-align:center}
+#back{position:fixed;right:10px;bottom:34px;min-height:40px;min-width:72px;font:inherit;color:inherit;background:var(--glass);border:1px solid rgba(255,255,255,.35);border-radius:4px;cursor:pointer}
+#dark{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
 #day{position:fixed;right:10px;top:50px;display:flex;align-items:center;gap:8px;font-size:12px;background:var(--glass);border-radius:4px;padding:4px 4px 4px 10px}
 #clock{min-width:58px;font-variant-numeric:tabular-nums}
 #hour{width:130px;margin:0;accent-color:#f0a35e}
@@ -32,22 +42,43 @@ canvas.looking{cursor:none}
 h1{font-size:44px;line-height:1.1;margin:0 0 6px}
 [hidden]{display:none!important}
 @media (pointer:coarse){#stick{display:block}#updown{display:flex}#say{bottom:210px}}
-@media (max-width:700px){#credit{left:10px;right:10px;top:8px;bottom:auto;text-align:center}#detail{top:62px}#day{top:102px}}
+@media (max-width:700px){#credit{left:10px;right:10px;top:8px;bottom:auto;max-width:none;text-align:center}#detail,#walk,#map,#canopy{top:92px}#day{top:132px}#sound{top:180px}}
 </style>
 </head>
 <body>
-<canvas id="view" tabindex="0" aria-label="The map in 3D. W A S D to fly. Click, then move the mouse to look; Escape frees it."></canvas>
-<div id="credit">Milky Way: <a href="https://www.eso.org/public/images/eso0932a/" rel="noopener">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, stars smoothed out.</div>
+<canvas id="view" tabindex="0" aria-label="The map in 3D. W A S D to fly, F to walk, M for the map. Click, then move the mouse to look; Escape frees it."></canvas>
+<div id="dark" aria-hidden="true" hidden></div>
+<div id="died" role="status" hidden>You died</div>
+<div id="credit">Milky Way: <a href="https://www.eso.org/public/images/eso0932a/" rel="noopener">ESO/S. Brunier</a>, <a href="https://creativecommons.org/licenses/by/4.0/" rel="noopener">CC BY 4.0</a>, stars smoothed out. Walk and run: data from <a href="http://mocap.cs.cmu.edu" rel="noopener">mocap.cs.cmu.edu</a>, created with funding from NSF EIA-0196217.</div>
 <button type="button" id="detail" hidden></button>
+<button type="button" id="walk" hidden></button>
+<button type="button" id="sound" hidden></button>
+<button type="button" id="map" hidden>Map</button>
+<button type="button" id="canopy" hidden title="Start under an inflated canopy (O)">Canopy</button>
 <div id="day" hidden><span id="clock"></span><input type="range" id="hour" min="0" max="1439" step="1" aria-label="Time of day"><button type="button" id="going"></button></div>
 <div id="say" role="status" hidden></div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <div id="updown"><button type="button" data-k="KeyE">Up</button><button type="button" data-k="KeyQ">Down</button></div>
+<div id="chart" role="dialog" aria-label="Map" hidden><canvas tabindex="0" aria-label="The whole map from above. Click a place to start there."></canvas><p>Click where you want to start. Scroll or pinch to zoom, drag to move.</p><button type="button" id="back">Close</button></div>
 <div id="wait"><h1>Untitled</h1><span id="step">Loading the map</span></div>
-<script src="rock.js"></script>
-<script src="things.js"></script>
-<script src="land.js"></script>
-<script src="editor.js"></script>
+<script src="rock.js?v=88"></script>
+<script src="things.js?v=88"></script>
+<script src="land.js?v=88"></script>
+<script src="ragdoll.js?v=88"></script>
+<script src="person.js?v=88"></script>
+<script src="feet.js?v=88"></script>
+<script src="air.js?v=88"></script>
+<script src="flight.js?v=88"></script>
+<script src="faults.js?v=88"></script>
+<script src="body.js?v=88"></script>
+<script src="chart.js?v=88"></script>
+<script src="dust.js?v=88"></script>
+<script src="sound.js?v=88"></script>
+<script src="sounds/made.js?v=88"></script>
+<script src="cues.js?v=88"></script>
+<script src="editor.js?v=88"></script>
+<script src="plane.js?v=88"></script>
+<script src="plane-page.js?v=88"></script>
 <script src="../projects/relay-return.js" data-home="../index.html"></script>
 </body>
 </html>

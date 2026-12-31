@@ -1,9 +1,9 @@
-"""Makes the real rock surfaces in untitled/textures/ from scans of real cliffs (README, "Real rock").
+"""Makes the real rock and ground surfaces in untitled/textures/ from scans of real cliffs and ground (README, "Real rock").
 
     python untitled/tools/scans.py <folder with the scans> [preview.jpg]
 
-The scans are four from polyhaven.com, all CC0 (free to use, no credit needed): cliff_side, rock_face_03, rock_face and
-worn_rock_natural_01. The folder holds each one's 2k JPGs: _diff, _nor_gl, _disp and _ao. None of them is from Moab, so only their
+The scans are six from polyhaven.com, all CC0 (free to use, no credit needed): cliff_side, rock_face_03, rock_face and
+worn_rock_natural_01 for the walls, rocky_trail and dry_ground_rocks for the ground. The folder holds each one's 2k JPGs: _diff, _nor_gl, _disp and _ao. None of them is from Moab, so only their
 pattern is kept: the color is evened out here to one red-brown, and land.js tints it by country and height. Needs numpy and Pillow.
 """
 import sys
@@ -15,7 +15,9 @@ OUT = Path(__file__).resolve().parents[1] / "textures"
 N = 1024
 MEAN = np.array((.545, .262, .155), "f4")        # what land.js takes a rock surface to be on average
 # name: scan, how much of its own light and dark to keep, and of its own hues
-KINDS = {"face": ("rock_face", 1.0, .45), "broken": ("rock_face_03", 1.0, .40), "ledge": ("cliff_side", .85, .40), "grit": ("worn_rock_natural_01", 1.1, .30)}
+KINDS = {"face": ("rock_face", 1.0, .45), "broken": ("rock_face_03", 1.0, .40), "ledge": ("cliff_side", .85, .40), "grit": ("worn_rock_natural_01", 1.1, .30),
+         "talus": ("rocky_trail", 1.45, .22), "gravel": ("dry_ground_rocks", .95, .15)}
+GROUND = {"talus": np.array((.500, .232, .140), "f4"), "gravel": np.array((.560, .272, .160), "f4")}
 
 
 def blur(a, r):                                  # wraps round, as the surface does
@@ -24,7 +26,7 @@ def blur(a, r):                                  # wraps round, as the surface d
 
 
 def make(src, name):
-    scan, light, hue = KINDS[name]
+    scan, light, hue = KINDS[name]; MEAN = GROUND.get(name, globals()["MEAN"])
     pic = lambda k, mode: np.asarray(Image.open(src / f"{scan}_{k}_2k.jpg").convert(mode).resize((N, N), Image.LANCZOS)).astype("f4") / 255
     c, n, h, ao = pic("diff", "RGB"), pic("nor_gl", "RGB"), pic("disp", "L"), pic("ao", "L")
     grey = c.mean(-1); wide = blur(grey, N / 5); g = grey / (wide * .7 + grey.mean() * .3)                     # big blotches are what give a repeat away

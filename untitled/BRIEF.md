@@ -29,11 +29,13 @@ highline, basejumping game. thats why moab was chosen its the adventure extreme 
 - **The 3D models and animations "need to be on point."** Quality is of the most importance.
 - **It plays on Ric's website, with nothing to install, using Three.js** ("i think three.js will be the way to do it").
 - **Third person** (2026-12-29: "it will be third person so I will need a person model"). The person is "a normal 6 ft guy or a
-  5 8 girl". He does not want the other models, such as gear, built yet.
+  5 8 girl". Other models, such as gear, wait until he asks: the parachute rig is the first (2026-12-30, `RIG.md`).
 - **Day and night** (2026-12-29: "can we get a day and night cycle?"), with the real night sky over Moab. `README.md`, "The light".
 - **The quality bar** is a screenshot he sent of a first-person shooter he says was made in Three.js: a hangar with
   sun through tall windows, soft shadows, haze, dust in the air, a glossy reflecting floor, and detailed hands and
   gun, at 144 FPS. Most of its look is light. Ask Ric for the picture; it is someone else's game, so it is not in the repo.
+
+- **Flight uses forces, not just clips** (2026-12-30): Ric requested aerodynamic torso/limb surfaces, retained angular momentum, an independently suspended canopy payload, brake and riser controls, wind and flares, and a start already under canopy. `FLIGHT.md` distinguishes the implemented reduced models from the cited research models and lists every numerical assumption. This later request adds front-riser inputs to the earlier two-toggle interface. Real data must be attributed; guessed parameters must stay labelled.
 
 ## Open, and Ric's to answer
 

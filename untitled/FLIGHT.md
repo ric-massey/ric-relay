@@ -1,0 +1,80 @@
+# Flight: evidence, implementation and limits
+
+Ric, 2026-12-30: "i want tit all backed by real numbers and real data and how parachutes really work", and "all the stuff that is generated is it all inthe game?"
+He then requested a small flight simulator: aerodynamic body segments, retained angular momentum, a wing with a separately suspended person, brakes, risers, wind, flares, and a start under an inflated canopy.
+
+This is a **reduced research-informed game model, not a validated recreation of either research simulator**. A published equation is not measured performance for this particular canopy. No source found supplies a complete FLiK II flight polar, brake/riser derivatives, inflation force curve, or malfunction probabilities. Those gaps remain estimates and need flight data and Ric's brother's review. Do not describe all these parameters as measured.
+
+## Evidence ledger
+
+| Source | What it supports | What it does not establish here |
+|---|---|---|
+| [Clarke & Gutman, 2022](https://arxiv.org/html/2202.10233v1), §§3.5–3.6, 4.5, 7 | Sum forces and moments for posed segments; local relative airflow; quaternion and momentum integration; sinusoidal aerodynamic coefficients; conscious aerodynamic moments for advanced manoeuvres. Their tuned coefficients in eq. 28 are Cd=1.2, Cl=1.8, Cm=3.5 and damping [3, 0.5, 6]. | Their validation belongs to their implementation, participants and measured postures. Our segment geometry, shielding, control derivatives and local moment model differ; their validation cannot be transferred to this game. |
+| [Alperin & Clarke, 2025 poster](https://iaac.technion.ac.il/workshops/2025/iaac3/Alperin.pdf) | Distinguishes a rigid combined canopy/pilot from a model with independent payload rotations. | Our moving-support pendulum is **not** their coupled nine-DOF mass-matrix solver. The poster also identifies further validation and parameter refinement as future work. |
+| [NASA lift](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation-2/), [drag](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/), [induced drag](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/) | L=½ρV²SCl, D=½ρV²SCd, Cdi=Cl²/(πeAR). | Coefficients must come from measurements or a stated approximation. NASA's equations do not supply a BASE canopy polar. |
+| [NASA atmosphere](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/earth-atmosphere-equation-metric/) | Troposphere temperature/pressure/density curve fits with altitude in metres. | This is a standard atmosphere, not actual weather. The function clamps to 0–11 km. |
+| [Apex FLiK II](https://apexbase.com/product/flik-ii-base-parachute/), [canopy manual](https://apexbase.com/wp-content/uploads/2018/12/Apex-BASE-Canopy-User-Manual.pdf) | Seven-cell vented BASE family; 240 ft² is an offered size; low-speed/deep-brake stability; toggle settings differ with slider configuration. | No numerical flight polar or universal stall countdown. The old automatic bow tie after holding both toggles contradicted the described low-speed behaviour. |
+| [Guardian MC-4 specifications](https://www.fxcguardian.com/product/mc-4-parachute-system/) | A comparison canopy: 370 ft², maximum suspended weight 360 lb; stated full-flight descent 14–16 ft/s, half brakes 6–10 ft/s, touchdown 0–4 ft/s. | These figures are **not** a measured FLiK II polar. The maximum weight is not identified as the test weight for every listed speed; do not derive a precise BASE speed by scaling it. |
+| [USPA canopy principles](https://www.uspa.org/skydiveschool/a), [2026 instructor manual](https://www.uspa.org/LinkClick.aspx?fileticket=u1DfUYhLlE8%3D&portalid=0) | Toggle asymmetry turns, symmetric input flares; wind changes ground travel; stall response varies by canopy, and deep brakes need not collapse a docile wing. | Exact turn rates, recovery arcs, or stall thresholds for our mesh. |
+
+## What the game computes
+
+- **Freefall (`flight.js`, enabled by `editor.js`)**: twelve surfaces from the actual posed skeleton: torso, head, two upper arms, two forearms, two thighs, two calves, two feet. Their normals, locations, exposure and local rotational velocity determine lift, drag and torque. A changing inertia tensor and world angular momentum determine rotation; releasing a key never assigns zero angular velocity. Tucked flip/roll requests also supply estimated dimensionless aerodynamic input moments, following the distinction in the paper. There is no fixed terminal-speed table in this live path.
+- **Lift and exposure** (changed 2026-12-30): the lift coefficient is .62, not the paper's 1.8. With our areas 1.8 drove a level body along its own surface, and doing nothing he ended up skating sideways and falling at 33 m/s. Tracking raises it to 1.05 (`CUPPED`), **fitted** so he glides at about 41 m/s down and 37 ahead; exposure .85, **fitted** to 54–55 m/s belly down. So those speeds are matched to published figures, not predicted.
+- **Balance** (`env.pilot`): he holds the attitude he means to, or throws himself round, by a moment never larger than `REACH` × ½ρV²SL plus a few N·m. The paper also closes the loop with a controller; `REACH` and its firmness are judged.
+- **Posture controls**: W tracks, S backs up, A/D slide, he turns to where you look; W looking down selects a diving posture, S looking up a back posture, X a seated posture; Shift tucks and W/S or A/D flip/roll. Sit stability still needs calibration. The old `Air.falls`/`flips` model remains available through `body.surfaceFlight=false` for comparison; `body-test.mjs steer` tests that reference path, not the new model's validity.
+- **Canopy (`air.js`)**: explicit mass, area, density, lift and drag coefficients; positive induced drag; orthogonal lift and dissipative drag. The canopy banks before the heading responds. Braking trades speed for a temporary reduction in sink; sustained brakes settle into slow flight. Separation state responds to insufficient airflow in deep brakes; there is no fixed countdown to collapse. This is still a reduced polar, not a resolved airfoil/angle-of-attack simulation.
+- **Suspended body**: independent pitch, roll and twist angles/rates, driven by support acceleration. Pendulum restoring acceleration depends on suspension length and apparent gravity; estimated damping settles motion. It reacts separately from the canopy. This omits canopy added mass and the full coupled reaction-force solution.
+- **Wind**: the editor enables a synthetic 3.2 m/s horizontal wind in the clouds' direction. All canopy and pilot-chute drag uses air-relative velocity, so wind carries the flight. Terrain roughness and stochastic collapses remain heuristic. Freefall receives the same mean wind. Map heights feed standard-atmosphere density.
+- **Brakes and risers**: A/D pull toggles (both flare); Shift+A/D pull front risers. The hand reaches the riser and the front suspension deforms. A front-riser input reduces the reduced polar's lift coefficient, steepening/speeding flight. No rear-riser or harness-control model yet. On touch screens the existing stick operates toggles; risers currently require a keyboard.
+- **Direct canopy start**: **Canopy / O** starts above the current view in full flight, with the pack open and the inflation clip finished. C still deploys from freefall. The direct start is a game spawn, not a second reserve or a rigging procedure.
+- **Opening**: the existing slider-up six-way Blender deployment and approximate inflation/deceleration curve still govern the transition. They are not a flow/cloth inflation simulation. No new claim of measured opening times or g-load validation is made.
+
+## Numerical assumptions
+
+| Parameter | Current value | Status |
+|---|---:|---|
+| Suspended mass with gear | 85 kg | Character assumption |
+| Flat canopy area | 240 ft² = 22.2967296 m² | Matches the authored mesh; size exists in Apex's range |
+| Aspect ratio | 2 | Authored geometry approximation |
+| Sea-level reference density | 1.225 kg/m³ | Reference convention; live density uses NASA's fit |
+| Calm reference trim | 9.4 m/s forward, 4 m/s down | Retained baseline estimate; **not measured** |
+| Cl at reference trim | Derived from force balance | Calibrates to the assumed trim, not independent validation |
+| Span efficiency | 0.65 | Estimated; must be fitted |
+| Full brake lift multiplier | 2.4 × trim | Estimated reduced-polar response |
+| Suspension length | 3.5 m | Representative of the mesh, not measured line trim |
+| Nominal full-input turn radius | 10 m | Handling estimate; not a flight-test figure |
+| Toggle travel / front riser stroke | 0.58 m / 0.10 m | Animation/handling estimates |
+| Integrator substeps | ≤1/240 s for body and payload; ≤0.01 s for wing | Numerical choice, tested across render steps |
+
+Body segment mass fractions, areas, 0.68 shielding factor, characteristic widths, local moment coefficient 0.12, and active pitch/roll derivatives 0.12/0.015 are estimates. The paper's Cm=3.5 is **not** substituted unchanged into our different local moment approximation. Fabric ripples, pilot-chute shedding, collapse odds and malfunction odds are also estimates. Full toggle travel does not certify that a real canopy can or cannot stall.
+
+## Is everything generated actually in the game?
+
+| Generated material | Runtime status |
+|---|---|
+| Person, clothing, shoes, closed/open packs | Lighter meshes and textures in `person/guy.bin` and eleven WebP files; loaded by `Person.load` |
+| Recorded walk/run | In `person/moves.bin`; re-export preserves both motion-capture clips |
+| Four normal openings | All four `person/open_*.bin` files load after the map; corresponding body clips are in `moves.bin` |
+| Malfunctions | `faults.js`, drawn live by `land.js`; only the `caught` body clip is from Blender. Causes and cures sourced, odds and rates estimated (`RIG.md`) |
+| Blender's `tangled` opening, and the canopy of `caught` | **Not** in the game since 2026-12-30: the pack stays shut when his foot is caught |
+| ElevenLabs sounds | **Not made yet**; `tools/sounds.mjs` has the words |
+| Latest local opening GLBs | Re-exported 2026-12-30; body and canopy now derive from the **same** GLB with matching SHA-256 source identifiers |
+| Live fabric, lines, toggles, pilot chute | Procedural renderer/physics, rather than Blender cloth simulation |
+| Blender cloth caches, rendered films, high-resolution geometry, lighting/material graphs | **Not** loaded by the browser; deliberate runtime reductions, not missing file links |
+| Climbing work | `climb.html` is a separate practice wall; not integrated into the main map's body controller |
+| Jump plane | `plane.js`/`plane-page.js` load on the main page; procedural game mesh, not a Blender movie |
+
+The source GLBs are on this PC under the rig folder documented in `RIG.md`. An older game export can exist beside a newer Blender file: saving Blender does not update the site. Rebuild all openings together:
+
+```powershell
+python untitled/tools/togame.py . . <folder-with-the-opening-GLBs> untitled/person openings
+node untitled/tools/flight-test.mjs
+# Optional local freshness check, without committing local paths:
+$env:UNTITLED_OPENINGS = '<folder-with-the-opening-GLBs>'
+node untitled/tools/flight-test.mjs
+```
+
+This conversion needs numpy and Pillow, not a new browser dependency. Rebuilding `openings` also updates the body tracks directly from each GLB; it no longer trusts a separately cached `light_moves.npz` for them. Runtime refuses to combine source identifiers that differ. Bump the page's script version when publishing new binaries, since `person.js` applies it to asset requests too. `shape`/ordinary `moves` regeneration still uses the two-stage Blender pipeline documented in `README.md`.
+
+`node untitled/tools/flight-test.mjs` checks force/work signs, uniform-wind invariance, square-root mass/density scaling, front-riser response, time-step agreement, pendulum response, angular momentum in vacuum, four matched exports, actual segment-model use in `Body`, and direct canopy starts. These tests establish internal consistency and wiring, **not external flight-data validation**.

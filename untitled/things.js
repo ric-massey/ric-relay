@@ -17,10 +17,11 @@ const THINGS = (() => {
   const stone = (cuts, worn, wide, tall, deep, levels) => {
     const bump = Array.from({ length: 9 }, () => [unit([rnd() - 0.5, rnd() - 0.5, rnd() - 0.5]), span(2.5, 11), span(0, 6)]);
     const at = (d) => { let s = 0; for (const [n, o] of cuts) { const c = dot(d, n) / o; if (c > 0) s += c ** worn; } let r = 1 / s ** (1 / worn); for (const [n, f, p] of bump) r += (Math.sin(dot(d, n) * f + p) * 0.016) / f ** 0.3; return [d[0] * r * wide, d[1] * r * tall, d[2] * r * deep]; };
-    return levels.map((k) => {
+    const made = levels.map((k) => {
       const { v, f } = ball(k), p = v.map(at), e = 0.02, n = v.map((d) => { const a = unit(cross(d, Math.abs(d[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0])), b = cross(d, a), q = (t, s) => at(unit(d.map((x, i) => x + t[i] * s))), u = q(a, e), w = q(a, -e), x = q(b, e), y = q(b, -e); let m = unit(cross(u.map((h, i) => h - w[i]), x.map((h, i) => h - y[i]))); if (dot(m, d) < 0) m = m.map((h) => -h); return m; });
       const out = []; p.forEach((q, i) => out.push(q[0], q[1] + tall * 0.42, q[2], ...n[i], q[1] / tall, 0, 0)); return { v: new Float32Array(out), i: new Uint16Array(f.flat()) };
     });
+    made.cuts = cuts.map(([n, o]) => { const p = [n[0] / wide, n[1] / tall, n[2] / deep], l = Math.hypot(...p); return [...p.map((x) => x / l), (o + n[1] * 0.42) / l]; }); return made;      // the same flat cuts, for whatever has to touch it: which way each faces, and how far out it is
   };
   const some = (n, near, far) => Array.from({ length: n }, () => [unit([rnd() - 0.5, (rnd() - 0.5) * 1.1, rnd() - 0.5]), span(near, far)]);
   const box = (j) => [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]].map((n) => [unit(n.map((x) => x + span(-j, j))), span(0.40, 0.5)]);
@@ -46,11 +47,12 @@ const THINGS = (() => {
       for (let j = bare ? 2 : 1; j < 8; j++) for (let k = 0; k < (j < 4 && bare ? 1 : 2); k++) { const b = grow(main[j], a + span(-1.9, 1.9), span(0.0, 0.8), spread * span(0.5, 1) * (1.15 - j * 0.07), 4, 0.026); tufts.push([b[4], span(0.12, 0.19)], [b[3].map((x, i) => x + span(-0.09, 0.09) * (i === 1 ? 0.6 : 1)), span(0.10, 0.15)]); if (rnd() < 0.4) tufts.push([b[2].map((x, i) => x + (i === 1 ? 0.06 : span(-0.05, 0.05))), span(0.08, 0.12)]); if (bare) grow(b[3], a + span(-2, 2), span(0.2, 1), 0.16, 3, 0.012); }
       tufts.push([main[7], span(0.12, 0.17)]);
     }
-    return [[20, 0.72, 6], [7, 1.12, 4], [3, 1.6, 3], [0.5, 2.7, bare ? 3 : 0], [0, 1, bare ? 3 : 0]].map(([n, big, sides]) => { const g = plant(); if (sides) for (const [l, r] of limbs) if (sides > 3 || r > 0.02) limb(g, sides < 5 ? l.filter((_, i) => i % 2 === 0 || i === l.length - 1) : l, r, r * 0.3, sides);
+    const made = [[20, 0.72, 6], [7, 1.12, 4], [3, 1.6, 3], [0.5, 2.7, bare ? 3 : 0], [0, 1, bare ? 3 : 0]].map(([n, big, sides]) => { const g = plant(); if (sides) for (const [l, r] of limbs) if (sides > 3 || r > 0.02) limb(g, sides < 5 ? l.filter((_, i) => i % 2 === 0 || i === l.length - 1) : l, r, r * 0.3, sides);
       if (bare) return g.done();
       for (const [c, r] of n < 1 ? tufts.filter((_, i) => i % 2) : tufts) for (let k = 0; k < n; k++) { const d = unit([rnd() - 0.5, rnd() * 0.9 - 0.32, rnd() - 0.5]), p = c.map((x, i) => x + d[i] * r * span(0.05, 0.85) * (i === 1 ? 0.7 : 1)); card(g, p, unit([d[0], d[1] + 0.45, d[2]]), rnd() * 6.3, 0.20 * big, 0.19 * big, 0, 0, [c[0] * 0.75, c[1] - r * 0.7, c[2] * 0.75], 0.46 + 0.54 * Math.min(1, Math.max(0, 0.2 + (p[1] - c[1]) / r * 0.35 + Math.hypot(p[0], p[2]) * 0.7 + p[1] * 0.45))); }
       if (!n) for (let k = 0; k < 6; k++) { const t = tufts[(k * 5) % tufts.length][0]; card(g, [t[0] * 0.7, Math.max(-0.02, t[1] - 0.30), t[2] * 0.7], unit([t[0] * 0.4, 1, t[2] * 0.4]), k * 1.26, 0.62, 0.55, 0, 0, [0, 0.35, 0], 0.8); }   // from half a mile off, six sprays will do
       return g.done(); });
+    made.trunks = limbs.filter(([, r]) => r > 0.05); return made;      // what can't be pushed through
   };
   /** A low mound of sprigs that come up all over it. As leaves out of one point, a bush looks like a yucca. */
   const bush = (cx, cy, n, flatness, wide = 0.30, tall = 0.5) => [[n, 1], [Math.round(n * 0.7), 1.1], [Math.round(n * 0.42), 1.25], [9, 1.4]].map(([m, big]) => { const g = plant(); for (let k = 0; k < m; k++) { const a = k * 2.4 + span(-0.3, 0.3), o = Math.sqrt((k + 0.5) / m), f = o * flatness, d = unit([Math.sin(a) * f + span(-0.25, 0.25), 1.1 - o * 0.45, Math.cos(a) * f + span(-0.25, 0.25)]); card(g, [Math.sin(a) * o * wide, -0.04, Math.cos(a) * o * wide], d, a + span(-1.2, 1.2), tall * 0.95 * big, tall * span(0.8, 1.3) * (1.12 - 0.35 * o) * (big ** 0.4), cx, cy, [0, -0.1, 0], 0.72 + 0.28 * o); } return g.done(); });

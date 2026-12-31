@@ -116,6 +116,7 @@ Add new rules to `AGENTS.md`, short, with the why in a clause.
 
 | You are touching | Read first |
 |---|---|
+| `untitled/` | `untitled/AGENTS.md` and its `FLIGHT.md` evidence ledger for flight |
 | `catacombs/` | `catacombs/AGENTS.md` |
 | `people-sandbox/` (People Sandbox) | `people-sandbox/AGENTS.md` |
 | `physics-sandbox/` | `physics-sandbox/AGENTS.md` |
