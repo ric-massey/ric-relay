@@ -208,7 +208,7 @@ only bend one way, his back goes further forward than backward. The top of the f
 
 - **He fights the fall.** Ric, 2026-12-30, of a limp one: "when people fall they dont do full ragdoll tho right?" and "Add the muscles". While awake, each
   joint pulls toward a pose for the moment (`POSES`, chosen in `think()`), no harder than a strong man could: arms wide and wheeling in the air, legs
-  down as the ground comes, a squat to take the landing, hands out if he is going on to his face, hands behind him and chin in if on to his back, then curled up.
+  down as the ground comes, a squat to take the landing, hands out if he is going on to his face, hands behind him and chin in if on to his back; then tucked if he is really turning over, or let lie if he is only sliding (README, "How he goes down").
   Each pose aims the forearms as well as the upper arms: with only the upper arms, the elbows folded forward and he fell like a zombie.
 - **Hits count.** `awake` runs from 1 to 0. A hard knock to the chest weakens him, one to the head puts him out, and at 0 he is limp. The game can
   read `awake` for injury, `doing` for what he is trying, and `fist` for how closed to draw his fingers.

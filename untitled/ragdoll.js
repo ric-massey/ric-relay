@@ -35,11 +35,14 @@ const Ragdoll = (() => {
     { a: "lowerarm" + s, b: "hand" + s, at: [0.508 * m, -0.227, 1.132], cone: 55, twist: 50, shy: 48 }, { a: "pelvis", b: "thigh" + s, at: [0.113 * m, 0.002, 0.983], mid: [0.25 * m, -0.6, -0.75], cone: 66, twist: 30, shy: 27 },
     { a: "thigh" + s, b: "calf" + s, at: [0.156 * m, -0.031, 0.527], hinge: [1, 0, 0], least: 1, most: 145 }, { a: "calf" + s, b: "foot" + s, at: [0.201 * m, -0.014, 0.075], cone: 32, twist: 12 }];
   const JOINTS = [{ a: "pelvis", b: "belly", at: [0, 0.024, 1.08], mid: [0, -0.2, 1], cone: 22, twist: 14 }, { a: "belly", b: "chest", at: [0, 0.03, 1.214], mid: [0, -0.2, 1], cone: 24, twist: 18 }, { a: "chest", b: "head", at: [0, -0.015, 1.565], mid: [0, -0.15, 1], cone: 48, twist: 55 }, ...limbs("_l", 1), ...limbs("_r", -1)];
-  const STEPS = 10, TONE = 5, FRICTION = 0.75, TERMINAL = 55, STILL = 0.12;     // small steps in 1/60 s; how firmly joints resist moving, as muscles do even limp; metres a second belly to earth
+  const STEPS = 10, TONE = 5, FRICTION = 0.62, TERMINAL = 55, STILL = 0.12;     // small steps in 1/60 s; how firmly joints resist moving, as muscles do even limp; metres a second belly to earth
 
   // the most each joint can pull, in newton metres: about what a strong athlete can. Without these he would land like a statue
   const PULL = { belly: 260, chest: 240, head: 45, upperarm: 95, lowerarm: 75, hand: 12, thigh: 280, calf: 240, foot: 130 };
   const RIGHTING = 80;                                                      // the one push from outside him: a little help to stay head up in the air. People do this by wheeling their arms; these arms alone were not enough
+  const PITCHED = 2.2;                                                     // metres a second along the ground with his chest ahead of his feet: past this his legs can't save him, and his hands go out
+  const BRACE = 1.4;                                                       // giving way under a load a muscle holds more than it can lift, by about this much
+  const TURNING = 2.5;                                                     // turning over at least this fast, in radians a second, he tucks and rolls with it; slower than that he is only sliding
   const REACT = 0.16, OUT_COLD = 7, HURT = 9;                              // seconds before he does anything; metres a second lost in one frame, by his head (out) or chest (weaker)
   /* What each limb takes before it breaks. hit: something strikes it; along: squashed from end to end, as legs are in a landing (both in kN); bent: forced past the end of its joint (newton metres);
      fast: met something hard at this many metres a second, however light the blow: a foot clipping a ledge on the way down is over too soon to push much, and breaks all the same.
@@ -58,7 +61,9 @@ const Ragdoll = (() => {
     face: { arm: [0.55, -0.78, 0.2], fore: [0.1, -0.95, 0.32], wrist: 55, fist: 0.05, thigh: [0.16, -0.2, -0.97], knee: 30, foot: -20, back: -4, chin: -30 },
     back: { arm: [0.66, 0.42, -0.62], fore: [0.45, 0.62, -0.64], wrist: 50, fist: 0.1, thigh: [0.18, -0.72, -0.66], knee: 70, foot: 0, back: 32, chin: 42 },
     curl: { arm: [0.3, -0.86, 0.3], fore: [-0.35, -0.15, 0.92], wrist: 0, fist: 0.7, thigh: [0.18, -0.86, -0.45], knee: 100, foot: 0, back: 34, chin: 38 },
-    lie: { arm: [0.62, -0.1, -0.78], fore: [0.4, -0.45, -0.8], wrist: 0, fist: 0.4, thigh: [0.18, -0.3, -0.93], knee: 30, foot: -15, back: 8, chin: 5 },
+    roll: { arm: [0.5, -0.8, 0.35], fore: [-0.25, -0.75, 0.6], wrist: 20, fist: 0.3, thigh: [0.16, -0.9, -0.35], knee: 105, foot: 0, back: 44, chin: 46 },
+    prone: { arm: [0.72, -0.3, 0.35], fore: [0.1, -0.35, 0.9], wrist: 5, fist: 0.35, thigh: [0.2, 0.0, -0.98], knee: 6, foot: -35, back: 2, chin: -8 },
+    lie: { arm: [0.62, -0.1, -0.78], fore: [0.4, -0.45, -0.8], wrist: 0, fist: 0.4, thigh: [0.2, -0.25, -0.94], knee: 24, foot: -15, back: 6, chin: 8 },
   };
 
   function make() {
@@ -132,21 +137,23 @@ const Ragdoll = (() => {
     /* What he does about it, once a frame. `soon` is how long until he hits something, found by feeling ahead along the way he is going. */
     function think(dt, touch, gravity) {
       clock += dt; if (me.hits) since = 0; else since += dt; const g = len(gravity) || 1, up = mul(gravity, -1 / g), c = me.middle(), v = parts.reduce((a, p) => add(a, p.v, p.m / WEIGHT), [0, 0, 0]);
-      const spine = turn(by.chest.q, [0, 0, 1]), front = turn(by.chest.q, [0, -1, 0]), tall = dot(spine, up), down = -dot(front, up), fast = len(v); let soon = 9;
+      const spine = turn(by.chest.q, [0, 0, 1]), front = turn(by.chest.q, [0, -1, 0]), tall = dot(spine, up), down = -dot(front, up), fast = len(v), flat = add(v, up, -dot(v, up)), ahead = dot(flat, front) > 0 ? len(flat) : 0, over = len(add(add(by.chest.o, by.pelvis.o), up, -dot(add(by.chest.o, by.pelvis.o), up))) / 2, onSide = Math.abs(dot(turn(by.chest.q, [1, 0, 0]), up)); let soon = 9;
       if (touch && !me.hits) for (let t = 0.05; t < 0.75; t += 0.05) { const p = add(add(c, v, t), gravity, t * t / 2); if (touch(p[0], p[1], p[2], tall > 0.4 ? 0.85 : 0.45)) { soon = t; break; } }
       const feet = me.feet; legs = feet ? 0.35 : Math.max(0, legs - dt); let to;
-      if (since > 0.12) to = soon > 0.42 ? "air" : tall > 0.45 ? "landing" : down > 0.25 ? "face" : "back";
-      else if (tall > 0.6 && legs > 0) to = "crouch"; else if (fast < 0.7) to = "lie"; else to = down > 0.3 && tall > -0.3 ? "face" : down < -0.15 && tall > 0.25 ? "back" : "curl";      // hands go to the ground he is tipping toward, in front or behind
+      if (since > 0.12) to = soon > 0.42 ? "air" : tall > 0.45 && !(down < -0.45) ? "landing" : down > 0.25 ? "face" : "back";
+      else if (tall > 0.6 && legs > 0 && !(ahead > PITCHED && dot(spine, unit(flat)) > 0.3)) to = "crouch"; else if (fast < (mood === "prone" || mood === "lie" ? 1.4 : 0.8)) to = down > 0.3 ? "prone" : "lie"; else to = over > TURNING && tall < 0.3 && fast > 2.4 ? "roll" : down > 0.3 ? (tall > 0.25 || over > TURNING ? "face" : "prone") : down < -0.15 && (tall > 0.25 || over < TURNING) ? "back" : "curl";      // hands go to the ground he is tipping toward, in front or behind
       if (to !== mood && clock - set > (to === "landing" || to === "crouch" ? 0.03 : 0.2)) { mood = to; set = clock; } to = mood;      // he makes up his mind for a moment, except about his feet
-      me.doing = me.awake > 0 ? to : "limp"; const P = POSES[to], ease = 1 - Math.exp(-dt * 14), rise = Math.min(1, Math.max(0, clock - REACT) / 0.15);
-      me.fist += ((me.awake > 0 ? P.fist : 0.45) - me.fist) * Math.min(1, dt * 7); me.effort = me.awake * rise * (to === "lie" ? 0.12 : to === "air" ? 0.6 : 1); for (const j of joints) j.want = toward(j.want, aimed(j, P, clock), ease);
+      me.tall = tall; me.doing = me.awake > 0 ? to : "limp"; me.braced = to === "face" || to === "crouch" ? BRACE : 1; let P = POSES[me.awake > 0 ? to : down > 0.3 ? "prone" : "lie"]; if (since < 0.12 && onSide > 0.4 && to !== "crouch") P = { ...P, thigh: [P.thigh[0] * (1 - onSide) - 0.12 * onSide, P.thigh[1], P.thigh[2]] }; const grounded = since < 0.12 && Math.abs(tall) < 0.5,      // on his side one leg lies on the other
+        ease = 1 - Math.exp(-dt * 14), rise = Math.min(1, Math.max(0, clock - REACT) / 0.15);
+      me.fist += ((me.awake > 0 ? P.fist : 0.45) - me.fist) * Math.min(1, dt * 7); me.effort = Math.max(me.awake, since < 0.12 && fast < 1.5 ? 0.08 : 0) * rise * (to === "lie" ? 0.1 : to === "prone" ? 0.16 : to === "air" ? 0.6 : grounded ? Math.max(0.15, Math.min(1, over / 4)) : 1);      // down and only sliding, he does not hold his legs up: he lets the ground have them
+       for (const j of joints) j.want = toward(j.want, aimed(j, P, clock), ease);
       me.right = null; if (me.effort > 0 && since > 0.12 && tall > -0.2) { const a = cross(spine, up), o = add(by.chest.o, by.pelvis.o); me.right = mul(add(mul(a, 1.6), add(o, up, -dot(o, up)), -0.22), RIGHTING * me.awake); const l = len(me.right); if (l > RIGHTING) me.right = mul(me.right, RIGHTING / l); }
     }
     function pull(h) {                                                     // every muscle, for one small step
       if (!(me.effort > 0)) return; if (me.right) for (const p of [by.chest, by.belly, by.pelvis]) p.o = add(p.o, inv(p, me.right), h / 3);
       for (const j of joints) {
         const { a, b } = j; let e = qmul(qmul(a.q, j.want), conj(b.q)); if (e[3] < 0) e = e.map((v) => -v); const s = Math.hypot(e[0], e[1], e[2]), k = s > 1e-6 ? 2 * Math.atan2(s, e[3]) / s : 0;
-        let go = mul(e, k * 13).slice(0, 3); const f = len(go); if (f > 14) go = mul(go, 14 / f); const d = sub(go, sub(b.o, a.o)), l = len(d); if (l < 1e-6) continue; const n = mul(d, 1 / l), p = Math.min(l / (dot(n, inv(a, n)) + dot(n, inv(b, n))), j.pull * me.effort * h); a.o = add(a.o, inv(a, n), -p); b.o = add(b.o, inv(b, n), p);
+        let go = mul(e, k * 13).slice(0, 3); const f = len(go); if (f > 14) go = mul(go, 14 / f); const d = sub(go, sub(b.o, a.o)), l = len(d); if (l < 1e-6) continue; const n = mul(d, 1 / l), p = Math.min(l / (dot(n, inv(a, n)) + dot(n, inv(b, n))), j.pull * me.effort * (me.braced || 1) * h); a.o = add(a.o, inv(a, n), -p); b.o = add(b.o, inv(b, n), p);
       }
     }
     /** `awake`: 1 and he fights the fall, 0 and he is limp. */

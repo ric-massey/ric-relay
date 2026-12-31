@@ -198,7 +198,7 @@
   const showSound = () => { $("sound").textContent = sound.on ? "Sound: on" : "Sound: off"; }; showSound(); $("sound").hidden = false;
   $("sound").onclick = () => { sound.set(!sound.on); showSound(); try { localStorage.setItem("untitled.sound", sound.on ? "on" : "off"); } catch { /* it is only not remembered */ } if (!coarse) canvas.focus({ preventScroll: true }); };
   for (const t of ["pointerdown", "pointerup", "keydown"]) addEventListener(t, (e) => { if (e.target !== $("sound")) sound.wake(); }, { passive: true }); document.addEventListener("visibilitychange", () => sound.rest(document.hidden));
-  let ground = 1, asked = 0, color, up = [0, 1, 0];                                 // how loose it is under him: asked for as he steps, and four times a second as he slides
+  let dragged = 0, dragOn = [1, null], yanked = false, toldN = 0, ground = 1, asked = 0, color, up = [0, 1, 0];                                 // how loose it is under him: asked for as he steps, and four times a second as he slides
   const senses = (dt, t) => {
     const wind = [2.92, 0, 1.30]; let air = 3.2,      // a light breeze, for the dust and the sound on the ground only: no wind moves him or his canopy (Ric, 2026-12-30: "It shouldn't have the wind effects")
       slide = 0, over = cam.p[1] - map.height(cam.p[0], cam.p[2]);
@@ -209,6 +209,9 @@
       if (drags) dust.drag([body.p[0], body.p[1] - (body.flying ? 0.22 : 0), body.p[2]], slide, ground, v, dt, up, color);
     } else { eyes.forget(); air = 3.2 + Math.min(14, Math.hypot(...cam.v) * 0.02); }
     for (const [name, loud, rate] of ears.watch(body, dt)) sound.play(name, loud, { rate });      // his parachute (cues.js)
+    { const h = body.on && !body.dead ? body.hauling : null; if (h) {      // his canopy on the ground, dragged along by its lines (haul.js)
+      if (h.fast > 0.2) { slide = Math.max(slide, h.fast * 0.45); if ((dragged -= dt) <= 0) { dragged = 0.3; dragOn = [land.looseAt(...h.at, [0, 1, 0]), land.tintAt(...h.at)]; } dust.drag([h.at[0], h.at[1] + 0.05, h.at[2]], h.fast * 0.7, dragOn[0], [body.v[0], 0, body.v[2]], dt, [0, 1, 0], dragOn[1]); }
+      if (h.yank > 0.2 && !yanked) sound.play("thud", 0.25 + 0.35 * h.yank, { rate: 1.3 }); yanked = h.yank > 0.2; if (h.told && h.told.n !== toldN) { toldN = h.told.n; const thing = { bush: "a bush", rock: "a rock", ground: "something" }[h.told.kind]; if (h.told.what === "rip") { sound.play("rip", 0.8); say("Your parachute ripped."); } else if (h.told.what === "snag") say(`Your parachute caught on ${thing}. Walk back to it to free it. Pull hard and it may rip.`); else { sound.play("dirt", 0.2, { rate: 1.4 }); say("It came free."); } } } else toldN = 0; }
     dust.step(dt, wind); sound.frame(t, { air: chart.open ? 0 : air, over, slide: chart.open ? 0 : slide, loose: ground, dull: body.on && body.dead ? 1 : veil });
   };
   let follow = 0;                                            // how far the wing has turned that the view has still to come round
