@@ -11,6 +11,7 @@
    foot    thrown from his back, the bridle goes round his ankle. The pilot chute pulls on his foot and never on the pin, so the pack stays shut. Nothing saves him
    tow     the bridle was routed wrong when it was packed (under his leg strap, where it comes out of; on the skydiving rig the pilot chute was not cocked instead, and hangs there limp): the pilot chute drags behind him and can't pull the pin. Throw again and he reaches back and pulls the bridle himself, which may free it
    twists  packed lopsided, or spun up by letting out of a stall unevenly (air.js, STALL): the canopy opens and turns, and winds the lines up under it. He can't steer until they are unwound. Kicking the right way does it faster
+   spinning  twists too, on the skydiving rig only: wound up unevenly, one side of the wing is held down and it dives round in a spiral, faster than he can unwind. Kicking does nothing. USPA calls these almost never recoverable, so here they never are: he cuts it away. Once started it is `twists` with `spins` set. Ric, 2026-12-31, asked for it
    turned  an off-heading opening (Ric's name for it). Packed lopsided too: it opens facing another way, as much as straight back at the cliff. 1 in 100 until he can pack it badly himself
    brake   one brake was set badly and lets go as it opens: the wing turns toward the side still held, until he takes his toggles
    over    packed without care: a brake line comes over the front and ties the wing in two, a bow tie, and it spins. Throw again and he cuts the line with his hook knife; that toggle is dead from then on
@@ -21,23 +22,31 @@ const Faults = (() => {
   const FOOT = 0.2;                                                          // Ric: "1-5 chance". Only from his back: that is where his feet are above the pack
   const PACKED = { twists: 0.05, turned: 0.01, brake: 0.02, over: 0.015, tow: 0.015, knot: 0.01 };      // however he falls: these were made when it was packed. About 1 throw in 8 in all. turned: Ric, 2026-12-31, "keep it at 1-100 rn. Because I think ima add actually packing the chute to the game and if you mess it up that happens"
   const LOOSE = 0.10;                                                        // twists come more often if he throws while leaning, diving or just rolled over: this much more at the worst
+  const SPIN = { steer: 3, sag: 0.05, slips: 0.65 };                         // how hard a spinning one turns, how much of its lift is gone, and how much less it holds him up, on its side and pointing down. Judged, to come to USPA's "up to 300 feet" a turn at the worst: about 150 feet
+  const SPINS = 1 / 3;                                                       // of the twists on the skydiving rig, how many spin. Judged: USPA's 2022 report has over half of those that were cut away spinning, but nobody counts the ones that were kicked out
   const FREES = 0.45, SHAKES = 0.35, CUTS = 2.2, TUGS = 1.1;                 // how often a pull on the bridle frees it, and a hard pump shakes a knot out; seconds to cut a line, and to reach back
-  const CODE = { foot: 1, tow: 2, weak: 2, twists: 3, over: 4, knot: 5, turned: 6, brake: 7 }, KINDS = Object.keys(CODE).filter((k) => k !== "weak");
+  const CODE = { foot: 1, tow: 2, weak: 2, twists: 3, spinning: 3, over: 4, knot: 5, turned: 6, brake: 7 }, KINDS = Object.keys(CODE).filter((k) => k !== "weak");
 
-  /** Whether this throw goes wrong, and how: its name, or null. loose: 0 steady, 1 as bad as it gets. */
-  function draw(luck, onback, loose = 0) {
-    if (api.force) return api.force; if (onback && luck() < FOOT) return "foot";
-    let r = luck(); for (const k in PACKED) { r -= PACKED[k] + (k === "twists" ? LOOSE * loose : 0); if (r < 0) return k; } return null;
+  /** Whether this throw goes wrong, and how: its name, or null. loose: 0 steady, 1 as bad as it gets. sky: the skydiving rig, whose twists can spin. */
+  function draw(luck, onback, loose = 0, sky = false) {
+    if (api.force) return api.force === "spinning" && !sky ? "twists" : api.force; if (onback && luck() < FOOT) return "foot";
+    let r = luck(); for (const k in PACKED) { r -= PACKED[k] + (k === "twists" ? LOOSE * loose : 0); if (r < 0) return k === "twists" && sky && luck() < SPINS ? "spinning" : k; } return null;
   }
   /** side: 1 his left, -1 his right. turn: how far he has been wound round under the wing, radians, to the right. much: how much of it there is, 0 to 1. shut: the pack never opened. */
   function start(kind, luck) {
-    const f = { kind, code: CODE[kind], side: luck() < 0.5 ? 1 : -1, shut: kind === "foot" || kind === "tow" || kind === "weak", turn: 0, spin: 0, much: 0, steer: 0, sag: 0, yaw: 0, set: [0, 0], hold: 0, pull: [0, 0], ask: false, cut: 0, tug: 0, clear: 0, free: false, over: false, armed: false, wound: false, beat: 0, kick: 0, tip: [0, 0], from: 0 };
+    const spins = kind === "spinning"; if (spins) kind = "twists"; const f = { kind, spins, dives: 0, code: CODE[kind], side: luck() < 0.5 ? 1 : -1, shut: kind === "foot" || kind === "tow" || kind === "weak", turn: 0, spin: 0, much: 0, steer: 0, sag: 0, yaw: 0, set: [0, 0], hold: 0, pull: [0, 0], ask: false, cut: 0, tug: 0, clear: 0, free: false, over: false, armed: false, wound: false, beat: 0, kick: 0, tip: [0, 0], from: 0 };
     if (kind === "weak" || kind === "tow") f.side = 0; f.goal = kind === "twists" ? -f.side * (1.5 + luck()) * TAU : kind === "turned" ? -f.side * (0.5 + 0.5 * luck()) * Math.PI : 0; return f;
   }
   /** One frame under the canopy. q: seconds since the lines came tight; pull: his two toggles; has: how far the toggles are in his hands, 0 to 1. */
   function step(f, dt, q, pull, has, luck) {
     const open = ease((q - 0.5) / 0.8), was = f.yaw; f.pull = [...pull]; f.steer = f.sag = f.hold = 0; f.set = [0, 0]; f.yawed = 0;
     if (f.over) { if (f.kind === "over") f.pull[f.side > 0 ? 0 : 1] = 0; f.much = 0; f.tip = [0, 0]; f.ask = false; return f; }
+    if (f.spins) {
+      // Wound up as below, but the wing never settles: it takes hold of one side and goes round, and he comes round after it, always behind, so the lines stay wound and take up a little more. dives: how far into it, 0 to 1
+      if (q > 0.3) { const goal = f.goal * (0.85 + 0.35 * f.dives); f.spin += (5.8 * (goal - f.turn) - 2.6 * f.spin) * dt; f.turn += f.spin * dt; }
+      f.beat += dt; f.kick = pull[1] - pull[0]; f.dives = ease((q - 1.2) / 3.2); f.much = clamp(Math.abs(f.turn) / 2, 0, 1); f.hold = ease((q - 0.5) / 0.6) * f.much; f.steer = f.side * SPIN.steer * f.dives; f.sag = 0.14 * f.much + SPIN.sag * f.dives; f.set[f.side > 0 ? 1 : 0] = 0.6 * f.dives;
+      f.tip = [0.05 * Math.sin(f.beat * 3.1) * f.dives, 0.06 * Math.sin(f.beat * 2.3 + 1) * f.dives]; if (f.much > 0.45) f.pull = [0, 0]; f.ask = false; return f;
+    }
     if (f.kind === "twists") {
       // Thrown round by the opening, he winds up fast, runs past where the lines will let him and is pulled back; then it comes out in jerks, each time a crossing slips, and at the end he swings past straight and back
       // (Ric, 2026-12-31: "whats up with the psin tangle animation? that doesnt seem realistic at all"). Kicks come one after another, not as a steady push
@@ -57,10 +66,14 @@ const Faults = (() => {
   }
   /** One frame with the pack shut and the pilot chute out. True once he has freed it. */
   function drag(f, dt, luck) {
-    if (f.kind === "tow") { if (f.ask && !f.tug) f.tug = 1e-3; if (f.tug) { const was = f.tug; f.tug += dt; if (was < 0.75 && f.tug >= 0.75 && luck() < FREES) f.free = true; if (f.tug > TUGS) f.tug = 0; } } f.ask = false; return f.free;
+    if (f.kind === "tow") { if (f.ask && !f.tug) f.tug = 1e-3; if (f.slow) { f.slow -= dt; if (f.slow <= 0) f.free = true; } if (f.tug) { const was = f.tug; f.tug += dt; if (was < 0.75 && f.tug >= 0.75 && !f.never && luck() < FREES) f.free = true; if (f.tug > TUGS) f.tug = 0; } } f.ask = false; return f.free;
   }
+  /** What he packed himself, packwork.js (Ric, 2026-12-31): one of packgame.js's own words, as a fault. baglock: the lines won't come out of their bands, so it never opens; drawn as `tow` is, as the bag up on its lines is not made yet.
+      hesitation: the pilot chute wasn't cocked. Ric's brother, the same day: "It can do both it just depends on how loose your pull chord is [...] it will be a tow but then eventually pull it out". So it is a tow, and the limp pilot chute works the pin out in the end: at once if the pin sits loose, long after if it is tight, and sooner the further it was cocked (`cocked`, 0 to 1). How loose is luck, each time. The seconds are judged. `then` is whatever else is wrong */
+  const LOOSE_PIN = 2, TIGHT_PIN = 14;
+  function packed(kind, luck, then = null, side = 0, cocked = 0) { const f = start(kind === "hesitation" || kind === "baglock" ? "tow" : kind, luck); f.made = kind; f.then = then; if (side) f.side = side; if (kind === "hesitation") f.slow = (LOOSE_PIN + (TIGHT_PIN - LOOSE_PIN) * luck() ** 1.5) * (1 - 0.6 * clamp(cocked, 0, 1)); if (kind === "baglock") f.never = true; return f; }
   /** What to tell him, for somebody who has never seen one. key: how to say each button. */
-  const tells = (f, touch, second = false) => second ? { foot: "The pilot chute has caught his foot. It can't open the pack.", tow: "The pilot chute is out but the main won't open.", over: "A line is over the canopy, and it's spinning.", knot: "The lines are caught in a knot, and it keeps turning." }[f.kind] + (touch ? " Cut away, then push Up for the reserve." : " Press C to cut it away, then Space for the reserve.") : ({
+  const tells = (f, touch, second = false) => second ? { twists: "Line twists, and it's spinning. You can't kick out of this one.", foot: "The pilot chute has caught his foot. It can't open the pack.", tow: "The pilot chute is out but the main hasn't opened.", over: "A line is over the canopy, and it's spinning.", knot: "The lines are caught in a knot, and it keeps turning." }[f.kind] + (touch ? " Cut away, then push Up for the reserve." : " Press C to cut it away, then Space for the reserve.") : ({
     foot: "The pilot chute has caught his foot. It can't open the pack.",
     tow: "The pilot chute is out but the pack won't open. " + (touch ? "Push Up" : "Press Space") + " to reach back and pull the line, and keep trying.",
     weak: "Your pilot chute is out, but there wasn't enough air to pull the parachute open. Fall fast enough and it will. " + (touch ? "Tap Pilot" : "Press E") + " on the ground to pick it up.",
@@ -70,7 +83,7 @@ const Faults = (() => {
     over: "A line is over the canopy, and it's spinning. " + (touch ? "Push Up" : "Press Space") + " to cut the line.",
     knot: "The lines are knotted on one side. Pull both toggles right down and let up hard to shake it out.",
   })[f.kind];
-  const api = { draw, start, step, drag, tells, KINDS, CODE, FOOT, PACKED, LOOSE, CUTS, force: null };      // force: every throw goes wrong this way. index.html?fault=twists sets it, to look at one
+  const api = { draw, start, packed, step, drag, tells, KINDS, CODE, FOOT, PACKED, LOOSE, CUTS, SPIN, SPINS, force: null };      // force: every throw goes wrong this way. index.html?fault=twists sets it, to look at one
   return api;
 })();
 if (typeof module === "object") module.exports = Faults;

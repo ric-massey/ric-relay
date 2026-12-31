@@ -78,7 +78,7 @@ const Air = (() => {
     /** v: his speed, map's way, changed here. pull: [left, right], how far each toggle is wanted, 0 to 1. open: how much of the wing has filled. air: how rough it is, 0 to 1 (`behind`). luck: a number from 0 to 1 */
     w.step = (dt, v, pull, open, air = 0, luck = Math.random, environment = {}) => {
       if (!(dt > 0)) return w;
-      const wind = environment.wind || [0, 0, 0], rho = environment.rho ?? rig.rho, risers = environment.risers || [0, 0], fault = environment.steer || 0, sag = environment.sag || 0; w.wind = [...wind];
+      const wind = environment.wind || [0, 0, 0], rho = environment.rho ?? rig.rho, risers = environment.risers || [0, 0], fault = environment.steer || 0, sag = environment.sag || 0, grip = open * (1 - (environment.slips || 0)); w.wind = [...wind];
       const relative = v.map((x, i) => x - wind[i]);
       w.t += dt; const was = [...v]; for (const i of [0, 1]) w.pull[i] += clamp(pull[i] - w.pull[i], -LETS * dt, PULLS * dt);
       w.folds(dt, open, air, luck); const F = w.fold, L = Math.max(F[0], F[2]), R = Math.max(F[1], F[2]), f = Math.min(1, (L + R) / 2 + sag);
@@ -104,7 +104,7 @@ const Air = (() => {
         const lean = w.roll.to((Math.atan(steer * far * far / (G * rig.radius)) + rough(w.t * 2.3, 54) * 0.10 * air) * open * (1-st), h);
         w.rate = G * Math.tan(lean) / Math.max(2, far); w.rate += w.whirl; w.yaw += w.rate * h;
         // lift is square to the way it goes and leans with the wing; drag is straight back
-        const q = 0.5 * rho * s * s * rig.area / rig.mass * open, slow = clamp((s - 2.5) / 2.5, 0, 1), cl = CL0 * (1 + LIFTS * b) * (1-0.32*front) * slow * (1 - 0.85 * st) * (1 - FOLDS.lift * f), cd = flies.cd0 + flies.induced * cl * cl + CL0 * (0.10*b + 0.13*b*b + Math.abs(one)*0.10), up = q*cl, back = q*mix(mix(mix(cd, 1.0, st), 0.62, limp), FOLDS.drag, f), d = rel.map((a) => a / s);
+        const q = 0.5 * rho * s * s * rig.area / rig.mass * grip, slow = clamp((s - 2.5) / 2.5, 0, 1), cl = CL0 * (1 + LIFTS * b) * (1-0.32*front) * slow * (1 - 0.85 * st) * (1 - FOLDS.lift * f), cd = flies.cd0 + flies.induced * cl * cl + CL0 * (0.10*b + 0.13*b*b + Math.abs(one)*0.10), up = q*cl, back = q*mix(mix(mix(cd, 1.0, st), 0.62, limp), FOLDS.drag, f), d = rel.map((a) => a / s);
         const fx = Math.sin(w.yaw), fz = -Math.cos(w.yaw), rx = Math.cos(w.yaw), rz = Math.sin(w.yaw);
         let u = [-d[1] * d[0], 1 - d[1] * d[1], -d[1] * d[2]]; let ul = Math.hypot(...u); if (ul < 0.25) { const on = fx*d[0]+fz*d[2]; u = [fx-on*d[0], -on*d[1], fz-on*d[2]]; ul = Math.hypot(...u); } u = u.map((a) => a / (ul || 1));      // coming straight down, it starts forward the way it faces
         // Orthonormal lift basis: lift must do NO work on airspeed, including in a bank. The old heading-right vector was not perpendicular to velocity.

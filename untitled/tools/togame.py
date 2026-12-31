@@ -7,7 +7,7 @@ the three to make only those: after changing a move, `moves` is enough. Writes g
 coming out, in stages) and the pictures. A .bin is gzip round: the length of a list, the list (JSON: what each array is, its type and where it starts), the arrays. person.js reads them."""
 import gzip, hashlib, heapq, io, json, os, struct, sys
 import numpy as np
-sys.dont_write_bytecode = True; import wing
+sys.dont_write_bytecode = True; import integrated, wing
 from PIL import Image
 
 LIGHT, PICS, OPEN, OUT = sys.argv[1:5]; WANT = sys.argv[5:] or ["shape", "moves", "openings"]; os.makedirs(OUT, exist_ok=True)
@@ -112,7 +112,7 @@ def sewn(pts, tri, reach, bones):
 def shape():
     d = np.load(LIGHT + "/shape/light_shape.npz"); out = {}
     for k in ("man", "shut", "open"): out[k], out[k + "Tri"] = loose(*(d[f"{k}:{q}"] for q in ("p", "n", "uv", "layer", "bone", "share", "color")), REACH), d[k + ":tri"].astype("<u4"); assert np.abs(d[k + ":p"]).max() < REACH; (out["man"], out["manTri"]) = sewn(out["man"], unhung(out["man"], out["manTri"], REACH), REACH, d["bones"]) if k == "man" else (out[k], out[k + "Tri"]); print(k, len(out[k]), "points", len(out[k + "Tri"]), "triangles")
-    write("guy", out, {"reach": REACH, "hung": int(d["hung"]), "bones": d["bones"].tolist(), "parent": d["parent"].tolist(), "head": d["head"].round(5).tolist()}); src = LIGHT + "/shape/"
+    more = {"reach": REACH, "hung": int(d["hung"]), "bones": d["bones"].tolist(), "parent": d["parent"].tolist(), "head": d["head"].round(5).tolist()}; integrated.sew(out, more); write("guy", out, more); src = LIGHT + "/shape/"
     def pic(path, size=N, mode="RGB"): return Image.open(path).convert(mode).resize((size, size), Image.LANCZOS)
     def save(im, name, q): im.save(f"{OUT}/{name}.webp", quality=q, method=6, alpha_quality=60); print(name, os.path.getsize(f"{OUT}/{name}.webp") // 1000, "KB")
     for k in ("skin", "pants", "shirt", "shoe"): save(pic(f"{src}{k}_color.png"), k, 88)

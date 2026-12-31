@@ -1,0 +1,62 @@
+# Packing by hand
+
+Ric, 2026-12-31: thirteen steps, each a small game of its own that you can get wrong. "Any of the bolds are a mistake that could result in a malfunction. Or. Actually will. The game should not tell you if it was done correctly or not."
+
+**Where it stands:** in the main game, for the skydiving main only. Ric, the same day: "We need to use the actual models. So the camera will go from behind the character to above the actual parachute", and "the guy should walk over to do all those". The BASE rig, and the reserve when he has landed under it, still have the 31-second animation (`packing.js`). It is for a game: nobody should learn from it.
+
+- **Press E at the canopy** (tap Pack on a phone). The camera goes from behind him to above the work. Press, drag and let go; Start over, Next step and Walk away are at the bottom. Walking off leaves it half done, and E goes back to the same step.
+- **His hand does the work, not the pointer.** The pointer says where the hand is wanted. The hand follows the line you drew, at the speed a hand has, so a quick circle is still a circle. To lay it out he walks to the thing, picks it up and carries it.
+- **He walks to each place**, turns to it, and kneels where the work is low.
+- **He looks for a clear patch first**, up to about three steps away, so that no boulder is standing on the work.
+- **What he did is what the next opening does, once.** `faults.js` still draws by chance for a pack he did not pack himself, as when he comes from the plane.
+
+| File | What it is |
+|---|---|
+| `packgame.js` | the rules of the steps, and `verdict()` |
+| `packwork.js` | where each step is on the real thing, where he stands and the camera is, his hand, the shape of the cloth, and the small things drawn (toggles, bag, bands, pin) |
+| `body.js` `packs()`, `goesTo()`, `kneels()`, `carries()`, `layOut()`, `eye()` | him doing it |
+| `land.js` `work()` | the canopy in every state between lying there and in its bag |
+| `tools/packgame-test.mjs` | the rules alone |
+| `tools/packwork-test.mjs` (`good`, `bad`, `leave`, `quick`, `stones`, `jump`) | all of it through his body, and the jump after |
+| `pack.html`, `pack-page.js` | the first try, flat from above. Not used by the game |
+
+## The steps
+
+| Step | What you do | How it goes wrong | What that does (Ric's) |
+|---|---|---|---|
+| 1 Lay out | drag both into a straight line | crooked, bunched up | nothing given yet |
+| 2 Stow toggles | draw the brake line down, push the toggle through at the ring | its loop is not at the ring, so the toggle is only beside it; or left out | **dives to one side on opening until both are unstowed, and likely line twists** |
+| 3 Run lines | follow them up with your hand | wander off and they snag | nothing given yet |
+| 4 Count cells | take nine from the nose | one slips and hangs | nothing given yet |
+| 5 Separate lines | left A B C, then right A B C | wrong order, not far enough | nothing given yet |
+| 6 Cocoon | tag to the front, wind, lay down | too few or too many turns | nothing given yet |
+| 7 Cock pilot chute | draw the kill line right through | skipped or half done: the window is not green | **pilot chute in tow, which pulls the pack open in the end**. How long is luck (how loose the pin sits), and less the further it was cocked |
+| 8 Tighten | sweep the air out slowly | rushed, air left in | nothing given yet |
+| 9 S-fold, bag | two folds, bag over | folds too long or short | nothing given yet |
+| 10 Rubber bands | line through each, circle to wind | **more than two turns on any band** | **bag lock** |
+| 11 Into container | turn it, drop it in | lines at the wrong end | nothing given yet |
+| 12 Close | flaps bottom, top, right, left, then the pin | any other order, or no pin | **pilot chute in tow** |
+| 13 Stow pilot chute | fold twice, slide in | not folded, too far in, hanging out | nothing given yet |
+
+A mistake is never announced, but it can be seen by looking, and a step can be redone until you leave it.
+
+## What is sourced
+
+- [Mirage G4 manual](https://miragesys.com/support/g4-owners-manual/), read as a summary: brakes set and spare line stowed; the kill line cocked before every jump, with a colored mark in a window by the pin (blue on theirs); the main's lines in three or four locking stows from the middle outward, then side to side, 12 to 15 inches left over; bag in with its lines down; flaps 1 to 4, the curved pin at the fourth; pilot chute folded in half and in half again, none of it showing.
+- [Skydive Mag](https://www.skydivemag.com/new/gear-know-how-kill-line/), search summary: the window's mark is green, sometimes blue. [USPA](https://www.uspa.org/ask-a-riggerkill-line-pilot-chutes): a kill line that is too short keeps the pilot chute from filling, and is noticed as hesitation.
+- Flaps bottom, top, right, left: `SKYRIG.md`, from UPT's instructions.
+
+## For Ric's brother
+
+- **Uncocked, answered (2026-12-31):** Ric's list says hesitation; USPA's manual, as summarised, says it can cause a pilot chute in tow. His brother: "It can do both it just depends on how loose your pull chord is from what I have heard it will be a tow but then eventually pull it out". So the game does both: a tow, then it opens. This is hearsay by his own words. "Pull chord" is read here as how tight the closing pin sits; if he meant the kill line, only the numbers in `packed()` (`faults.js`) change.
+- **Two wraps or three:** jumpers disagree in what was found about whether even double wrapping risks a bag lock. No source gave "more than two".
+- **Not found in a manual that could be opened:** how steps 3 to 6 look (Vector, Javelin, Infinity, Avalon and Firebird would not open). They are drawn from Ric's list and are judged. So are all the tolerances.
+
+## Judged, or not made
+
+- All sizes, speeds and tolerances of the work, and the seconds an uncocked pilot chute tows (2 to 14, down to 40% of that if nearly cocked), are judged and not measured.
+- **Stones:** the spread canopy lies over them (`drape.js`). The packing shapes do not: he looks for a clear place to lay it out, and with none near, a stone could still show through.
+- **Bag lock and an uncocked pilot chute are drawn as a pilot chute in tow.** The bag up on the end of its lines is not made.
+- **A toggle not stowed** opens with that brake loose, and dives to that side. The likely line twists are not added.
+- From his list too: unstable when thrown, line twists; on his back, a horseshoe possible. `faults.js` has more twists when unstable, and a pilot chute round the ankle from his back. A horseshoe is a different thing and is not made.
+- The nine steps marked "nothing given yet" do nothing to the opening. They are remembered (`untidy`), for when Ric says what they should do.

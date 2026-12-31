@@ -16,16 +16,24 @@ It is a BASE rig, not a skydiving one: one parachute, no reserve. A skydiving ri
 | Pin flap | covers both pins and the bridle: sewn along his left side flap, stiffened, tucked in on its other side and at both ends; **opens** |
 | Stretch pouch along the bottom, pilot chute, black leather handle at his right hand | what he throws to open it |
 | Shoulder covers | hide the risers; **open** |
-| Risers, three rings each, steering toggles, brake lines | under the covers, ready for the canopy |
+| Risers, each through one ring on the harness and sewn back on itself, steering toggles, brake lines | under the covers, ready for the canopy |
 | Lift webs, chest strap, lower band, hip rings, padded leg straps, buckles, keepers | the harness |
 | Hook knife on his left | cuts a caught line |
 
 "Open" is a shape on those parts, 0 to 1, that the game can move.
 
-**The three rings** (Ric, 2026-12-30: "the rings for the skydinving and the base rig are kinda far away from each other get an actual real good look"). They were three plain hoops hung nearly end to end. Real ones lie close: each comes
+**The risers** (Ric, 2026-12-31: "On the base rig it doesn't need the three rings. It needs the built in integrated risers anyways"; then, of a first try with no metal at all: "It has the first ring. Then it's strapped to the ring").
+So the big ring stays, folded into the lift web, and the riser goes through it and is sewn back on itself with a crossed box. No small rings, loop or cable: nothing to let go of, since nobody cuts away in the air on a BASE rig.
+How far it is sewn back (26 mm of box) and how much the webbing is drawn in to pass the 34 mm hole are judged. `tools/integrated.py` does it to `guy.bin` (`togame.py` runs it on every new one).
+`pack.py` and the Blender files still have all three rings, and so does the end of the open pack in `guy.bin`, from `hung` on: the skydiving rig needs them, and only it draws those. Don't put the small ones back on this one.
+
+**Steel, webbing and thread in the game** (Ric, 2026-12-31, of the ring: "Anyway to make that look better?"). `land.js`: `steelLight()` lights every buckle, ring and link on both rigs by what it mirrors, sky above and ground below; lit like cloth, they were flat white.
+`webbing()` draws the rows and ribs of the weave on every strap and riser, and fades them out before they are too fine to see. The ring is drawn again round (`forged()` in `tools/integrated.py`: `plate()`'s shape, 72 points about), as the thinned one had corners, and the box is two rows of single stitches. The weave's size (3.6 mm rows, 2.1 mm ribs) is judged.
+
+**The three rings, now only on the skydiving rig** (Ric, 2026-12-30: "the rings for the skydinving and the base rig are kinda far away from each other get an actual real good look"). They were three plain hoops hung nearly end to end. Real ones lie close: each comes
 up through the one below and folds back over it, covering nearly half of it, and the big one is not a hoop but a forged plate, a round hole over a flat wide foot that the harness is folded through. Read off
 [Skydive Mag's close-ups](https://www.skydivemag.com/new/gear-wisdom-3-rings/), scaled by the webbing in them: 24 mm from the middle of the big hole to the middle of the second ring, 15 mm on to the third, about 75 mm from foot to top;
-the big one 51 mm wide with a 34 mm hole, the others 34 and 21 mm across. So the sizes are good to a millimetre or two, not a maker's figures. The skydiving rig and the flying BASE risers are made by the same code
+the big one 51 mm wide with a 34 mm hole, the others 34 and 21 mm across. So the sizes are good to a millimetre or two, not a maker's figures. They are made by
 (`plate()` and `riser()` in `pack.py`). Three-ring risers are an option on a BASE rig, for getting rid of the canopy in water, not in the air ([Squirrel](https://squirrel.ws/learn/risers)).
 
 ## The canopy
@@ -41,7 +49,7 @@ the big one 51 mm wide with a 34 mm hole, the others 34 and 21 mm across. So the
 | Toggles, stitched black leather | what he pulls |
 | Stabilisers, black, at both ends | keep it straight |
 | Mesh slider just over the links, an open steel ring at each corner | slows the opening; all the lines of a link run through its ring and fan out above it |
-| Risers with three rings, four steel links | join lines to harness |
+| Risers, each sewn round one ring on the harness, four steel links | join lines to harness |
 | Bridle with both pins on it, pilot chute, tail pocket | what pulled it out, trailing behind |
 
 The container is a second version of the packed one (`FLYING` in `pack.py`): flat, empty, flaps hanging open, two slack closing loops, pouch empty.
@@ -105,6 +113,7 @@ Ric, 2026-12-30: "The caught on the foot one needs to be from the pilot chute. S
 | `foot` | the pilot chute's line goes round his ankle and pulls on that, never on the pin. The pack stays shut and he is dragged feet up | thrown from his back | nothing | **1 in 5** (Ric's) |
 | `tow` | the pilot chute drags over his back and can't pull the pin | the line was routed wrong when it was packed | Space again: he reaches back and pulls the line. Each pull works 45 times in 100 | 1.5 in 100 |
 | `twists` | he is spun round under it and the lines wind up 1½ to 2½ times. The wing is held in and hunts about over him. No steering | packed lopsided, or spun by letting out of a stall unevenly; thrown leaning, diving or just rolled over adds up to 10 in 100 | it unwinds by itself in about 13 s, or 9 s if he kicks the right way (A or D) | 5 in 100 |
+| `spinning` | **twists that spin** (Ric, 2026-12-31, said yes to them). The skydiving rig only: BASE wings are gentler, and there is no second parachute to go to. The wing goes over on its side and round about once in 2 s, he is flung out flat on a rope of lines, and it falls at about 24 m/s, some 45 m (150 ft) a turn | the same as `twists` | nothing but C, then Space for the reserve | 1 in 3 of that rig's twists (judged) |
 | `turned` | **off-heading opening**: it opens facing 90 to 180 degrees off | packed lopsided | turn away from the rock | **1 in 100** (Ric's, 2026-12-31: he means to have the player pack it, and a bad pack cause this. Don't raise it before then) |
 | `brake` | one brake lets go as it opens, and it turns toward the side still held | the brake was set badly | take the toggles | 2 in 100 |
 | `over` | a brake line lies over the front and ties the wing in two; it spins and drops fast | packed without care | Space again: he cuts the line with the hook knife. That toggle is dead from then on | 1.5 in 100 |
@@ -116,7 +125,7 @@ Ric, 2026-12-30: "The caught on the foot one needs to be from the pilot chute. S
 - `knot`: some of one side's lines run up to one clump with loops hanging out, and fan out again above it. The cloth they hold is pulled down in a dent, worst at the tail. No line over the top: that is the difference from `over`.
 - `brake`: the held side's tail is down and its line straight; the loose side's line bows out slack, and its toggle has run up to the ring and flaps.
 - `turned`: one side fills and flies ahead while the other is still a bunch of cloth, and it swings round toward the late side. Nothing is left wrong with the wing once it is open.
-- `twists`: the lines are wound in a rope over his head and the wing hunts about above him.
+- `twists`: the lines are wound in a rope over his head and the wing hunts about above him. `spinning`: the same rope, but the wing is on its side and he is flung out level with it, going round fast. Cut away, he falls from the way he hung and the lines he left whip straight.
 - `tow`: on the BASE rig a full pilot chute pulls on his right leg strap, which its line was routed under. On the skydiving rig it was not cocked, so it trails half empty. `foot`: full, and pulling on his ankle.
 
 **What is sourced and what is judged.** The list, the causes and the cures are from a BASE instructor's article ([Douggs MacDougall, "BASE Malfunctions"](https://www.skydivemag.com/new/2018-04-04-base-malfunctions/)). [An accident report from New Zealand](https://taic.org.nz/inquiry/ao-2018-001) puts line twists
@@ -140,7 +149,7 @@ Ric, 2026-12-31: "I think ima add actually packing the chute to the game and if 
 | Dust and sand | wears the lines, about 20% faster in one talk; no source ties it to a single bad opening. Worn lines knot more | raises `knot` slowly, over many jumps |
 
 - **Body position beats packing** for twists and off-heading openings: the 2007 to 2017 fatality study is reported as putting most, up to 95%, down to it. Seen only as a search summary; the paper itself could not be opened.
-- **How often twists come out: no source has a number.** On a calm, level canopy they can usually be fixed. Spinning, USPA calls them almost never recoverable. That a level canopy unwinds by itself is our reasoning (his weight hangs lower as the lines unwind), not sourced. The game's always come out in the end, which is right only for the calm kind.
+- **How often twists come out: no source has a number.** On a calm, level canopy they can usually be fixed. Spinning, USPA calls them almost never recoverable. That a level canopy unwinds by itself is our reasoning (his weight hangs lower as the lines unwind), not sourced. The game's calm ones always come out in the end, and its `spinning` ones never do. USPA gives up to 300 ft lost a turn; ours lose about 150.
 - Sources: [BASE malfunctions](https://www.skydivemag.com/new/2018-04-04-base-malfunctions/), [USPA on spinning twists](https://www.uspa.org/Discover/News/safety-check-spinning-line-twists), [USPA's 2022 incidents](https://www.uspa.org/the-2022-non-fatal-incident-summarypart-two-non-landing-incidents) (read); [the fatality study](https://journals.sagepub.com/doi/10.1016/j.wem.2019.07.001), [tailgates](https://www.blincmagazine.com/forum/wiki_index.php?title=Tailgate), [Parachutist on packing](https://parachutist.com/Article/your-pack-is-wack), [line wear](https://www.skydivemag.com/new/line-wear/), [PIA packer training](https://www.pia.com/wp-content/uploads/TS-138_PIA_MPP_DZO_Blueprint.pdf) (search summaries).
 
 **How it is made.** `foot` and `tow` never open the pack: `tumble()` in `body.js`, with the pilot chute flown live on its line (`tows()`) from his ankle or from the pin, wherever he has got to. `foot` uses the `caught` body move from Blender, whose last 2 seconds (`LOOP`) go round and round. The rest open like
@@ -163,15 +172,21 @@ Both are put right in `opening.py`, and also in `mended()` in `togame.py`, for o
 
 The current physics, real sources, estimates, controls and export audit are in [`FLIGHT.md`](FLIGHT.md). Updated 2026-12-30 after Ric asked for real data and whether all generated work reached the game. The wing/body pendulum and freefall surface model are reduced models; neither is externally validated.
 
-**No slider in the game** (Ric, 2026-12-30: "Base rigs don't have sliders"). Real ones are jumped without it from low down, and with a mesh one after a longer fall. `tools/wing.py` leaves it out and lays the lines straight from riser to cloth, which had run through its rings. The Blender files and films still have it, and the opening keeps the timing it had with one.
+**No slider on the BASE rig in the game** (the skydiving rig's two have one: `SKYRIG.md`) (Ric, 2026-12-30: "Base rigs don't have sliders"). Real ones are jumped without it from low down, and with a mesh one after a longer fall. `tools/wing.py` leaves it out and lays the lines straight from riser to cloth, which had run through its rings. The Blender files and films still have it, and the opening keeps the timing it had with one.
 
 Ric, 2026-12-30: "it should look like its actualy pulling the parachute the parachute itslef doesnt look like its falling through the air". Once an opening has played, nothing about the canopy is baked:
 
 - **The game's wing is not Blender's** (2026-12-31): `tools/wing.py` lays it out again in rows and columns from the same measurements, with a higher, blunter front so the cells stand open, and more swell between the ribs, matched to photographs of a real one in the air ([Squirrel's OUTLAW](https://squirrel.ws/parachutes/base-jumping/outlaw)) and to [USPA's page on cells](https://www.uspa.org/about-uspa/uspa-news/foundations-of-flight-ram-air-parachute-anatomycells). Each new point moves with the Blender points it lies among, so an opening still has to be made in Blender. Risers, rings, toggles, bridle and pilot chute are Blender's own.
 - `wing.py` marks each of its points with the part it belongs to (`PIECE` in `person.js`: cloth, line, brake line, toggle, slider, bridle, pilot chute). `BODY_VS` in `land.js` moves each its own way: the outer half of the tail, where
-  the brake lines hold it, bends down on the side being pulled and no further than the toggle moved, each half drops back, empties and gathers into a bow tie by itself when it stalls (`slumps()`), half of it or its front folds in rough air (README.md, "Rough air"), the tail edge flutters, lines shiver, and the lot folds up on the ground after he lands.
+  the brake lines hold it, bends down on the side being pulled and no further than the toggle moved, the tail edge flutters, lines shiver, and the lot folds up on the ground after he lands. How it stalls, folds and is held by what has gone wrong is `shape()` in `sail.js`, and the cloth does the rest (below).
+- **The cloth** (Ric, 2026-12-31: "Replace the artificial folding and excessive procedural wrinkles with a lightweight XPBD cloth simulation") is `sail.js`: both skins on a coarse mesh, two points to a cell, eleven front to back. It can't stretch, it bends freely, ribs and lines have a longest length and can't push, each half cell has its own air, and empty cloth is blown by the wind. It meets itself, and the other canopy when two are out (`touch()`).
+  Each point is drawn back toward the shape the flight model asks for: at once when its cell is full, hardly at all when it is empty. That is what keeps the flying as it was. The detailed mesh goes with the coarse one through a picture the shader reads; seams, ribs and stitching stay where they were sewn. Wrinkles are drawn only where the cloth is slack, across or along, so a full canopy is smooth. On the ground `drape.js` takes over.
+  The method is from [XPBD](https://matthias-research.github.io/pages/publications/XPBD.pdf) and [Small Steps](https://diglib.eg.org/items/322424d5-a24f-490a-a6bb-542233852032/full). **How strong the pressure and wind are, how loosely empty cloth is held and how it wrinkles are judged by eye.** Collision is point against triangle every other frame on the coarse mesh, so in a tight bundle fine cloth can still touch.
+- **Links** (`links.js`, same day: "Replace the oversized carabiner-looking hardware"). BASE: a small steel Rapide on each riser with a cover, 5 mm wire and 49.5 mm long, which is [Péguet's 5 mm one](https://www.peguet.com/self-certified-maillon-rapide-quick-links/standard-maillon-rapide). [Apex](https://apexbase.com/product/hard-links/) sells a #5 for canopies and has it used with a cover. Skydiving main and reserve: cord soft links with a tab. **No maker's page gave a soft link's size: 26 mm is judged.** Each line has its own small loop on the link, and the link turns to the pull of its lines.
+- **Twists** (`rope()` in `land.js`): all the lines go round one shared middle, packed at their own thickness, 2.6 mm. The wound part is about 15 mm across on the graphics card. A quarter of a metre a turn is judged.
+- **A brake line ends on its toggle** because both are drawn from the same point, worked out once a frame (`uTop`, `joint()`). `tools/joint-look.js` reads both back from the card: the distance is the same with hands up, half down, right down, turning, flaring and in a twist.
 - **His toggles** (Ric, 2026-12-30, with a photograph from squirrel.ws: "See something different with how far they are reaching for the handles?"): stowed at the top of the risers until he takes them. Then they come off and are only in
-  his hands, arms nearly straight, up and out, and a full pull brings them to his hips, about 1.2 m. The brake line goes straight from the toggle to the tail, through no ring, as it is rigged without a slider. Heights are judged from the photograph.
+  his hands, arms nearly straight, up and out, and a full pull brings them to his hips, about 1.2 m. The brake line goes straight from the toggle to the tail, through no ring, as it is rigged without a slider (not sourced: for Ric's brother). On the skydiving rig it always runs through the guide ring on the back riser. Heights are judged from the photograph.
   `TOGGLE` in `body.js` says where they are, and hands it to `BODY_VS` (`uHands`). The `wing` part of `body-test.mjs` checks his fists against the canopy files. Front-riser pulls reach a different grip, with an estimated 10 cm stroke.
 - **It needs air** (Ric, 2026-12-30: "when you press space bar in the air your pulling out the pilot chute not deploying the chute", and in a hop "you will throw your pilot but the chute wont deploy"). As it leaves his hand `fly()` in `body.js` asks whether
   its pull, from his speed through the air and how thin that air is, will reach `PIN_HOLDS` (18 newtons) by the time the pin should go. That is about 10 m/s, a fall of a bit over 5 m. If not, it is `weak` in `faults.js` (not a fault, and not in the odds): the pack stays shut and
@@ -190,7 +205,6 @@ Ric, 2026-12-30: "it should look like its actualy pulling the parachute the para
 - **The pilot chute is flown, not posed** (Ric, 2026-12-30: "the pilot chute is also not acting like a real one it is stagnant"). `pilot()` in `air.js` is a light bag of air on 3.5 m of line sewn to the top of the wing: it rides up behind
   because the wing is sinking, shakes and swings about 10 to 18 degrees off the wind, goes wide in a turn, comes overhead in a stall, hangs slack when nothing pulls it, and drops to the ground after he lands. Its weight, drag and shake
   are judged; drag uses air-relative velocity and transverse damping opposes motion. Where the line is sewn on is written twice, `SEWN` in `body.js` and in `BODY_VS`.
-- The wing's top and underside ripple together. Rippled apart, the pale underside poked through the top.
 - How it flies is `air.js`, with a separately suspended payload; the source ledger and limits are in `FLIGHT.md`. Stall state is a separate shader input, never added to toggle travel.
 
 ## What it was measured against
@@ -200,7 +214,7 @@ Ric, 2026-12-30: "it should look like its actualy pulling the parachute the para
 - 1000 denier Cordura is that page's; Type 8 harness webbing is from a [GLH Systems listing](http://www.basejumper.com/gear/Detailed/Harness_and_Container_Systems/GLH_Systems/ANDROGEN_GLH_Systems_BASE_Harness_Container_System_201.html).
 - The container is 49 cm tall, 31 wide and 11 deep, about 12 litres. **Judged from the photographs and his size, not measured on a real one.** So are the ring
   sizes, the strap paths and where the pins sit. The webbing's 43.7 mm width is from general knowledge.
-- **Ric's brother should look at it.** Ask him about the three-ring's threading, how the pins are tied to the bridle and where its slack goes, the handle, and the leg straps.
+- **Ric's brother should look at it.** Ask him how the risers are sewn round the ring, how the pins are tied to the bridle and where its slack goes, the handle, and the leg straps.
 
 ## How it is made
 

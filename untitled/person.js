@@ -45,7 +45,7 @@ const Person = (() => {
   }
   /* Which part of the canopy each point is, kept in the fourth byte of its color, so land.js can bend each as it should. tools/wing.py puts it there, lays the lines straight without the slider the openings were made with
      (Ric, 2026-12-30: "Base rigs don't have sliders"), and takes letting the brakes off out of the toggles: body.js pulls them live. e: for cloth, how far across the wing and how far back; for a line, which edge of it and how thick */
-  const PIECE = { cloth: 0, line: 1, brake: 2, still: 3, toggle: 4, slider: 5, bridle: 6, pilot: 7 };
+  const PIECE = { cloth: 0, line: 1, brake: 2, still: 3, toggle: 4, bag: 5, bridle: 6, pilot: 7, slider: 8 };
   const PARTS = { pelvis: "pelvis", belly: "spine_02", chest: "spine_03", head: "head" }; for (const s of ["_l", "_r"]) for (const k of ["upperarm", "lowerarm", "hand", "thigh", "calf", "foot"]) PARTS[k + s] = k + s;      // the ragdoll's parts, and the bone each one is
   const FLOOR = 0.024, FPS = 30;                                             // how far the bottom of his shoes is below zero
   const HAND = { walk: { far: 2.92, speed: 1.4, down: 0.62 }, run: { far: 6.6, speed: 4.5, down: 0.27 } };      // metres he covers in a loop, so that his feet don't slide; the speed that is right for; the share of a stride a foot is down. The recorded moves bring their own (tools/mocap.py): these are for the hand-made ones

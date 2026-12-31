@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script src="../assets/clean-address.js"></script>
+<!-- Somewhere to try packing a parachute while the game is being built. Not findable, like the game itself. -->
+<meta name="robots" content="noindex">
+<meta name="description" content="A practice packing mat for Untitled.">
+<title>Untitled: packing mat</title>
+<script src="../assets/visit.js" defer></script>
+<style>
+:root{--bg:#1a110e;--glass:rgba(28,18,14,.86);--ink:#f8eee1}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
+canvas.held{cursor:grabbing}
+#top{position:fixed;top:14px;left:16px;right:16px;pointer-events:none;text-shadow:0 1px 4px #000}
+#top b{display:block;font-size:20px;font-weight:600}
+#bar{position:fixed;bottom:16px;left:16px;right:16px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;pointer-events:none}
+button{font:inherit;color:var(--ink);background:#2c211a;border:1px solid #9b8878;border-radius:5px;padding:8px 14px;min-height:42px;pointer-events:auto;cursor:pointer}
+button:focus-visible{outline:2px solid #f7c98a;outline-offset:3px}
+#card{position:fixed;right:16px;top:14px;width:min(330px,calc(100vw - 32px));max-height:calc(100% - 100px);overflow:auto;background:#efe6d2;color:#2a211b;border-radius:3px;padding:14px 18px;box-shadow:0 8px 30px #0008}
+#card ol{margin:6px 0 0;padding-left:22px}
+[hidden]{display:none!important}
+#show{position:fixed;left:16px;bottom:76px;margin:0;background:var(--glass);padding:8px 12px;border-radius:4px;font-size:13px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<canvas tabindex="0" aria-label="A packing mat seen from above. Drag to work on the parachute."></canvas>
+<div id="top"><b id="name"></b><span id="how"></span></div>
+<div id="card" hidden><b>Packing</b><ol>
+<li>Lay container and parachute down</li><li>Stow toggles</li><li>Run lines</li><li>Count cells: 9</li><li>Separate lines: left A B C, then right A B C</li><li>Grab the tag, cocoon, twist, lay down</li><li>Cock pilot chute</li><li>Lay on top, tighten fabric</li><li>S-fold, into the bag</li><li>Rubber bands, wrapped twice</li><li>Bag into container, lines to the bottom</li><li>Close: bottom, top, right, left, pin</li><li>Fold pilot chute twice, stow it, handle out</li></ol></div>
+<pre id="show" hidden></pre>
+<div id="bar"><button id="list" type="button" aria-expanded="false">Packing list (L)</button><button id="again" type="button">Redo this step (R)</button><button id="next" type="button">Next (Enter)</button></div>
+<script src="packgame.js?v=20261231-pack2"></script>
+<script src="pack-page.js?v=20261231-pack2"></script>
+</body>
+</html>

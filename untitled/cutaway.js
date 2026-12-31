@@ -16,13 +16,81 @@ const Cutaway = (() => {
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
   /* Two canopies on one man sit in one of three ways: "bi", one behind the other, the usual one; "side", next to each other; and "down", pulled apart and both diving at the ground, which only letting the main go gets him out of. SKYRIG.md has the sources.
-     APART: how far each leans out from over his head, radians. FORE: how far the main sits ahead and the reserve behind. ROUGH: seconds of hard toggle or flare that push them on to the next. All judged. */
-  const APART = { bi: 0, side: 0.40, down: 1.22 }, FORE = { bi: 0.30, side: 0.05, down: 0 }, ROUGH = { bi: 1.3, side: 1.2 }, BESIDE = 0.3, SINKS = 25;
+     APART: how far each leans out from over his head, radians. FORE: how far the main sits ahead and the reserve behind: at TOUCH the reserve's nose is against the main's tail, and any less would put one through the other (cutaway-test.mjs measures it).
+     Side by side they lean on each other, and their inner ends are squashed up (pressed). ROUGH: seconds of hard toggle or flare that push them on to the next. All judged. */
+  const APART = { bi: 0, side: 0.47, down: 1.22 }, FORE = 0.37, TOUCH = 0.34, ROUGH = { bi: 1.3, side: 1.2 }, BESIDE = 0.3, SINKS = 25, SOFT = 0.30;
+  /* Or they tangle: the reserve comes up through the main's lines, wraps round one side of them and only half fills. Nobody publishes how often (SKYRIG.md), so there are no odds here. Ric, 2026-12-31: "When I say chance I lean if it actually would". It goes by where the air takes the reserve and where the main is then (into);
+     by friction of line wound round line, which holds e^(GRIPS x how far round) times what holds its loose end, and by how hard the main pulls, once he lets it go (parts); by the heat of nylon dragged across nylon, which melts a hole (burns); and by how hard the air stretches the cloth round that hole (runs).
+     SPREAD: how far astray a reserve goes on its way up, radians, and how much more for each radian a second he spins. LOOSE: newtons that hold the loose end, the middle of the spread. LEANS: metres a second he comes down in a tangle, and with the main wrapped round the reserve. DRAGS: square metres of drag of a main streaming from it. GOES_IN: it has to go this far into the main's lines to catch there; short of it, it brushes past the cloth and opens beside it. Those six are judged: with them about 1 in 7 of the reserves pulled within four seconds of the main tangles, and PIA's test jumps had 1 in about 10.
+     GRIPS: nylon on nylon. MELTS: joules for a metre of hole 3 mm wide, worked out from the cloth's weight; SHARE: how much of the heat stays in one place, judged. TEARS: newtons that tear the cloth on, its 5 lb. TESTED: 180 knots, which a reserve is proved to; nothing here opens apart below it. SEAM: half of what lies between two seams, metres */
+  const SPREAD = [0.22, 0.25], LOOSE = [110, 0.7], LEANS = [13, 28], DRAGS = 1.0, GRIPS = 0.25, MELTS = 69, SHARE = 0.005, GOES_IN = 0.5, TEARS = 22, TESTED = 92.6, SEAM = 0.5, MASS = 85, RHO = 1.225;
+  const strays = (luck) => { const u = clamp(luck(), 0.002, 0.998); return Math.log(u / (1 - u)) / 1.7; };      // near enough the bell curve
   /** b: the reserve that is out beside the main. pull: his toggles. flying: are both full. */
   function pair(b, dt, pull, flying) {
     const hard = Math.abs(pull[0] - pull[1]) > 0.55 || Math.min(...pull) > 0.55; b.strain = flying && hard ? b.strain + dt : Math.max(0, b.strain - dt * 0.6);
     if (b.strain > ROUGH[b.form]) { b.form = b.form === "bi" ? "side" : "down"; b.strain = 0; }
-    const k = 1 - Math.exp(-dt * 1.3); b.apart += (APART[b.form] - b.apart) * k; b.fore += (FORE[b.form] - b.fore) * k; b.dives = ease((b.apart - 0.5) / 0.6); return b;
+    // Each is a weight on a spring: they swing apart and back, nudge one another and never sit quite still. full: how open the reserve is. It comes up behind the main, and pushes it forward as it fills
+    b.clock = (b.clock || 0) + dt; const t = b.clock, full = b.full ?? 1, on = b.form === "bi" || full < 0.7 ? 0 : 1, goal = on ? APART[b.form] + 0.03 * Math.sin(t * 1.1) : 0.035 * Math.sin(t * 0.7), stiff_ = b.form === "down" ? 2.2 : 3.4;
+    b.va = (b.va || 0) + ((goal - b.apart) * stiff_ - (b.va || 0) * 1.5) * dt; b.apart += b.va * dt;
+    const ahead = 1 - ease((b.apart - 0.30) / 0.14), rest = full * (FORE + 0.045 * Math.sin(t * 0.9) + 0.02 * Math.sin(t * 2.3)) * ahead + 0.02 * Math.sin(t * 1.3) * (1 - ahead); b.vf = (b.vf || 0) + ((rest - b.fore) * 5 - (b.vf || 0) * 2.2) * dt; b.fore += b.vf * dt;
+    if (full > 0.95 && ahead > 0.95 && b.fore < TOUCH) { b.fore = TOUCH; b.vf = Math.abs(b.vf) * 0.35; }      // the reserve's nose is on the main's tail
+    b.lag = 0.62 * (1 - full); b.press = full * ease((b.apart - 0.18) / 0.12) * (1 - ease((b.apart - 0.85) / 0.15));      // squashed before they slide past each other, never after
+     b.dives = ease((b.apart - 0.7) / 0.45); return b;
+  }
+  /** Where a point of a wing that leans `apart` out from the other goes, so that it stops at the plane half way between them. a: how far round the point is, radians, toward the other wing; r: how far from his rings. The same sum as squashed() in land.js. */
+  const pressed = (a, r, apart) => { const from = apart - SOFT; if (a <= from) return [a, r]; const to = from + SOFT * (1 - Math.exp(-(a - from) / SOFT)); return [to, r + 0.9 * (a - to)]; };
+  /** Does the reserve go into the main as its lines come tight? air: the way the air goes past him, in the main's own frame [left, back, up]; open: how far the main is spread, 0 to 1; spin: radians a second he turns. 0 is no, and up to 1 is right into the middle of it.
+      A main that flies has the air coming from in front, so the reserve goes out behind under its tail. One that is still opening, stalled or going round has it from below, and the reserve goes straight up into it */
+  function into(air, open, spin, luck) {
+    const s = Math.hypot(SPREAD[0], SPREAD[1] * spin), back = Math.atan2(air[1], air[2]) + 0.10 + s * strays(luck), side = Math.atan2(air[0], Math.max(air[2], 0.01)) + s * strays(luck), hi = 0.16 + 0.49 * open, lo = -0.10 - 0.15 * open, wide = 0.10 + 0.80 * open;
+    const deep = Math.min(1, 2 * (hi - back) / (hi - lo), 2 * (back - lo) / (hi - lo), 1.5 * (wide - Math.abs(side)) / wide); return deep > GOES_IN ? (deep - GOES_IN) / (1 - GOES_IN) : api.force === "tangle" ? 0.5 : 0;
+  }
+  /** A tangle. wound: how far line goes round line, radians; hold: newtons at the loose end of it. k: how far into it they are; fill: how much of the reserve has air in it, and at 1 it is out; side: which of the main's sides it is round; choke: how far the main has shut the reserve by wrapping round it. */
+  const tangle = (deep, spin, luck) => { const wound = 2 + 3 * deep + Math.min(3, 0.8 * spin); return { k: 0, fill: 0, side: luck() < 0.5 ? 1 : -1, armed: false, pumped: 0, clock: 0, turn: 0, wound, most: wound, hold: LOOSE[0] * Math.exp(LOOSE[1] * strays(luck)), choke: 0, wraps: false, cut: false }; };
+  const holds = (s) => s.hold * Math.exp(GRIPS * s.wound);
+  /** One frame of it. pull: his toggles, as far as he has them in his hands; spin: radians a second; speed: metres a second. Turning winds it up, a pump of both toggles shakes some of it out. True once it is out. */
+  function wrestle(s, dt, pull, luck, spin = 0, speed = 0) {
+    s.clock += dt; s.k = Math.min(1, s.k + dt / 0.7); s.pumped = Math.max(0, s.pumped - dt / 0.8); if (!s.cut) s.wound = Math.min(10, s.wound + (0.04 + 0.12 * Math.min(spin, 4)) * dt);
+    const low = Math.min(...pull); if (low > 0.8) s.armed = true; else if (s.armed && low < 0.35) { s.armed = false; s.pumped = 1; s.wound = Math.max(0, s.wound - 0.5 - 1.6 * luck()); }
+    s.most = Math.max(s.most, s.wound); if (s.wraps && s.wound < 4) s.wraps = false; s.choke = clamp(s.choke + (s.wraps ? dt / 1.5 : -dt / 0.8), 0, 1); s.fill = (1 - s.wound / s.most) * (1 - s.choke); s.turn = s.side * (3.6 + 0.5 * Math.sin(s.clock * 1.7)) * s.k * (1 - 0.6 * s.fill);
+    s.slides = s.cut && 0.5 * RHO * speed * speed * DRAGS > holds(s) ? (s.slides || 0) + dt : 0; return s.wound < 0.35 || s.slides > 0.5;      // let go of, the main still pulls by its own drag, and may draw itself off
+  }
+  /** He lets the main go out of a tangle. open: how full the main is; spin. It pulls away with its share of his weight, and more if they were going round, against the friction. "clear", "caught", or "wrapped": held far too fast to slide, it comes down round the reserve and shuts it.
+      heat: joules rubbed into the reserve's cloth as its lines ran out across it */
+  function parts(s, open, spin) {
+    const pull = 0.6 * MASS * Math.hypot(G, 3.5 * Math.min(spin, 4) ** 2) * open, held = holds(s), how = pull > held ? "clear" : held > 1.6 * pull && s.fill < 0.3 ? "wrapped" : "caught"; s.cut = true;
+    if (how === "wrapped") { s.wraps = true; s.wound = Math.min(12, s.wound + 4); s.most = s.wound; } return { how, heat: how === "clear" ? (held - s.hold) * 4 : 0 };
+  }
+  /** He lets a main go that was not tangled. It is off along its own lines in a quarter of a second, but its risers go past the reserve's edge: does one catch? Not once both are full and apart; it can while the reserve is still opening. b: the reserve */
+  const trails = (b, spin, luck) => api.force === "wrap" || Math.max(b.apart, (b.fore + Math.max(b.fore, b.lag || 0)) / 2) < Math.hypot(0.10, 0.12 * spin) * Math.abs(strays(luck));
+  /** Metres of hole, half its length, that so much heat melts. Under 3 cm it is a scorch */
+  const burns = (heat) => { const half = heat * SHARE / MELTS / 2; return half > 0.03 ? Math.min(SEAM, half) : 0; };
+  /** The heat of a reserve dragged up through the main's lines as fast as this. */
+  const rubbed = (s, speed) => 0.5 * RHO * speed * speed * 0.3 * (Math.exp(GRIPS * s.wound) - 1) * 2;
+  /** The air stretches the cloth, and a hole long enough for how fast he goes runs on until it meets a seam. t: [across the wing, how far back, half its length, which way it runs] (land.js) */
+  const runs = (t, speed, dt) => { if (0.75 * 0.5 * RHO * speed * speed * t[2] > TEARS && t[2] < SEAM) t[2] = Math.min(SEAM, t[2] + dt * 4); return t; };
+  /** A hole somewhere on that side of it, along the way the lines run. */
+  const hole = (half, side, luck) => [clamp(0.5 + side * (0.08 + 0.30 * luck()), 0.06, 0.94), 0.25 + 0.45 * luck(), half, 1.5708 + 0.5 * (luck() - 0.5)];
+  /** Holes from opening faster than it was proved for: none at all below TESTED. */
+  const bursts = (speed, luck) => speed <= TESTED ? [] : Array.from({ length: Math.min(3, 1 + Math.floor((speed - TESTED) / 6)) }, (_, i) => hole(SEAM, i % 2 ? -1 : 1, luck));
+  /** What holes cost: how much of the wing is gone, a cell for one from seam to seam, and to which side of it, 1 his left. cells: how many it has. Judged */
+  const costs = (list, cells) => { let gone = 0, side = 0; for (const t of list || []) { const k = 0.8 * t[2] / SEAM / cells; gone += k; side += k * (t[0] - 0.5) * 2; } return [Math.min(0.6, gone), side]; };
+  /** Metres a second he comes down in it. */
+  const sinks = (s) => LEANS[0] + (LEANS[1] - LEANS[0]) * s.choke;
+  /** The reserve's cloth in a tangle stays under the main's. q: a point from the main's rings, [left, back, up], in the main's frame; k: how much. The same sum as under() in land.js: the main's lower side is 3.54 + .176 y from the rings, less where the knot pulls it down */
+  function under(q, k, side) {
+    const x = q[0], y = q[1], z = q[2], r = Math.hypot(x, z), a = Math.atan2(x, z), st = (u, v, w) => ease((w - u) / (v - u)), w = k * st(1.25, 0.98, Math.abs(a)) * st(-1.15, -0.80, y) * st(2.75, 2.35, y); if (w <= 0) return q;
+    const dent = st(0.16, 0.34, a * side) * (1 - st(0.66, 0.90, a * side)) * (0.07 + 0.17 * st(-0.4, 2.1, y)) * 0.9, top = (3.54 + 0.176 * y) * (1 - dent) - 0.14, from = top - 0.55; if (r <= from) return q; const to = r + (from + 0.55 * (1 - Math.exp(-(r - from) / 0.55)) - r) * w; return [x * to / r, y, z * to / r];
+  }
+  /** What a tangle does to how he flies, 0 to 1. */
+  const drags = (s) => s ? s.k * (1 - 0.6 * s.fill) : 0;
+
+  /** The reserve's bag, sewn on to the end of a canopy file's points (Person.canopy) as kind 5: land.js draws it only for a reserve. It is not tied to the canopy, which is why it is called a freebag. Its size is judged. */
+  function bag(c) {
+    const [W, L, D] = [0.17, 0.21, 0.07], n = 6, P = [], N = [], T = []; for (let f = 0; f < 6; f++) { const ax = f >> 1, sg = f & 1 ? 1 : -1, at = P.length; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const q = [0, 0, 0]; q[ax] = sg; q[(ax + 1) % 3] = i / n * 2 - 1; q[(ax + 2) % 3] = j / n * 2 - 1; const l = Math.hypot(...q), soft = q.map((x) => x * 0.72 + x / l * 0.42), wave = 1 + 0.07 * Math.sin(q[0] * 5 + q[1] * 7) * Math.sin(q[2] * 4 + q[1] * 3); P.push([soft[0] * W * wave, soft[1] * L, soft[2] * D * wave]); N.push(q.map((x) => x / l)); if (i && j) { const k = at + i * (n + 1) + j, t = [[k - n - 2, k - 1, k], [k - n - 2, k, k - n - 1]]; for (const v of t) T.push(...(sg > 0 ? v : [v[0], v[2], v[1]])); } } }
+    const more = P.length, m = c.n + more, p = new Int16Array(c.stages * m * 4), w = new Int8Array(c.stages * m * 4), col = new Uint8Array(m * 4), e = new Uint16Array(m * 2); col.set(c.c); e.set(c.e); P.forEach((_, i) => { const edge = Math.abs(P[i][1]) > L * 0.86 ? 0.6 : 1; col.set([66 * edge, 70 * edge, 78 * edge, 5], (c.n + i) * 4); });
+    for (let s = 0; s < c.stages; s++) { p.set(c.p.subarray(s * c.n * 4, (s + 1) * c.n * 4), s * m * 4); w.set(c.m.subarray(s * c.n * 4, (s + 1) * c.n * 4), s * m * 4); P.forEach((q, i) => { for (let k = 0; k < 3; k++) { p[(s * m + c.n + i) * 4 + k] = Math.round(q[k] / c.span * 32767); w[(s * m + c.n + i) * 4 + k] = Math.round(N[i][k] * 127); } }); }
+    const tri = new c.tri.constructor(c.tri.length + T.length); tri.set(c.tri); tri.set(T.map((i) => i + c.n), c.tri.length); return { ...c, n: m, p, m: w, c: col, e, tri };
   }
 
   function make(guy) {
@@ -72,6 +140,7 @@ const Cutaway = (() => {
     me.loose = () => me.pulls.filter((p) => p.held).map((p) => ({ piece: p.h.piece, ...p.held }));
     return me;
   }
-  return { make, pair, BESIDE, SINKS, REACH, PEEL, OUT, DROPS };
+  const api = { make, pair, pressed, under, into, tangle, holds, wrestle, parts, trails, burns, rubbed, runs, hole, bursts, costs, sinks, drags, bag, APART, FORE, TOUCH, TESTED, SEAM, BESIDE, SINKS, REACH, PEEL, OUT, DROPS, force: null };      // force: "tangle", "side", "bi" or "wrap" (the main catches the reserve as it leaves), every time two are out. index.html?two=tangle sets it, to look at one
+  return api;
 })();
 if (typeof module === "object") module.exports = Cutaway;

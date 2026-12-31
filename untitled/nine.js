@@ -11,7 +11,7 @@ const Nine = (() => {
      The chords are the maker's in the middle and at the ends, and go between as the rows do */
   const LINE = 3.547, RIBS = [1, 3, 5, 7, 9].map((x) => x / 9), CHORD = [2.72, 2.72, 2.685, 2.576, 2.27], BACK = [0.089, 0.091, 0.098, 0.128, 0.170], CELL = 6.76 / CELLS;
   const TOP = [[0, .078], [.012, .100], [.035, .124], [.072, .1455], [.114, .157], [.177, .1635], [.218, .164], [.281, .159], [.403, .1355], [.605, .092], [.694, .073], [.79, .052], [.90, .026], [1, 0]].map(([a, h]) => [a, h * 0.80]);      // the BASE wing's section, thinner: 13% of the chord, judged
-  const SLIDER = [0.894, 0.318], KIND = { cloth: 0, line: 1, brake: 2, slider: 5 }, SKIN = 0, UNDER = 1, RIB = 2, END = 3, SKIRT = 4;
+  const SLIDER = [0.894, 0.318], KIND = { cloth: 0, line: 1, brake: 2, slider: 8 }, SKIN = 0, UNDER = 1, RIB = 2, END = 3, SKIRT = 4;
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], len = (a) => Math.hypot(a[0], a[1], a[2]), unit = (a) => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
   const line = (a, b, n) => Array.from({ length: n }, (_, i) => a + (b - a) * i / (n - 1)), along = (x, X, Y) => { let i = 0; while (i < X.length - 2 && x > X[i + 1]) i++; return Y[i] + (Y[i + 1] - Y[i]) * clamp((x - X[i]) / (X[i + 1] - X[i]), 0, 1); };
   // a round curve through the section's points, by how far along it they are
@@ -69,17 +69,58 @@ const Nine = (() => {
     return { 1: [seg(I(0, 3), knot, 44), seg(knot, I(1, 3), 5), seg(knot, I(2, 3), 5)], 2: [seg(I(0, 5), k0, 44), seg(k0, k1, 6), seg(k0, k2, 6), seg(k1, I(1, 5), 5), seg(k1, I(2, 5), 5), seg(k2, I(3, 5), 5), seg(k2, I(4, 5), 5)] }; })();
   const lastOf = { 1: [48, 53], 2: [60, 65, 70, 75] };                         // which point of a line is sewn to the wing, counting along its pieces
 
+  /* The slider (Ric, 2026-12-31: "The skydiving rig needs the sliders"): a square of nylon with a steel ring near each corner, and all the lines from one link go through one ring. The lines trying to spread push it down, and the wind on it holds it up,
+     which is what makes the opening slow. Held up under the cloth until the wing has some air in it, then down the lines as they spread (tools/opening.py: HELD, DOWN), until it sits on the links behind his head. The main and the reserve each have one, drawn by the same code. */
+  const SL = [21, 11], HEM = 0.026, EYE = [18, 7], SLID = SL[0] * SL[1] + 4 * EYE[0] * EYE[1], SLID_TRI = (SL[0] - 1) * (SL[1] - 1) * 6 + 4 * EYE[0] * (EYE[1] - 1) * 6;
+  const ringAt = (F, M, down) => { const l = len(sub(M, F)), d = Math.min(1, (0.045 + (l - 0.16) * (1 - down)) / l); return { F, d, P: F.map((v, a) => v + (M[a] - v) * d) }; };
+  const hold = (rings) => { const hub = [0, 1, 2].map((a) => rings.reduce((v, r) => v + r.P[a] / 4, 0)); for (const r of rings) for (const [a, half] of [[0, SLIDER[0] / 2], [1, SLIDER[1] / 2]]) r.P[a] = clamp(r.P[a], hub[a] - half, hub[a] + half); };      // the lines cannot stretch it
+  /** How far a point on a line moves for the line to go through its ring. part: 0 below where it splits in two, 1 and 2 the halves; v: how far up it is; f, a, b: its foot and its two ends. With the slider up at the cloth the ring is above the split, and both halves go through it. */
+  const FORK = 0.74; function bend(ring, part, v, f, a, b) {
+    const { P, d } = ring, whole = f.map((x, i) => P[i] - x * (1 - d) - (a[i] + b[i]) / 2 * d); if (d <= FORK || !part) return whole.map((x) => x * (v < d ? v / d : (1 - v) / Math.max(1 - d, 1e-3)));
+    const t = (d - FORK) / (1 - FORK), own = f.map((x, i) => P[i] - (x * 0.26 + (a[i] + b[i]) * 0.37) * (1 - t) - (part === 1 ? a : b)[i] * t); if (v > d) return own.map((x) => x * (1 - v) / Math.max(1 - d, 1e-3)); const g = clamp((v - FORK) / Math.max(d - FORK, 1e-3), 0, 1); return own.map((x, i) => whole[i] * FORK / d * (1 - g) + x * g);
+  }
+  /** The halves have only five points each, so the one nearest the ring goes right into it, or the line would cut the corner. */
+  const inRing = (ring, part, v) => part > 0 && v > FORK + 1e-4 && v < 1 - 1e-4 && Math.abs(v - clamp(ring.d, 0, FORK + (1 - FORK) * 0.75)) <= (1 - FORK) / 8 + 1e-6;      // never the ends: those are tied to the cloth and to each other
+  /** What never changes about it: its color, where on it each point is (land.js cuts the holes and sews the hem from that), and its triangles. */
+  function sewn(col, E, tri, at0, color) {
+    for (let r = 0; r < SL[0]; r++) for (let k = 0; k < SL[1]; k++) { const i = at0 + r * SL[1] + k; col.set([...color, KIND.slider], i * 4); E.set([Math.round(r / (SL[0] - 1) * 65535), Math.round(k / (SL[1] - 1) * 65535)], i * 2); if (r && k) tri.push(i - SL[1] - 1, i - 1, i, i - SL[1] - 1, i, i - SL[1]); }
+    for (let g = 0; g < 4; g++) { const o = at0 + SL[0] * SL[1] + g * EYE[0] * EYE[1]; for (let i = 0; i < EYE[0]; i++) for (let k = 0; k < EYE[1]; k++) { const q = o + i * EYE[1] + k, f = o + (i + 1) % EYE[0] * EYE[1] + k; col.set([190, 189, 186, KIND.slider], q * 4); E.set([32768, 32768], q * 2); if (k) tri.push(q - 1, f - 1, f, q - 1, f, q); } }
+  }
+  /** Where it hangs: its points into X from at0 on. Down, it is drawn together behind his head, bellied by the wind. */
+  function hang(rings, taut, down, X, at0) {
+    const [a, b, d, h] = rings.map((x) => x.P), wide_ = Math.abs(d[0] - a[0]), deep = Math.abs(b[1] - a[1]), bx = 0.5 * Math.sqrt(Math.max(0, SLIDER[0] ** 2 - wide_ ** 2)), by = 0.5 * Math.sqrt(Math.max(0, SLIDER[1] ** 2 - deep ** 2)), x = unit([0, 1, 2].map((k) => d[k] + h[k] - a[k] - b[k] + (k ? 0 : 1e-6))), y0 = [0, 1, 2].map((k) => b[k] + h[k] - a[k] - d[k] + (k === 1 ? 1e-6 : 0)), on = dot(y0, x), y = unit(y0.map((v, k) => v - x[k] * on)), z = cross(x, y), spot = (v, w) => [0, 1, 2].map((k) => (a[k] * (1 - w) + b[k] * w) * (1 - v) + (d[k] * (1 - w) + h[k] * w) * v);
+    for (let r = 0; r < SL[0]; r++) for (let q = 0; q < SL[1]; q++) {
+      const m = r / (SL[0] - 1) * (SLIDER[0] + 2 * HEM) - HEM, l = q / (SL[1] - 1) * (SLIDER[1] + 2 * HEM) - HEM, v = clamp(m / SLIDER[0], 0, 1), w = clamp(l / SLIDER[1], 0, 1), belly = taut * (4 * v * (1 - v) * (bx * 0.55 * (1 - 0.5 * down) + 0.03) + 4 * w * (1 - w) * by * 0.35 * Math.min(1, 6 * v * (1 - v) + 0.25)), folds = 0.016 * down * Math.sin(v * 19 + w * 3) * 4 * w * (1 - w) * Math.min(1, 8 * v * (1 - v)), over = [m - v * SLIDER[0], l - w * SLIDER[1]], c = spot(v, w);
+      for (let k = 0; k < 3; k++) X[(at0 + r * SL[1] + q) * 3 + k] = c[k] + x[k] * over[0] + y[k] * over[1] + (k === 2 ? belly * (1 - 0.35 * down) + folds : k === 1 ? belly * 0.7 * down + folds : 0);
+    }
+    rings.forEach((g, n) => { const o = at0 + SL[0] * SL[1] + n * EYE[0] * EYE[1]; for (let i = 0; i < EYE[0]; i++) for (let k = 0; k < EYE[1]; k++) { const t = i / EYE[0] * 2 * Math.PI, e = k / (EYE[1] - 1) * 2 * Math.PI, R = 0.0178 - 0.0056 * Math.cos(e), up = 0.0036 * Math.sin(e); for (let q = 0; q < 3; q++) X[(o + i * EYE[1] + k) * 3 + q] = g.P[q] + (x[q] * Math.cos(t) + y[q] * Math.sin(t)) * R + z[q] * up; } });
+  }
+  /** The reserve: one of the BASE wing's openings with a slider put on it, and its lines taken through the rings. c is what Person.canopy gives, with nothing sewn on yet. */
+  async function reserve(c, tight, rest = null) {
+    const n0 = c.n, n = n0 + SLID, S = c.stages, u = c.span / 32767, p = new Int16Array(S * n * 4), m = new Int8Array(S * n * 4), col = new Uint8Array(n * 4), E = new Uint16Array(n * 2), more = [], X = new Float64Array(SLID * 3), N = new Float64Array(SLID * 3), strung = n0 - STRUNG; if (c.c[strung * 4 + 3] !== 1 || c.c[(strung - 1) * 4 + 3] === 1 || c.c[(n0 - 1) * 4 + 3] !== 2) throw new Error("The BASE wing's lines are not where nine.js expects them: tools/wing.py has changed.");
+    col.set(c.c); E.set(c.e); sewn(col, E, more, n0, [146, 143, 136]); const line_ = (q, k) => strung + (q >> 1) * (8 * RUN + STOPS) + ((q & 1) * 4 + k) * RUN, share = shares[1].flatMap((part, half) => part.map((w) => [half, 1 - w[0]]));
+    for (let s = 0; s < S; s++) {
+      const from = s * n0 * 4, to = s * n * 4; p.set(c.p.subarray(from, from + n0 * 4), to); m.set(c.m.subarray(from, from + n0 * 4), to); const at_ = (i) => [0, 1, 2].map((k) => c.p[from + i * 4 + k] * u), mean = (Q) => [0, 1, 2].map((k) => Q.reduce((v, q) => v + q[k] / Q.length, 0));
+      const time = c.at[s], taut = ease((time - tight + 0.05) / 0.15), down = ease((time - tight - 0.45) / 1.05), ends = [0, 1, 2, 3].map((q) => [0, 1, 2, 3].map((k) => { const b = line_(q, k); return [at_(b), at_(b + 96), at_(b + 106)]; })), rings = ends.map((e) => ringAt(mean(e.map((v) => v[0])), mean(e.flatMap((v) => [v[1], v[2]])), down)); hold(rings);
+      if (taut > 0) ends.forEach((e, q) => e.forEach(([f, a, b], k) => { share.forEach(([half, v], j) => { const m = bend(rings[q], half, v, f, a, b), stuck = inRing(rings[q], half, v); for (const one of [0, 1]) for (let i = 0; i < 3; i++) { const o = to + (line_(q, k) + j * 2 + one) * 4 + i; p[o] += Math.round((stuck ? rings[q].P[i] - p[o] * u : m[i]) * taut / u); } }); }));
+      hang(rings, taut, down, X, 0); N.fill(0); for (let i = 0; i < more.length; i += 3) { const [A, B, D] = [0, 1, 2].map((k) => (more[i + k] - n0) * 3), f = cross([0, 1, 2].map((k) => X[B + k] - X[A + k]), [0, 1, 2].map((k) => X[D + k] - X[A + k])); for (const v of [A, B, D]) for (let k = 0; k < 3; k++) N[v + k] += f[k]; }
+      for (let i = 0; i < SLID; i++) { const l = Math.hypot(N[i * 3], N[i * 3 + 1], N[i * 3 + 2]) || 1; for (let k = 0; k < 3; k++) { p[to + (n0 + i) * 4 + k] = Math.round(X[i * 3 + k] / u); m[to + (n0 + i) * 4 + k] = Math.round(N[i * 3 + k] / l * 127); } }
+      if (rest && s % 8 === 7) await rest();
+    }
+    const tri = new c.tri.constructor(c.tri.length + more.length); tri.set(c.tri); tri.set(more, c.tri.length); return { ...c, way: "reserve_" + c.way, n, p, m, c: col, e: E, tri };
+  }
+
   /** One opening of it, made from the same opening of the BASE wing (what Person.canopy gives). tight: when the lines come tight. rest: a breath between stages. Throws if that file is laid out some other way. */
   async function build(c, tight, rest = null) {
-    const L = layout(), n0 = c.n, S = c.stages, span = c.span, keep = n0 - BASE.kept - STRUNG, strung = n0 - STRUNG, u = span / 32767, SL = [9, 6];
+    const L = layout(), n0 = c.n, S = c.stages, span = c.span, keep = n0 - BASE.kept - STRUNG, strung = n0 - STRUNG, u = span / 32767;
     const e = (i) => [c.e[i * 2] / 65535 * 14, c.e[i * 2 + 1] / 65535], kind = (i) => c.c[i * 4 + 3], near = (a, b) => Math.abs(a - b) < 0.002; for (const [i, s, a] of [[0, 0, 0], [BASE.half - 1, 1, 1], [13 * BASE.half + 10, 14, 0], [BASE.ribs, 0, 0], [BASE.skirts, 0, .05], [BASE.kept - 1, 14, .93]]) if (!near(e(i)[0], s) || !near(e(i)[1], a) || kind(i) !== 0) throw new Error("The BASE wing is not laid out as nine.js expects: tools/wing.py has changed.");
     if (keep < 0 || kind(BASE.kept) === 0 || kind(strung) !== 1 || kind(strung - 1) === 1 || kind(n0 - 1) !== 2) throw new Error("The BASE wing's lines are not where nine.js expects them: tools/wing.py has changed.");
-    const lines = L.runs.reduce((a, r) => a + (r.kind === 1 ? RUN : STOPS), 0), nSl = SL[0] * SL[1], cloth = L.n, n = cloth + keep + lines + nSl, p = new Int16Array(S * n * 4), m = new Int8Array(S * n * 4), col = new Uint8Array(n * 4), E = new Uint16Array(n * 2), tri = [...L.T];
+    const lines = L.runs.reduce((a, r) => a + (r.kind === 1 ? RUN : STOPS), 0), nSl = SLID, cloth = L.n, n = cloth + keep + lines + nSl, p = new Int16Array(S * n * 4), m = new Int8Array(S * n * 4), col = new Uint8Array(n * 4), E = new Uint16Array(n * 2), tri = [...L.T];
     // what never changes: which part, which color, where on the wing
     for (let i = 0; i < cloth; i++) { col.set([Math.round(L.C[i][0] * 255), 0, 0, 0], i * 4); E.set(L.E[i].map((v) => Math.round(clamp(v, 0, 1) * 65535)), i * 2); }
     for (let i = 0; i < keep; i++) { for (let k = 0; k < 4; k++) col[(cloth + i) * 4 + k] = c.c[(BASE.kept + i) * 4 + k]; } for (let i = 0; i < c.tri.length; i += 3) { const t = [c.tri[i], c.tri[i + 1], c.tri[i + 2]]; if (t.every((v) => v >= BASE.kept && v < strung)) tri.push(...t.map((v) => v - BASE.kept + cloth)); }
     { let o = cloth + keep; for (const r of L.runs) for (const part of shares[r.kind]) { const b = r.kind === 1 ? [.56, .55, .53] : [.6, .55, .41]; part.forEach((_, i) => { for (const one of [0, 1]) { const q = o + i * 2 + one; col.set([...b.map((v) => Math.round(v * 255)), r.kind], q * 4); E.set([one * 65535, Math.round(r.thick / 0.01 * 65535)], q * 2); } if (i) { const q = o + i * 2 - 2; tri.push(q, q + 1, q + 3, q, q + 3, q + 2); } }); o += part.length * 2; } }
-    const sl0 = n - nSl; for (let r = 0; r < SL[0]; r++) for (let k = 0; k < SL[1]; k++) { const i = sl0 + r * SL[1] + k, edge = r === 0 || k === 0 || r === SL[0] - 1 || k === SL[1] - 1 ? 0.75 : 1; col.set([78 * edge, 98 * edge, 122 * edge, KIND.slider], i * 4); if (r && k) tri.push(i - SL[1] - 1, i - 1, i, i - SL[1] - 1, i, i - SL[1]); }
+    const sl0 = n - nSl; sewn(col, E, tri, sl0, [70, 86, 106]);
     // the two wings, open: how far each point is from the one it goes with
     const old = (s, i) => { const o = (s * n0 + i) * 4; return [c.p[o] * u, c.p[o + 1] * u, c.p[o + 2] * u]; }, mean = (s, from, count, step = 1) => { const q = [0, 0, 0]; for (let i = 0; i < count; i++) { const v = old(s, from + i * step); for (let k = 0; k < 3; k++) q[k] += v[k] / count; } return q; };
     const start = new Int32Array(cloth + 1), who = [], much = []; L.goes.forEach((g, i) => { for (let k = 0; k < g.length; k += 2) { who.push(g[k]); much.push(g[k + 1]); } start[i + 1] = who.length; });
@@ -87,24 +128,21 @@ const Nine = (() => {
     // which way the wing faces and how far it is spread, from its two end ribs, its nose and its tail
     const lay = (s) => { const r = mean(s, BASE.ribs, 6 * BASE.rib), l = mean(s, BASE.skirts - 6 * BASE.rib, 6 * BASE.rib), nose = [0, 0, 0], tail = [0, 0, 0]; for (let i = 0; i < 14; i++) { const a = mean(s, i * BASE.half, 11), b = mean(s, i * BASE.half + (BASE.up.length - 1) * 11, 11); for (let k = 0; k < 3; k++) { nose[k] += a[k] / 14; tail[k] += b[k] / 14; } } const across = sub(l, r), x = unit(across), back = sub(tail, nose), on = dot(back, x), y = unit(back.map((v, i) => v - x[i] * on)), mid = nose.map((v, i) => (v + tail[i] + l[i] + r[i]) / 4); return { wide: len(across), x, y, z: cross(x, y), mid }; };
     const open = lay(S - 1); with_(S - 1); const off = new Float64Array(cloth * 3), inOpen = (d) => [dot(d, open.x), dot(d, open.y), dot(d, open.z)], far = len(sub(open.mid, FOOT)), more = LINE - 3.15, lift = unit(sub(open.mid, FOOT)).map((v) => v * more); for (let i = 0; i < cloth; i++) off.set(inOpen(L.P[i].map((v, k) => v - X[i * 3 + k] - lift[k])), i * 3);
-    const N = new Float64Array(n * 3), T = Uint16Array.from(tri), clothTri = L.T.length, slTri = (SL[0] - 1) * (SL[1] - 1) * 6;
+    const N = new Float64Array(n * 3), T = Uint16Array.from(tri), clothTri = L.T.length, slTri = SLID_TRI;
     for (let s = 0; s < S; s++) {
       with_(s); const f = lay(s), k = Math.min(1, f.wide / open.wide), away = sub(f.mid, FOOT), g = Math.min(1, len(away) / far) * more, up = unit(away);
       for (let i = 0; i < cloth * 3; i += 3) for (let a = 0; a < 3; a++) X[i + a] = s === S - 1 ? L.P[i / 3][a] : X[i + a] + (off[i] * f.x[a] + off[i + 1] * f.y[a] + off[i + 2] * f.z[a]) * k + up[a] * g;
       for (let i = 0; i < keep; i++) X.set(old(s, BASE.kept + i), (cloth + i) * 3);
-      // the slider: held up under the cloth until the wing has some air in it, then pushed down the lines as they spread (tools/opening.py: HELD, DOWN). Down, it is drawn together behind his head
-      const time = c.at[s], taut = ease((time - tight + 0.05) / 0.15), down = ease((time - tight - 0.45) / 1.05), rings = [0, 1, 2, 3].map((q) => { const of = L.runs.filter((r) => r.ring === q), F = [0, 1, 2].map((a) => of.reduce((v, r) => v + r.foot[a] / 5, 0)), M = [0, 1, 2].map((a) => of.reduce((v, r) => v + (X[r.ends[0] * 3 + a] + X[r.ends[1] * 3 + a]) / 10, 0)), l = len(sub(M, F)); return { F, d: Math.min(1, (0.045 + (l - 0.16) * (1 - down)) / l), P: F.map((v, a) => v + (M[a] - v) * Math.min(1, (0.045 + (l - 0.16) * (1 - down)) / l)) }; });
-      const hub = [0, 1, 2].map((a) => rings.reduce((v, r) => v + r.P[a] / 4, 0)); for (const [i, r] of rings.entries()) for (const [a, half] of [[0, SLIDER[0] / 2], [1, SLIDER[1] / 2]]) r.P[a] = clamp(r.P[a], hub[a] - half, hub[a] + half);
+      const time = c.at[s], taut = ease((time - tight + 0.05) / 0.15), down = ease((time - tight - 0.45) / 1.05), rings = [0, 1, 2, 3].map((q) => { const of = L.runs.filter((r) => r.ring === q); return ringAt([0, 1, 2].map((a) => of.reduce((v, r) => v + r.foot[a] / 5, 0)), [0, 1, 2].map((a) => of.reduce((v, r) => v + (X[r.ends[0] * 3 + a] + X[r.ends[1] * 3 + a]) / 10, 0)), down); }); hold(rings);
       let o = cloth + keep; for (const r of L.runs) {
         const old_ = r.kind === 1 ? RUN : STOPS, b0 = strung + r.from, ends = [r.foot, ...r.ends.map((q) => [X[q * 3], X[q * 3 + 1], X[q * 3 + 2]])], was = [old(s, b0), ...lastOf[r.kind].map((q) => old(s, b0 + q * 2))], D = ends.map((q, i) => sub(q, was[i])), ring = r.ring < 0 ? null : rings[r.ring]; let j = 0;
-        for (const part of shares[r.kind]) { const from = o; for (const share of part) { const q = old(s, b0 + j * 2); for (let a = 0; a < 3; a++) for (let w = 0; w < share.length; w++) q[a] += share[w] * D[w][a];
-          if (ring && taut > 0) { const v = 1 - share[0], here = ends[0].map((x, a) => x * (1 - ring.d) + (ends[1][a] + ends[2][a]) / 2 * ring.d), pull = taut * (v < ring.d ? v / ring.d : (1 - v) / Math.max(1 - ring.d, 1e-3)); for (let a = 0; a < 3; a++) q[a] += (ring.P[a] - here[a]) * pull; }      // through its ring
+        for (const [half, part] of shares[r.kind].entries()) { const from = o; for (const share of part) { const q = old(s, b0 + j * 2); for (let a = 0; a < 3; a++) for (let w = 0; w < share.length; w++) q[a] += share[w] * D[w][a];
+          if (ring && taut > 0) { const v = 1 - share[0], m = bend(ring, half, v, ...ends), stuck = inRing(ring, half, v); for (let a = 0; a < 3; a++) q[a] += stuck ? (ring.P[a] - q[a]) * taut : m[a] * taut; }      // through its ring
           X.set(q, o * 3); X.set(q, o * 3 + 3); o += 2; j++; }
           for (let i = 0; i < part.length; i++) { const a = from + Math.max(0, i - 1) * 2, b = from + Math.min(part.length - 1, i + 1) * 2, d = unit([X[b * 3] - X[a * 3], X[b * 3 + 1] - X[a * 3 + 1], X[b * 3 + 2] - X[a * 3 + 2] + 1e-9]); N.set(d, (from + i * 2) * 3); N.set(d, (from + i * 2 + 1) * 3); } }
         if (j * 2 !== old_) throw new Error("A line came out the wrong length.");
       }
-      for (let r = 0; r < SL[0]; r++) for (let q = 0; q < SL[1]; q++) { const v = r / (SL[0] - 1), w = q / (SL[1] - 1), [a, b, d, h] = rings.map((x) => x.P), wide_ = Math.abs(d[0] - a[0]), deep = Math.abs(b[1] - a[1]), bx = 0.5 * Math.sqrt(Math.max(0, SLIDER[0] ** 2 - wide_ ** 2)), by = 0.5 * Math.sqrt(Math.max(0, SLIDER[1] ** 2 - deep ** 2)), belly = taut * (4 * v * (1 - v) * (bx * 0.55 * (1 - 0.5 * down) + 0.03) + 4 * w * (1 - w) * by * 0.35), folds = 0.016 * down * Math.sin(v * 19 + w * 3) * 4 * w * (1 - w);
-        for (let k3 = 0; k3 < 3; k3++) X[(sl0 + r * SL[1] + q) * 3 + k3] = (a[k3] * (1 - w) + b[k3] * w) * (1 - v) + (d[k3] * (1 - w) + h[k3] * w) * v + (k3 === 2 ? belly * (1 - 0.35 * down) + folds : k3 === 1 ? belly * 0.7 * down + folds : 0); }
+      hang(rings, taut, down, X, sl0);
       // which way each point faces
       const faces = (from, to, a, b) => { N.fill(0, a * 3, b * 3); for (let i = from; i < to; i += 3) { const A = T[i] * 3, B = T[i + 1] * 3, D = T[i + 2] * 3, ax = X[B] - X[A], ay = X[B + 1] - X[A + 1], az = X[B + 2] - X[A + 2], bx = X[D] - X[A], by = X[D + 1] - X[A + 1], bz = X[D + 2] - X[A + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; for (const v of [A, B, D]) { N[v] += x; N[v + 1] += y; N[v + 2] += z; } } for (let i = a * 3; i < b * 3; i += 3) { const l = Math.hypot(N[i], N[i + 1], N[i + 2]) || 1; N[i] /= l; N[i + 1] /= l; N[i + 2] /= l; } };
       faces(0, clothTri, 0, cloth); faces(T.length - slTri, T.length, sl0, n);
@@ -113,6 +151,6 @@ const Nine = (() => {
     }
     return { way: "nine_" + c.way, n, stages: S, p, m, c: col, e: E, tri: T, at: c.at, span, plan: [H, CHORD[0], CELL / 2, LINE / 3.15], sewn: SEWN, tail: TAIL };
   }
-  return { build, layout, at, upper, lower, chord, SEWN, TAIL, LINE, CHORD, AT, CELL, H, TRIM, FOOT, BASE, SLIDER, pts };
+  return { build, reserve, layout, at, upper, lower, chord, SEWN, TAIL, LINE, CHORD, AT, CELL, H, TRIM, FOOT, BASE, SLIDER, pts };
 })();
 if (typeof module === "object") module.exports = Nine;
