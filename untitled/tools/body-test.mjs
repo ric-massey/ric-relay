@@ -40,10 +40,12 @@ if (part("tally2")) { const a = tally(2.5); ok(a.dead === 0 && a.out < 0.3, "2.5
 // His feet. A foot that is down stays where it is (the ball of it rolls a little as the heel lands and the toe leaves), his soles are on the ground and not in it, and his legs reach it
 {
   const watch = (name, depth, parts, most = 0.75) => {
+    // whichever part of the shoe moves least: heel, waist, ball or tip. Rolling up on his toes the ball goes on a metre a second and nothing slides (2026-12-31); if he slides, all of it moves
+    const guy = P.make(MOVES), shoes = (m) => m.feet.map((f) => f.sole.map(([j, s]) => { const b = guy.id[(j ? "ball" : "foot") + f.s], p = P.turn([...m.skin.Q.slice(b * 4, b * 4 + 4)], s.map((c, i) => c + guy.head[b][i])).map((c, i) => c + m.skin.X[b * 3 + i]); return [m.origin[0] - p[0], m.origin[2] + p[1]]; }));
     const m = on(depth); let was = null, held = [0, 0], far = 0, deep = 0, high = 0, n = 0;
     for (const [s, want, jump] of parts) for (let i = 0; i < s * 60; i++) {
-      m.step(1 / 60, typeof want === "function" ? want(i / 60) : want, jump && i < 6); const now = m.feet.map((f) => [...f.now]);
-      m.feet.forEach((f, k) => { if (m.grounded && f.held && held[k] && was) { far = Math.max(far, Math.hypot(now[k][0] - was[k][0], now[k][2] - was[k][2]) * 60); n++; } }); was = now; held = m.feet.map((f) => m.grounded && f.held);
+      m.step(1 / 60, typeof want === "function" ? want(i / 60) : want, jump && i < 6); const now = shoes(m);
+      m.feet.forEach((f, k) => { if (m.grounded && f.held && held[k] && was) { far = Math.max(far, Math.min(...now[k].map((p, j) => Math.hypot(p[0] - was[k][j][0], p[1] - was[k][j][1]))) * 60); n++; } }); was = now; held = m.feet.map((f) => m.grounded && f.held);
       if (m.grounded && depth === flat && i % 5 === 0) { const y = drawn(m.skin) + m.origin[1]; deep = Math.min(deep, y); if (m.speed < 1.5) high = Math.max(high, y); }
     }
     ok(n > 60 && far < most && deep > -0.012 && high < 0.03 && sane(m), `feet, ${name}: one that is down moves ${(far * 100).toFixed(0)} cm/s at most${depth === flat ? `, soles ${(deep * 100).toFixed(1)} cm at the deepest` : ""}`); return m;

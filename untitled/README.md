@@ -349,7 +349,7 @@ comparison means anything. Nobody has timed it on a real phone yet.
 ## The person in it
 
 Ric, 2026-12-30: "can you add in a person? like get ready for that?" **F, or the Walk button**, puts someone on the ground in the middle of the view, at the
-nearest place that can be stood on; F again flies from there. W A S D walks (1.4 m/s), Shift runs (4.5), Space jumps, the wheel moves the camera. On a phone the
+nearest place that can be stood on; F again flies from there. W A S D walks (1.4 m/s), Shift runs (5.4, a five minute mile), Space jumps, the wheel moves the camera. On a phone the
 stick walks, and runs pushed all the way.
 
 **He is the real guy** (`PERSON.md`) since 2026-12-30, in a lighter version; before that a stand-in made of plain shapes was. Ric, the same day, on what to put in: "i think climbing is the only thing i want
