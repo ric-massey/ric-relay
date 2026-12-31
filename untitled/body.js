@@ -10,7 +10,7 @@
    The world is one function, `depth(x, y, z)`: how many metres into rock this is, less than 0 in the open (land.depth). `top(x, z)` is about how high the ground
    is. feet.js has his feet: what is here only says how fast, which way and how he leans. Numbers from the walk and run are PERSON.md's; the rest (how steep is too steep, how high he jumps) are set by feel and are Ric's to change. */
 const Body = (() => {
-  const F = typeof Feet === "object" ? Feet : require("./feet.js"), A = typeof Air === "object" ? Air : require("./air.js"), S = typeof Flight === "object" ? Flight : require("./flight.js"), X = typeof Faults === "object" ? Faults : require("./faults.js");
+  const F = typeof Feet === "object" ? Feet : require("./feet.js"), Fingers = typeof Hands === "object" ? Hands : require("./hands.js"), A = typeof Air === "object" ? Air : require("./air.js"), S = typeof Flight === "object" ? Flight : require("./flight.js"), X = typeof Faults === "object" ? Faults : require("./faults.js"), Pack = typeof Packing === "object" ? Packing : require("./packing.js"), Cut = typeof Cutaway === "object" ? Cutaway : require("./cutaway.js");
   const WALK = 1.4, RUN = 4.5, JUMP = 2.9, STEP = 0.42, G = 9.81, TERMINAL = 55;      // metres a second; the most he steps up without climbing, metres
   const SLIDES = 0.62, WALL = 0.40;                                          // how level the ground is (1 flat, 0 upright): under the first he slides, under the second there is nothing to stand on
   const LETGO = 5.5;                                                         // falling faster than this (a drop of about 1.5 m) he is the ragdoll's, or, with room under him, skydiving
@@ -21,10 +21,16 @@ const Body = (() => {
   const ROOM = 24;                                                           // metres of air under him before a fall is a skydive and not a tumble
   const HANGS = 1.394;                                                       // the rings on his harness above the soles of his shoes: under his canopy, and in freefall, he is placed by them
   const SAFE = 6.5;                                                          // the hardest landing he keeps his feet in, metres a second downward. How the canopy flies is in air.js
+  const LETS = (t) => t < 5.15 || t > 6.1 ? 0 : 0.33 * Math.sin(Math.PI * (t - 5.15) / 0.95);      // letting the brakes off, seconds into the opening: both toggles a third of the way down and up again
+  const TAKES = [4.05, 4.9];                                                 // seconds into the opening: his hands go to the toggles, and have them (TOGGLES in tools/opening.py)
   const FULL = 6.6, BRAKES = 5.7;                                            // seconds into the opening (tools/opening.py): wing full and hands up; and the brakes let off, from when the toggles are his
-  const TOGGLE = (side, k) => [side * (0.02 * k + 0.02 * Math.sin(Math.PI * k)), -0.04 * k - 0.17 * Math.sin(Math.PI * k), -0.58 * k];      // where a toggle goes as it is pulled, metres. The same as in BODY_VS in land.js: change both or neither
-  const FALL = { foot: [50, 1.1, 0.10], tow: [54, 0, 0] };                   // when his pack stays shut (faults.js): how fast he still falls, how fast he is spun (radians a second), how far he is thrown over
-  const LIES = 6;                                                            // seconds his canopy lies there after he lands
+  /* Where his toggles are, metres from where the canopy files have them. Ric, 2026-12-30, with a photograph of a real one: "See something different with how far they are reaching for the handles?" Until he takes them they are
+     stowed at the top of the risers (STOWED). Then they come off, and are only in his hands: arms nearly straight, up and out (HIGH), the brake line straight from there to the wing. A full pull ends at his hips (HIPS), out in front of him on the way */
+  const STOWED = 0.15, HIGH = [0.232, -0.158, 0.341], HIPS = [0.02, -0.04, -0.58], FREE = [5.15, 5.7], UP = [5.6, 6.5];
+  const TOGGLE = (side, k, up) => { const from = [HIGH[0] * up, HIGH[1] * up, mix(STOWED, HIGH[2], up)], b = Math.sin(Math.PI * k); return [side * (mix(from[0], HIPS[0], k) + 0.02 * b), mix(from[1], HIPS[1], k) - 0.17 * b, mix(from[2], HIPS[2], k)]; };
+  const FALL = { foot: [50, 1.1, 0.10], tow: [54, 0, 0], weak: [55, 0, 0] };                   // when his pack stays shut (faults.js): how fast he still falls, how fast he is spun (radians a second), how far he is thrown over
+  const NEAR = 1.7;                                                          // how close to his canopy he has to be to pack it
+  const LIES = 6;                                                            // seconds until his canopy has finished settling
   const BALLS = [[0.62, 0.23], [1.02, 0.23], [1.42, 0.23], [1.68, 0.13]], FEET = [[0.2, 0.17], ...BALLS];    // what of him can't go into rock: height above his feet, radius. His feet only count in the air: on the ground they find their own height
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t;
   const qmul = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0], a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
@@ -34,18 +40,20 @@ const Body = (() => {
   const out = (v) => [-v[0], v[2], v[1]], into = (v) => [-v[0], v[2], v[1]];
 
   /* What a fall does to him. Ric, 2026-12-30: "falls are realistic in the death. but not broken bones. also heads being knocked out will be important." So nothing
-     breaks and nothing is counted down: he is all right, knocked out, or dead, by how hard his head and trunk are really hit as he lands and tumbles. Each blow
+     is counted down: he is all right, knocked out, or dead, by how hard his head and trunk are really hit as he lands and tumbles. Broken bones are begun but switched off
+     (`me.breaks`): "im going to add in broken bones.. i just need it to be realistic so i didnt want to do it yet". ragdoll.js says which (BREAKS), and `me.broken` keeps them until he is put down somewhere new. Each blow
      adds to `harm` by the fourth power of its speed over these, so one bad one kills and many small ones hardly count; at 1 he is dead. Set so that about
      half of falls on to flat rock kill from 12 to 14 m (the figure usually given for people is four or five storeys) and hardly any do from 5. */
   const KILLS = { head: 18.5, trunk: 13.7 }, BLOW = 3;                       // metres a second lost in one blow; less than BLOW is only a bump
+  const LIMPS = [0.75, 0.45], LEGS = /^(foot|calf|thigh)/;                     // metres a second he can manage with one leg broken, and with both. Real people mostly could not walk at all; judged, so that the game goes on
   const OUT = [5, 16], DAZED = 12;                                           // seconds he is out, for the lightest knock that does it and the worst he lives through; and how long after that he can't run
 
   function make({ depth, top, brush }, Rag, Guy, moves) {
     const rag = Rag.make(), by = rag.by, guy = Guy.make(moves), feet = F.make(guy, (...a) => floor(...a));      // feet.js has the ground under him
-    const me = { on: false, times: guy.times, p: [0, 0, 0], v: [0, 0, 0], yaw: 0, gone: 0, speed: 0, doing: "stand", origin: [0, 0, 0], bones: null, grounded: true, up: [0, 1, 0], dead: false, out: 0, dazed: 0, harm: 0, knock: 0, skin: null, chute: null, pack: "shut", ready: {}, spent: null, blow: [0, 0, 1, 0], clock: 0, turned: 0, jolt: 1, high: 99, toggles: {}, grips: {} };      // ready: which openings have come down (editor.js); he can't throw what isn't there
+    const me = { on: false, times: guy.times, p: [0, 0, 0], v: [0, 0, 0], yaw: 0, gone: 0, speed: 0, doing: "stand", origin: [0, 0, 0], bones: null, grounded: true, up: [0, 1, 0], dead: false, breaks: false, broken: [], out: 0, dazed: 0, harm: 0, knock: 0, skin: null, chute: null, pack: "shut", ready: {}, spent: null, blow: [0, 0, 1, 0], clock: 0, turned: 0, jolt: 1, high: 99, toggles: {}, grips: {} };      // ready: which openings have come down (editor.js); he can't throw what isn't there
     const flight = S.diver(), payload = A.payload(); me.flight = flight; me.payload = payload; me.surfaceFlight = false; me.sit = false;
-    let seen = 0, stride = 0, down = 0, rise = null, air = 0, jumped = 0, legs = 0, time = 0, shown = null, kind = "", from = null, sky = 0, style = "belly", held = false, wind = 0, tuck = 0, pitch = 0, bank = 0, grade = 0, turning = 0, was = [0, 0, 0], going = false, spin = 0, kneel = 0;
-    const wing = A.wing(), over = A.flips(), sp = (hz, damp) => A.spring(hz, damp), hung = { roll: sp(0.75, 0.24), pitch: sp(0.62, 0.22), twist: sp(0.55, 0.28), l: sp(0.95, 0.16), r: sp(0.85, 0.15), kl: sp(1.3, 0.2), kr: sp(1.2, 0.2), brace: sp(0.8, 0.9), nod: sp(0.8, 0.8), turn: sp(1.1, 0.8) }, soar = { roll: sp(0.8, 0.5), pitch: sp(0.55, 0.42), side: sp(0.9, 0.7), tip: sp(1.6, 0.8), see: sp(1.7, 0.9), track: sp(0.55, 0.85), slow: sp(0.8, 0.8), dive: sp(0.6, 0.85), back: sp(0.5, 0.9), tuck: sp(1.5, 0.95) }, body_ = { lean: sp(1.0, 1), tilt: sp(1.1, 1), arms: sp(1.1, 0.95), out: sp(1.1, 0.95), sit: sp(1.3, 1), nod: sp(1.2, 1) };      // hung and soar: what hangs or trails, each on a spring of its own, so it starts late and swings past. body_, on his feet, never swings past: a man holds himself up (Ric, 2026-12-30, of the walk: "he leans forward and sways back i need it to be realistic not arcadey or swingiy")
+    let seen = 0, stride = 0, down = 0, rise = null, air = 0, jumped = 0, legs = 0, time = 0, shown = null, kind = "", from = null, sky = 0, style = "belly", held = false, wind = 0, tuck = 0, pitch = 0, bank = 0, grade = 0, turning = 0, was = [0, 0, 0], going = false, spin = 0, kneel = 0, lame = [false, false];
+    const wing = A.wing(), over = A.flips(), sp = (hz, damp) => A.spring(hz, damp), hung = { roll: sp(0.75, 0.24), pitch: sp(0.62, 0.22), twist: sp(0.55, 0.28), l: sp(0.95, 0.16), r: sp(0.85, 0.15), kl: sp(1.3, 0.2), kr: sp(1.2, 0.2), brace: sp(0.8, 0.9), nod: sp(0.8, 0.8), turn: sp(1.1, 0.8) }, soar = { roll: sp(0.8, 0.5), pitch: sp(0.55, 0.42), side: sp(0.9, 0.7), tip: sp(1.6, 0.8), see: sp(1.7, 0.9), track: sp(0.55, 0.85), slow: sp(0.8, 0.8), dive: sp(0.6, 0.85), back: sp(0.5, 0.9), tuck: sp(1.5, 0.95), arm: sp(2.4, 1), lead: sp(1.7, 1) }, body_ = { lean: sp(1.0, 1), tilt: sp(1.1, 1), arms: sp(1.1, 0.95), out: sp(1.1, 0.95), sit: sp(1.3, 1), nod: sp(1.2, 1) };      // hung and soar: what hangs or trails, each on a spring of its own, so it starts late and swings past. body_, on his feet, never swings past: a man holds himself up (Ric, 2026-12-30, of the walk: "he leans forward and sways back i need it to be realistic not arcadey or swingiy")
     const still = (...sets) => { for (const set of sets) for (const k in set) set[k].set(0); };
 
     const slope = (x, y, z, e = 0.18) => { const n = [depth(x - e, y, z) - depth(x + e, y, z), depth(x, y - e, z) - depth(x, y + e, z), depth(x, y, z - e) - depth(x, y, z + e)], l = Math.hypot(...n); return l > 1e-6 ? n.map((v) => v / l) : [0, 1, 0]; };
@@ -72,7 +80,7 @@ const Body = (() => {
     /** Stands him on the ground at x, z. from: how high to start looking down, so he can be put under an arch and not on it. */
     me.place = (x, z, yaw = me.yaw, from = top(x, z) + 9) => {
       let y = floor(x, z, from, from - 60); for (let up = from; y === null && up < from + 60; up += 3) y = floor(x, z, up, up - 60);
-      me.p = [x, y ?? top(x, z), z]; me.v = [0, 0, 0]; me.yaw = yaw; seen = me.p[1]; stride = legs = down = air = 0; rise = null; me.grounded = true; me.up = slope(x, me.p[1], z, 0.22); me.doing = "stand"; me.speed = 0; me.dead = false; me.out = me.dazed = me.harm = me.knock = 0; me.chute = null; me.pack = "shut"; kind = ""; from = null; pitch = bank = grade = turning = wind = tuck = spin = 0; still(body_); me.spent = null; going = false; was = [0, 0, 0]; feet.free(guy.solve(guy.going(guy.gait(0), 0, time), facing()), me.p, yaw); room(me.p, me.v, true); pose(0); return me;
+      me.p = [x, y ?? top(x, z), z]; me.v = [0, 0, 0]; me.yaw = yaw; seen = me.p[1]; stride = legs = down = air = 0; rise = null; me.grounded = true; me.up = slope(x, me.p[1], z, 0.22); me.doing = "stand"; me.speed = 0; me.dead = false; me.broken = []; me.out = me.dazed = me.harm = me.knock = 0; me.chute = null; me.pack = "shut"; rig.fresh(); job = null; me.rig = null; me.work = false; knelt = 0; hold = grasp = 0; kind = ""; from = null; pitch = bank = grade = turning = wind = tuck = spin = 0; still(body_); me.spent = null; going = false; was = [0, 0, 0]; feet.free(guy.solve(guy.going(guy.gait(0), 0, time), facing()), me.p, yaw); room(me.p, me.v, true); pose(0); return me;
     };
 
     /** The same, but at the nearest place he can stand, within 60 m: where you point may be the face of a cliff. */
@@ -90,7 +98,12 @@ const Body = (() => {
     function walk(dt, want, jump) {
       if (brush && me.grounded) { const b = brush(me.p[0], me.p[1] + 0.2, me.p[2]); if (b > 0) want = want.map((v) => v * (1 - 0.55 * b)); }      // through a bush, but slower
       if (me.dazed > 0) { me.dazed = Math.max(0, me.dazed - dt); const l = Math.hypot(...want), a = Math.sin(me.dazed * 2.3) * 0.35 * Math.min(1, me.dazed / 4); if (l > 1.1) want = want.map((v) => v * 1.1 / l); want = [want[0] * Math.cos(a) - want[1] * Math.sin(a), want[0] * Math.sin(a) + want[1] * Math.cos(a)]; if (me.dazed > 0) jump = false; }      // he wanders a little off the way he means to go
+      lame = ["_l", "_r"].map((s) => me.broken.some((b) => LEGS.test(b) && b.endsWith(s))); if (lame[0] || lame[1]) { const l = Math.hypot(...want), most = LIMPS[lame[0] && lame[1] ? 1 : 0]; if (l > most) want = want.map((v) => v * most / l); jump = false; }      // no running and no jumping on a broken leg
       const n = Math.max(1, Math.ceil(Math.hypot(...me.v, 1) * dt / 0.09)), h = dt / n; jumped = Math.max(0, jumped - dt);
+      if (knelt > 0.15) { want = [0, 0]; jump = false; }      // still on his knees
+      const line = tied(); if (line && line.mid) { want = strains(line, want, dt); jump = false; } else tug *= Math.exp(-dt * 7);      // no further than his lines go
+      if (job?.what === "pack") { want = goesTo(dt); jump = false; }      // to where he works, and no further
+      if (job?.what === "reel") { want = facesIt(); jump = false; }      // he stands and pulls it in
       const asked = asks = Math.hypot(...want), e = asked > 0.05 ? Math.atan2(Math.sin(Math.atan2(want[0], -want[1]) - me.yaw), Math.cos(Math.atan2(want[0], -want[1]) - me.yaw)) : 0, fast = Math.hypot(me.v[0], me.v[2]); turning = asked > 0.05 ? e : 0; spin = 0;
       if (me.grounded && asked > 0.05) {                                     // he turns, and goes the way he faces. Right round on the run: he brakes first, and then turns
         const about_ = Math.abs(e) > 1.9 && fast > 1.6; if (!about_) { const most = Math.min(SPINS, CORNERS / Math.max(fast, 0.1)); spin = clamp(e * 9, -most, most); me.yaw += Math.sign(spin) * Math.min(Math.abs(spin) * dt, Math.abs(e)); }
@@ -107,11 +120,11 @@ const Body = (() => {
           if (off && !slip) { v[1] = JUMP; me.grounded = false; jumped = 0.35; air = 0; jump = off = false; }
         }
         if (me.grounded) {
-          const was = [...p], hop = (dx, dz) => { p[0] = was[0] + dx; p[1] = was[1]; p[2] = was[2] + dz; if (!room(p, v, true)) return false; const l = Math.hypot(p[0] - was[0], p[2] - was[2]), y = footing(p[0], p[2], was[1] + STEP, was[1] - STEP - l); if (y === null) return depth(p[0], was[1] + STEP, p[2]) > 0 ? false : null; p[1] = y; return true; };
+          const was = [...p], hop = (dx, dz) => { p[0] = was[0] + dx; p[1] = was[1]; p[2] = was[2] + dz; if (!room(p, v, true)) return false; const l = Math.hypot(p[0] - was[0], p[2] - was[2]), y = footing(p[0], p[2], was[1] + STEP, was[1] - STEP - l); if (y === null) return line || depth(p[0], was[1] + STEP, p[2]) > 0 ? false : null; p[1] = y; return true; };
           let ok = hop(v[0] * h, v[2] * h); if (ok === false) { ok = hop(v[0] * h, 0); if (ok) v[2] = 0; else if (ok === false) { ok = hop(0, v[2] * h); if (ok) v[0] = 0; } }      // round what is in the way, if there is a way round
           if (ok === false) { p[0] = was[0]; p[1] = was[1]; p[2] = was[2]; v[0] = v[2] = 0; }
           else if (ok === null) { me.grounded = false; air = 0; v[1] = Math.min(0, (p[1] - was[1]) / h); }
-          else { const u = slope(p[0], p[1], p[2], 0.22); me.up = me.up.map((a, i) => mix(a, u[i], 1 - Math.exp(-h * 18))); if (u[1] < WALL && me.up[1] < WALL) { me.grounded = false; air = 0; v[1] = 0; v[0] += u[0] * 0.4; v[2] += u[2] * 0.4; } else v[1] = 0; me.gone += Math.hypot(p[0] - was[0], p[2] - was[2]); }
+          else { const u = slope(p[0], p[1], p[2], 0.22); me.up = me.up.map((a, i) => mix(a, u[i], 1 - Math.exp(-h * 18))); if (line && u[1] < WALL) { p[0] = was[0]; p[1] = was[1]; p[2] = was[2]; v[0] = v[2] = 0; } else if (u[1] < WALL && me.up[1] < WALL) { me.grounded = false; air = 0; v[1] = 0; v[0] += u[0] * 0.4; v[2] += u[2] * 0.4; } else v[1] = 0; me.gone += Math.hypot(p[0] - was[0], p[2] - was[2]); }
         } else {
           air += h; const s = Math.hypot(...v), d = G * s / TERMINAL ** 2 * h; v[1] -= G * h; for (let i = 0; i < 3; i++) v[i] -= v[i] * d; v[0] += (want[0] - v[0]) * h * 0.5 * (want[0] ? 1 : 0); v[2] += (want[1] - v[2]) * h * 0.5 * (want[1] ? 1 : 0);
           const y0 = p[1]; for (let i = 0; i < 3; i++) p[i] += v[i] * h; room(p, v, false);
@@ -119,10 +132,11 @@ const Body = (() => {
           if (v[1] < -LETGO) return high(p) ? dive() : drop();
         }
       }
-      stuck = (want[0] || want[1]) && Math.hypot(me.v[0], me.v[2]) < 0.05 && wedged() ? stuck + dt : 0; if (stuck > 0.7) { stuck = 0; return me.settle(me.p[0], me.p[2], me.yaw, me.p[1] + 2); }      // caught in a crack: put down beside it
+      if (line?.mid && me.grounded) { const d = [me.p[0] - line.mid[0], me.p[2] - line.mid[2]], l = Math.hypot(...d), most = Math.max(line.far, line.was || 0); if (l > most) { me.p[0] -= d[0] / l * (l - most); me.p[2] -= d[1] / l * (l - most); } line.was = l > line.far ? Math.min(l, most) : 0; }      // not a hair further, however long he leans
+      stuck = !line && (want[0] || want[1]) && Math.hypot(me.v[0], me.v[2]) < 0.05 && wedged() ? stuck + dt : 0; if (stuck > 0.7) { stuck = 0; const had = laid(), off = me.rig, left = rig.let_; me.settle(me.p[0], me.p[2], me.yaw, me.p[1] + 2); if (had) { me.spent = had; me.rig = off; me.pack = "open"; rig.let_ = left; } return me; }      // caught in a crack: put down beside it
       me.speed = Math.hypot(me.v[0], me.v[2]);
       me.doing = !me.grounded ? "air" : me.up[1] < SLIDES ? "slide" : me.speed < 0.15 ? "stand" : me.speed < 2.3 ? "walk" : "run"; pose(dt);
-      if (((jump && !held) || asking) && !me.grounded && air > 0.1 && drops(me.p)) toss("feet");
+      if (((jump && !held) || asking) && !me.grounded && air > 0.1) toss("feet");
     }
 
     /** Shows a pose, eased out of whatever he was doing before: `what` names it, and a new name starts the change. about: the point of him that is put at `origin`. */
@@ -130,12 +144,13 @@ const Body = (() => {
       // the difference between the two is what fades, and not the old pose: a frozen pose faded out stops him dead in the middle of a move
       if (what !== kind) { from = kind && shown && over ? { q: shown.q.map((q, i) => Guy.qmul(q, Guy.conj(p.q[i]))), d: shown.t.map((v, i) => v - p.t[i]), t: 0, over } : null; kind = what; }
       if (from) { from.t += dt; const u = Math.min(1, from.t / from.over), w = (1 - u) ** 3 * (1 + 3 * u + 6 * u * u); if (u >= 1) from = null; else p = { q: p.q.map((q, i) => Guy.qmul(Guy.slerp([0, 0, 0, 1], from.q[i], w), q)), t: p.t.map((v, i) => v + from.d[i] * w) }; }
-      shown = p; const s = guy.solve(p, whole); place(s); if (fix) fix(s); me.skin = guy.lists(s); me.bones = guy.parts(s);
+      if (grasp > 0.01) { p = { q: p.q.slice(), t: p.t }; for (const i of DIGITS) p.q[i] = Guy.slerp(p.q[i], FIST[i], grasp * 0.8); } shown = p; const s = guy.solve(p, whole); place(s); if (fix) fix(s); if (rig.pulls.length) rig.arms(s, dt, into(me.origin), into(me.v), hinged); stood = s; me.skin = guy.lists(s); me.bones = guy.parts(s);
     }
     const facing = () => about(2, -me.yaw);
 
     /** On his feet, or in the air for a moment: the walk and the run by how far he has gone, leaning as he speeds up, brakes and turns, crouched before a jump and as he lands. feet.js puts it on the ground. */
     function pose(dt) {
+      if (me.grounded && !rise && (job?.what === "pack" && job.down || knelt > 0.01) && laid()) return kneels(dt); knelt = 0;
       time += dt; const ground = me.grounded, slides = me.doing === "slide", soft = (r) => (dt ? 1 - Math.exp(-dt * r) : 1), g = guy.gait(ground ? me.speed : Math.min(me.speed, RUN) * 0.75); let moves = ground && !slides && !rise && (me.speed > 0.15 || Math.abs(spin) > 0.7);
       const short = 1 - 0.6 * Math.min(0.6, Math.abs(grade)); g.size *= short; g.loop *= short;      // shorter, quicker steps on a hill, either way
       if (moves && !going) { if (kind === "ground" || me.speed < 1) stride = feet.first(me.yaw, turning); else if (kind !== "air" || air > 0.15) stride = feet.catches(me.yaw); } going = moves;      // which foot takes him; off a little bump, the one that was going to
@@ -146,19 +161,23 @@ const Body = (() => {
       const sit = clamp(body_.sit.to(clamp(on_ > 0 ? on_ * 0.011 : -on_ * 0.007, 0, 0.06) * much, dt), -0.006, 0.08), nod = clamp(body_.nod.to(clamp(on_ * 0.012, -0.1, 0.08) * much, dt), -0.14, 0.12);      // measured from recordings of people setting off and stopping (tools/mocap.py): driving off, the back tips 20 to 28 degrees and the hips sink 5 cm more than in a steady run; braking hard they sit back, nearly upright, 6 cm down into the knees. On springs, so he settles when he has stopped
       bank = clamp(body_.tilt.to(clamp(Math.atan2(off_, G) * 0.45, -0.26, 0.26), dt), -0.25, 0.25); const trail = body_.arms.to(clamp(on_ * 0.012, -0.09, 0.14) * much, dt), flung = body_.out.to(clamp(off_ * 0.02, -0.16, 0.16), dt); grade = mix(grade, ground && !rise ? Math.atan2(-(me.up[0] * sy - me.up[2] * cy), Math.max(0.3, me.up[1])) * Math.min(1, me.speed / 1.2) : 0, soft(5));      // into the way he is pushed; and to the hill
       tuck = mix(tuck, ground ? 0 : (me.v[1] > -1.2 ? 0.45 : 0.2) * (me.speed > 2 ? 0.3 : 1), soft(me.v[1] > 0 ? 14 : 9));      // knees up as he rises, legs down again for the ground
-      const dip = wind > 0 ? 0.7 : 0, up = rise ? rise.t / GETS_UP : 1, squat = rise ? 1.25 * Guy.ease(1.9 - up * 1.9) : 0, k = Math.max(Guy.ease(legs), dip, slides ? 0.5 : 0, squat); kneel = mix(kneel, k, soft(rise ? 60 : 22)); const c = kneel, hill = grade > 0 ? grade * 0.42 : grade * 0.16, e = clamp(turning, -1, 1);
-      let p = guy.going(g, stride, time); if (Math.abs(trail) + Math.abs(flung) + Math.abs(pitch) + Math.abs(nod) > 0.008) { const n = pitch * 0.55 - Math.max(0, pitch) * 0.9; p = guy.bent(p, { spine_02: [-n * 0.5, 0, 0], neck_01: [-Math.abs(n) * 0.5 * Math.sign(pitch) - nod * 0.4, 0, 0], head: [-Math.abs(n) * 0.6 * Math.sign(pitch) - nod * 0.6, flung * 0.3, 0], upperarm_l: [trail, flung * 0.6, 0], upperarm_r: [trail, flung * 0.6, 0], lowerarm_l: [trail * 0.6 - Math.abs(trail) * 0.5, 0, 0], lowerarm_r: [trail * 0.6 - Math.abs(trail) * 0.5, 0, 0] }); }      // his arms and head come along late
+      const dip = wind > 0 ? 0.7 : 0, up = rise ? rise.t / GETS_UP : 1, squat = rise ? 1.25 * Guy.ease(1.9 - up * 1.9) : 0, k = Math.max(Guy.ease(legs), dip, slides ? 0.5 : 0, squat, job?.what === "pack" ? stoops() * 0.85 : stoops(), tug * 0.24); const lifts = job?.what === "pack" && job.there ? stoops() : 0; bow = mix(bow, lifts, soft(8)); /* bow: over at the hips; the rest is his knees */ kneel = mix(kneel, k, soft(rise ? 60 : lifts || bow > 0.05 ? 8 : 22)); const c = kneel, hill = grade > 0 ? grade * 0.42 : grade * 0.16, e = clamp(turning, -1, 1);
+      const on = (i) => { const q = (stride * 2 + (i ? 0 : 0.5)) % 1; return moves && lame[i] && q < 0.62 ? Math.sin(q / 0.62 * Math.PI) : 0; }, sore = [on(0), on(1)], limp_ = sore[0] + sore[1];      // how much of his weight is on a broken leg: he drops and leans over it, and comes off it
+      let p = guy.going(g, stride, time); if (job?.what === "undo" || nods > 0.01) { const t = job?.what === "undo" ? job.t : 9; nods = mix(nods, t < 0.8 ? 1 : 0, soft(9)); p = guy.bent(p, { spine_03: [0.06 * nods, 0, 0], neck_01: [0.22 * nods, 0, 0], head: [0.30 * nods, 0, 0] }); }      // he looks down at what he undoes
+      if (bow > 0.01) p = guy.bent(p, { pelvis: [0.60 * bow, 0, 0], thigh_l: [-0.60 * bow, 0, 0], thigh_r: [-0.60 * bow, 0, 0], spine_01: [0.30 * bow, 0, 0], spine_02: [0.25 * bow, 0, 0], neck_01: [-0.10 * bow, 0, 0] });      // right down to his rig, to put it on the ground or take it up
+      if (limp_ > 0) p = guy.bent(p, { spine_01: [0.05 * limp_, 0.07 * (sore[0] - sore[1]), 0], spine_02: [0.04 * limp_, 0.07 * (sore[0] - sore[1]), 0], head: [0.05 * limp_, -0.06 * (sore[0] - sore[1]), 0] }); if (Math.abs(trail) + Math.abs(flung) + Math.abs(pitch) + Math.abs(nod) > 0.008) { const n = pitch * 0.55 - Math.max(0, pitch) * 0.9; p = guy.bent(p, { spine_02: [-n * 0.5, 0, 0], neck_01: [-Math.abs(n) * 0.5 * Math.sign(pitch) - nod * 0.4, 0, 0], head: [-Math.abs(n) * 0.6 * Math.sign(pitch) - nod * 0.6, flung * 0.3, 0], upperarm_l: [trail, flung * 0.6, 0], upperarm_r: [trail, flung * 0.6, 0], lowerarm_l: [trail * 0.6 - Math.abs(trail) * 0.5, 0, 0], lowerarm_r: [trail * 0.6 - Math.abs(trail) * 0.5, 0, 0] }); }      // his arms and head come along late
       if (c > 0.005 || tuck > 0.005 || Math.abs(hill) > 0.005 || Math.abs(e) > 0.01) {
         const t = tuck, more = { spine_01: [c * 0.34 + hill * 0.5 + t * 0.12, 0, -e * 0.06], spine_02: [c * 0.28 + hill * 0.5 + t * 0.1, 0, -e * 0.1], neck_01: [-c * 0.18 - hill * 0.3, 0, -e * 0.14], head: [-c * 0.22 - hill * 0.4, 0, -e * 0.22] };
         for (const [s, m] of [["_l", 1], ["_r", -1]]) { more["upperarm" + s] = [(wind > 0 ? c * 0.9 : -c * 0.35) - t * (me.speed > 0.8 ? 0.9 : 2.1), -(c * 0.3 + t * 0.6) * m, 0]; more["lowerarm" + s] = [-c * 0.55 - t * 0.7, 0, 0]; const b = rise ? c : t; if (b > 0.005) { more["thigh" + s] = [-b * (rise ? 1.05 : m > 0 ? 1 : 0.6), 0, 0]; more["calf" + s] = [b * 1.65, 0, 0]; more["foot" + s] = [b * (rise ? -0.55 : 0.4), 0, 0]; } } p = guy.bent(p, more);
       }
       if (ground && dt) seen -= clamp((me.up[0] * me.v[0] + me.up[2] * me.v[2]) / Math.max(0.5, me.up[1]) * dt, -0.2, 0.2);      // up and down a slope with him
       seen = ground ? mix(me.p[1], seen, Math.exp(-dt * 11)) : me.p[1]; if (Math.abs(seen - me.p[1]) > 0.5) seen = me.p[1];      // a step up is taken over a moment, not at once
-      const what = rise ? "up" : ground ? "ground" : "air"; me.origin = [me.p[0], seen, me.p[2]]; const whole = ground ? qmul(facing(), qmul(about(0, pitch), about(1, -bank))) : facing();
+      const what = rise ? "up" : ground ? "ground" : "air"; me.origin = [me.p[0], seen, me.p[2]]; const whole = ground ? qmul(facing(), qmul(about(0, pitch + tug * 0.22 - bow * 0.14), about(1, -bank))) : facing();
       show(dt, what, p, rise ? 0.95 : ground ? 0.16 : 0.14, whole, (s) => { for (const h of s.H) h[2] += Guy.FLOOR; }, (s) => {
+        carries(s, dt);
         if (!ground || (rise && from)) { if (rise) { let least = 9; s.H.forEach((h, i) => { if (i) least = Math.min(least, h[2] - (i === guy.id.ball_l || i === guy.id.ball_r ? 0.032 : 0.07)); }); guy.move(s, [0, 0, -Math.max(least, -0.4) * (least < 0 ? 1 : Guy.ease(rise.t / 0.6))]); } feet.free(s, me.origin, me.yaw); return; }      // gathering himself: on the ground by whatever of him is lowest
         if (rise) guy.move(s, [0, 0, 0.0323 - Math.min(s.H[guy.id.ball_l][2], s.H[guy.id.ball_r][2])]);
-        feet.ground(s, { dt, origin: me.origin, p: me.p, yaw: me.yaw, v: me.v, speed: me.speed, phase: stride, gait: g, moves, slides, up: me.up, crouch: rise ? 0 : c * 0.27 + sit });
+        feet.ground(s, { dt, origin: me.origin, p: me.p, yaw: me.yaw, v: me.v, speed: me.speed, phase: stride, gait: g, moves, slides, up: me.up, crouch: rise ? 0 : c * 0.27 + sit + 0.035 * limp_ });
       });
       if (rise) { rise.t += dt; if (rise.t >= GETS_UP) rise = null; }
     }
@@ -169,23 +188,70 @@ const Body = (() => {
     const high = (p) => !meets([p[0], p[1] + 0.3, p[2]], me.v, ROOM, 4);
     const hang = (s) => { const c = guy.rings(s); for (const h of s.H) for (let i = 0; i < 3; i++) h[i] -= c[i]; };
     const inRock = () => [-0.9, -0.3, 0.3].some((h) => depth(me.p[0], me.p[1] + h, me.p[2]) > -0.25);
-    function dive() { me.p[1] += HANGS; me.origin = [...me.p]; me.doing = "sky"; me.grounded = false; sky = 0; steady = 9; style = "belly"; rise = null; still(soar); over.start(); flight.start(me.yaw); turns = 0; me.spent = null; }
+    function dive() { me.p[1] += HANGS; me.origin = [...me.p]; me.doing = "sky"; me.grounded = false; sky = 0; steady = 9; style = "belly"; rise = null; still(soar); over.start(); flight.start(me.yaw); turns = 0; if (!trailing() && !laid()) me.spent = null; }
     /* It can go wrong, and faults.js says how and how often. loose: how badly he is placed when he throws, 0 steady to 1: diving, leaning hard into a turn (an ordinary slide, 0.42, does not count), or having just rolled over. me.luck: tests put their own here. */
     const LOOP = 4.6, loose = () => Math.min(1, (style === "dive" ? 0.5 : 0) + clamp((Math.abs(soar.roll.x) - 0.45) / 0.15, 0, 1) + (steady < 0.6 ? 0.5 : 0)); let steady = 9, turns = 0, upright = null, effort = 0, asks = 0, lay = null; me.luck = Math.random;
     // Ric, 2026-12-30: "C is deploy paraqchute and when you click it the charachter imidatly pulls the pilot chute". The openings begin with half a second of falling before his hand moves (REACH in tools/opening.py): they are taken up from there.
     // Then: "Make it so you can always deploy the parachute when falling". So from any height, and tumbling too. Asked for when it can't come out yet (not clear of the edge, against the wall, still loading), it is remembered until it
-    // can or he is down. Only a hop is left out, with less than DROPS metres under him, or a second press of Space in a jump on the flat would throw it. One that has gone wrong is the only one he has
-    const AT_ONCE = 0.5, DROPS = 2.5; let asking = false; me.throw = () => { if (me.chute?.fault) me.chute.fault.ask = true; else if (!me.grounded && !me.dead && me.doing !== "chute") asking = true; };
-    const drops = (p) => !meets([p[0], p[1] + 0.3, p[2]], me.v, DROPS, 4);
-    /** Reaches back for the pilot chute. way: how he is falling, which is how it is made to open (RIG.md). */
-    function toss(way) { const foul = me.doing === "sky" || me.doing === "fall" ? X.draw(me.luck, way === "back", loose()) : null, foot = foul === "foot" && me.ready.back, has = foot ? "back" : me.ready[way] ? way : Object.keys(me.ready)[0]; if (!has) { asking = true; return; } const fault = foul ? X.start(foul, me.luck) : null; if (me.doing !== "sky" && me.doing !== "fall") dive(); me.doing = "chute"; asking = false; me.chute = { way: has, t: AT_ONCE, at: AT_ONCE, q: [0, 0, 0, 1], fly: [0, 0, 0, 0], start: soar.roll.x, fault, clip: foot ? "caught" : has, bad: !!fault?.shut, spin: 0, soft: 0.3 };
-      still(hung); payload.reset(); wing.start(me.yaw, time); }
+    // can or he is down. One that is out already is the only one he has
+    const AT_ONCE = 0.5; let asking = false; me.throw = () => { if (laid()) return; if (rig.kit === "sky" && rig.let_.thrown) {
+      if (me.doing === "fall" && !trailing() && (rig.let_.reserve || !rig.let_.cut)) { rig.fresh(); asking = true; return; }      // knocked out from under both: a fresh pack, as after any wall
+      if (rig.second() && me.doing === "fall") asking = true; return; } if (me.chute?.fault) me.chute.fault.ask = true; else if (!me.grounded && !me.dead && me.doing !== "chute") asking = true; };
+    // While his canopy lies unpacked he has nothing to throw, however far he falls. Ric, 2026-12-31: "your chute stays there and you cant deploy again you have to go get your chute and pack it". (For a few hours before that he had a fresh pack off a cliff.) editor.js says so when Space is pressed
+    /* Space throws the pilot chute, and the pilot chute opens the parachute, if it can (Ric, 2026-12-30: "when you press space bar in the air your pulling out the pilot chute not deploying the chute"). It pulls as hard as the air going past
+       it, and the pin holds until that is PIN_HOLDS newtons on a tight line: about 10 metres a second, a fall of a bit over 5 m, and faster where the air is thin. Thrown slower, it is out on its line with the pack still shut ("you will throw your
+       pilot but the chute wont deploy"): "weak" in faults.js. It stays out, trailing after him over the ground, and if he falls fast enough later it opens then, by itself. PIN_HOLDS is judged, and for Ric's brother.
+       LET_GO: when it leaves his hand (tools/opening.py); GOES: about how long after that it has the pin out. */
+    const PIN_HOLDS = 18, LET_GO = 1.2, GOES = 0.35; let stood = null;
+    const trailing = () => me.spent?.fault?.kind === "weak", through = (more = 0) => { const w = windAt(); return Math.hypot(me.v[0] - w[0], me.v[1] - more - w[1], me.v[2] - w[2]); };
+    const pulls = (more) => A.TOW.drag * (me.density ?? A.CANOPY.rho) / A.CANOPY.rho * through(more) ** 2 >= PIN_HOLDS;
+    /** Seconds until he meets the ground as he is going, if that is within a second. p: his feet. */
+    const lands = (p) => { let [x, y, z] = p, w = me.v[1]; const h = 0.02; for (let t = h; t < 1; t += h) { w -= G * h; x += me.v[0] * h; y += w * h; z += me.v[2] * h; if (depth(x, y, z) > 0) return t; } return 9; };
+    /** Reaches back for the pilot chute. way: how he is falling, which is how it is made to open (RIG.md). w: it is out already, and has just pulled the pin. In a hop he is quicker about it, to have it out before he lands. */
+    function toss(way, w = null) { if (laid()) { asking = false; return; } if (rig.kit === "sky" && rig.let_.cut) return second(); const inhand = !w && holding(); if (me.spent?.tied && !w && !inhand) { asking = false; return; } const left = !w && me.doing === "air" ? lands(me.p) : 9, foul = w ? null :  me.doing === "sky" || me.doing === "fall" ? X.draw(me.luck, way === "back", loose()) : null, foot = foul === "foot" && me.ready.back, has = foot ? "back" : me.ready[way] ? way : Object.keys(me.ready)[0]; if (!has) { asking = true; return; } const fault = w ? w.fault.then : foul ? X.start(foul, me.luck) : null, t0 = w ? guy.times[has][1] - 0.35 : inhand ? HELD_AT : AT_ONCE; me.spent = job = null; if (fault?.kind === "tow" && rig.kit === "sky") fault.much = 0.62; /* not cocked when it was packed: it never fills (land.js) */ if (me.doing !== "sky" && me.doing !== "fall") dive(); me.doing = "chute"; asking = false; rig.let_.thrown = true; me.chute = { way: has, t: t0, at: t0, quick: clamp((LET_GO + 0.05 - t0) / left, 1, 3), q: [0, 0, 0, 1], fly: [0, 0, 0, 0], start: soar.roll.x, fault, clip: foot ? "caught" : has, bad: !!fault?.shut, spin: 0, soft: inhand ? 0.16 : 0.3 };
+      still(hung); payload.reset(); wing.fit(nine() ? A.NINE : null).start(me.yaw, time); }
+    /** Is the canopy over him the skydiving rig's nine-cell main (nine.js)? */
+    function nine_(c) { return rig.kit === "sky" && !c.reserve; }
+    function nine() { return rig.kit === "sky" && !!me.chute && !me.chute.reserve; }
+    /* The skydiving rig (cutaway.js). second: the reserve, once its pin is out. Its pilot chute is on a spring, so it needs no throwing and no speed: the opening is taken up from where the BASE one has left his hand. None of faults.js is drawn for it.
+       letGo: the main leaves him, and he falls. What is left of it is `rig.lost`, which land.js draws like the one he flies. */
+    const rig = Cut.make(guy); me.sky = rig; me.cut = () => me.grounded ? unties() : !me.dead && me.doing === "chute" && me.chute.t > LET_GO && rig.cut();
+    function second() {
+      const has = me.ready.belly ? "belly" : Object.keys(me.ready)[0]; if (!has) { asking = true; return; } if (trailing() || me.spent) me.spent = null; job = null; asking = rig.asked = false; rig.let_.reserve = true; rig.let_.shut = me.pack !== "open"; const t0 = LET_GO + 0.05;
+      me.doing = "chute"; me.chute = { way: has, t: t0, at: t0, quick: 1, q: [0, 0, 0, 1], fly: [0, 0, 0, 0], start: 0, fault: null, clip: has, bad: false, spin: 0, soft: 0.45, reserve: true }; still(hung); payload.reset(); wing.fit(null).start(me.yaw, time);
+    }
+    /** The reserve while the main is still on him: both fly (Cut.pair). With the main's pack still shut there is only the reserve; the pilot chute that did nothing is faded out. */
+    const beside = pilot_(); function two() {
+      if (me.chute.bad) { letGo(); return second(); }
+      const has = me.ready.belly ? "belly" : Object.keys(me.ready)[0], t0 = LET_GO + 0.05; rig.let_.reserve = true; rig.let_.shut = false;
+      rig.both = { way: has, reserve: true, t: t0, at: t0, q: me.chute.q, fly: [0, 0, 0, 0], fault: null, bad: false, soft: 0.45, spin: 0, start: 0, form: me.luck() < Cut.BESIDE ? "side" : "bi", side: me.luck() < 0.5 ? 1 : -1, strain: 0, apart: 0, fore: 0, dives: 0, tilt: [0, 0] };
+    }
+    const loose_ = pilot_(); function letGo() {
+      const c = me.chute; if (!c) return; const out = me.pack === "open" && c.t > guy.times[c.way][0] + 0.05; rig.lost = { way: c.way, fault: c.bad ? c.fault : null, t: c.t, at: c.at, p: [...me.p], v: [...me.v], q: c.q, q0: c.q, fly: [...c.fly], sides: c.sides, fold: c.fold, foot: c.foot, pin: c.pin, pilot: c.pilot, nose: c.nose, towed: false, age: 0, gone: 0, lies: 0, ground: -1e9, out, spin: (me.luck() - 0.5) * 1.2 };
+      me.chute = null; me.doing = "sky"; me.grounded = false; sky = 1; steady = 9; style = "belly"; rise = null; asking = false; still(soar); over.start(); flight.start(me.yaw); turns = 0;
+      const b = rig.both; if (b) { rig.both = null; b.towed = false; me.chute = b; me.doing = "chute"; me.pack = "open"; still(hung); payload.reset(); wing.fit(null).start(me.yaw, time); }      // the reserve has him already
+    }
+    /** The main once nobody hangs from it: it stops flying, folds up on itself and comes down slowly with the wind, some way off. A pilot chute whose pack never opened is only faded out. The rate it sinks at is judged. */
+    function drifts(dt) {
+      const c = rig.lost; if (!c) return; const a = c.age += dt, w = windAt(), k = 1 - Math.exp(-dt * 1.4), slow = Math.exp(-a * 1.6); if (!c.out) { c.gone = a; c.p = [...me.p]; if (a >= 1) rig.lost = null; return; }
+      if (a > 150 || Math.hypot(...c.p.map((x, i) => x - me.p[i])) > 2500) { rig.lost = null; return; } if (c.lies > 0) { c.lies = Math.min(1, c.lies + dt / 1.9); return; }
+      for (let i = 0; i < 3; i++) { c.v[i] += ((i === 1 ? -5.2 : w[i] + Math.sin(a * 0.9 + i) * 0.8) - c.v[i]) * k; c.p[i] += c.v[i] * dt; }
+      const over_ = 0.95 * A.ease(a / 2.4) + 0.22 * Math.sin(a * 1.7), side_ = 0.35 * Math.sin(a * 1.15) * A.ease(a / 2); c.fly = [0, 0, 1 - 0.62 * A.ease(a / 1.6), 9 * slow + 3]; c.at = Math.min(c.at, FULL); c.q = qmul(about(2, -c.spin * a), qmul(c.q0, qmul(about(0, -over_), about(1, side_))));
+      loose_(c, c.p, dt); const y = floor(c.p[0], c.p[2], c.p[1] + 1, c.p[1] - 0.6); if (y !== null) { c.ground = y; c.lies = 0.01; c.p[1] = y + 0.12; }
+    }
+    /** Once a frame, before he moves. */
+    function kits(dt) {
+      if (rig.kit !== "sky") return; if (me.dead || me.grounded || me.doing === "fall") { rig.pulls = rig.pulls.filter((p) => !p.waits && (p.t >= Cut.REACH || tied())); if (me.grounded && !me.spent && me.pack === "shut" && (rig.let_.thrown || rig.let_.reserve)) rig.let_ = {}; }
+      for (const e of rig.step(dt)) if (e === "cut") { if (me.grounded) lets(); else letGo(); } else if (me.doing === "sky") second(); else if (me.doing === "chute") two();
+      const b = rig.both; if (b && me.doing !== "chute") { rig.both = null; rig.lost = { ...b, p: [...me.p], v: [...me.v], q0: b.q, age: 0, gone: 0, lies: me.grounded ? 0.01 : 0, ground: me.grounded ? me.p[1] : -1e9, out: true, towed: false }; if (me.grounded) rig.lost.p[1] += 0.12; }      // down, or knocked out of the air: the reserve lies by the main
+      drifts(dt);
+    }
     /** Start in full flight without replaying a deployment or inventing a second rig. Position: harness rings, map metres. */
     me.canopyAt = (position, yaw = me.yaw) => {
       const way = ["belly","feet","dive","back"].find(k=>me.ready[k]); if (!way || !position.every(Number.isFinite)) return false;
-      me.on = true; me.dead = false; me.out = me.dazed = me.harm = 0; me.spent = null; me.grounded = false; me.doing = "chute"; me.p = [...position]; me.origin = [...position]; me.yaw = yaw; me.pack = "open"; asking = 0; rise = null;
-      me.chute = { way, t: FULL, at: FULL, q: facing(), fly: [0,0,1,0], soft: 0.3, bad: false, spin: 0 }; wing.start(yaw,time); still(hung); payload.reset();
-      const scale = Math.sqrt(A.CANOPY.rho/(me.density ?? A.CANOPY.rho)), wind = windAt(); me.v = [Math.sin(yaw)*A.TRIM[0]*scale+wind[0], -A.TRIM[1]*scale, -Math.cos(yaw)*A.TRIM[0]*scale+wind[2]]; fly(1/240,[0,0]); return true;
+      me.on = true; me.dead = false; me.broken = []; me.out = me.dazed = me.harm = 0; me.spent = null; me.grounded = false; me.doing = "chute"; me.p = [...position]; me.origin = [...position]; me.yaw = yaw; me.pack = "open"; rig.fresh(); rig.let_.thrown = true; asking = 0; rise = null;
+      me.chute = { way, t: FULL, at: FULL, q: facing(), fly: [0,0,1,0], soft: 0.3, bad: false, spin: 0 }; wing.fit(nine() ? A.NINE : null).start(yaw,time); still(hung); payload.reset();
+      const scale = Math.sqrt(A.CANOPY.rho/(me.density ?? A.CANOPY.rho)), wind = windAt(); me.v = [Math.sin(yaw)*wing.trim[0]*scale+wind[0], -wing.trim[1]*scale, -Math.cos(yaw)*wing.trim[0]*scale+wind[2]]; fly(1/240,[0,0]); return true;
     };
 
     /** The wind on his arms and legs: a slow correcting that never stops, and a shake that comes with speed. Each limb goes its own way. */
@@ -203,39 +269,70 @@ const Body = (() => {
     const HELD = {
       track: { spine_01: 5, spine_02: 6, spine_03: 6, neck_01: 6, head: 10, upperarm: [0.56, 0.80, -0.20], lowerarm: [0.30, 0.93, -0.22], thigh: [0.17, 0.985, -0.03], calf: [0.13, 0.985, 0.10], foot: 22 },
       slow: { spine_01: 2, spine_02: 3, spine_03: 3, upperarm: [0.74, -0.66, 0.02], lowerarm: [0.14, -0.98, 0.12], thigh: [0.40, 0.88, -0.24], calf: [0.20, 0.16, 0.97], foot: 0 },
-      tuck: { spine_01: 20, spine_02: 22, spine_03: 20, neck_01: 28, head: 26, upperarm: [0.40, 0.30, -0.87], lowerarm: [-0.20, 0.75, -0.63], thigh: [0.15, -0.74, -0.66], calf: [-0.05, 0.98, -0.17], foot: 30, shins: true } };
+      tuck: { spine_01: 20, spine_02: 22, spine_03: 20, neck_01: 28, head: 26, upperarm: [0.40, 0.30, -0.87], lowerarm: [-0.20, 0.75, -0.63], thigh: [0.15, -0.74, -0.66], calf: [-0.05, 0.98, -0.17], foot: 30, shins: true },
+      /* A roll, stage by stage, from frames of a student rolling in freefall and an instructor in a tunnel (PERSON.md, "Rolling"), and the USPA's manual: "aggressively drive one arm across your chest in a punching
+         motion ... create a scissoring action with your arms and legs". near is the side he rolls toward. Ric, 2026-12-30: "Rolls are like straightening your arm", and "look at pictures of people doing it" */
+      punch: { spine_03: 3, neck_01: -4, near: { upperarm: [0.34, -0.16, -0.93], lowerarm: [-0.72, -0.66, -0.20], palm: [-0.1, -0.35, -0.93], thigh: [-0.02, 0.80, -0.60], calf: [-0.30, 0.93, 0.20] }, far: { upperarm: [0.90, -0.24, 0.36], lowerarm: [0.36, -0.90, 0.24], palm: [0, -0.4, -0.92], thigh: [0.22, 0.96, 0.16], calf: [0.10, 0.72, 0.68] }, foot: 8 },
+      side: { spine_01: 4, spine_02: 6, spine_03: 6, neck_01: -4, near: { upperarm: [0.16, -0.40, -0.90], lowerarm: [-0.52, -0.84, 0.10], palm: [-0.4, -0.3, -0.87], thigh: [0.02, 0.84, -0.54], calf: [-0.10, 0.88, 0.46] }, far: { upperarm: [0.74, -0.56, -0.37], lowerarm: [-0.44, -0.78, -0.44], palm: [-0.5, 0.2, -0.84], thigh: [0.10, 0.92, -0.38], calf: [0.06, 0.82, 0.57] }, foot: 10 },
+      over: { spine_01: 5, spine_02: 7, spine_03: 6, neck_01: -4, head: -4, near: { upperarm: [0.84, -0.28, -0.46], lowerarm: [0.38, -0.72, -0.58], palm: [0, -0.8, -0.6], thigh: [0.36, 0.66, -0.66], calf: [0.22, 0.84, -0.50] }, far: { upperarm: [0.80, -0.12, -0.59], lowerarm: [-0.04, -0.52, -0.85], palm: [0, -0.85, -0.5], thigh: [0.36, 0.66, -0.66], calf: [0.22, 0.84, -0.50] }, foot: 14 },
+      /* Turning flat, as coaches and competition teams do it (Rhythm Skydiving's "Arm Turns", frame by frame): elbows out level with his shoulders, forearms folded in front of his face with the palms on the wind, then the
+         hand on the side he is going to comes up by his head and the other goes down. He turns toward the high hand. Ric, 2026-12-30: "He isn't bending his elbow for the spins", then "look at pros not beginers" */
+      turn: { near: { upperarm: [0.93, -0.14, 0.34], lowerarm: [-0.52, -0.83, 0.20], palm: [0, -0.25, -0.97] }, far: { upperarm: [0.88, -0.18, -0.44], lowerarm: [-0.62, -0.71, -0.34], palm: [0, -0.1, -0.99] } } };
+    for (const k of ["punch", "side", "over", "turn"]) for (const on of ["_r", "_l"]) HELD[k + on] = { ...HELD[k], on }; delete HELD.punch; delete HELD.side; delete HELD.over; delete HELD.turn;
+    // where in the roll each stage is, degrees round: halfway he changes arms, and the other one brings him the rest of the way
+    const ROLL = (near, far) => [[0, null], [48, "punch" + near], [92, "side" + near], [180, "over" + near], [262, "side" + far], [345, null], [360, null]], ROLLS = { 1: ROLL("_r", "_l"), "-1": ROLL("_l", "_r") };
+    const rolled = (box, way, turn) => { const R = ROLLS[way], a = ((turn * 180 / Math.PI) % 360 + 360) % 360; let i = 0; while (a >= R[i + 1][0]) i++; const [p, q] = [R[i], R[i + 1]], of = (k) => (k ? heldAs[k] : box); return guy.blend(of(p[1]), of(q[1]), Guy.ease((a - p[0]) / (q[0] - p[0]))); };
+    /* His hands in the air, from the same frames (Ric, 2026-12-30: "something weird for the hands"): fingers together and a little curved with the thumb beside them, the hand going on straight from the forearm, and the palm to the
+       wind. Aiming an arm says nothing of which way it is rolled, so that is done here: the elbow has to be a hinge, and the palm turns only as far as a forearm goes. palm: where it is to look, as the limbs are given; none, leave it. */
+    const hand = Fingers.make(guy), AIR = { bend: [[8, 16, 9], [9, 18, 10], [11, 20, 11], [14, 22, 12]], apart: [-2, 0, 1, 2], thumb: [[0.80, 0.30, 0.52], [0.90, 0.24, 0.36], [0.94, 0.22, 0.26]] }, dot3 = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], unit3 = (a) => { const l = Math.hypot(...a) || 1; return a.map((x) => x / l); }, less = (a, d) => { const k = dot3(a, d); return a.map((x, i) => x - d[i] * k); };
+    const cross3 = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], armOf = (s, sd) => { const [a, b, c] = ["upperarm", "lowerarm", "hand"].map((n) => guy.id[n + sd]), u = unit3(s.H[b].map((x, i) => x - s.H[a][i])), f = unit3(s.H[c].map((x, i) => x - s.H[b][i])); return { a, b, c, u, f, hinge: unit3(cross3(u, f)) }; };
+    const HINGE = (() => { const s = guy.solve(guy.at("fall", 0)), o = {}; for (const sd of ["_l", "_r"]) { const { a, hinge } = armOf(s, sd); o[sd] = turn(Guy.conj(s.Q[a]), hinge); } return o; })(), about3 = (d, t) => [...d.map((x) => x * Math.sin(t / 2)), Math.cos(t / 2)], round3 = (from, to, d) => Math.atan2(dot3(cross3(from, to), d), dot3(from, to));
+    const AIRS = { _l: hand.shape(AIR, "_l"), _r: hand.shape(AIR, "_r") }, fingers = (pose) => { for (const sd of ["_l", "_r"]) for (const b in AIRS[sd]) pose.q[guy.id[b]] = AIRS[sd][b]; return pose; };
+    function handed(s, palm) {
+      for (const [sd, m] of [["_l", 1], ["_r", -1]]) {
+        const to = palm(sd), { a, b, c, u, f, hinge: bends } = armOf(s, sd), { run, palm: out } = hand.built[sd]; if (!to) continue;
+const t0 = round3(unit3(less(turn(s.Q[a], HINGE[sd]), u)), unit3(less(bends, u)), u), sure = Guy.ease(clamp((Math.acos(clamp(dot3(u, f), -1, 1)) - 0.35) / 0.6, 0, 1)); s.Q[a] = qmul(about3(u, clamp(t0, -0.8, 0.8) * sure), s.Q[a]); const hinge = unit3(less(turn(s.Q[a], HINGE[sd]), f));      // the shoulder rolled so that his elbow bends the way an elbow does; an arm near straight has no way to say, and is left
+        const mid = hinge.map((x) => x * m), down = unit3(less(u, f)), t = unit3(less([to[0] * m, to[1], to[2]], f)), rolled = clamp(Math.atan2(dot3(t, down), dot3(t, mid)), -0.35, 1.1), looks = mid.map((x, i) => x * Math.cos(rolled) + down[i] * Math.sin(rolled));
+        const point = unit3(f.map((x, i) => x * 0.985 - looks[i] * 0.17)), q1 = Guy.between(turn(s.Q[c], run), point), Q = qmul(q1, s.Q[c]), whole = qmul(about3(point, round3(unit3(less(turn(Q, out), point)), unit3(less(looks, point)), point)), Q);
+        const had = unit3(less(turn(s.Q[b], out), f)), roll_ = round3(had, unit3(less(looks, f)), f); s.Q[b] = qmul(about3(f, roll_ * 0.5), s.Q[b]); s.Q[c] = whole;      // no twisting bones in his forearm: it takes half of the turn, his wrist the rest
+      }
+      return s;
+    }
     const heldAs = {}; for (const k in HELD) {
       const h = HELD[k], bend = {}; for (const b of ["spine_01", "spine_02", "spine_03", "neck_01", "head"]) if (h[b]) bend[b] = [h[b] * Math.PI / 180, 0, 0]; for (const sd of ["_l", "_r"]) if (h.foot) bend["foot" + sd] = [h.foot * Math.PI / 180, 0, 0];
-      const s = guy.solve(guy.bent(guy.at("fall", 0), bend)); for (const [sd, m] of [["_l", 1], ["_r", -1]]) for (const [b, end] of [["upperarm", "lowerarm"], ["lowerarm", "hand"], ["thigh", "calf"], ["calf", "foot"]]) { const i = guy.id[b + sd], e = guy.id[end + sd]; guy.swing(s, i, Guy.between(s.H[e].map((v, a) => v - s.H[i][a]), [h[b][0] * m, h[b][1], h[b][2]])); }
+      const s = guy.solve(guy.bent(guy.at("fall", 0), bend)); for (const [sd, m] of [["_l", 1], ["_r", -1]]) for (const [b, end] of [["upperarm", "lowerarm"], ["lowerarm", "hand"], ["thigh", "calf"], ["calf", "foot"]]) { const i = guy.id[b + sd], e = guy.id[end + sd], to = (h.on ? (h.on === sd ? h.near : h.far) : h)[b]; if (to) guy.swing(s, i, Guy.between(s.H[e].map((v, a) => v - s.H[i][a]), [to[0] * m, to[1], to[2]])); }
       if (h.shins) for (const [sd, m] of [["_l", 1], ["_r", -1]]) { const a = s.H[guy.id["calf" + sd]], b = s.H[guy.id["foot" + sd]]; guy.arm(s, sd, [mix(a[0], b[0], 0.40) + m * 0.02, mix(a[1], b[1], 0.40), mix(a[2], b[2], 0.40) - 0.07], [m, 0.1, 0.5]); }      // holding his shins
-      heldAs[k] = guy.posed(s, [0, 0, 0, 1]); if (h.shins) { const fist = guy.at("open_belly", 1e4, false); for (const b in guy.id) if (/^(index|middle|ring|pinky|thumb)_/.test(b)) heldAs[k].q[guy.id[b]] = Guy.slerp(heldAs[k].q[guy.id[b]], fist.q[guy.id[b]], 0.65); }
+      if (!h.shins) handed(s, (sd) => (h.on ? (h.on === sd ? h.near : h.far) : h).palm || [0, -0.35, -0.94]); heldAs[k] = fingers(guy.posed(s, [0, 0, 0, 1])); if (h.shins) { const fist = guy.at("open_belly", 1e4, false); for (const b in guy.id) if (/^(index|middle|ring|pinky|thumb)_/.test(b)) heldAs[k].q[guy.id[b]] = Guy.slerp(heldAs[k].q[guy.id[b]], fist.q[guy.id[b]], 0.65); }
     }
 
-    /* Freefall. He turns to face the way you look, and the rest is how he holds himself: W straightens him into a track, S reaches out and backs him up, A and D dip that side and slide; with Shift, W is head down and
-       S is over on his back. He is never moved by hand: his arms and legs go first, the air does the rest (air.js), and he has to push back the other way to stop a turn. */
-    // Held tucked (Q; it was Space until Ric made that the parachute), W and S throw him over head first or backward, A and D spin him about his length. Let go and he opens out, slows, and the air lays him belly down again (air.js, flips()).
+    /* Freefall. He turns to face the way you look, and the rest is how he holds himself: W straightens him into a track, S reaches out and backs him up, A and D turn him, Q and E roll him (`twist`: [turn, roll], left -1 to right 1, for as long as
+       it is asked); looking down, W is a dive, and looking up, S is over on his back. (A sideways `want` still slides him, but no key asks for it now.) He is never moved by hand: his arms and legs go first, the air does the rest (air.js), and he has to push back the other way to stop a turn. */
+    // Held tucked (Shift), W and S throw him over head first or backward, and Q and E roll him faster. Let go and he opens out, slows, and the air lays him belly down again (air.js, flips()).
     /** How he means to lie, for flight.js to get him there if the air will: level and facing `off` round from here, tipped by `nose` and `roll`; or, curled up, going round as fast as he can throw himself. */
-    const THROWS = [5.4, 5.6]; function means(w, ask, nose, roll, off) {
+    const THROWS = [5.4, 5.6], OPEN = 4.1; function means(w, ask, nose, roll, off) {
       const push = sky < 0.5 ? 45 : 4;      // just off the edge he has the push of his legs still
-      if (ask) return { rate: [ask[0] * THROWS[0], ask[1] * THROWS[1], 0], firm: 5, push };
+      if (ask) return { rate: [ask[0] * THROWS[0], ask[1] * mix(OPEN * (1 - 0.32 * Math.max(0, -over.up())), THROWS[1], w.tuck), 0], firm: 5, push };
       if (w.tuck > 0.5 && (over.off() > 0.6 || Math.hypot(...flight.omega) > 1.2)) return { rate: [null, null, null], push };      // curled up and going round: he lets it go
       const rate = clamp(off * 2.0, -1, 1) * 2.3 * (1 - 0.4 * w.track - 0.3 * w.dive) * (over.off() > 1.2 ? 0 : 1), q = qmul(facing(), qmul(about(0, nose), about(1, -roll))); return { q, rate: turn(Guy.conj(q), [0, 0, -rate]), push };
     }
-    function skydive(dt, want, jump, look, curl) {
+    let carry = false, rolls = 0; function skydive(dt, want, jump, look, curl, twist = [0, 0]) {
       const { p, v } = me; sky += dt; const l = Math.hypot(...want), sl = Math.sin(look), cl = Math.cos(look), ahead = l > 0.1 ? (want[0] * sl - want[1] * cl) / l : 0, across = l > 0.1 ? (want[0] * cl + want[1] * sl) / l : 0, hard = l > 2 && !curl, before = style;
       style = ahead > 0.6 && hard ? "dive" : ahead < -0.6 && hard ? "back" : "belly"; steady = style === before ? steady + dt : 0;
       const much = Math.min(1, l / WALK) * (curl ? 0 : 1), on = style === "belly" ? ahead * much : 0, bite = A.bites(v), q = soar;
       const w = { tuck: clamp(q.tuck.to(curl ? 1 : 0, dt), 0, 1), track: clamp(q.track.to(Math.max(0, on), dt), 0, 1), slow: clamp(q.slow.to(Math.max(0, -on), dt), 0, 1), dive: clamp(q.dive.to(style === "dive" ? 1 : 0, dt), 0, 1), back: clamp(q.back.to(style === "back" ? 1 : 0, dt), 0, 1), side: clamp(q.side.to(across * much, dt), -1, 1) };
       // the turn: how far his arms are tipped, then what the air makes of it. The nearer he is and the faster he is already turning, the less he asks for, and near the end he asks for the other way
-      const off_ = Math.atan2(Math.sin(look - me.yaw), Math.cos(look - me.yaw)), tip = clamp(q.tip.to(clamp(off_ * 2.4 - turns * 0.85, -1, 1), dt), -1.1, 1.1), sharp = (1 - 0.45 * w.track - 0.3 * w.dive) * (1 - 0.6 * w.tuck);
+      const flips = curl && l > 0.1, asked = flips || twist[1] ? [flips ? ahead : 0, clamp(-(flips ? across : 0) - twist[1], -1, 1), 0] : null, spin = asked || over.off() > 1.2 ? 0 : twist[0], off_ = spin ? spin * 0.9 : carry ? 0 : Math.atan2(Math.sin(look - me.yaw), Math.cos(look - me.yaw)), tip = clamp(q.tip.to(clamp(off_ * 2.4 - turns * 0.85, -1, 1), dt), -1.1, 1.1), sharp = (1 - 0.45 * w.track - 0.3 * w.dive) * (1 - 0.6 * w.tuck);
       if (!me.surfaceFlight) { over.step(dt, curl && l > 0.1 ? [ahead, -across] : [0, 0], w.tuck, bite, sky < 0.5); turns += (tip * 7.5 * sharp * Math.max(0.10, bite) - turns * (0.5 + 1.9 * bite)) * dt; me.yaw += turns * dt; A.falls(dt, v, me.yaw, w); for (let i = 0; i < 3; i++) p[i] += v[i] * dt; }
       if (over.off() > 0.5) steady = 0;
       // he lies on the wind, wherever it comes from: stepping off the edge it is in his face, and he tips forward on to it as he picks up speed. Pitch is hardly damped, so he rocks when he changes
-      const fall_ = Math.max(1, -v[1]), into_ = v[0] * Math.sin(me.yaw) - v[2] * Math.cos(me.yaw), lies = clamp(Math.atan2(into_, fall_), -0.4, 1.15) * (1 - w.track) * (1 - 0.8 * w.dive) * (1 - w.back) * (1 - w.tuck) * Guy.ease(clamp(sky / 0.7, 0, 1)), t = me.clock, calm = 1 - 0.5 * w.track;
+      let round = 0; const fall_ = Math.max(1, -v[1]), into_ = v[0] * Math.sin(me.yaw) - v[2] * Math.cos(me.yaw), lies = clamp(Math.atan2(into_, fall_), -0.4, 1.15) * (1 - w.track) * (1 - 0.8 * w.dive) * (1 - w.back) * (1 - w.tuck) * Guy.ease(clamp(sky / 0.7, 0, 1)), t = me.clock, calm = 1 - 0.5 * w.track;
       const roll = q.roll.to(clamp(w.side * 0.40 + turns * (0.13 + 0.20 * w.track) + tip * 0.07, -0.6, 0.6), dt), nose = q.pitch.to(-lies + w.track * 0.20 + w.dive * 0.45 - w.slow * 0.20 + A.rough(t * 0.5, 9) * 0.05 * calm, dt);
-      let at = guy.blend(guy.at("fall", time * guy.FPS), heldAs.slow, w.slow); time += dt; at = guy.blend(at, heldAs.track, w.track); if (w.dive > 0.002) at = guy.blend(at, guy.at("open_dive", 7 - 7 * Math.cos(time * 2)), w.dive); if (w.back > 0.002) { const hips = guy.id.pelvis, low = at.q[hips], b = guy.at("open_back", 7 - 7 * Math.cos(time * 2)); at = guy.blend(at, b, w.back); upright ||= Guy.slerp(guy.at("fall", 0).q[hips], b.q[hips], 0.5); if (w.back < 1) at.q[hips] = w.back < 0.5 ? Guy.slerp(low, upright, w.back * 2) : Guy.slerp(upright, b.q[hips], w.back * 2 - 1); }      // over on to his back he goes feet first, by way of upright: from head down the short way round is the other one, and he would flick between them
-      // what steers him: the arm and shoulder on the side he turns to go down into the wind and the others come up, his other knee drops, and he looks where he is going first. Sliding, that whole side goes down. With little air under him he has to reach further
-      at = guy.blend(at, heldAs.tuck, w.tuck); const reach = 1 + 0.7 * (1 - Math.min(1, bite)), T = tip * reach, D = w.side, flat = (1 - 0.55 * w.track - 0.5 * w.dive) * (1 - w.tuck), z = (T * 0.26 + D * 0.28) * flat, other = (T * 0.15 + D * 0.18) * flat, few = (1 - Math.min(1, bite * 2.2)) * (1 - w.tuck), wheel = few * 0.30 * Math.min(1, sky * 2);
+      let at = guy.blend(fingers(guy.posed(handed(guy.solve(guy.at("fall", time * guy.FPS)), () => [0, -0.35, -0.94]), [0, 0, 0, 1])), heldAs.slow, w.slow); time += dt; at = guy.blend(at, heldAs.track, w.track); if (w.dive > 0.002) at = guy.blend(at, fingers(guy.at("open_dive", 7 - 7 * Math.cos(time * 2))), w.dive); if (w.back > 0.002) { const hips = guy.id.pelvis, low = at.q[hips], b = fingers(guy.at("open_back", 7 - 7 * Math.cos(time * 2))); at = guy.blend(at, b, w.back); upright ||= Guy.slerp(guy.at("fall", 0).q[hips], b.q[hips], 0.5); if (w.back < 1) at.q[hips] = w.back < 0.5 ? Guy.slerp(low, upright, w.back * 2) : Guy.slerp(upright, b.q[hips], w.back * 2 - 1); }      // over on to his back he goes feet first, by way of upright: from head down the short way round is the other one, and he would flick between them
+      // what steers him: his arms (HELD.turn, the hand on the side he turns to high and the other low), his other knee drops, and he looks where he is going first. Sliding, that whole side goes down. With little air under him he has to reach further
+      let mantis = 0; { const b = mantis = Math.min(1, Math.abs(tip) * 1.5) * (1 - w.tuck) * (1 - w.track) * (1 - w.dive) * (1 - w.back); if (b > 0.002) at = guy.blend(at, tip > 0 ? heldAs.turn_r : heldAs.turn_l, Guy.ease(b)); } at = guy.blend(at, heldAs.tuck, w.tuck); {      // rolling: his limbs go by how far round he is, and lead it while he is asking for more; let go, and they go with him as he comes level
+        if (twist[1] && w.tuck < 0.5) rolls = Math.sign(twist[1]); else if (over.off() < 0.3 || flips || w.tuck > 0.5) rolls = rolls && q.arm.x > 0.02 && !flips ? rolls : 0;
+        const on = clamp(q.arm.to(rolls && (twist[1] || over.off() > 0.3) ? 1 : 0, dt), 0, 1) * (1 - w.tuck), lead = q.lead.to(twist[1] ? 0.84 : 0, dt); if (rolls && on > 0.002) { const gone = ((-rolls * 2 * Math.atan2(over.q[1], over.q[3])) % 6.2832 + 6.2832) % 6.2832; at = guy.blend(at, rolled(at, rolls, gone + lead * (1 - 0.62 * Guy.ease(clamp(gone / 1.9, 0, 1)) * (gone < 5.6 ? 1 : clamp((6.2832 - gone) / 0.68, 0, 1)))), on); } }
+      const reach = 1 + 0.7 * (1 - Math.min(1, bite)), T = tip * reach, D = w.side, flat = (1 - 0.55 * w.track - 0.5 * w.dive) * (1 - w.tuck), arms = T * (1 - mantis), z = (arms * 0.26 + D * 0.28) * flat, other = (arms * 0.15 + D * 0.18) * flat, few = (1 - Math.min(1, bite * 2.2)) * (1 - w.tuck), wheel = few * 0.30 * Math.min(1, sky * 2);
       const eyes = q.see.to(clamp(off_, -1, 1), dt), right = Math.max(0, z) + Math.min(0, other), left = Math.max(0, -z) + Math.min(0, -other), over_ = 1 - 2 * w.back;      // on his back, down is the other way
       at = guy.bent(at, { spine_02: [0, 0, 0], spine_03: [0, T * 0.10 * over_, T * 0.13 * over_], clavicle_r: [0, 0, right * 0.25 * over_], clavicle_l: [0, 0, -left * 0.25 * over_],
         upperarm_r: [wheel * Math.sin(t * 6.1), wheel * Math.cos(t * 6.1), right * over_], upperarm_l: [wheel * Math.sin(t * 5.6 + 2), wheel * Math.cos(t * 5.6 + 2), -left * over_], lowerarm_r: [0, 0, right * 0.35 * over_], lowerarm_l: [0, 0, -left * 0.35 * over_],
@@ -244,80 +341,270 @@ const Body = (() => {
       if (me.surfaceFlight) {
         if (me.sit) at = guy.blend(at, guy.at("open_feet", 0, false), 0.9);
         if (curl && l > 0.1) at = guy.bent(at, { spine_02: [ahead*.35*w.tuck,0,0], upperarm_l: [0,0,across*.45*w.tuck], upperarm_r: [0,0,across*.45*w.tuck] });
-        const velocity = into(v); flight.step(dt, velocity, S.surfaces(guy.solve(at),guy), {wind:into(windAt()),rho:me.density??A.CANOPY.rho, cup: w.track, pilot: means(w, curl && l > 0.1 ? [ahead, -across] : null, nose + 0.09 * (1 - w.tuck) + w.track * 0.10 + w.dive * 0.12 - w.slow * 0.02, roll - w.side * 0.22, off_)}); me.v = out(velocity); for (let i=0;i<3;i++) p[i] += me.v[i]*dt;
-        const q = flight.q, yaw = q[3]*q[3]+q[2]*q[2] > 0.01 ? -2*Math.atan2(q[2],q[3]) : me.yaw; turns = A.wrap(yaw-me.yaw)/dt; me.yaw += A.wrap(yaw-me.yaw); over.q = qmul(Guy.conj(facing()),q); lay = over.q;
+        const velocity = into(v); flight.step(dt, velocity, S.surfaces(guy.solve(at),guy), {wind:into(windAt()),rho:me.density??A.CANOPY.rho, cup: w.track, pilot: means(w, asked, nose + 0.09 * (1 - w.tuck) + w.track * 0.10 + w.dive * 0.12 - w.slow * 0.02, roll - w.side * 0.22, off_)}); me.v = out(velocity); for (let i=0;i<3;i++) p[i] += me.v[i]*dt;
+        const q = flight.q, yaw = q[3]*q[3]+q[2]*q[2] > 0.01 ? -2*Math.atan2(q[2],q[3]) : me.yaw; turns = A.wrap(yaw-me.yaw)/dt; carry = !asked && over.off() < 1.2 && (!!spin || (carry && Math.abs(turns) > 0.12)); round = carry ? A.wrap(yaw-me.yaw) : 0; me.yaw += A.wrap(yaw-me.yaw); over.q = qmul(Guy.conj(facing()),q); lay = over.q;
       } else lay = qmul(qmul(about(0, nose), about(1, -roll)), over.q);
-      me.origin = [...p]; me.speed = Math.hypot(...me.v); me.turned = 0; me.over = over; show(dt, "sky", buffet(at, me.speed, 1 - 0.35 * w.track - 0.7 * w.tuck), 0.8, qmul(facing(), lay), hang);
+      me.origin = [...p]; me.speed = Math.hypot(...me.v); me.turned = round; me.over = over; show(dt, "sky", buffet(at, me.speed, 1 - 0.35 * w.track - 0.7 * w.tuck), 0.8, qmul(facing(), lay), hang, elbows(dt));
       if (((jump && !held) || asking) && sky > 0.15) { if (over.up() < -0.3) style = "back"; toss(style === "belly" && sky < 0.6 && over.off() < 0.5 ? "feet" : style); }
-      if (me.doing === "chute") { shown = { q: shown.q.map((q, i) => (i === guy.id.pelvis ? Guy.qmul(lay, q) : q)), t: shown.t }; me.chute.soft = 0.3 + 0.14 * over.off(); }      // thrown just now: however he was lying, he goes on from there
+      if (me.doing === "chute") lying();      // thrown just now: however he was lying, he goes on from there
       if (inRock() || (me.doing === "sky" && meets(p, v, 45, 0.8))) drop();      // the ground is coming: the ragdoll braces for it
     }
     const fallBy = (dt, fast) => { const { p, v } = me, s = Math.hypot(...v); v[1] -= G * dt; for (let i = 0; i < 3; i++) { v[i] -= v[i] * Math.min(0.5, G * s / fast ** 2 * dt); p[i] += v[i] * dt; } };
 
+    function lying() { shown = { q: shown.q.map((q, i) => (i === guy.id.pelvis ? Guy.qmul(lay, q) : q)), t: shown.t }; me.chute.soft = 0.3 + 0.14 * over.off(); }
     /** Under his canopy, from reaching for the pilot chute until he lands. pull: [left, right], how far each toggle is wanted down: the only two things that fly it (air.js). */
     let feel = 0; me.rough = 0; me.wind = [0.914, 0.406]; me.windSpeed = 0; me.risers = [0,0]; me.density = null;      // editor enables a synthetic wind; tests can use still air. Direction alone is the terrain roughness query.
     const windAt = () => me.wind ? [me.wind[0]*me.windSpeed,0,me.wind[1]*me.windSpeed] : [0,0,0];
     function fly(dt, pull) {
       if (me.chute.bad) return tumble(dt);
-      const c = me.chute, { p, v } = me, [out_, tight] = guy.times[c.way], f = c.fault, open = Guy.ease((c.t - tight - 0.4) / 1.5), has = Guy.ease((c.t - BRAKES) / (FULL - BRAKES)), was = [...v], yaw0 = wing.yaw; c.t += dt; time += dt; if (c.t > out_ + 0.05) me.pack = "open";
+      let f = me.chute.fault; const c = me.chute, { p, v } = me, [out_, tight] = guy.times[c.way], open = Guy.ease((c.t - tight - 0.4) / 1.5), has = Guy.ease((c.t - BRAKES) / (FULL - BRAKES)), was = [...v], yaw0 = wing.yaw, hand = c.t < LET_GO; c.t += dt * (hand ? c.quick || 1 : nine() && c.t > tight && c.t < tight + 1.9 ? A.NINE.opens : 1); time += dt;      // the main opens slowly, behind its slider
+      if (hand && c.t >= LET_GO && !pulls(G * GOES)) { c.fault = X.start("weak", me.luck); c.fault.then = f; c.bad = true; }      // gone from his hand with too little air to pull the pin
+      if (c.t > out_ + 0.05) me.pack = "open";
       if (c.t < tight) { fallBy(dt, 55); wing.yaw = me.yaw; }
       else {                                                               // the lines snap tight, the cloth bites, and then the wing takes over bit by bit
-        const s = Math.hypot(...v), hard = Math.min(A.HARDEST * G, G * (s / A.caught(c.t - tight)) ** 2) * (1 - open); for (let i = 0; i < 3; i++) v[i] -= v[i] / Math.max(s, 0.1) * Math.min(hard * dt, s * 0.5);
-        if (f) { X.step(f, dt, c.t - tight, pull, has, me.luck); pull = f.pull; wing.yaw += f.yawed; }
+        const s = Math.hypot(...v), hard = Math.min((nine() ? A.NINE.hardest : A.HARDEST) * G, G * (s / A.caught(c.t - tight)) ** 2) * (1 - open); for (let i = 0; i < 3; i++) v[i] -= v[i] / Math.max(s, 0.1) * Math.min(hard * dt, s * 0.5);
+        if (Math.abs(wing.wound) > 1.4 * 2 * Math.PI && (!f || (f.over && f.kind !== "over"))) { const s = Math.sign(wing.wound); wing.wound = 0; f = c.fault = X.start("twists", me.luck); f.side = s; f.goal = -s * (1.5 + 0.7 * me.luck()) * 2 * Math.PI; f.from = c.t - tight; }      // spun by a wing half stalled: it goes round faster than he can, and winds the lines up
+        if (f) { X.step(f, dt, c.t - tight - f.from, pull, has, me.luck); pull = f.pull; wing.yaw += f.yawed; }
+        const b = rig.both, full2 = b ? Guy.ease((b.t - guy.times[b.way][1] - 0.4) / 1.5) : 0; if (b) { Cut.pair(b, dt, [pull[0] * has, pull[1] * has].map((x, i) => Math.max(x, me.risers[i])), open > 0.95 && full2 > 0.95); pull = pull.map((x) => x * 0.6); wing.yaw += 0.35 * b.dives * b.side * dt; }      // two wings answer one pair of toggles slowly
+        const holds = open * (1 - (b ? b.dives : 0)), more_ = 1 + 0.65 * full2;      // more_: how much more wing there is, the one behind being in the other's dirty air. Judged
         if ((feel -= dt) <= 0) { feel = 0.1; me.rough = me.wind ? A.behind([p[0], p[1] + 4, p[2]], top, me.wind) : 0; }
-        wing.step(dt, v, [pull[0] * has, pull[1] * has], open, me.rough, me.luck, { wind: windAt(), rho: me.density ?? A.CANOPY.rho, risers: me.risers.map(x=>x*has*(f && f.much > 0.45 && f.kind === "twists" ? 0 : 1)), steer: f ? f.steer : 0, sag: f ? f.sag : 0 }); c.fold = [...wing.fold, me.rough * open]; for (let i = 0; i < 3; i++) p[i] += v[i] * dt;
+        wing.step(dt, v, [pull[0] * has, pull[1] * has], holds, me.rough, me.luck, { wind: windAt(), rho: (me.density ?? A.CANOPY.rho) * more_, risers: me.risers.map(x=>x*has*(f && f.much > 0.45 && f.kind === "twists" ? 0 : 1)), steer: f ? f.steer : 0, sag: f ? f.sag : 0 }); c.fold = [...wing.fold, me.rough * open];
+        if (b) { const s = Math.hypot(...v), bite2 = b.t > guy.times[b.way][1] && open < 0.9 ? Math.min(A.HARDEST * G, G * (s / A.caught(b.t - guy.times[b.way][1])) ** 2) * (1 - full2) : 0; for (let i = 0; i < 3; i++) v[i] -= v[i] / Math.max(s, 0.1) * Math.min((bite2 + G * (s / Cut.SINKS) ** 2 * b.dives) * dt, s * 0.5); }      // pointing at the ground on either side of him, they hold nothing up: only drag
+        for (let i = 0; i < 3; i++) p[i] += v[i] * dt;
       }
       me.turned = wing.yaw - yaw0; me.yaw = wing.yaw; me.jolt = Math.hypot(v[0] - was[0], v[1] - was[1] + G * dt, v[2] - was[2]) / dt / G; me.origin = [...p]; me.speed = Math.hypot(...v);
       // the wing leans and swings about the rings; he hangs from them and comes after it, late, past it and back
-      const roll = wing.roll.x * open, swing = wing.swing.x, h = hung, [l, r] = wing.pull; c.at = Math.min(c.t, FULL); c.fly = [Math.min(1, l + (f ? f.set[0] : 0)), Math.min(1, r + (f ? f.set[1] : 0)), clamp((c.t - tight - 0.5) / 2.5, 0, 1), wing.speed]; c.stall = wing.stall; c.risers = [...wing.riser]; c.q = qmul(facing(), qmul(about(0, -swing), about(1, -roll)));
+      const roll = wing.roll.x * open, swing = wing.swing.x, h = hung, [l, r] = wing.pull; c.at = Math.min(c.t, FULL); const lets = LETS(c.t); c.fly = [Math.min(1, Math.max(l, lets) + (f ? f.set[0] : 0)), Math.min(1, Math.max(r, lets) + (f ? f.set[1] : 0)), clamp((c.t - tight - 0.5) / 2.5, 0, 1), wing.speed]; c.stall = wing.stall; c.sides = [...wing.sep.map(Guy.ease), ...wing.limp.map(Guy.ease)]; c.risers = [...wing.riser]; c.q = qmul(facing(), qmul(about(0, -swing), about(1, -roll)));
+      const b_ = rig.both; if (b_) { c.tilt = [b_.side * b_.apart, b_.fore]; b_.tilt = [-b_.side * b_.apart, -b_.fore]; } else if (c.tilt) c.tilt = c.tilt.map((x) => x * Math.exp(-dt * 2.2));      // side by side, or one ahead of the other. Alone again, it swings back over his head
+      const sits = ([side, fore]) => qmul(facing(), qmul(about(1, side), qmul(about(0, -swing + fore), about(1, -roll)))); if (c.tilt) c.q = sits(c.tilt);
+      if (b_) { const T = guy.times[b_.way][1]; b_.t += dt; b_.at = Math.min(b_.t, 5.1); b_.q = sits(b_.tilt); b_.fly = [0.3, 0.3, clamp((b_.t - T - 0.5) / 2.5, 0, 1), wing.speed]; if (b_.t > T + 0.3) beside(b_, p, dt); }      // its brakes stay stowed: he flies the main
       if (c.t > tight + 0.3) back(c, p, dt);
       // A separate suspended body's natural period follows its suspension length, not the Blender clip's clock.
       const acceleration = v.map((x,i)=>(x-was[i])/dt), sy=Math.sin(me.yaw), cy=Math.cos(me.yaw);
-      payload.step(dt,[acceleration[0]*sy-acceleration[2]*cy, acceleration[0]*cy+acceleration[2]*sy,acceleration[1]+G],wing.rate);
-      const br = payload.angle[1]*open, bp = payload.angle[0]*open, tw = payload.angle[2]*open, whole = qmul(about(2, -(me.yaw + tw + (f ? f.turn : 0))), qmul(about(0, -bp), about(1, -br)));
+      payload.step(dt,[acceleration[0]*sy-acceleration[2]*cy, acceleration[0]*cy+acceleration[2]*sy,acceleration[1]+G],wing.rate,[swing,wing.roll.x]);
+      const lost = Guy.ease(c.stall), gone = lost * (c.sides[2] + c.sides[3]) / 2, falls = lost - gone, tip = f ? f.tip : [0, 0], pedal = f && f.kind === "twists" && !f.over ? f.much * (0.22 + 0.45 * Math.abs(f.kick)) : 0, step_ = f ? f.beat * 6.5 : 0;      // stalled: falls, while it lets go of him, and gone, once the air has left it
+      const br = payload.angle[1]*open + tip[1], bp = payload.angle[0]*open + tip[0] - falls * 0.28 + gone * 0.06 * Math.sin(me.clock * 2.4), tw = payload.angle[2]*open, whole = qmul(about(2, -(me.yaw + tw + (f ? f.turn : 0))), qmul(about(0, -bp), about(1, -br)));
       if (c.t > tight + 2) { let d = 0; const x = p[0] + v[0], z = p[2] + v[2]; d = p[1] - HANGS - Math.max(top(x, z), top(p[0], p[2])); me.high = d; } else me.high = 99;
-      const near = h.brace.to(clamp((13 - me.high) / 9, 0, 1), dt), fore = h.pitch.v * 0.32, over = h.roll.v * 0.3, sway = A.rough, t = me.clock, free = open;      // brace: legs out in front as the ground comes
-      const tl = h.l.to((fore + sway(t * 0.7, 3) * 0.10 - 0.05) * free, dt), tr = h.r.to((fore + sway(t * 0.65, 13) * 0.10 - 0.02) * free, dt), kl = h.kl.to((0.16 + sway(t, 4) * 0.12 + Math.max(0, -fore) * 0.8) * free, dt), kr = h.kr.to((0.10 + sway(t * 0.9, 14) * 0.12 + Math.max(0, -fore) * 0.8) * free, dt), lean = r - l, look = h.turn.to(clamp(lean * 0.55 + sway(t * 0.3, 6) * 0.16, -0.7, 0.7) * free, dt), nod = h.nod.to((0.10 + near * 0.30 - Math.min(l, r) * 0.12) * free, dt);
-      const more = { thigh_l: [tl - near * 0.42, -over - lean * 0.07 * free, 0], thigh_r: [tr - near * 0.30, -over - lean * 0.07 * free, 0], calf_l: [Math.max(0, kl) + near * 0.34, 0, 0], calf_r: [Math.max(0, kr) + near * 0.30, 0, 0], foot_l: [0.22 * free * (1 - near) + sway(t * 1.1, 5) * 0.06, 0, 0], foot_r: [0.25 * free * (1 - near) + sway(t, 15) * 0.06, 0, 0], spine_01: [-bp * 0.10, 0, 0], spine_02: [near * 0.08, lean * 0.09 * free, 0], spine_03: [0, lean * 0.08 * free, -lean * 0.06 * free], neck_01: [nod * 0.4, 0, -look * 0.4], head: [nod * 0.6, 0, -look * 0.6] };
+      const near = h.brace.to(clamp((13 - me.high) / 9, 0, 1), dt), fore = h.pitch.v * 0.32, over = payload.omega[1] * open * 0.3, sway = A.rough, t = me.clock, free = open;      // brace: legs out in front as the ground comes
+      const tl = h.l.to((fore + sway(t * 0.7, 3) * 0.10 - 0.05) * free, dt), tr = h.r.to((fore + sway(t * 0.65, 13) * 0.10 - 0.02) * free, dt), kl = h.kl.to((0.16 + sway(t, 4) * 0.12 + Math.max(0, -fore) * 0.8) * free, dt), kr = h.kr.to((0.10 + sway(t * 0.9, 14) * 0.12 + Math.max(0, -fore) * 0.8) * free, dt), lean = r - l, look = h.turn.to(clamp(lean * 0.55 + sway(t * 0.3, 6) * 0.16, -0.7, 0.7) * free, dt), nod = h.nod.to((0.10 + near * 0.30 - Math.min(l, r) * 0.12 - lost * 0.35 + (f && f.kind === "twists" ? f.much * 0.28 : 0)) * free, dt);      // stalled he looks up at it; wound up, the lines push his head down
+      const more = { thigh_l: [tl - near * 0.42 - falls * 0.55 - pedal * (0.5 + Math.sin(step_)) - gone * 0.10 * Math.sin(me.clock * 5.1), -over - lean * 0.07 * free, 0], thigh_r: [tr - near * 0.30 - falls * 0.42 - pedal * (0.5 - Math.sin(step_)) - gone * 0.10 * Math.sin(me.clock * 4.3 + 2), -over - lean * 0.07 * free, 0], calf_l: [Math.max(0, kl) + near * 0.34 + falls * 0.5 + pedal * (0.9 + 0.7 * Math.cos(step_)), 0, 0], calf_r: [Math.max(0, kr) + near * 0.30 + falls * 0.35 + pedal * (0.9 - 0.7 * Math.cos(step_)), 0, 0], foot_l: [0.22 * free * (1 - near) + sway(t * 1.1, 5) * 0.06, 0, 0], foot_r: [0.25 * free * (1 - near) + sway(t, 15) * 0.06, 0, 0], spine_01: [-bp * 0.10, 0, 0], spine_02: [near * 0.08, -lean * 0.05 * free, 0], spine_03: [0, -lean * 0.04 * free, -lean * 0.06 * free], neck_01: [nod * 0.4, 0, -look * 0.4], head: [nod * 0.6, 0, -look * 0.6] };
       let pose_ = guy.bent(guy.at("open_" + c.way, c.at * guy.FPS, false), more); const blows = me.speed * (1 - 0.4 * open); if (c.t < tight) pose_ = buffet(pose_, blows, 0.7);
-      const rest = guy.solve(guy.at("open_" + c.way, c.at * guy.FPS, false)), mid = guy.rings(rest);
+      const rest = guy.solve(guy.at("open_" + c.way, 1e4, false)), mid = guy.rings(rest);      // the clip's last moment: his fists on toggles that hang still
       show(dt, "chute", pose_, c.soft, whole, hang, (s) => {
         const hold = f ? f.hold : 0;      // wound up, he has hold of the risers and pulls them apart; cutting a line, his right hand is up at it
-        if (has > 0 || hold > 0) for (const [side, m, k] of [["_l", 1, l], ["_r", -1, r]]) {      // his fists are on the toggles, wherever the lines have them
-          const g = guy.grip(rest, side), riser = wing.riser[m>0?0:1], toggle = [0, 1, 2].map((i) => g[i] - mid[i] + TOGGLE(m, k)[i]), front = [m*.225,.08,.50-riser*.10], at = toggle.map((x,i)=>mix(x,front[i],Guy.ease(clamp(riser*3,0,1)))), up_ = f && f.kind === "over" ? (m < 0 ? hold : 0) : hold, to = turn(c.q, at).map((x, i) => mix(x, (f && f.kind === "over" ? turn(c.q, [f.side * 0.14, -0.02, 0.62 + 0.03 * Math.sin(me.clock * 19)]) : turn(whole, [m * 0.25, 0.03, 0.36]))[i], up_)), sure = Math.max(has, up_), now = guy.grip(s, side), e = Guy.ease(k * 1.15), a = guy.id["upperarm" + side], b = guy.id["lowerarm" + side], h_ = guy.id["hand" + side];
-          const own = [0, 1, 2].map((i) => s.H[b][i] - (s.H[a][i] + s.H[h_][i]) / 2), ol = Math.hypot(...own) || 1, pole = turn(whole, [m * 0.5, 0.6, -0.9]); me.toggles[side] = to; guy.arm(s, side, now.map((q, i) => mix(q, to[i], sure)), own.map((q, i) => mix(q / ol, pole[i], e))); me.grips[side] = guy.grip(s, side);
+        const takes = Guy.ease((c.t - TAKES[0]) / (TAKES[1] - TAKES[0])); c.hands = []; const free = Guy.ease((c.t - FREE[0]) / (FREE[1] - FREE[0])) * (1 - hold), high = Guy.ease((c.t - UP[0]) / (UP[1] - UP[0])) * (1 - hold); for (const [side, m, k] of [["_l", 1, Math.max(l, lets)], ["_r", -1, Math.max(r, lets)]]) {      // his fists are on the toggles, wherever the lines have them
+          const g = guy.grip(rest, side), riser = wing.riser[m>0?0:1], grip0 = g.map((v, i) => v - mid[i]), rests = TOGGLE(m, k, high).map((v) => v * c.fly[2]), hangs = grip0.map((v, i) => v + rests[i]), off_ = turn(Guy.conj(c.q), turn(whole, hangs)), toggle = hangs.map((v, i) => mix(v, off_[i], free)), front = [m*.225,.08,.50-riser*.10], at = toggle.map((x,i)=>mix(x,front[i],Guy.ease(clamp(riser*3,0,1)))), up_ = f && f.kind === "over" ? (m < 0 ? hold : 0) : hold, to = turn(c.q, at).map((x, i) => mix(x, (f && f.kind === "over" ? turn(c.q, [f.side * 0.14, -0.02, 0.62 + 0.03 * Math.sin(me.clock * 19)]) : turn(whole, [m * (f && f.kind === "twists" ? mix(0.25, 0.135, f.much) : 0.25), 0.05, 0.34]))[i], up_)), sure = Math.max(takes, up_), now = guy.grip(s, side), e = Guy.ease(k * 1.15), a = guy.id["upperarm" + side], b = guy.id["lowerarm" + side], h_ = guy.id["hand" + side];
+          c.hands.push(...toggle.map((v, i) => v - grip0[i])); if (!(sure > 0)) { elbow(s, side, dt); continue; }
+          const own = [0, 1, 2].map((i) => s.H[b][i] - (s.H[a][i] + s.H[h_][i]) / 2), ol = Math.hypot(...own) || 1, pole = turn(whole, [m * 0.5, 0.6, -0.9]); me.toggles[side] = to; guy.arm(s, side, now.map((q, i) => mix(q, to[i], sure)), own.map((q, i) => mix(q / ol, pole[i], e))); elbow(s, side, dt); me.grips[side] = guy.grip(s, side);
         }
         feet.free(s, me.origin, me.yaw);
       });
       const y = floor(p[0], p[2], p[1] - 0.2, p[1] - HANGS - 0.05), up = y === null ? null : slope(p[0], y, p[2], 0.22);
       if (y !== null && c.t > tight + 1 && -v[1] < SAFE && up[1] > WALL + 0.1) {      // down, on his feet
-        me.spent = { way: c.way, fault: c.fault, t: c.t, at: c.at, p: [...p], q: c.q, fly: c.fly, fold: c.fold, pilot: c.pilot, nose: c.nose, towed: true, ground: y, gone: 0, lies: 0, age: 0, yaw: me.yaw, swing, roll, drift: [v[0], v[2]] };
-        me.chute = null; me.pack = "open"; me.p = [p[0], y, p[2]]; legs = clamp(-v[1] / 5, 0.25, 1); const s = Math.hypot(v[0], v[2]), f = Math.min(1, RUN / (s || 1)); me.v = [v[0] * f, 0, v[2] * f]; me.up = up; me.grounded = true; seen = y; jumped = 0.5; me.doing = "run"; me.speed = s * f; stride = 0; still(body_); was_(me.v); room(me.p, me.v, true); return;
+        me.spent = leaves(y); return touch(y, up);
       }
+      if (y !== null && c.t < out_ && -v[1] < LETGO && up[1] > WALL + 0.1) { me.spent = trail(c); return touch(y, up); }      // down before it could pull: only a hop
+      function leaves(y) { me.pack = "open"; return { way: c.way, reserve: c.reserve, fault: c.fault, t: c.t, at: c.at, p: [...p], q: c.q, hands: c.hands, fly: c.fly, fold: c.fold, pilot: c.pilot, nose: c.nose, towed: true, ground: y, gone: 0, lies: 0, age: 0, yaw: me.yaw, swing, roll, drift: [v[0], v[2]] }; }
+      if (y !== null && c.t > tight + 1) { const left = leaves(y); drop(); me.spent = left; return; }      // too hard to stand: he tumbles, and his canopy still lies there to be packed
       if (y !== null || inRock() || (open > 0.4 && depth(p[0], p[1] + 5, p[2]) > 0)) drop();      // into a wall, he or his canopy, or down too hard
     }
-    /** The pilot chute is out and the pack stays shut (faults.js). "foot": its line is round his ankle and drags him feet up; the last two seconds of the move go round until the ground. "tow": it drags from his back, and he can reach round for its line. */
+    /** On his feet out of the air, and off at a run if he was going fast. */
+    function touch(y, up) {
+        const { p, v } = me; me.chute = null; me.p = [p[0], y, p[2]]; legs = clamp(-v[1] / 5, 0.25, 1); const s = Math.hypot(v[0], v[2]), f = Math.min(1, RUN / (s || 1)); me.v = [v[0] * f, 0, v[2] * f]; me.up = up; me.grounded = true; seen = y; jumped = 0.5; me.doing = "run"; me.speed = s * f; stride = 0; still(body_); was_(me.v); room(me.p, me.v, true);
+    }
+    /** The pilot chute out on its line with the pack shut, once he is no longer held by it: it goes with him, whatever he does. */
+    const trail = (c) => ({ way: c.way, fault: c.fault?.kind === "weak" ? c.fault : Object.assign(X.start("weak", me.luck), { then: c.fault }), towed: c.towed, t: 1.9, at: 1.9, p: [...me.p], q: facing(), fly: [0, 0, 1, 0], foot: c.foot, pin: c.pin, pilot: c.pilot, nose: c.nose, tied: true, live: true, gone: 0, lies: 0, age: 0, ground: -1e9 });
+    /* E, on the ground (Ric, 2026-12-30: "youll be able to pick up your pilot and hold it"). Lying out, he turns to it, pulls its line in hand over hand, stoops and has it in his right hand. In his hand, he puts it back in its pouch. Packed, he takes it
+       out to hold, so that he can throw it as he jumps. Space throws it from his hand at once, with no reaching back for it. In his hand it opens nothing, however fast he falls; a tumble knocks it out of his hand.
+       job: what he is doing with it, and for how long. hold: how far his right arm is given over to it. POUCH and CARRY: his hand at the pouch and where he carries it, from the rings: [left, back, up]. HELD_AT: where in the opening his arm goes out to throw. */
+    const HELD_AT = 1.05, REELS = 1.9, STOWS = 0.95, TAKEN = 0.85, POUCH = [-0.17, 0.21, -0.34], CARRY = [-0.27, -0.20, -0.42], DIGITS = Object.keys(guy.id).filter((b) => /^(index|middle|ring|pinky|thumb)_.*_r$/.test(b)).map((b) => guy.id[b]), FIST = guy.at("open_belly", 1e4, false).q;
+    let job = null, hold = 0, grasp = 0; const holding = () => trailing() && me.spent.hand === 1;
+    me.grab = () => {
+      if (laid()) return false;      // that is packed by holding the key, not by a press of it: me.work
+      if (!me.grounded || rise || me.dead || me.out || job || wind) return false;
+      if (trailing()) job = holding() ? { what: "stow", t: 0 } : { what: "reel", t: 0, from: [...towed.weak.p] }; else if (!me.spent && me.pack === "shut" && Object.keys(me.ready).length) job = { what: "take", t: 0 }; else return false; return true; };
+    /** Where it is, for the page: packed, out, held, or busy while he is doing something with it. */
+    Object.defineProperty(me, "pilot", { get: () => job?.what === "pack" ? "packing" : laid() ? (byIt() ? "near" : "lying") : job ? "busy" : holding() ? "held" : trailing() ? "out" : "packed" });
+    const toIt = () => { const o = towed.weak.p; return [o[0] - me.p[0], o[2] - me.p[2]]; };
+    const facesIt = () => { const d = toIt(), l = Math.hypot(...d); if (l < 0.3 || job.t > 0) return [0, 0]; return d.map((v) => v / l * 0.07); };
+    /* His canopy on the ground (Ric, 2026-12-31: "you have to walk up to the chute after you land and hold e to put it up"). It lies where it came down until he has packed it, and until then he has nothing to throw beside it; jumping off somewhere he leaves it behind (left()). me.work: is the key held. Let go, he stands up and
+       it stays as far as he had got; `packed` on me.spent is that: which step, how far into it, and where he laid it out. packing.js has the steps. */
+    const laid = () => (me.spent && !me.spent.tied && !trailing() ? me.spent : null), flat = (x, z) => [Math.sin(x) * z, -Math.cos(x) * z];
+    const spot = (k, r, f) => [k.at[0] + Math.cos(k.yaw) * r + Math.sin(k.yaw) * f, k.at[2] + Math.sin(k.yaw) * r - Math.cos(k.yaw) * f], on_ = (k, [r, f, up]) => { const [x, z] = spot(k, r, f), d = [x - k.at[0], z - k.at[2]]; return [x, k.at[1] + k.slope[0] * d[0] + k.slope[1] * d[1] + up, z]; };
+    const byIt = () => { const c = laid(); if (!c || !c.mid) return false; const k = c.packed; if (!k) return Math.hypot(c.mid[0] - me.p[0], c.mid[2] - me.p[2]) < NEAR && Math.abs(c.mid[1] - me.p[1]) < 2.5; return [0.4, 1.3, 2.2].some((f) => { const [x, z] = spot(k, 0, f); return Math.hypot(x - me.p[0], z - me.p[2]) < 1.8; }) && Math.abs(k.at[1] - me.p[1]) < 2.5; };
+    /* Until it is packed it is still on him by its lines, and they are all the room he has. Ric, 2026-12-31: "you should get stuck unless you cuttaway C but then your chute stays there". tied: what lies there, while he is on its lines. lets: they have come off him.
+       On the skydiving rig C is the red handle, as in the air. A BASE rig has none (nor has a reserve): there his hands go up to his shoulders and he undoes his risers. Most real BASE rigs have nothing to undo; the game's has, because he asked for it.
+       c.tie, for land.js: where his end of them is, which way his left is, how far they hang from him rather than from where he landed, and which way the risers go. */
+    const UNDO = 1.15, UNDONE = 0.62, LINES = 3.9, tied = () => { const c = laid(); return c && !c.cut && !me.rig && !(c.packed?.i > 0) ? c : null; }; let tug = 0, nods = 0, bow = 0;
+    const lets = () => { const c = laid(); if (!c || c.cut) return; c.cut = true; if (c.tie) c.tie.v = [0, 0, 0]; };
+    const unties = () => { const c = tied(); if (!c || c.age < 0.8 || rise || me.dead || me.out || job || knelt > 0.01) return false; if (rig.kit === "sky" && !c.reserve) return rig.cut(); job = { what: "undo", t: 0 }; return true; };
+    Object.defineProperty(me, "tied", { get: () => !!tied() });
+    /** Which way he can still go. At the end of them he leans into his harness and gets nowhere. */
+    function strains(c, want, dt) {
+      const d = [me.p[0] - c.mid[0], me.p[2] - c.mid[2]], l = Math.hypot(...d) || 1, n = d.map((v) => v / l), give = Math.max(0, c.far - l) * 3, w = want[0] * n[0] + want[1] * n[1], s = Math.hypot(...want), v = me.v[0] * n[0] + me.v[2] * n[1];
+      if (v > give) { const k = (v - give) * (1 - Math.exp(-dt * 14)); me.v[0] -= n[0] * k; me.v[2] -= n[1] * k; } const hard = w > give + 0.05 && l > c.far - 0.35 ? clamp(w / WALK, 0, 1.4) * Math.max(0, Math.sin(me.yaw) * n[0] - Math.cos(me.yaw) * n[1]) : 0; tug += (hard * (0.82 + 0.18 * Math.sin(me.clock * 4.2)) - tug) * (1 - Math.exp(-dt * 5));
+      if (w <= give) return want; const to = want.map((x, i) => x - n[i] * (w - give)), left = Math.hypot(...to); return left > 0.07 * Math.max(1, s / WALK) ? to : want.map((x) => x / (s || 1) * 0.07);      // the last of it only turns him
+    }
+    /** How the ground lies under it. */
+    function beds(c) {
+      const h = (x, z) => floor(c.mid[0] + x, c.mid[2] + z, c.ground + 2.5, c.ground - 4), y = h(0, 0), go = (a, b, w) => (a === null || b === null ? 0 : clamp((a - b) / w, -0.8, 0.8)); if (y === null) return false;
+      c.mid[1] = y; c.falls = [go(h(1.5, 0), h(-1.5, 0), 3), go(h(0, 1.5), h(0, -1.5), 3)]; c.under = y + c.falls[0] * (c.p[0] - c.mid[0]) + c.falls[1] * (c.p[2] - c.mid[2]); return true;
+    }
+    /** Once a frame, before he moves: tumbling or sliding further than they reach, he drags it after him; over an edge, it is torn off him. */
+    function drags(c) {
+      if (!c.mid || c.packed) return; const d = [me.p[0] - c.mid[0], me.p[2] - c.mid[2]], l = Math.hypot(...d), over = l - c.far - 0.15; if (me.p[1] < c.mid[1] - 5) return lets(); if (over <= 0) return;
+      for (const [i, k] of [[0, 0], [2, 1]]) { c.mid[i] += d[k] / l * over; c.p[i] += d[k] / l * over; } if (!beds(c)) return lets(); c.ground = c.under; c.p[1] = c.ground + 0.12; c.lie[0] = c.falls[0]; c.lie[1] = c.falls[1];
+    }
+    /** Once a frame, after he has moved: his end of the lines. */
+    function lines(dt) {
+      const c = laid(); if (!c || !stood) return; const t = c.tie ||= { at: [...c.p], left: [1, 0, 0], w: 0, on: [0, 1, 0], sag: 0 }; t.w = Math.min(1, t.w + dt / 1.1);
+      const to = c.mid ? [c.mid[0] - t.at[0], c.mid[1] + 0.1 - t.at[1], c.mid[2] - t.at[2]] : [0, 1, 0], l = Math.hypot(...to) || 1, k = 1 - Math.exp(-dt * 9), taut = clamp(l / (c.far || LINES), 0, 1); let on;
+      if (!c.cut) {
+        const o = me.origin, at = me.rig ? turn(me.rig.Q, [0, 0.02, 1.394]).map((v, i) => v + me.rig.X[i]) : guy.rings(stood), q = me.rig ? me.rig.Q : stood.Q[guy.id.spine_03]; t.at = out(at).map((v, i) => v + o[i]); t.left = out(turn(q, [1, 0, 0]));
+        const loose = c.mid ? (1 - taut) * 5 : 0; on = [to[0] / l, to[1] / l - loose, to[2] / l]; t.sag = Math.sqrt(Math.max(0, 1 - taut * taut)) * LINES * 0.5;
+      } else {      // they drop, and spring back a little toward the canopy
+        const v = t.v ||= [0, 0, 0], y = floor(t.at[0], t.at[2], t.at[1] + 0.6, t.at[1] - 2) ?? c.ground; if (!t.down) { v[1] -= G * dt; const f = 1.1 * Math.exp(-(t.fell = (t.fell || 0) + dt) * 3); t.at = t.at.map((x, i) => x + (v[i] + (i === 1 ? 0 : to[i] / l * f)) * dt); if (t.at[1] < y + 0.04) { t.at[1] = y + 0.04; t.down = true; } }
+        on = [to[0] / l, t.down ? (c.mid[1] - t.at[1]) / l : 0.5, to[2] / l]; t.left = t.left.map((x, i) => (i === 1 ? x * (1 - k) : x)); t.sag += (LINES * 0.5 - t.sag) * k;
+      }
+      t.on = t.on.map((x, i) => mix(x, on[i], k)); const m = Math.hypot(...t.on) || 1; t.on = t.on.map((x) => x / m);
+    }
+    /** Where to lay it out: in line with where it lies, or, if the ground there falls away, whichever way is flattest. */
+    function layOut(c) {
+      const d = [me.p[0] - c.mid[0], me.p[2] - c.mid[2]], first = Math.hypot(...d) < 0.4 ? me.yaw + Math.PI : Math.atan2(d[0], -d[1]); let best = null;
+      for (const a of [0, 0.5, -0.5, 1, -1, 1.6, -1.6, 2.3, -2.3, 3.1]) {
+        const yaw = first + a, [x, z] = flat(yaw, -Pack.STAND), at = [me.p[0] + x, me.p[1], me.p[2] + z], k = { at, yaw, slope: [0, 0] }, h = (r, f) => { const [x, z] = spot(k, r, f); return floor(x, z, me.p[1] + 1.2, me.p[1] - 1.8); }, hs = [0, 0.7, 1.4, 2.1, 2.8].map((f) => h(0, f)), miss = hs.filter((v) => v === null).length;
+        const got = hs.map((v) => v ?? me.p[1]), lift = (got[4] + got[3] - got[1] - got[0]) / 4.2, base = got.reduce((n, v) => n + v, 0) / 5 - lift * 1.4, l = h(-0.45, 1.4), r = h(0.45, 1.4), tilt = l === null || r === null ? 0 : (r - l) / 0.9, rough = Math.max(...got.map((v, i) => Math.abs(v - base - lift * i * 0.7))), cost = miss * 3 + Math.abs(lift) * 1.5 + Math.abs(tilt) + rough * 4 + Math.abs(a) * 0.12;
+        if (!best || cost < best.cost) { k.at[1] = base; k.slope = [Math.sin(yaw) * lift + Math.cos(yaw) * tilt, -Math.cos(yaw) * lift + Math.sin(yaw) * tilt]; best = { k, cost }; }
+      }
+      return { ...best.k, yaw: A.wrap(best.k.yaw), i: 0, t: 0 };
+    }
+    /** Once a frame: how far he has got. */
+    function packs(dt) {
+      const c = laid(), k = c?.packed; if (job?.what === "pack") {
+        const name = Pack.STEPS[k.i][0], last = Pack.STEPS[k.i][1], own = (name === "off" && k.t > last * 0.15) || name === "on";      // half out of his harness he goes on: there is no stopping there
+        if (!me.grounded || rise || me.dead || me.out || (!me.work && !own)) { if (name === "off" && k.t < last * 0.3) { k.t = 0; me.rig = null; } job = null; return; }
+        if (job.there) { job.down = k.i > 0 && name !== "on"; if (!job.down || knelt > 0.8) k.t += dt; if (k.t >= last) { k.t = 0; k.i++; if (k.i === 1) job.there = false; if (k.i >= Pack.STEPS.length) { me.spent = job = me.rig = null; me.pack = "shut"; return; } } }
+      } else if (me.work && !job && byIt() && c.age > 2.6 && me.grounded && !rise && !me.dead && !me.out && !wind) { if (!c.packed) c.packed = layOut(c); job = { what: "pack", there: false, down: false, waits: 0 }; }
+      if (!k) return; const u = k.t / Pack.STEPS[k.i][1], w = Pack.layout(Pack.STEPS[k.i][0], u), [x, y, z] = c.p; me.pack = w.shut >= 1 ? "shut" : "open";
+      c.packing = [[k.at[0] - x, k.at[1] - y, k.at[2] - z, k.yaw], [w.flake, w.left, w.right, w.press], [w.stow, w.into, w.shut, w.rig], [...w.pilot, w.bunch]]; c.lie = [c.lie[0], c.lie[1], ...k.slope];
+      // the container: on his back, on its way to the ground or back, or lying there with the side that opens up and its top to the canopy
+      const at = on_(k, [0, w.rig, 0.04]), rest = [0, 0.08, 1.22], q = qmul(about(2, Math.PI - k.yaw), about(0, Math.PI / 2)), o = me.origin, lies = { Q: q, X: into(at.map((v, i) => v - o[i])).map((v, i) => v - turn(q, rest)[i]) }, name = Pack.STEPS[k.i][0], back = name === "off" ? 1 - Pack.part(u, 0.32, 0.92) : name === "on" ? Pack.part(u, 0.40, 0.78) : 0;
+      if (k.i === 0 && u < 0.32 || name === "on" && back >= 1) { me.rig = null; return; } const ground = [k.slope[0], k.slope[1], k.at[1] - o[1] + k.slope[0] * (o[0] - k.at[0]) + k.slope[1] * (o[2] - k.at[2]), 1];
+      if (back > 0 && stood) { const b = guy.id.spine_03, bq = stood.Q[b], mid = turn(bq, rest.map((v, i) => v - guy.head[b][i])).map((v, i) => v + stood.H[b][i]), end = turn(lies.Q, rest).map((v, i) => v + lies.X[i]), Q = Guy.slerp(lies.Q, bq, back), side = Math.sin(Math.PI * back), aside = turn(facing(), [-0.38 * side, 0, 0.16 * side]), now = end.map((v, i) => mix(v, mid[i], back) + aside[i]); me.rig = { Q, X: now.map((v, i) => v - turn(Q, rest)[i]), on: ground, mid: now }; }      // round his right side, by its shoulder straps
+      else me.rig = { ...lies, on: ground, mid: turn(lies.Q, rest).map((v, i) => v + lies.X[i]) };
+    }
+    /** Which way he walks to get to where he works; and once there, he turns to it. */
+    function goesTo(dt) {
+      const k = me.spent.packed, name = Pack.STEPS[k.i][0], u = k.t / Pack.STEPS[k.i][1], [x, z] = spot(k, 0, Pack.root(name, u)), d = [x - me.p[0], z - me.p[2]], l = Math.hypot(...d), off = A.wrap(k.yaw - me.yaw), soft = 1 - Math.exp(-dt * 5);
+      if (!job.there) { job.waits += dt; if (l > 0.22 && job.waits < 6) return d.map((v) => v / l * Math.min(WALK, 0.3 + l * 1.6)); if (Math.abs(off) > 0.25 && job.waits < 7.5) return flat(k.yaw, 0.07); job.there = true; }
+      me.yaw = A.wrap(me.yaw + off * soft); const s = Math.min(1, 0.6 * dt / (l || 1)); if (l > 0.005 && l < 1.2) { me.p[0] += d[0] * s; me.p[2] += d[1] * s; } return [0, 0];
+    }
+    /** A fist to a place on the map, over a moment and never in a jump, with the elbow toward `pole`; and not so close to his own shoulder that the arm would have to fold flat. */
+    const fists = { at: {}, pole: {}, when: -9 }; function puts(s, e, to, pole, w, dt) {
+      const f = facing(), o = me.origin, own = turn(Guy.conj(f), into(to.map((v, i) => v - o[i]))), fresh = me.clock - fists.when > 0.2 && !fists.at[e], k = 1 - Math.exp(-dt * 16); if (fresh || !fists.at[e]) { fists.at[e] = turn(Guy.conj(f), guy.grip(s, e)); fists.pole[e] = [...pole]; }
+      const gap = Math.hypot(...own.map((v, i) => v - fists.at[e][i])) || 1, go = Math.min(k, 3.2 * dt / gap); fists.at[e] = fists.at[e].map((v, i) => mix(v, own[i], go));      // no faster than a hand goes
+      fists.pole[e] = fists.pole[e].map((v, i) => mix(v, pole[i], k)); fists.when = me.clock; let goal = turn(f, fists.at[e]); const a = s.H[guy.id["upperarm" + e]], d = goal.map((v, i) => v - a[i]), l = Math.hypot(...d) || 1; if (l < 0.3) goal = a.map((v, i) => v + d[i] / l * 0.3);
+      const now = guy.grip(s, e); const elbow = s.H[guy.id["lowerarm" + e]], own_ = elbow.map((v, i) => v - (a[i] + s.H[guy.id["hand" + e]][i]) / 2), long = Math.hypot(...own_) || 1, k_ = Guy.ease(clamp(w * 1.6, 0, 1)); guy.arm(s, e, now.map((v, i) => mix(v, goal[i], w)), turn(f, fists.pole[e]).map((v, i) => mix(own_[i] / long, v, k_))); hinged(s, e, Math.min(1, w * 3));
+    }
+    /** On his knees at it. He leans as far as his hands need, and no further; his shins are on the ground by whatever of him is lowest. */
+    let lean = 0.1, hips = 0, knelt = 0; function kneels(dt) {
+      const c = me.spent, k = c.packed, name = Pack.STEPS[k.i][0], u = k.t / Pack.STEPS[k.i][1], w = Pack.hands(name, u), soft = (r) => 1 - Math.exp(-dt * r), at_it = job?.what === "pack", down = at_it && job.down; if (knelt < 0.01) lean = 0.05; knelt = clamp(knelt + (down ? dt : -dt) / 0.95, 0, 1); const one = Guy.ease(clamp(knelt * 1.45, 0, 1)), two = Guy.ease(clamp(knelt * 1.45 - 0.45, 0, 1)); time += dt; going = false; me.speed = 0; hold += ((at_it ? 1 : 0) - hold) * soft(6);      // down on his left knee first and then the right, and up again the other way
+      seen = mix(me.p[1], seen, Math.exp(-dt * 11)); me.origin = [me.p[0], seen, me.p[2]]; wind = tuck = legs = 0;
+      hips = mix(hips, name === "pilot" || name === "close" ? 0.35 : name === "press" ? 0 : 0.12, soft(3)); const goal = { _r: into(on_(k, w.r).map((v, i) => v - me.origin[i])), _l: into(on_(k, w.l).map((v, i) => v - me.origin[i])) }, press = name === "press" ? 0.03 * Math.sin(u * 12 * Math.PI) : 0, rest = guy.going(guy.gait(0), 0, time);
+      const make = (L) => { const p = L * 0.42, bend_ = (b) => { const t = (-0.12 - hips * 0.9) * b - 0.75 * Math.sin(Math.PI * b); return { t, c: (Math.PI / 2 + 0.06 + hips * 0.9) * b + 0.95 * Math.sin(Math.PI * b), f: 0.62 * b * b - 0.42 * Math.sin(Math.PI * b) }; }, A_ = bend_(one), B_ = bend_(two), side = turn(facing(), [1, 0, 0]), turned = clamp((goal._r[2] - goal._l[2]) * 0.4, -0.12, 0.12) + 0.75 * clamp((goal._r[0] + goal._l[0]) * side[0] + (goal._r[1] + goal._l[1]) * side[1], -0.8, 0.8) * 0.5; return guy.bent(rest, { pelvis: [p, 0, 0], thigh_l: [A_.t - p, 0.05 * one, 0], thigh_r: [B_.t - p, -0.05 * two, 0], calf_l: [A_.c, 0, 0], calf_r: [B_.c, 0, 0], foot_l: [A_.f, 0, 0], foot_r: [B_.f, 0, 0], spine_02: [L * 0.22, 0, turned], spine_03: [L * 0.14, 0, turned], spine_01: [L * 0.22 + press, turned * 0.5, turned * 0.4], neck_01: [-L * 0.10 + 0.05 * one, 0, 0], head: [-L * 0.12 + 0.08 * one, 0, 0] }); };
+      const ground = (s) => { let least = 9; s.H.forEach((h, i) => { if (i) least = Math.min(least, h[2] - (i === guy.id.ball_l || i === guy.id.ball_r ? 0.032 : i === guy.id.foot_l || i === guy.id.foot_r ? 0.075 : 0.06)); }); return guy.move(s, [0, 0, -least]); }, far = (L) => { const s = ground(guy.solve(make(L), facing())); return Math.max(...["_l", "_r"].map((e) => Math.hypot(...s.H[guy.id["upperarm" + e]].map((v, i) => v - goal[e][i])))); };
+      let lo = 0.1, hi = 1.5; if (far(lo) > 0.60) { for (let i = 0; i < 5; i++) { const m = (lo + hi) / 2; if (far(m) > 0.60) lo = m; else hi = m; } } else hi = lo; if (!down) hi = name === "on" && at_it ? 0.9 : 0.05; lean = mix(lean, hi * (name === "on" && at_it ? 1 : Math.min(1, knelt * 1.3)), soft(6)); if (name === "on" && at_it) bow = 1; else bow = 0; me.reach = 0;
+      show(dt, "pack", make(lean), 0.35, facing(), () => {}, (s) => { ground(s); for (const [e, m] of [["_l", 1], ["_r", -1]]) { puts(s, e, on_(k, e === "_r" ? w.r : w.l), [m * 0.8, 0.35, 0.25], hold, dt); me.reach = Math.max(me.reach, Math.hypot(...guy.grip(s, e).map((v, i) => v - goal[e][i]))); } feet.free(s, me.origin, me.yaw); });
+    }
+    const reeled = () => job?.what === "reel" ? clamp(job.t / REELS, 0, 1) : 0, stoops = () => { const u = reeled(); if (job?.what === "pack" && job.there && !job.down) { const k = me.spent.packed, v = k.t / Pack.STEPS[k.i][1]; return k.i === 0 ? Pack.part(v, 0.36, 0.72) : 1 - Pack.part(v, 0.44, 0.7); } return u ? 0.8 * Guy.ease(clamp((u - 0.5) / 0.22, 0, 1)) * (1 - Guy.ease(clamp((u - 0.84) / 0.16, 0, 1))) : 0; };
+    /** Once a frame, before he moves. */
+    function works(dt) {
+      packs(dt); if (job?.what === "pack") return;
+      grasp += ((holding() || reeled() > 0.05 ? 1 : 0) - grasp) * (1 - Math.exp(-dt * 12));      // his fist, wherever he is: it opens again once he has thrown it
+      if (job && (!me.grounded || rise || me.dead || me.out)) { if (trailing() && job.what !== "reel") me.spent.hand = 1; job = null; }
+      if (job?.what === "undo") { job.t += dt; if (job.t >= UNDONE) lets(); if (job.t >= UNDO) job = null; return; }
+      if (!job) return; if (job.what === "reel") { const d = toIt(), off = Math.abs(A.wrap(Math.atan2(d[0], -d[1]) - me.yaw)); job.waits = (job.waits || 0) + dt; if (job.t > 0 || Math.hypot(...d) < 0.3 || off < 0.35 || job.waits > 1.5) job.t += dt; if (job.t >= REELS) { me.spent.hand = 1; job = null; } return; }
+      job.t += dt; if (job.what === "take") { if (job.t > TAKEN * 0.45 && !trailing()) { me.spent = Object.assign(trail({ way: Object.keys(me.ready)[0] }), { hand: 1 }); me.spent.fault.much = 1; } if (job.t >= TAKEN) job = null; }
+      else if (job.t >= STOWS) { me.spent = job = null; }
+    }
+    /** His arms, while he has it or is about it. s: how he stands. */
+    function carries(s, dt) {
+      const busy = job?.what, soft = (r) => 1 - Math.exp(-dt * r), put = busy === "stow" ? Guy.ease(clamp(job.t / (STOWS * 0.6), 0, 1)) : busy === "take" ? 1 - Guy.ease(clamp((job.t / TAKEN - 0.45) / 0.55, 0, 1)) : 0, u = reeled();
+      if (busy !== "pack") fists.at = {}; hold += ((busy === "pack" ? (job.there ? 1 : 0) : busy === "reel" ? (job.t > 0 ? 1 : 0) : busy || holding() ? 1 : 0) - hold) * soft(busy === "take" || !holding() ? 13 : 9); if (hold < 0.01) return;
+      const r = guy.rings(s), f = facing(), at = (v) => { const d = turn(f, v); return r.map((x, i) => x + d[i]); }, reach = (side, v, pole, w) => { const now = guy.grip(s, side), to = at(v); guy.arm(s, side, now.map((x, i) => mix(x, to[i], w)), turn(f, pole)); hinged(s, side, w); };
+      if (busy === "pack") {      // out of his harness, or back into it: his hands go to the shoulder straps, and then with them
+        const v = me.spent.packed.t / Pack.STEPS[me.spent.packed.i][1], off = me.spent.packed.i === 0, up = [0.14, -0.21, 0.0]; for (const [e, m] of [["_r", -1], ["_l", 1]]) { let to = r.map((x, i) => x + turn(f, [m * up[0], up[1], up[2]])[i]), w = hold; if (me.rig) { const at_ = turn(me.rig.Q, [m * 0.13, -0.14, 1.24]).map((x, i) => x + me.rig.X[i]); to = at_; }
+          if (!off) w *= 1 - Pack.part(v, 0.8, 1); puts(s, e, out(to).map((x, i) => x + me.origin[i]), [m * 0.9, 0.3, -0.5], w, dt); } return;
+      }
+      if (busy === "undo") {      // both hands up to the risers at his shoulders, a tug outward, and down
+        const t = job.t, up = Guy.ease(clamp(t / 0.38, 0, 1)), off = Guy.ease(clamp((t - UNDONE + 0.1) / 0.24, 0, 1)), w = 1 - Guy.ease(clamp((t - 0.85) / 0.3, 0, 1)); for (const [e, m] of [["_r", -1], ["_l", 1]]) reach(e, [m * mix(0.15, 0.30, off), mix(mix(-0.30, -0.15, up), -0.27, off), mix(mix(-0.25, 0.05, up), -0.10, off)], [m * 0.8, 0.35, -0.6], Math.min(hold, w)); grasp = Math.max(grasp, up * w); return;
+      }
+      if (busy === "reel") {      // hand over hand: one goes out along the line as the other comes back to his waist; then down for it, and up
+        const q = Math.min(1, u / 0.62) * 3 * Math.PI, low = stoops(), out_ = (k) => 0.5 + 0.5 * Math.cos(q + k), a = out_(0), b = out_(Math.PI), v = (m, k) => [m * (0.10 + 0.08 * (1 - k)), -0.24 - 0.30 * k, -0.34 + 0.10 * k], end = Guy.ease(clamp((u - 0.5) / 0.2, 0, 1)), up = Guy.ease(clamp((u - 0.84) / 0.16, 0, 1));
+        const R = v(-1, a).map((x, i) => mix(mix(x, [-0.08, -0.42, -0.62][i], end), CARRY[i], up)); reach("_r", R, [-0.5, 0.6, -0.4], hold); reach("_l", v(1, b), [0.5, 0.6, -0.4], hold * (1 - end)); return;
+      }
+      const bob = moving() * 0.05 * Math.sin(stride * 4 * Math.PI), way = [0, 1, 2].map((i) => mix(CARRY[i] + (i === 2 ? bob * 0.5 : i === 1 ? bob : 0), POUCH[i], put)); way[0] -= 0.13 * Math.sin(Math.PI * put); reach("_r", way, [-0.6, 0.7, -0.3], hold);      // round his side, not through it
+    }
+    const moving = () => clamp(me.speed / 2, 0, 1);
+    /** An elbow is a hinge: his upper arm turns about its own length until it bends the way the hinge goes, or he looks as if it had come out (limits.js, "elbow sideways"). */
+    const cross_ = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit_ = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
+    function hinged(s, side, w) {
+      const [a, b, c] = ["upperarm", "lowerarm", "hand"].map((n) => guy.id[n + side]), pins = (P) => cross_(unit_(P[b].map((v, i) => v - P[a][i])), unit_(P[c].map((v, i) => v - P[b][i]))), now = pins(s.H), l = Math.hypot(...now); if (l < 0.05) return;
+      s.Q[a] = qmul(Guy.slerp([0, 0, 0, 1], Guy.between(turn(s.Q[a], unit_(pins(guy.head))), unit_(now)), Math.min(1, w * 20) * Math.min(1, l * 3)), s.Q[a]);
+    }
+    /** In the air and under his canopy: his arms are only aimed there, by Blender or guy.arm, and not rolled, so they were wrung 40 to 70 degrees (Ric, 2026-12-31: "fix the elbows too"). As hinged(), but no faster than a shoulder rolls:
+        as an arm passes through straight, the way its elbow bends changes ends at once, and his sleeve span. wrung: how far each is rolled from the pose. */
+    const wrung = { _l: 0, _r: 0 }, ROLLS_AT = 14, BENDS = Object.fromEntries(["_l", "_r"].map((sd) => [sd, armOf({ H: guy.head }, sd).hinge]));      // BENDS: from his rest pose. HINGE is from the fall, which was one of the wrung ones
+    function elbow(s, sd, dt) {
+      const { a, u, f, hinge } = armOf(s, sd), bent = Guy.ease(clamp((Math.acos(clamp(dot3(u, f), -1, 1)) - 0.05) / 0.3, 0, 1)), to = round3(unit3(less(turn(s.Q[a], BENDS[sd]), u)), unit3(less(hinge, u)), u) * bent, go = Math.atan2(Math.sin(to - wrung[sd]), Math.cos(to - wrung[sd]));
+      wrung[sd] += clamp(go * (1 - Math.exp(-dt * 40)), -ROLLS_AT * dt, ROLLS_AT * dt); s.Q[a] = qmul(about3(u, wrung[sd]), s.Q[a]);
+    }
+    const elbows = (dt) => (s) => { elbow(s, "_l", dt); elbow(s, "_r", dt); };
+    /** Where it is when it is his hands that move it, and not the air: in from where it lay, up into his hand, and with his hand. Nothing when it is loose. */
+    function kept(c, s) {
+      const hand = out(guy.grip(s, "_r")).map((x, i) => x + me.origin[i]); if (c.hand) return { p: hand, bunch: 1, via: 1, nose: [0, -1, 0] }; if (job?.what !== "reel") return null;
+      const u = reeled(), q = Math.min(1, u / 0.62) * 3, k = Math.min(3, Math.floor(q)), in_ = Math.min(1, (k + Guy.ease(q - k)) / 3), lift = Guy.ease(clamp((u - 0.66) / 0.2, 0, 1)), spot = [me.p[0] + Math.sin(me.yaw) * 0.55, 0, me.p[2] - Math.cos(me.yaw) * 0.55], g = [0, 1, 2].map((i) => mix(job.from[i], spot[i], in_)); g[1] = (floor(g[0], g[2], me.p[1] + 1.5, me.p[1] - 3) ?? me.p[1]) + 0.12;
+      const d = [g[0] - hand[0], 0, g[2] - hand[2]], l = Math.hypot(...d) || 1; return { p: g.map((x, i) => mix(x, hand[i], lift)), bunch: lift, via: Guy.ease(clamp(job.t / 0.3, 0, 1)), nose: d.map((x, i) => mix(x / l, [0, -1, 0][i], lift)), low: lift < 0.05 };
+    }
+    /** Once a frame while it trails: where it has got to, and whether it has the pin out. */
+    function trailed(dt) {
+      if (holding() && me.doing === "fall" && rag.hits) { me.spent.hand = 0; towed.weak.v = [...me.v]; }
+      const by_ = kept(me.spent, stood); if (by_) { const c = me.spent; c.q = facing(); tows(c, stood, dt, -1e9, by_); c.ground = Math.min(by_.p[1] - 0.12, me.p[1]); c.lies = by_.low ? 0.01 : 0; c.fly = [0, 0, 1, me.speed]; return; }
+      const c = me.spent, o = towed.weak, d = me.doing, q = c.towed ? o.p : me.p, under = floor(q[0], q[2], q[1] + 1, q[1] - 4) ?? (depth(q[0], q[1] + 1, q[2]) > 0 ? q[1] + 1 : -1e9);
+      c.q = facing(); tows(c, stood, dt, under + 0.12); c.ground = Math.min(under, me.flying ? -1e9 : me.p[1]); c.lies = me.grounded ? 0.01 : 0; c.fly = [0, 0, 1, me.speed];      // lies: only enough for land.js to keep the line out of the ground
+      if (me.grounded || me.dead || me.out || o.tight < 0.5 || !pulls() || (d !== "air" && inRock())) return;
+      if (d === "fall") tossed(c); else if (d === "air") toss("feet", c); else if (d === "sky") { if (over.up() < -0.3) style = "back"; toss(style, c); if (me.doing === "chute") lying(); }
+    }
+    /** The pilot chute is out and the pack stays shut (faults.js). "foot": its line is round his ankle and drags him feet up; the last two seconds of the move go round until the ground. "tow": it drags from his back, and he can reach round for its line. "weak": it hasn't the air to pull the pin yet. */
     function tumble(dt) {
       const c = me.chute, f = c.fault, { p, v } = me, foot = f.kind === "foot", [slow, spin, lean] = FALL[f.kind], tight = guy.times[c.clip][1], was = [...v], k = Guy.ease((c.t - tight) / 1.6); c.t += dt; time += dt;
       fallBy(dt, c.t < tight ? 55 : slow); c.spin += spin * k * dt * (1 + 0.25 * Math.sin(c.t * 1.3)); me.jolt = Math.hypot(v[0] - was[0], v[1] - was[1] + G * dt, v[2] - was[2]) / dt / G; me.origin = [...p]; me.speed = Math.hypot(...v); me.high = 99;
-      const a = lean * k, whole = qmul(about(2, -me.yaw - c.spin), qmul(about(0, -a), about(1, -0.12 * k * spin * Math.sin(c.t * 2.1)))), T0 = foot ? 1.15 : 1.5, freed = X.drag(f, dt, me.luck); c.q = whole; c.at = Math.min(c.t, 1.9);
-      const at = foot ? (c.t < FULL ? c.t : LOOP + (c.t - LOOP) % (FULL - LOOP)) : f.tug ? 0.55 + 0.36 * Math.sin(Math.PI * Math.min(1, f.tug / 1.1)) : Math.min(c.t, 1.8); c.fly = [0, 0, Guy.ease((c.t - T0) / 0.3), me.speed];
-      show(dt, f.tug ? "tug" : "chute", buffet(guy.at("open_" + c.clip, at * guy.FPS, false), me.speed, 0.5), c.soft, whole, hang, (s) => { if (c.t > T0) { c.live = true; tows(c, s, dt); } });
-      if (freed) { c.bad = false; c.fault = null; c.live = c.towed = false; c.t = c.at = guy.times[c.way][1] - 0.35; return; }      // the pin is out, and it opens like any other
-      if (inRock() || floor(p[0], p[2], p[1] - 0.2, p[1] - HANGS - 0.05) !== null || meets(p, v, 30, 0.35)) drop();
+      const a = lean * k, whole = qmul(about(2, -me.yaw - c.spin), qmul(about(0, -a), about(1, -0.12 * k * spin * Math.sin(c.t * 2.1)))), weak = f.kind === "weak", T0 = foot ? 1.15 : weak ? 0 : 1.5, freed = weak ? towed.weak.tight > 0.5 && c.towed && pulls() : X.drag(f, dt, me.luck); c.q = whole; c.at = Math.min(c.t, 1.9);
+      const at = foot ? (c.t < FULL ? c.t : LOOP + (c.t - LOOP) % (FULL - LOOP)) : f.tug ? 0.55 + 0.36 * Math.sin(Math.PI * Math.min(1, f.tug / 1.1)) : Math.min(c.t, 1.8); c.fly = [0, 0, weak ? 1 : Guy.ease((c.t - T0) / 0.3), me.speed];
+      show(dt, f.tug ? "tug" : "chute", buffet(guy.at("open_" + c.clip, at * guy.FPS, false), me.speed, 0.5), c.soft, whole, hang, (s) => { elbows(dt)(s); if (c.t > T0) { c.live = true; tows(c, s, dt); } });
+      if (freed) { c.bad = false; c.fault = f.then || null; c.live = c.towed = false; c.t = c.at = guy.times[c.way][1] - 0.35; return; }      // the pin is out, and it opens like any other
+      const y = floor(p[0], p[2], p[1] - 0.2, p[1] - HANGS - 0.05), up = y === null ? null : slope(p[0], y, p[2], 0.22); if (weak && y !== null && -v[1] < LETGO && up[1] > WALL + 0.1) { me.spent = trail(c); return touch(y, up); }
+      if (inRock() || y !== null || ((!weak || -v[1] > LETGO) && meets(p, v, 30, 0.35))) drop();
     }
     /** The pilot chute on its line, from his ankle or from his shut pack, wherever those are now, `s` being how he stands: flown by air.js like the one behind his wing. PIN: where the line goes into the pack, on him standing. What land.js is given is seen from c.q, about the rings. */
-    const PIN = [-0.012, 0.17, 1.23], towed = { foot: A.pilot(1.9), tow: A.pilot(2.9) };
-    function tows(c, s, dt, ground) {
-      const f = c.fault, o = towed[f.kind], b = guy.id.spine_03, put = (q) => out(q).map((x, i) => x + me.origin[i]), r = put(guy.rings(s)), pin = put(turn(s.Q[b], PIN.map((x, i) => x - guy.head[b][i])).map((x, i) => x + s.H[b][i])), foot = put(s.H[guy.id.foot_r]), at = f.kind === "foot" ? foot : pin;
-      if (!c.towed) { o.start(at, me.v, me.clock); c.towed = true; } o.step(dt, at, ground, windAt()); const own = Guy.conj(c.q), see = (d) => turn(own, [-d[0], d[2], d[1]]), from = (q) => see(q.map((x, i) => x - r[i]));
+    // STRAP: his right leg strap, which a line routed wrong is under, so that it pulls on him and not on the pin
+    const PIN = [-0.012, 0.17, 1.23], STRAP = [-0.17, 0.09, 0.93], towed = { foot: A.pilot(1.9), tow: A.pilot(2.9), weak: A.pilot(2.9) };
+    function tows(c, s, dt, ground, by_ = null) {
+      const f = c.fault, o = towed[f.kind], b = guy.id.spine_03, put = (q) => out(q).map((x, i) => x + me.origin[i]), r = put(guy.rings(s)), pin = f.kind === "tow" && rig.kit !== "sky" ? put(turn(s.Q[guy.id.pelvis], STRAP.map((x, i) => x - guy.head[guy.id.pelvis][i])).map((x, i) => x + s.H[guy.id.pelvis][i])) : put(turn(s.Q[b], PIN.map((x, i) => x - guy.head[b][i])).map((x, i) => x + s.H[b][i])), foot = put(s.H[guy.id.foot_r]), at = f.kind === "foot" ? foot : pin;
+      if (!c.towed) { o.start(at, me.v, me.clock); c.towed = true; if (f.kind === "weak") { const r_ = [Math.cos(me.yaw), 0, Math.sin(me.yaw)]; o.p = put(s.H[guy.id.hand_r]); o.v = me.v.map((x, i) => x + r_[i] * 3.2 + (i === 1 ? 1.2 : 0)); o.tight = 0; f.much = 1; } } if (by_) { o.p = [...by_.p]; o.v = [...me.v]; o.at = [...at]; o.tight = 0; } else o.step(dt, at, ground, windAt()); const own = Guy.conj(c.q), see = (d) => turn(own, [-d[0], d[2], d[1]]), from = (q) => see(q.map((x, i) => x - r[i]));
       c.p = r; c.pin = from(pin); c.foot = from(foot); c.pilot = [...from(o.p), o.tight]; c.nose = see(o.nose);
+      if (f.kind === "weak") {      // side: how bunched up it is, in his hand. turn: how far its line goes by way of his hand, which is `foot` then
+        const s_ = 1 - Math.exp(-dt * 8); f.side = by_ ? by_.bunch : f.side * (1 - s_); f.turn = by_ ? by_.via : f.turn * (1 - s_); c.foot = from(put(guy.grip(s, "_r"))); if (by_) { f.much += (1 - f.much) * s_; const l = Math.hypot(...by_.nose) || 1; c.nose = see(by_.nose.map((x) => x / l)); return; }
+      }
+      if (f.kind === "weak") {      // much: how empty it is. Loose cloth out of his hand, it fills as the air gets into it, and on the ground it lies flat
+        const w = windAt(), lying_ = ground > -1e8 && o.p[1] < ground + 0.02, air_ = Math.hypot(...o.v.map((x, i) => x - w[i])); f.much += ((lying_ ? 1 : 1 - clamp((air_ - 3) / 5, 0, 1)) - f.much) * (1 - Math.exp(-dt * (lying_ ? 7 : 5)));
+        if (lying_) { const d = [o.p[0] - at[0], 0, o.p[2] - at[2]], l = Math.hypot(...d) || 1; c.nose = see(d.map((x) => x / l)); } }
     }
     const was_ = (v) => { was = [...v]; };
     /** The pilot chute behind the canopy `c`, whose rings are at `p`: air.js flies it, and this says where it is as the wing sees it, for land.js. SEWN: where its line is sewn on, the same as in BODY_VS. */
     const SEWN = [0, 0.1, 4.24], back = pilot_();
     function pilot_() { const tow = A.pilot(); return (c, p, dt, ground) => {
-      const o = turn(c.q, SEWN), at = [p[0] - o[0], p[1] + o[2], p[2] + o[1]]; if (!c.towed) { tow.start(at, me.v, me.clock); c.towed = true; } tow.step(dt, at, ground, windAt()); const own = Guy.conj(c.q), see = (d) => turn(own, [-d[0], d[2], d[1]]);
+      const o = turn(c.q, c === rig.lost && !c.reserve || (c === me.chute || c === me.spent) && rig.kit === "sky" && !c.reserve ? A.NINE.sewn : SEWN), at = [p[0] - o[0], p[1] + o[2], p[2] + o[1]]; if (!c.towed) { tow.start(at, me.v, me.clock); c.towed = true; } tow.step(dt, at, ground, windAt()); const own = Guy.conj(c.q), see = (d) => turn(own, [-d[0], d[2], d[1]]);
       c.pilot = [...see(tow.p.map((v, i) => v - p[i])), tow.tight]; c.nose = see(tow.nose);
     }; }
     /** One that is still tied to him goes where he goes, and comes down after him. */
@@ -327,45 +614,47 @@ const Body = (() => {
     }
     /** The canopy once he is down: with nobody's weight on it, it stops flying, comes over behind him and settles on the ground. */
     function settling(dt) {
-      const c = me.spent; if (c.tied) return trails(c, dt); const a = c.age += dt, over = 1.5 * A.ease(a / 2.1) * (0.55 + 0.45 * A.ease(a / 1.4)), slow = Math.exp(-a * 1.6); if (a > LIES) { me.spent = null; me.pack = "shut"; return; }
-      c.p[0] += c.drift[0] * slow * dt * 0.5; c.p[2] += c.drift[1] * slow * dt * 0.5; c.p[1] = Math.max(c.ground + 0.12, c.p[1] - dt * 0.9); c.lies = clamp((a - 0.7) / 1.9, 0, 1); c.gone = clamp((a - LIES + 1.2) / 1.2, 0, 1);
+      const c = me.spent; if (trailing()) return; if (c.tied) return trails(c, dt); const a = c.age += dt, over = 1.5 * A.ease(a / 2.1) * (0.55 + 0.45 * A.ease(a / 1.4)), slow = Math.exp(-a * 1.6); if (!c.lie) c.lie = [0, 0, 0, 0]; if (tied()) { if (a < 0.7) { const k = 1 - Math.exp(-dt * 7); c.p[0] += (me.p[0] - c.p[0]) * k; c.p[2] += (me.p[2] - c.p[2]) * k; } else drags(c); } if (a > LIES) return;      // while it is still over him it comes along with him      // then it just lies there
+      if (a > 0.7 && !c.mid) { const k = nine_(c) ? A.NINE.sewn[2] / SEWN[2] : 1, d = out(turn(qmul(about(2, -c.yaw), about(0, -1.5)), [0, 0.6, LINES * k])); c.mid = [c.p[0] + d[0], c.ground, c.p[2] + d[2]]; c.far = Math.hypot(d[0], d[2]) + 0.35; if (!beds(c)) { c.falls = [0, 0]; c.under = c.ground; } c.had = c.ground; }      // where the middle of it will lie
+      if (c.mid) { const w = A.ease((a - 0.7) / 1.5); c.lie[0] = c.falls[0] * w; c.lie[1] = c.falls[1] * w; c.ground = mix(c.had, c.under, w); }
+      c.p[0] += c.drift[0] * slow * dt * 0.2; c.p[2] += c.drift[1] * slow * dt * 0.2; c.p[1] = Math.max(c.ground + 0.12, c.p[1] - dt * 0.9); c.lies = clamp((a - 0.7) / 1.9, 0, 1); c.gone = 0;
       c.fly = [c.fly[0] * slow, c.fly[1] * slow, 1 - 0.75 * A.ease(a / 1.6), 9 * slow]; c.q = qmul(about(2, -c.yaw), qmul(about(0, -c.swing * (1 - A.ease(a)) - over), about(1, -c.roll * (1 - A.ease(a / 1.5))))); back(c, c.p, dt, c.ground + 0.15);
     }
 
     // --- falling: ragdoll.js has him, from the pose and the speed he had
     const near = (x, y, z, r) => { const o = me.origin, X = o[0] - x, Y = o[1] + z, Z = o[2] + y, d = depth(X, Y, Z) + r; if (d <= 0) return null; const n = into(slope(X, Y, Z, 0.09)); return [n[0], n[1], n[2], Math.min(d, 0.25)]; };
-    function drop() { const c = me.chute, tied = c && c.bad && c.live ? { way: c.way, fault: c.fault, t: c.t, at: c.at, p: [...me.p], q: c.q, fly: c.fly, foot: c.foot, pin: c.pin, pilot: c.pilot, nose: c.nose, tied: true, live: true, gone: 0, lies: 0, age: 0, ground: -1e9 } : null;
-      me.dead = false; me.out = me.harm = me.knock = 0; rag.start(me.bones, into(me.v), [0, 0, 0], 1); me.doing = "fall"; me.grounded = false; me.chute = null; me.spent = tied; down = 0; rise = null; limp(); }
-    const limp = () => { me.bones = rag.pose(); const s = guy.fromParts(me.bones, rag.fist); me.skin = guy.lists(s); return s; };
+    function drop() { const lies = me.chute ? null : laid(), c = me.chute, tied = c && c.bad && c.live ? { way: c.way, fault: c.fault, t: c.t, at: c.at, p: [...me.p], q: c.q, fly: c.fly, foot: c.foot, pin: c.pin, pilot: c.pilot, nose: c.nose, tied: true, live: true, gone: 0, lies: 0, age: 0, ground: -1e9 } : null, slack = c && (c.fault?.kind === "weak" || (!c.bad && c.t >= LET_GO && c.t < guy.times[c.way][0])) ? trail(c) : trailing() ? me.spent : null;
+      me.dead = false; me.out = me.harm = me.knock = 0; rag.breaks = me.breaks; rag.start(me.bones, into(me.v), [0, 0, 0], 1, me.broken); me.doing = "fall"; me.grounded = false; me.chute = null; me.spent = slack || tied || lies; down = 0; rise = null; limp(); }
+    const limp = () => { me.bones = rag.pose(); const s = stood = guy.fromParts(me.bones, rag.fist); me.skin = guy.lists(s); return s; };
     function fall(dt, jump) {
       const n = Math.max(1, Math.ceil(dt * 60 - 0.2)); for (let i = 0; i < n; i++) {
-        const h = dt / n, was = {}; for (const k of ["head", "chest", "pelvis"]) was[k] = by[k].v; rag.step(h, near); if (!rag.hits || me.dead) continue;
+        const h = dt / n, was = {}; for (const k of ["head", "chest", "pelvis"]) was[k] = by[k].v; rag.step(h, near); if (rag.broke.length) me.broken = [...rag.broken]; if (!rag.hits || me.dead) continue;
         const hit = (k) => Math.hypot(...by[k].v.map((v, j) => v - was[k][j] + (j === 2 ? G * h : 0))), head = hit("head"), trunk = Math.max(hit("chest"), hit("pelvis"));
         if (head > BLOW) me.harm += (head / KILLS.head) ** 4; if (trunk > BLOW) me.harm += (trunk / KILLS.trunk) ** 4; me.knock = Math.max(me.knock, head);
         if (me.harm >= 1) { me.dead = true; rag.awake = 0; me.out = 0; }
         else if (rag.awake === 0 && !me.out) { me.dazed = DAZED; me.out = mix(OUT[0], OUT[1], clamp((me.knock - 6) / 9, 0, 1)); }      // the ragdoll says when a knock puts him out
       }
       if (me.out) me.out = Math.max(1e-3, me.out - dt);
-      const c = out(rag.middle()), slow = Math.max(...rag.parts.map((p) => Math.hypot(...p.v))); me.p = c.map((v, i) => v + me.origin[i]); me.v = out(by.pelvis.v); me.speed = Math.hypot(...me.v); limp(); me.awake = rag.awake; if (((jump && !held) || asking) && !me.dead && !me.out && !me.spent?.tied && Object.keys(me.ready).some((k) => !FALL[k]) && !inRock() && drops(me.p)) return tossed();
+      const c = out(rag.middle()), slow = Math.max(...rag.parts.map((p) => Math.hypot(...p.v))); me.p = c.map((v, i) => v + me.origin[i]); me.v = out(by.pelvis.v); me.speed = Math.hypot(...me.v); limp(); me.awake = rag.awake; if (((jump && !held) || asking) && !me.dead && !me.out && !laid() && (!me.spent?.tied || holding()) && Object.keys(me.ready).some((k) => !FALL[k]) && !inRock()) return tossed();
       down = rag.hits && slow < 1.1 ? down + dt : Math.max(0, down - dt); if (!me.dead && down > 0.8 && me.out <= 1e-3) stand();
     }
     /** Throws it out of a tumble: he is taken from the ragdoll as he lies, and goes on from there. On his back it can catch on him, as it can in a skydive. */
-    function tossed() {
+    function tossed(w = null) {
       const s = limp(), f = out(turn(by.chest.q, [0, -1, 0])), c = out(guy.rings(s)); if (Math.hypot(f[0], f[2]) > 0.3) me.yaw = Math.atan2(f[0], -f[2]);
-      me.p = c.map((v, i) => v + me.origin[i]); me.origin = [...me.p]; me.spent = null; me.knock = me.harm = 0; still(soar); steady = 9; style = f[1] > 0.3 ? "back" : "belly";
-      toss(style); if (me.doing === "chute") { shown = guy.posed(s, facing()); kind = "down"; me.chute.soft = 0.5; }
+      me.p = c.map((v, i) => v + me.origin[i]); me.origin = [...me.p]; if (!holding() && !laid()) me.spent = null; me.knock = me.harm = 0; still(soar); steady = 9; style = f[1] > 0.3 ? "back" : "belly";
+      toss(style, w); if (me.doing === "chute") { shown = guy.posed(s, facing()); kind = "down"; me.chute.soft = 0.5; }
     }
     function stand() {                                                       // back on his feet, where he stopped
       const o = [...me.origin], at = [...me.p], s = limp(), f = out(turn(by.chest.q, [0, -1, 0])), y = floor(at[0], at[2], at[1] + 0.35, at[1] - 2); if (Math.hypot(f[0], f[2]) > 0.3) me.yaw = Math.atan2(f[0], -f[2]);
-      me.p = [at[0], y ?? at[1] - 0.2, at[2]]; me.v = [0, 0, 0]; me.speed = 0; me.grounded = true; me.up = slope(me.p[0], me.p[1], me.p[2], 0.22); seen = me.p[1]; legs = 0; me.out = 0; jumped = 0.9; me.pack = "shut"; room(me.p, me.v, true);
+      me.p = [at[0], y ?? at[1] - 0.2, at[2]]; me.v = [0, 0, 0]; me.speed = 0; me.grounded = true; me.up = slope(me.p[0], me.p[1], me.p[2], 0.22); seen = me.p[1]; legs = 0; me.out = 0; jumped = 0.9; if (!laid()) me.pack = "shut"; room(me.p, me.v, true);
       const d = into([0, 1, 2].map((i) => o[i] - me.p[i])); guy.move(s, [d[0], d[1], d[2] - Guy.FLOOR]); shown = guy.posed(s, facing()); kind = "down"; rise = { t: 0 }; me.doing = "stand"; pose(0);
     }
 
     /** Once a frame. want: [x, z], which way to go and how fast; jump: is it held (in the air it throws the pilot chute); look: the way the camera looks; pull: [left, right],
         how far down each toggle is wanted, 0 to 1: all there is to do under a canopy. */
-    me.step = (dt, want = [0, 0], jump = false, look = me.yaw, pull = [0, 0], curl = false) => {
-      if (dt <= 0) return me; const d = me.doing; me.clock += dt; if (me.grounded || d === "chute") asking = false; me.turned = 0; me.jolt = 1; if (d !== "chute") me.rough = feel = 0; if (me.spent) settling(dt);
-      if (d === "fall") fall(dt, jump); else if (d === "sky") skydive(dt, want, jump, look, curl); else if (d === "chute") fly(dt, pull); else if (rise) { me.v = [0, 0, 0]; pose(dt); } else walk(dt, want, jump); held = jump;
+    me.step = (dt, want = [0, 0], jump = false, look = me.yaw, pull = [0, 0], curl = false, twist = [0, 0]) => {
+      if (dt <= 0) return me; const d = me.doing; me.clock += dt; if (me.grounded || d === "chute") asking = false; me.turned = 0; me.jolt = 1; if (d !== "chute") me.rough = feel = 0; if (rig.kit === "sky" && rig.let_.thrown && jump && !held && !me.grounded) me.throw(); if (rig.kit === "sky" && rig.let_.thrown) jump = false; if (me.spent) settling(dt); works(dt); kits(dt); const doing_ = me.doing;
+      if (doing_ === "fall") fall(dt, jump); else if (doing_ === "sky") skydive(dt, want, jump, look, curl, twist); else if (doing_ === "chute") fly(dt, pull); else if (rise) { me.v = [0, 0, 0]; pose(dt); } else walk(dt, want, jump); held = jump; if (trailing()) trailed(dt); lines(dt);
       const s = Math.hypot(...me.v), a = into(me.v); me.blow = s > 0.5 ? [-a[0] / s, -a[1] / s, -a[2] / s, s] : [0, 0, 1, 0]; return me;      // the air going past him, for his clothes
     };
     /** Where the eye will be if he goes off the edge in front of him, or as he is falling now: for land.js to have the wall and the landing ready. None if there is no

@@ -22,11 +22,16 @@ const Person = (() => {
   }
   const fetched = async (dir, f, got) => unpack(await new Response((await bring(dir, f + (typeof VERSION === "string" ? VERSION : ""), got)).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 
-  /** Him, his packs, his pictures and his moves. The canopies are bigger and come later, with canopy(). */
+  /** Him, his packs, his pictures and his moves. The canopies are bigger and come later, with canopy().
+      The skydiving rig comes later too, with sky(). */
   async function load(dir, got) {
     const pic = async (f) => createImageBitmap(await (await bring(dir, f + ".webp", got)).blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
     const [guy, moves, paint, bend] = await Promise.all([fetched(dir, "guy.bin", got), fetched(dir, "moves.bin", got), Promise.all(["skin", "pants", "shirt", "shoe", "hair", "face"].map(pic)), Promise.all(["skin-bend", "pants-bend", "shirt-bend", "shoe-bend", "weave-bend"].map(pic))]);
     return { guy, moves, paint, bend };
+  }
+  /** The skydiving rig (SKYRIG.md), in the pieces cutaway.js shows and hides. guy: him, whose bones it must fit. */
+  async function sky(dir, guy) {
+    const s = await fetched(dir, "sky.bin"); if (s.info.reach !== guy.info.reach || s.info.bones.join() !== guy.info.bones.join()) throw new Error("it was made for another version of him."); return s;
   }
   /** One way of opening: every stage of the canopy, put back together from what changed between them. */
   async function canopy(dir, way, source) {
@@ -36,23 +41,11 @@ const Person = (() => {
       for (let a = 0; a < 3; a++) { const o = (s * 3 + a) * 2 * n, l = (s * 3 + a) * n; for (let i = 0; i < n; i++) { const to = (s * n + i) * 4 + a, was = s ? to - n * 4 : -1; p[to] = (c.p[o + i] | (c.p[o + n + i] << 8)) + (s ? p[was] : 0); m[to] = (c.n[l + i] << 24 >> 24) + (s ? m[was] : 0); } }
       if (s % 6 === 5) await new Promise((r) => setTimeout(r, 0));          // he may be walking about meanwhile
     }
-    label(p.subarray((k - 1) * n * 4), n, c.tri, c.c, c.info.span / 32767);
-    return { way, n, stages: k, p, m, c: c.c, tri: c.tri, at: c.info.at, span: c.info.span };
+    return { way, n, stages: k, p, m, c: c.c, e: c.e, tri: c.tri, at: c.info.at, span: c.info.span };
   }
-  /* Which part of the canopy each point is, kept in the fourth byte of its color, so land.js can bend each as it should: the file doesn't say. Points joined by triangles are one
-     piece, and a piece is known by where it is on the open canopy (metres from the rings on his harness, Z up, his left +X, the tail +Y). */
+  /* Which part of the canopy each point is, kept in the fourth byte of its color, so land.js can bend each as it should. tools/wing.py puts it there, lays the lines straight without the slider the openings were made with
+     (Ric, 2026-12-30: "Base rigs don't have sliders"), and takes letting the brakes off out of the toggles: body.js pulls them live. e: for cloth, how far across the wing and how far back; for a line, which edge of it and how thick */
   const PIECE = { cloth: 0, line: 1, brake: 2, still: 3, toggle: 4, slider: 5, bridle: 6, pilot: 7 };
-  function label(p, n, tri, color, unit) {
-    const up = new Int32Array(n).map((_, i) => i), root = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, seen = new Map(), box = new Map();
-    for (let i = 0; i < n; i++) { const k = `${p[i * 4]},${p[i * 4 + 1]},${p[i * 4 + 2]}`; if (seen.has(k)) up[root(i)] = root(seen.get(k)); else seen.set(k, i); }
-    for (let i = 0; i < tri.length; i += 3) { up[root(tri[i])] = root(tri[i + 1]); up[root(tri[i + 1])] = root(tri[i + 2]); }
-    for (let i = 0; i < n; i++) { const r = root(i); let b = box.get(r); if (!b) box.set(r, b = { lo: [99, 99, 99], hi: [-99, -99, -99] }); for (let a = 0; a < 3; a++) { const v = p[i * 4 + a] * unit; b.lo[a] = Math.min(b.lo[a], v); b.hi[a] = Math.max(b.hi[a], v); } }
-    for (const b of box.values()) {
-      const { lo, hi } = b, tall = hi[2] - lo[2]; b.is = lo[1] > 3 ? PIECE.pilot : lo[2] > 3.9 && hi[1] > 3 ? PIECE.bridle : lo[2] > 1.8 ? PIECE.cloth : lo[2] > 0.56 ? PIECE.slider : tall > 1 && lo[2] < 0.48 ? PIECE.brake : tall > 1 ? PIECE.line : lo[2] > 0.2 && hi[2] < 0.45 ? PIECE.toggle : PIECE.still;
-    }
-    for (let i = 0; i < n; i++) color[i * 4 + 3] = box.get(root(i)).is;
-  }
-
   const PARTS = { pelvis: "pelvis", belly: "spine_02", chest: "spine_03", head: "head" }; for (const s of ["_l", "_r"]) for (const k of ["upperarm", "lowerarm", "hand", "thigh", "calf", "foot"]) PARTS[k + s] = k + s;      // the ragdoll's parts, and the bone each one is
   const FLOOR = 0.024, FPS = 30;                                             // how far the bottom of his shoes is below zero
   const HAND = { walk: { far: 2.92, speed: 1.4, down: 0.62 }, run: { far: 6.6, speed: 4.5, down: 0.27 } };      // metres he covers in a loop, so that his feet don't slide; the speed that is right for; the share of a stride a foot is down. The recorded moves bring their own (tools/mocap.py): these are for the hand-made ones
@@ -131,8 +124,8 @@ const Person = (() => {
       if (size > 0) { let w = g.run < 1 ? at("walk", phase * clips.walk.n) : null; if (g.run > 0) { const r = at("run", phase * clips.run.n); w = w ? blend(w, r, g.run) : r; } p = p ? { q: p.q.map((q, i) => slerp(q, w.q[i], legs.has(i) ? size : mix(size, 1, g.run))), t: p.t.map((v, i) => mix(v, w.t[i], size)) } : w; }      // running slowly shortens his steps, but his arms still run
       return p;
     };
-    return { N, id, at, blend, bent, solve, move, leg, arm, grip, swing, lists, parts, fromParts, posed, rings, going, gait, offset, head, legs: Math.hypot(...offset[id.calf_l]) + Math.hypot(...offset[id.foot_l]), WALKS, RUNS, DOWN: [own.walk.down, own.run.down], clips, times, FPS };
+    return { N, id, at, blend, bent, solve, move, leg, arm, grip, swing, lists, parts, fromParts, posed, rings, going, gait, offset, head, legs: Math.hypot(...offset[id.calf_l]) + Math.hypot(...offset[id.foot_l]), WALKS, RUNS, DOWN: [own.walk.down, own.run.down], clips, times, FPS, maths: { qmul, turn, conj, slerp } };
   }
-  return { load, canopy, PIECE, unpack, make, FLOOR, qmul, turn, about, slerp, between, conj, ease };
+  return { load, sky, canopy, PIECE, unpack, make, FLOOR, qmul, turn, about, slerp, between, conj, ease };
 })();
 if (typeof module === "object") module.exports = Person;

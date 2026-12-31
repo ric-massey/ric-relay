@@ -57,7 +57,7 @@ Since 2026-12-30 the walk and the run in the game are recordings of real people,
 
 - **Where they are from:** Carnegie Mellon's motion capture library, mocap.cs.cmu.edu. Their site was down that day, so with Ric's yes 12 files came from a public copy, github.com/una-dinosauria/cmu-mocap,
   which Bruce Hahne converted in 2010. Its `READMEFIRST.txt` quotes Carnegie Mellon: "This data is free for use in research and commercial projects worldwide." They ask for a credit, which is on the page: keep it there.
-  The files are on Ric's PC in `C:\Users\rmbus\Blender\guy\mocap\`, not in the project.
+  The files are on Ric's PC in the `Blender\guy\mocap\` folder, not in the project.
 - **`tools/mocap.py`** fits them to him and puts them in `person/moves.bin`; its top says how. The walk is `35_01` (3.03 m a loop, 1.35 m/s), the run `09_01` (5.81 m, 3.83 m/s). That runner carries one arm much higher,
   so his two sides are made mostly alike (`EVEN`). `143_01` is a sprint, if one is wanted. To try another: `walk=07_01` or `run=143_01` after the output's name.
 - `togame.py` keeps them when it remakes `moves.bin` (since 2026-12-30; before, this had to be run again each time). `body-test.mjs` says so if the hand-made ones are ever back.
@@ -111,6 +111,14 @@ Run the script with `run`, `fall` or `climbing`; add `film` for every frame. (`c
   and at best nearly as far ahead (Wikipedia, "Tracking (skydiving)"; Skydive Monroe and Skydive Carolina's pages on body control); in a model of a skydiver (Clarke and Gutman, arXiv 2202.10233) pitch is hardly damped, so people rock. The
   papers' joint angles were not found, so how far each joint goes is judged by eye. `track` and `slow` are made from the box position by aiming his limbs; head down and on his back are the openings' own first poses, so a throw from them starts
   where he is. Between head down and his back he goes by way of upright, or the shortest turn flips over halfway and he flicks.
+- **Rolling** (`HELD.punch`, `side`, `over` and `ROLL` in `body.js`; Ric, 2026-12-30: "Rolls are like straightening your arm", then "look at pictures of people doing it. Find anything that teaches people how to do it"). The pose goes by how far round he is, not by time:
+  the arm on that side is driven down and across his chest, the other lifted and that knee dropped across (48 degrees); narrow, side on (92); on his back the wind lifts his arms and legs up and wide, and he slows (180); then he changes arms and the other one brings him round (262); and he opens into his arch. A whole one takes about 2 seconds, as in the films.
+  From: the USPA manual ([Category E](https://www.uspa.org/skydiveschool/e): narrow, punch one arm across the chest, scissor arms and legs), [Skydive Fundamentals](https://www.skydivefundamentals.com/cat-e) (switch arms halfway), the [IBA](https://tunnelflight.com/skills/back-flying/belly-to-back-barrel-roll) (the knee on that side crosses first), and, frame by frame, the IBA's ["Full Barrel Roll"](https://www.youtube.com/watch?v=RzErf8BcMaU) and [a student's first rolls in freefall](https://www.youtube.com/watch?v=9IBRiLy7TBs). The angles are read off by eye.
+  Elbows (Ric, 2026-12-30: "He isn't bending his elbow for the spins"): bent all through a roll and a turn, never a straight arm in the middle of either.
+- **Turning flat, and his hands in the air** (`HELD.turn`, `handed()` and `AIR` in `body.js`; Ric, 2026-12-30: "something weird for the hands go look at real videoes again and go frame by frame ... also look at pros not beginers"). They were spread like a starfish, cocked back at the wrist, and palm to the camera, because aiming an arm says nothing of which way it is rolled.
+  Coaches and tunnel instructors all hold them alike: fingers together and a little curved, thumb beside them, the hand straight on from the forearm, palm on the wind. `handed()` makes the elbow a hinge, turns the palm only as far as a forearm goes, and shares that turn between forearm and wrist (there are no twisting bones: more than half in either pinches the skin). `hands.js` works out the fingers.
+  A turn is the coaches' too: elbows out level, forearms folded in front of his face, one hand up by his head, the other down, and **he turns toward the high hand**. The student's way, which it replaced, banks the arms and turns toward the low one.
+  From, frame by frame: Rhythm Skydiving's ["Arm Turns"](https://www.youtube.com/watch?v=_kIDy8bVlEg), AXIS Flight School's ["Advanced Belly Neutral Position"](https://www.youtube.com/watch?v=aq1oUZVgeYA), and the IBA's rolls ([full](https://www.youtube.com/watch?v=RzErf8BcMaU), [belly to back](https://www.youtube.com/watch?v=qXftXn6KMq8)). The high hand is also in the [USPA's article](https://uspa.org/about-uspa/uspa-news/sit-fly-turns-arm-mechanics). Angles by eye.
 - **Tucked** (`HELD.tuck` in `body.js`; Ric, 2026-12-30, asked for tucks, flips and spins): back rounded, chin in, knees to his chest, heels under him, fists on his shins. How much faster he turns tucked (3 times end over end, 1.6 about his length) is judged,
   not measured on him.
 - **Clothes in the wind** (`tools/ripple.py`). Ric, 2026-12-30: "make the clothes ripple in the wind based on how fast the wind is." One rule for every speed, in metres a second of air
@@ -189,7 +197,8 @@ What was looked at: VDiff's crack climbing guide (vdiffclimbing.com/crack-climbi
   quite the same hand. The wrist aims for the shape the hand will have on the hold, not the one it has, or opening his fingers throws his arm back.
 - **Feet.** In a chimney the shoe folds at the ball: the front of it flat on the wall, the heel off it. On the practice wall the ledges' tops are now where his soles are (they were up to a centimetre lower). `practice.cam.bare = true` hides the rock.
   He has not seen this version yet.
-- `climb-page.js` paints skin under his clothes a little further off, so it does not show through a stretched shirt, and leaves out four loose thigh seams. The game's own drawing in `land.js` has neither.
+- Skin under his clothes is painted as if 4.5 cm further off (`uUnder`, in `land.js` and `climb-page.js`), so it does not show through a stretched shirt (Ric said yes to fixing both, 2026-12-30). Four seams inside his thighs hung loose between his legs: `unhung()` in `tools/togame.py` leaves them out of `guy.bin`, so a rebuild does too.
+- His pants were two halves that only lay side by side, and a tuck pulled them 15 cm apart at the seat (fixed 2026-12-30). `sewn()` in `tools/togame.py` closes the middle seam and most of the inside legs, and evens out how the seat follows his bones (`SEAT`).
 - **Not in it yet:** laybacks, two hands stacked in an offwidth, roof cracks, corners.
 
 ## Ragdoll
@@ -210,7 +219,23 @@ only bend one way, his back goes further forward than backward. The top of the f
 - `node untitled/tools/ragdoll-test.mjs` drops him 4 m, off a ledge, down a slope, for 25 s of free fall (he settles at 55 m/s, as skydivers do) and into
   the ground at 40 m/s: joints stay together and within limits, and he comes to rest. It costs 1 to 3 ms a frame here.
 - An animation can shrug his shoulder further than the ragdoll's joints go. `start()` puts that right before he moves; without it, it came out as speed.
+- **It can break bones, and does not yet** (README.md, "Broken bones are begun"): `breaks` switches it on. `broken` is what is broken and `broke` what went this frame; `start()` takes what was broken already.
 - Not done: getting back up, and his clothes, which need the game's light version to follow him (`follow()` in `tailor.py` says how each bit of cloth goes with his bones).
+
+## How far his joints go
+
+Ric, 2026-12-30: "would it be a good idea to do % for each knuckle and limb and hips for how far they are allowed to move. that way when we do animations they cant do anything completely unrealistic?"
+
+- `limits.js` has the table: every joint from his neck to his toes and each knuckle, in degrees, with what is usual and what he can never pass. Its top says which numbers are clinical and which are judged. `share()` gives the %.
+- `node untitled/tools/limits-test.mjs` runs him through everything as the game shows him (`canopy`, `climb` or another name after it runs one part; `--all` lists all that is over) and names the joint, the move and the moment. **Run it after any change to how he moves.**
+- It only checks: nothing in the game holds a move back yet, but for the ragdoll, which has its own limits.
+- **What was over when it was written is in `KNOWN`, to be mended, not allowed.** Numbers there only go down. Walking, running and all nine hand shapes were in range. The worst:
+  - uphill, his ankle bends 20 degrees too far;
+  - a knee "sideways" in a tucked flip (and, until 2026-12-31, elbows and knees in climbing) is mostly the upper arm or thigh rolled wrongly in its socket: the limb points where it should, and the skin is wrung.
+- **Mended 2026-12-31** (Ric: "Fix the backwards and wrists"): his right fingers bent 97 degrees backward as he took the pilot chute's handle, and his wrists 57 too far as he pulled the toggles. Why, and where the mend is: `RIG.md`, "His fingers and wrists in the openings".
+- **His elbows, mended 2026-12-31** (Ric: "fix the elbows too"): in the skydive, the openings and under his canopy they were wrung 40 to 70 degrees sideways, and read as folded flat. His arms were aimed there but never rolled in the shoulder. `elbow()` in
+  `body.js` rolls each upper arm until the elbow bends as a hinge does, with his hand and forearm left where they are, and no faster than a shoulder goes: as an arm passes through straight the hinge changes ends at once, and his sleeve span. Climbing was mended apart ("The core moves, reworked").
+- A pose with every joint in range can still be wrong, and nothing here sees an arm go through his chest.
 
 ## Posing him on rock
 
@@ -253,7 +278,7 @@ Before making anything on him bigger, look at this table.
 
 `tools/person.py` builds him from nothing each time, so change the script, not the Blender file. How to run it is at its top.
 It needs Blender (5.3.1 here, from the Microsoft Store) and MPFB 2.0.18, the MakeHuman add-on
-(github.com/makehumancommunity/mpfb2). On Ric's PC the add-on, its parts and `guy.blend` are in `C:\Users\rmbus\Blender\`, not in the repo.
+(github.com/makehumancommunity/mpfb2). On Ric's PC the add-on, its parts and `guy.blend` are in his `Blender\` folder, not in the repo.
 
 - **Every part is CC0**: free to use, no credit needed. Some MakeHuman packs are CC-BY; do not use one without putting its credit on the page.
 - The skeleton is MPFB's `game_engine` one: 53 bones, all the fingers, no face bones.

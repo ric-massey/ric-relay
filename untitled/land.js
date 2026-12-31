@@ -381,19 +381,28 @@ void main(){ vec3 n=normalize(vN); vec2 uv=vP.xz/uSize; float sun, ao; vec3 c;
 // With uWing at 0 or more it is his canopy instead: part of the way from one stage of its opening to the next, turned whole
 const BODY_VS = `#version 300 es
 precision highp float; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT; layout(location=3) in vec4 aB; layout(location=4) in vec4 aW; layout(location=5) in vec4 aC; layout(location=6) in vec3 aP2; layout(location=7) in vec3 aN2; layout(location=8) in float aL; layout(location=9) in vec3 aEnd;      // aEnd: where a point of the canopy is once it is open
-uniform mat4 uVP; uniform vec3 uAt,uFrom; uniform vec4 uQ[53],uTurn,uFly,uBlow; uniform vec3 uX[53],uSpent,uNose; uniform vec4 uPilot,uFold,uFault; uniform vec3 uFoot,uPin; uniform float uWing,uReach,uBeat,uStall; uniform vec2 uRisers; out vec3 vE; flat out float vK; out vec3 vP,vR,vN,vC; out vec2 vT; flat out float vL;
+uniform mat4 uVP; uniform vec3 uAt,uFrom; uniform vec4 uQ[53],uTurn,uFly,uBlow; uniform vec3 uX[53],uSpent,uNose; uniform vec4 uPilot,uFold,uFault; uniform vec3 uFoot,uPin; uniform float uWing,uReach,uBeat,uUnder,uPx; uniform vec4 uStall; uniform vec2 uRisers; uniform vec3 uHands[2]; uniform vec4 uPlan; uniform vec3 uSewn; uniform vec2 uTail; out vec3 vE; flat out float vK; out vec3 vP,vR,vN,vC; out vec2 vT; flat out float vL;
 vec3 turn(vec4 q,vec3 v){ vec3 t=2.*cross(q.xyz,v); return v+q.w*t+cross(q.xyz,t); }
+// Which wing (person.js's BASE one, or nine.js). uPlan: half cells across, metres of chord, metres across half a cell, how long its lines are against the BASE wing's. uSewn: where the pilot chute's line is on it. uTail: how far back its tail is, in the middle and at the ends
 // The canopy, live. uFly: how far the left and the right toggle are down, how open the wing is, metres a second of air. Metres from the rings on his harness, Z up, his left +X, the tail +Y
 const vec3 RING=vec3(0.,.08,.5);
 // A brake line holds only the outer half of the tail on its own side: that is all a pull bends, and the middle comes down a little between the two when both are pulled (Ric, 2026-12-30: "when they pull a side it doesnt pull the entire thing")
 float bite(float k){ return clamp((k-.08)/.92,0.,1.); }      // the first few centimetres only take up the slack, as in air.js
-float stalled(){ return clamp(uStall,0.,1.)*uFly.z; }      // independent state: separation must not masquerade as extra toggle travel
+// Stalled (air.js, STALL). uStall: how far his left half and his right half have let go of the air, then how empty each is. Never added to the toggles: it is the wing that has changed, not where his hands are
+vec2 stalled(float x){ float k=smoothstep(-.8,.8,x); return vec2(mix(uStall.y,uStall.x,k),mix(uStall.w,uStall.z,k))*uFly.z; }
+// Cloth and lines alike, by how far out from the middle they are and how far up. First its back is pulled under and its ends drop behind; then the air goes: the middle gathers from front to back while the ends stay long, which is the bow tie, the ends come in, it goes flat and it flogs
+void slumps(inout vec3 p,inout vec3 n,int kind){
+  vec2 k=stalled(p.x); if(k.x+k.y<.002) return; vec3 q=p-RING; float r=length(q.xz), a=atan(q.x,q.z), up=clamp(r/(3.6*uPlan.w),0.,1.08), w=clamp(abs(a)/.95,0.,1.), t=uBeat, b=k.y;
+  q.y=mix(q.y,(.50+.12*sin(t*1.9))*up,b*(.66-.56*w*w)); q.y+=up*(k.x*(.10+.42*w*w)+b*.62*w*w+.05*k.x*sin(t*5.+a*3.)); a*=1.-(.07*k.x*w+.27*b*w)*smoothstep(.2,.8,up); float in0=3.35*uPlan.w; if(kind==0&&r>in0) r=in0+(r-in0)*(1.-.38*b);
+  r*=1.-up*(.03*k.x+b*(.05+.10*w*w)); r+=up*b*.075*(sin(a*9.-t*8.)+.7*sin(a*15.+q.y*2.+t*11.)); a+=up*b*.030*sin(t*6.+q.y*3.);
+  if(kind==0){ float f=k.x*.03+b*.085, g=a*19.+p.y*3.-t*17., h=p.y*8.-t*13.+a*5.; r+=f*up*(.5*sin(g)+.6*sin(h)); n=normalize(n+(k.x*.25+b*.9)*vec3(.7*cos(g),.7*cos(h),0.)); }
+  q.x=r*sin(a); q.z=r*cos(a); p=RING+q; }
 float pulled(float x){ float l=bite(uFly.x), r=bite(uFly.y); return max(x>0.?l*smoothstep(.3,1.5,x):r*smoothstep(.3,1.5,-x),min(l,r)*.5)*uFly.z; }
-vec3 tail(vec3 p,out float bent){                                          // the back of the wing curls down toward him, more the nearer its edge and the harder that side is pulled
-  float s=clamp(p.y-.85,0.,1.5)/1.45, a=pulled(p.x)*.68+stalled()*.7; bent=a*s; vec2 in_=-normalize(vec2(p.x,p.z)); float d=a*s*s*.5*1.45; return vec3(in_.x*d,-a*a*s*s*s*.24,in_.y*d); }
+vec3 tail(vec3 p,float s,out float bent){                                          // the back of the wing curls down toward him, more the nearer its edge and the harder that side is pulled
+  float l=.434*uPlan.y, a=pulled(p.x)*.68+stalled(p.x).x*.55; bent=a*s; vec2 in_=-normalize(vec2(p.x,p.z)); float d=a*s*s*.5*l; return vec3(in_.x*d,-a*a*s*s*s*.24,in_.y*d); }
 // Folded by rough air (air.js): uFold is how far his left half, his right half and the front of it are, and how rough the air is. Cloth and lines move alike, by how far out from the middle they are and how far up, so they stay together
 void folded(inout vec3 p,inout vec3 n,int kind){
-  vec3 q=p-RING; float r=length(q.xz), a=atan(q.x,q.z), up=clamp(r/3.7,0.,1.1), w=smoothstep(.10,.70,abs(a)), f=(a>0.?uFold.x:uFold.y)*w, t=uBeat, g=uFold.z; if(f+g<.001) return;
+  vec3 q=p-RING; float r=length(q.xz), a=atan(q.x,q.z), up=clamp(r/(3.7*uPlan.w),0.,1.1), w=smoothstep(.10,.70,abs(a)), f=(a>0.?uFold.x:uFold.y)*w, t=uBeat, g=uFold.z; if(f+g<.001) return;
   a=a*(1.-.42*f)+sign(a)*f*.06*sin(t*9.+p.y*2.); r*=1.-.40*f*w-.16*g*(1.-.4*w)-.05*f*sin(t*13.+p.y*4.+a*6.);      // the folded half comes in and down, slack, and flogs
   float ends=kind==0?p.y:q.y/clamp(up/.93,.12,1.), nose=smoothstep(.9,-.6,ends);      // a line goes with the cloth it is sewn to
   q.y+=up*(.75*f*w+g*(.35+.85*nose)); r-=g*nose*1.05*up;      // blown back; the front rolls down and under
@@ -401,46 +410,58 @@ void folded(inout vec3 p,inout vec3 n,int kind){
   q.x=r*sin(a); q.z=r*cos(a); p=RING+q; }
 // What has gone wrong (faults.js). uFault: which (its CODE), how much of it, his left 1 or right -1, and how far he is wound round under the wing, radians. uFoot, uPin: his right ankle, and where the line goes into his pack
 void wrong(inout vec3 p,inout vec3 n,int kind){
-  float much=uFault.y, side=uFault.z, w=uFault.w, t=uBeat; vec3 q=p-RING; float r=length(q.xz), a=atan(q.x,q.z), up=clamp(r/3.5,0.,1.1);
+  float much=uFault.y, side=uFault.z, w=uFault.w, t=uBeat; vec3 q=p-RING; float r=length(q.xz), a=atan(q.x,q.z), up=clamp(r/(3.5*uPlan.w),0.,1.1);
   if(uFault.x>3.5&&uFault.x<4.5&&much>0.){      // a brake line over the front: it ties the wing in at one place, and the part outside it hangs off as a smaller lobe
     float a0=side*.40, d=(a-a0)*side, tie=exp(-d*d/.018), lobe=smoothstep(.02,.25,d), high=smoothstep(.15,1.,up); r*=1.-much*(.34*tie*high+.13*lobe*up); a-=side*much*.16*lobe; q.y=mix(q.y,.45*up,much*tie*.72*high)+much*lobe*up*.45;
-    r+=much*lobe*high*.05*sin(t*11.+p.y*5.); if(kind==0) n=normalize(n+much*tie*vec3(cos(a),0.,-sin(a))*sign(a-a0)*1.6); q.x=r*sin(a); q.z=r*cos(a); }
-  if(uFault.x>4.5&&uFault.x<5.5&&much>0.){      // a knot: the lines of one side run together part way up, and hold that side of the wing down
-    float in_=smoothstep(.12,.30,a*side)*(1.-smoothstep(.80,1.02,a*side)), h=clamp((r-.3)/3.,0.,1.); r*=1.-much*.15*in_*up; if(kind==1||kind==2){ float k=much*in_*exp(-pow((h-.50)/.24,2.)); a=mix(a,side*.52,k); q.y=mix(q.y,.42,k); } else if(kind==0) r+=much*in_*.05*sin(p.y*9.+a*22.); q.x=r*sin(a); q.z=r*cos(a); }
+    float fold=much*exp(-d*d/.045)*high; r+=much*lobe*high*.05*sin(t*11.+p.y*5.); if(kind==0){ r+=fold*.035*sin(p.y*21.+a*6.); n=normalize(n+much*tie*vec3(cos(a),0.,-sin(a))*sign(a-a0)*1.6+fold*vec3(0.,-.9*cos(p.y*21.+a*6.),0.)); } q.x=r*sin(a); q.z=r*cos(a);      // the cloth gathered under the line lies in folds
+    // The line itself, which is how you tell: up from his riser to the front, over the top of the cloth in the pinch it makes, and back to the tail it is sewn to
+    if(kind==2&&p.x*side>0.){ vec3 e=aEnd*uReach; float h=clamp((e.y-.125)/(uTail.x-.125),0.,1.), up_=clamp(h/.42,0.,1.), back_=clamp((h-.42)/.40,0.,1.), R=3.5*uPlan.w, rr=mix(.25,R*.665,up_)+R*.085*smoothstep(0.,.25,back_), aa=a0+.012*sin(e.x*31.)*h, yy=mix(q.y*(1.-up_),-.10,up_)+back_*1.02; q=mix(q,vec3(rr*sin(aa),yy,rr*cos(aa)),much*smoothstep(.0,.10,h)*(1.-smoothstep(.82,1.,h))); } }
+  if(uFault.x>5.5&&uFault.x<6.5&&much>0.){      // opening off heading: one side has its load and its air first and flies ahead, and the other is still a bunch of cloth behind it. The side in uFault is the late one
+    float late=smoothstep(-.12,.45,a*side), first=smoothstep(-.12,.45,-a*side); a*=1.-much*.42*late*up; r*=1.-much*.17*late*up*up; q.y+=much*(.42*late-.34*first)*up;
+    if(kind==0){ float f=much*late*up; r+=f*(.05*sin(p.y*9.-t*19.+a*8.)+.04*sin(a*31.+t*13.)); n=normalize(n+f*vec3(.7*cos(a*31.+t*13.),.7*cos(p.y*9.-t*19.),0.)); } q.x=r*sin(a); q.z=r*cos(a); }
+  if(uFault.x>6.5&&uFault.x<7.5&&much>0.&&p.x*side<0.){      // a brake that has let go: its line blows back slack from the tail, and its toggle has run up to the ring on the riser and flaps there
+    if(kind==2){ float h=clamp(r/(3.3*uPlan.w),0.,1.), b=4.*h*(1.-h)*much; q+=b*vec3(-side*.30+.09*sin(t*9.+h*7.),.62+.12*sin(t*7.+h*5.),-.14); } else if(kind==4) q+=much*vec3(.02*sin(t*17.),.05+.035*sin(t*13.),.10+.02*sin(t*21.)); }
+  if(uFault.x>4.5&&uFault.x<5.5&&much>0.){      // a knot: some of one side's lines run up together to one clump, a loop or two hanging out of it, and fan out again above. What they hold is pulled down in a dent, worst at the tail
+    float in_=smoothstep(.16,.34,a*side)*(1.-smoothstep(.66,.90,a*side)), h=clamp((r-.3)/(3.*uPlan.w),0.,1.), back_=smoothstep(-.4,2.1,q.y); r*=1.-much*in_*up*(.07+.17*back_); a=mix(a,side*.50,.24*much*in_*up*(.4+.6*back_));
+    if(kind==1||kind==2){ vec3 e=normalize(aEnd*uReach+.001); float own=sin(e.x*37.+e.y*23.), k=much*in_*smoothstep(.02,.24,h)*(h<.55?1.:(1.-h)/.45), clump=much*in_*exp(-pow((h-.55)/.035,2.)); a=mix(a,side*.50+.006*own,k)+clump*.045*sin(h*190.+own*9.); q.y=mix(q.y,.50+.02*own,k)+clump*.10*cos(h*170.+own*7.); if(own>.35) { float loop_=much*in_*exp(-pow((h-.46)/.10,2.)); q.y+=loop_*(.22+.30*own); a+=loop_*.05*sin(own*20.); } }
+    else if(kind==0){ float f=much*in_*back_; r+=f*.045*sin(a*46.+p.y*4.); n=normalize(n+f*vec3(-.9*cos(a*46.+p.y*4.),0.,0.)); } q.x=r*sin(a); q.z=r*cos(a); }
   if(abs(w)>.002&&kind>0&&kind<6){      // wound up: a tight rope over his risers, the lines fanning out from the top of it, and the slider stuck above it. All of it below the cloth, whose lowest corners are 1.54 m over the rings
-    float far=min(abs(w)/12.,1.), top_=.45+.65*far; if(kind==5) q.z+=top_*.95*min(abs(w)/3.,1.); float g=w*(1.-smoothstep(.05,top_,q.z)), tight_=min(abs(w)/3.1,1.)*smoothstep(-.05,.35,q.z)*(1.-smoothstep(top_*.8,1.52,q.z)); if(kind==5) { g=0.; tight_=.45*min(abs(w)/3.,1.); }
-    vec2 v=q.xy; v*=1.-.90*tight_; float c=cos(-g), s=sin(-g); q.xy=vec2(v.x*c-v.y*s,v.x*s+v.y*c); n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c); }
+    float far=min(abs(w)/12.,1.), top_=.45+.65*far; if(kind==5) q.z+=top_*.95*min(abs(w)/3.,1.); float g=w*(1.-smoothstep(.05,top_,q.z)), high=clamp(q.z/top_,0.,1.), tight_=min(abs(w)/3.1,1.)*smoothstep(-.42,.10,q.z)*(1.-smoothstep(top_*.86,1.52,q.z)); if(kind==5) { g=0.; tight_=.45*min(abs(w)/3.,1.); }
+    // Two bundles, his left lines and his right, go round each other: not one smooth rope. No two lines lie alike, the turns bunch up in places, and it all shakes
+    vec3 lie=normalize(aEnd*uReach-vec3(aEnd.x>0.?.23:-.23,.1,.4)+vec3(0.,0.,.001)); float own=kind==1||kind==2?sin(lie.x*37.+lie.y*23.):0., own2=kind==1||kind==2?sin(lie.y*41.-lie.x*17.+2.):0., mid=4.*high*(1.-high); g+=sign(w)*min(abs(w)/3.,1.)*mid*(.50*sin(q.z*7.+w)+.12*own); vec2 v=q.xy; if(kind>2) v+=vec2(sign(v.x)*(.036-.2245),-v.y*.6)*tight_; else v=mix(v,vec2(sign(v.x)*(.021+.012*own+.030*(1.-smoothstep(-.1,.2,q.z))),.014*own2)+v*.04,tight_); float c=cos(-g), s=sin(-g); q.xy=vec2(v.x*c-v.y*s,v.x*s+v.y*c)+vec2(sin(t*7.3+q.z*3.),cos(t*5.9+q.z*2.))*.022*mid*min(abs(w)/6.,1.); n.xy=vec2(n.x*c-n.y*s,n.x*s+n.y*c); }      // his straps are drawn together over his head too, whole: only moved, or they pinch to points
   p=RING+q; }
 void fly(inout vec3 p,inout vec3 n,int kind){ vec3 p0=aEnd*uReach;
   if(uFault.x>.5&&uFault.x<2.5){      // the pack is shut: only the pilot chute and its line are out. The line goes from the pack to his ankle, three times round it, and on; or straight up from the pack
     if(kind<6){ p=uPin; return; } vec3 to=uPilot.xyz, live; float o=uFly.z, t=uBeat;
     if(kind==6){ float w=clamp((p0.y-.1)/3.49,0.,1.);
       if(uFault.x<1.5){ vec3 on=normalize(to-uFoot), x=normalize(cross(on,vec3(0.,1.,.01))), y=cross(on,x); if(w<.30){ float k=w/.30; live=mix(uPin,uFoot,k)+4.*k*(1.-k)*vec3(.10*sin(t*9.+k*5.),.16+.06*sin(t*13.-k*7.),.05*sin(t*17.)); } else { float k=clamp((w-.30)/.16,0.,1.), g=k*18.85, l=clamp((w-.46)/.54,0.,1.); live=mix(uFoot+on*(k*.07-.03)+(x*cos(g)+y*sin(g))*.066,mix(uFoot+on*.04,to,l),smoothstep(0.,.08,l)); live+=4.*l*(1.-l)*.012*vec3(sin(t*31.-l*9.),sin(t*27.-l*8.),0.); } }
-      else live=mix(uPin,to,w)+4.*w*(1.-w)*(.02+.12*(1.-uPilot.w))*vec3(sin(t*23.-w*11.),sin(t*19.-w*9.),0.);
+      else { float lax=1.-uPilot.w, d=length(to-uPin); live=mix(uPin,to,w)+4.*w*(1.-w)*((.02+.12*lax)*min(uFly.w/10.,1.)*vec3(sin(t*23.-w*11.),sin(t*19.-w*9.),0.)-vec3(0.,0.,lax*.5*sqrt(max(0.,8.41-d*d)))); if(uSpent.z>0.) live.z=max(live.z,mix(-1.31,to.z-.04,w));
+        float via=uFault.w; if(via>0.){ float k=clamp(w/.45,0.,1.), l=clamp((w-.45)/.55,0.,1.); vec3 side_=mix(uPin,uFoot,.5)+vec3(-.34,0.,-.10), r=mix(mix(uPin,side_,k),mix(side_,uFoot,k),k)-vec3(0.,0.,.5*k*(1.-k)*uFault.z), on=mix(uFoot,to,l)-vec3(0.,0.,.25*l*(1.-l)*(1.-uFault.z)); live=mix(live,w<.45?r:on,via); } }      // by way of his hand: round his right side to it, and on to the pilot chute.      // 8.41: its 2.9 m, squared. Slack, it hangs
       live+=vec3(p0.x,0.,0.); }
-    else { vec3 Y=normalize(uNose), X=normalize(cross(Y,vec3(0.,0.,1.))+vec3(1e-4,0.,0.)), Z=cross(X,Y), q=p0-vec3(0.,3.59,4.48); float puff=1.+.05*sin(t*21.)*uPilot.w-.35*(1.-uPilot.w); live=to+X*q.x*puff+Y*q.y*(2.-puff)+Z*q.z*puff; n=mix(n,X*n.x+Y*n.y+Z*n.z,o); }
+    else { vec3 Y=normalize(uNose), X=normalize(cross(Y,vec3(0.,0.,1.))+vec3(1e-4,0.,0.)), Z=cross(X,Y), q=p0-vec3(0.,3.59,4.48); float puff=1.+.05*sin(t*21.)*uPilot.w-.35*(1.-uPilot.w), e=uFault.x>1.5?uFault.y:0.; bool down=uSpent.z>0.; if(e>0.) puff=mix(puff,1.,e);      // e: how empty. In the air a loose rag, on the ground flat
+      float rag=sin(q.y*19.+q.x*13.+t*9.*float(!down))*sin(q.x*17.-q.z*15.+2.), wide=mix(1.,down?1.05:.34,e), high=mix(1.,down?.09:.34,e), ball=e*uFault.z; wide=mix(wide,.20,ball); high=mix(high,.17,ball); q.x+=e*.05*rag; live=to+X*q.x*puff*wide+Y*(q.y*(2.-puff)*mix(1.-.12*e,.34,ball)-.05*ball)+Z*(q.z*puff*high+e*.035*rag); n=mix(n,X*n.x+Y*n.y+Z*n.z,o); if(down) n=normalize(mix(n,vec3(.35*rag,.3*rag,1.),e*.8)); }
     p=mix(p,live,o); return; }
-  float t=uBeat, o=uFly.z, v=uFly.w/9.4, side=p.x<0.?-1.:1., pull=min(side>0.?uFly.x:uFly.y,1.)*o, st=stalled();
-  if(kind==4){ p+=vec3(side*(.02*pull+.02*sin(3.14159*pull)),-.04*pull-.17*sin(3.14159*pull),-.58*pull); if(uFault.x>2.5) wrong(p,n,kind); return; }      // the same as TOGGLE in body.js, which puts his fists there
-  if(kind==2){                                                             // a brake line: from the toggle up to its ring, then to the tail
-    vec3 r=vec3(side*.225,.145,.52); float h=clamp((p.y-r.y)/2.17,0.,1.), low=clamp((r.z-p.z)/.12,0.,1.)*step(p.y,.2);
-    if(low>0.) p+=low*vec3(side*(.02*pull+.02*sin(3.14159*pull)),-.04*pull-.17*sin(3.14159*pull),-.58*pull); else { float b; p+=tail(r+(p-r)/max(h,.12),b)*h; p+=vec3(.012*sin(t*31.+p.x*4.),.05*v*v,0.)*4.*h*(1.-h)*(1.-.7*pull)*o; } }
-  if(kind==0){ float b; vec3 d=tail(p,b); p+=d; vec2 up=normalize(vec2(p.x,p.z)); float c=cos(b), e=sin(b), r=dot(n.xz,up); n=vec3(n.x+up.x*(r*c-n.y*e-r)*1.,n.y*c+r*e,n.z+up.y*(r*c-n.y*e-r));      // curled down, its top turns to face back
-    float back=smoothstep(.3,2.3,p.y), tip=smoothstep(2.2,3.1,abs(p.x)), k=(.006+.020*back*(1.+1.2*b)+.022*tip+.030*(1.-o)+.05*st+.022*uFold.w)*mix(.4,1.4,clamp(v,0.,1.4)), f=p.y*7.5-t*17.+sin(p.x*2.3)*2., g=p.y*12.-t*29.+p.x*5.;      // ripples running back along the cloth with the air
+  float t=uBeat, o=uFly.z, v=uFly.w/9.4, side=p.x<0.?-1.:1., pull=min(side>0.?uFly.x:uFly.y,1.)*o, st=stalled(p.x).x;
+  vec3 hand=side>0.?uHands[0]:uHands[1];
+  if(kind==4){ p+=hand; if(uFault.x>2.5) wrong(p,n,kind); return; }      // where body.js has his fists
+  if(kind==2){                                                             // a brake line: straight from the toggle to the tail
+    vec3 r=vec3(side*.23,.125,.396); float h=clamp((p0.y-r.y)/(uTail.x-r.y),0.,1.), out_=min(abs(r.x+(p0.x-r.x)/max(h,.12))/3.,1.), b; h=clamp((p0.y-r.y)/(mix(uTail.x,uTail.y,out_*out_)-r.y),0.,1.); p+=hand*(1.-h)+tail(r+(p-r)/max(h,.12),1.,b)*h+vec3(.012*sin(t*31.+p.x*4.),.05*v*v,0.)*4.*h*(1.-h)*(1.-.7*pull)*o; }
+  if(kind==0){ float b; vec3 d=tail(p,clamp((aT.y-.566)/.434,0.,1.),b); p+=d; vec2 up=normalize(vec2(p.x,p.z)); float c=cos(b), e=sin(b), r=dot(n.xz,up); n=vec3(n.x+up.x*(r*c-n.y*e-r)*1.,n.y*c+r*e,n.z+up.y*(r*c-n.y*e-r));      // curled down, its top turns to face back
+    float back=smoothstep(.89,.998,aT.y), skirt=aC.r*6.375>3.5?smoothstep(.1,1.,aT.x):0., k=(back*(.004+.014*b)+.013*skirt+.030*(1.-o)+.02*st+.022*uFold.w)*mix(.4,1.4,clamp(v,0.,1.4)), f=p.y*7.5-t*17.+sin(p.x*2.3)*2., g=p.y*12.-t*29.+p.x*5.;      // ripples running back with the air. Full of air the cloth is tight and still (Ric, 2026-12-31: "dont real canopies have no wind ripples?"): only the last few centimetres of the tail and the loose panels at the ends flutter, and all of it while it opens, stalls or meets rough air
     vec3 out_=vec3(up.x,0.,up.y); p+=out_*k*(sin(f)+.5*sin(g)); n=normalize(n-vec3(0.,1.,0.)*k*(7.5*cos(f)+6.*cos(g))*1.3*dot(n,out_)); }      // top and bottom go the same way, or one comes through the other
-  if(kind==1){ float h=clamp(length(p.xz-RING.xz)/3.45,0.,1.); p+=vec3(.006*sin(t*43.+p.x*9.+p.y*7.),.035*v*v,0.)*4.*h*(1.-h)*o; }
+  if(kind==1){ float h=clamp(length(p.xz-RING.xz)/(3.45*uPlan.w),0.,1.); p+=vec3(.006*sin(t*43.+p.x*9.+p.y*7.),.035*v*v,0.)*4.*h*(1.-h)*o; }
   if(kind==5) p+=vec3(0.,.012,.02)*sin(t*vec3(1.,23.,19.)+p.x*11.)*(.4+.6*v)*o;      // the slider flaps over his head
   // all of it above the risers gives a little together, straight along the lines, so nothing comes off anything
   if(p.z>RING.z){ vec3 q=p-RING; float e=.014*sin(t*1.7)+.008*sin(t*4.3), s=.020*sin(t*1.1+2.); q.x=q.x*(1.+e*o)+q.z*s*o; q.z*=1.-e*.6*o;
-    if(st>0.){ float w=clamp(abs(q.x)/3.1,0.,1.), up=clamp(q.z/3.2,0.,1.)*st; q.x*=1.-.26*up; q.y+=up*(1.05*w*w-.25*(1.-w)); q.z-=up*(.55*w*w+.10*sin(t*7.+q.x*2.)*w); }      // stalled: the ends fall back and in, toward a bow tie
     // A front-riser pull lowers that side's front suspension and pitches the nose down. Stroke is an estimated 10 cm, not a line-trim specification.
     float frontPull=p.x>0.?uRisers.x:uRisers.y, nose=1.-smoothstep(-.6,.85,p.y); q.z-=.10*frontPull*nose*clamp(q.z/3.2,0.,1.); q.y-=.06*frontPull*nose*clamp(q.z/3.2,0.,1.);
-    p=RING+q; if(kind<6&&kind!=5) folded(p,n,kind); }
+    p=RING+q; if(kind<6&&kind!=5) folded(p,n,kind); if(kind<6&&kind!=5) slumps(p,n,kind);
+    if(uFault.x>2.5&&uFault.x<3.5&&kind<3){ vec3 h=p-RING; float r_=length(h.xz), a_=atan(h.x,h.z), k=min(abs(uFault.w)/9.,1.), up=clamp((r_-1.)/2.5,0.,1.); a_*=1.-.13*k*up; a_+=.05*k*up*sin(t*2.6+uFault.w); h.y+=.12*k*up*sin(t*3.1+a_*2.); h.x=r_*sin(a_); h.z=r_*cos(a_); p=RING+h; } }      // twisted: the lines hold its ends in, and it rocks and hunts about over him
   if(uFault.x>2.5&&kind<6) wrong(p,n,kind);
   // The pilot chute and its line go where air.js has flown them: uPilot is the end of the line, and how tight it is; uNose the way the pilot chute points. SEWN: the same as in body.js
-  if(kind>5){ const vec3 SEWN=vec3(0.,.1,4.24), NECK=vec3(0.,3.59,4.48); vec3 to=uPilot.xyz, live; float lax=1.-uPilot.w;
-    if(kind==6){ float w=clamp((p0.y-.1)/3.49,0.,1.), bow=4.*w*(1.-w); live=mix(SEWN,to,w)+vec3(p0.x,0.,0.); live+=bow*(vec3(0.,0.,-.55)*lax+(.018+.10*lax)*vec3(sin(t*23.-w*11.),0.,sin(t*19.-w*9.+1.)));      // it shivers, and sags when nothing pulls it
-      live.z=max(live.z,uSpent.z>0.?live.z:mix(4.29,min(live.z,4.29),smoothstep(2.1,2.5,live.y))); }      // and lies on the wing, not through it
+  if(kind>5){ const vec3 NECK=vec3(0.,3.59,4.48); vec3 to=uPilot.xyz, live, sewn=uSewn, no=vec3(0.); float lax=1.-uPilot.w; slumps(sewn,no,0);
+    if(kind==6){ float w=clamp((p0.y-.1)/3.49,0.,1.), bow=4.*w*(1.-w); live=mix(sewn,to,w)+vec3(p0.x,0.,0.); live+=bow*(vec3(0.,0.,-.55)*lax+(.018+.10*lax)*vec3(sin(t*23.-w*11.),0.,sin(t*19.-w*9.+1.)));      // it shivers, and sags when nothing pulls it
+      float over=uSewn.z+.05; live.z=max(live.z,uSpent.z>0.?live.z:mix(over,min(live.z,over),max(smoothstep(2.1,2.5,live.y),stalled(0.).x))); }      // and lies on the wing, not through it
     else { vec3 Y=normalize(uNose), X=normalize(cross(Y,vec3(0.,0.,1.))+vec3(1e-4,0.,0.)), Z=cross(X,Y), q=p0-NECK; float puff=1.+.05*sin(t*21.)*uPilot.w-.35*lax; live=to+X*q.x*puff+Y*q.y*(2.-puff)+Z*q.z*puff; n=mix(n,X*n.x+Y*n.y+Z*n.z,o); }
     p=mix(p,live,o); }
 }
@@ -450,15 +471,58 @@ void ripple(inout vec3 p,inout vec3 n,vec3 axis){
   float lee=.30+.70*smoothstep(-.4,.6,dot(n,uBlow.xyz)), k=(shirt?.024:.021)*q*loose_*edge*lee, t=uBeat*6.2832*(1.5+5.*uBlow.w/55.), z=-r.z, w=r.x*8.+r.y*6.;
   float a=z*23.3+w-t, b=z*37.-w*1.3-t*1.27+1.9, c=z*54.6+w*2.1-t*1.61+4.1, s=(.6*sin(a)+sin(b)+.55*sin(c))/2.15, d=(.6*23.3*cos(a)+37.*cos(b)+.55*54.6*cos(c))/2.15;
   p+=n*k*(.5+.5*s); n=normalize(n+axis*clamp(k*.5*d,-.9,.9)); }
+// His canopy on the ground, being packed (packing.js has the steps and the four sizes). Where a point lies: metres [right, ahead, up] from where he kneels, looking along it to the container. Cloth by how far across the wing and
+// how far back it is, whatever shape it was in; the lines straight from the container, then in S-folds across the tail pocket. uPkB: laid out, left side folded in, right side, pressed. uPkC: lines stowed, in the container, shut, where the container is. uPkD: the pilot chute, and how small it is folded
+uniform vec4 uPkA,uPkB,uPkC,uPkD,uLie,uRig;
+float zig(float x){ return 1.-abs(mod(x,2.)-1.); }
+vec3 lay(vec3 e,int kind){
+  const float EDGE=1.35, LONG=.85, WIDE=.5, CREASE=.19; float rig=uPkC.w, s=uPkC.x; vec3 q;
+  if(kind==7){ vec3 d=e-vec3(0.,3.59,4.48); float b=min(uPkD.w,1.), a=atan(d.x,d.z); d.xz*=mix(1.05,.20,b)*(1.+.12*sin(a*5.+d.y*9.)*(1.-b)); d.y*=mix(.14,.30,b); return uPkD.xyz+vec3(d.x,d.z,.02+d.y+.018*sin(a*7.)*(1.-b)); }
+  if(kind==6){ float w=clamp((e.y-.1)/3.49,0.,1.); vec3 a=mix(vec3(0.,EDGE-LONG*.75,.16),vec3(0.,rig+.05,.13),uPkC.y); q=mix(a,uPkD.xyz,w); float low=4.*w*(1.-w); q.z=mix(q.z,.03,min(1.,low*1.6)*(1.-min(uPkD.w,1.))); q.x+=e.x+.10*sin(w*15.)*low*(1.-uPkC.z*.8); return q; }
+  if(kind==0){ float part=floor(aC.r*6.375+.5), x=part<2.5?aT.x*2.-1.:clamp(e.x/3.05,-1.,1.), c=part<2.5?aT.y:clamp((e.y+1.05)/3.35,0.,1.), m=abs(x), side=x<0.?-1.:1., in_=x<0.?uPkB.y:uPkB.z, k=min(c*4.,3.999), j=min(m*7.,6.999);
+    // four folds front to back, and in each of them seven from the middle out: every layer has a height of its own, or they cut through each other. The bumps go by where it lies and not by which layer it is, so all of them share them
+    float a=LONG*(.05+.95*zig(k))*(1.-.05*floor(k)*.5), out_=WIDE*zig(j)*(1.-.035*floor(j)), layer=(floor(k)+smoothstep(.86,1.,fract(k))+(floor(j)+smoothstep(.86,1.,fract(j)))/7.*.8)*.25+(part>.5?-.11-.02*part:0.);
+    float up=.02+.25*max(layer,0.)*(1.-.5*smoothstep(.65,1.,out_/WIDE))*(1.-.45*smoothstep(.75,1.,a/LONG))*(1.-.35*smoothstep(.2,0.,a/LONG)), over=out_-CREASE; up+=.016*(1.+sin(side*out_*19.+a*6.)*sin(a*15.+1.))*smoothstep(0.,.3,layer);
+    if(over>0.){ float t=3.*in_; out_=CREASE+over*cos(t); up=up*mix(1.,.8,in_)+over*sin(t)+.07*in_*smoothstep(0.,.5,in_); }
+    up*=mix(1.,.55,smoothstep(0.,.25,uPkB.w*1.25-a/LONG*.25)); q=vec3(side*out_,EDGE-a,up); }
+  else if(kind<3){ float h=clamp((e.z-.5)/3.2,0.,1.), k=1.-h, w=smoothstep(0.,.05,s*1.05-k); q=vec3(e.x*(.03+.05*h),mix(rig-.33,EDGE-.04,clamp(h/max(1.-s,.02),0.,1.)),.03+.015*sin(h*9.+e.x*5.)+.10*smoothstep(.85,1.,h/max(1.-s,.02)));      // what is not stowed yet still runs straight to the container
+    q=mix(q,vec3(.13*(zig(k*12.+.5)*2.-1.)+e.x*.004,EDGE-.04-.17*k,.165+.012*sin(k*40.)+e.x*.002),w); }
+  else q=vec3(e.x*.5,rig-.33-clamp(e.z,0.,.5)*.22*(1.-.6*s),.05);
+  float a=clamp((EDGE-q.y)/LONG,0.,1.), w=smoothstep(0.,1.,clamp(uPkC.y*2.-a,0.,1.)); if(w>0.&&kind<3) q=mix(q,vec3(clamp(q.x*.75,-.15,.15),rig-.21+.42*zig(a*2.),(.055+.05*floor(a*2.)+q.z*.35)*mix(1.,.62,uPkC.z)),w)+vec3(0.,0.,.26*sin(3.1416*w));      // the end by the tail pocket first, then the rest folded on top of it
+  return q;
+}
+vec3 laid(vec3 q){ float c=cos(uPkA.w), s=sin(uPkA.w); vec2 d=q.x*vec2(c,s)+q.y*vec2(s,-c); return vec3(uPkA.x+d.x,uPkA.y+dot(uLie.zw,d)+q.z,uPkA.z+d.y); }
+// His end of the lines of a canopy on the ground (body.js, lines). uTieA: where the rings on his harness are, and how far it all hangs from there by now; uTieL: which way his left is, and how much the lines sag; uTieD: which way the risers go. All in the map's own axes, from where he landed
+uniform vec4 uTieA,uTieL,uTieD;
+float bed(vec3 p){ return uSpent.y+dot(uLie.xy,p.xz)+.03-uAt.y; }
+vec3 tied(vec3 p,int kind){
+  vec3 e=aEnd*uReach; float side=e.x<0.?-1.:1., top=e.z>.5?1.:0., h=clamp((e.z-.5)/(3.2*uPlan.w),0.,1.);
+  vec3 old=turn(uTurn,vec3(side*.23,.1,.5)); old=vec3(-old.x,old.z,old.y); old.y=max(old.y,bed(old)); vec3 away=normalize(cross(uTieL.xyz,uTieD.xyz)+1e-5), end=uTieA.xyz+uTieL.xyz*side*.17+uTieD.xyz*.5, q;
+  if(kind<3) { q=mix(end+uTieL.xyz*(e.x-side*.23)*.12,p,h); q.y-=4.*h*(1.-h)*uTieL.w; }
+  else { float k=clamp(e.z,-.1,.55); q=uTieA.xyz+uTieL.xyz*(side*mix(.13,.17,clamp(k*2.,0.,1.))+(e.x-side*.23)*.5)+uTieD.xyz*k+away*(e.y-.1)*.35; q.y-=uTieL.w*.0; }
+  q=mix(p+(end-old)*(1.-h)*(kind<3?1.:1.),q,smoothstep(0.,1.,uTieA.w)); q.y=max(q.y,bed(q)+.02*fract(e.x*31.+e.y*17.)); return q; }
 void main(){ vec3 p=vec3(0),n=vec3(0); int kind=int(aC.w*255.+.5); vE=aEnd*uReach; vK=float(kind);
   if(uWing>=0.){ p=mix(aP,aP2,uWing)*uReach; n=mix(aN,aN2,uWing); fly(p,n,kind); p=turn(uTurn,p); n=turn(uTurn,n); }
   else { vec3 axis=vec3(0); for(int k=0;k<4;k++){ int b=int(aB[k]+.5); p+=aW[k]*(turn(uQ[b],aP*uReach)+uX[b]); n+=aW[k]*turn(uQ[b],aN); axis+=aW[k]*turn(uQ[b],vec3(0,0,1)); } if(aL>.5&&aL<2.5) ripple(p,n,axis); }
   p=vec3(-p.x,p.z,p.y);
-  if(uWing>=0.&&uSpent.z>0.){ float h=uSpent.y+.03+.05*(1.+sin(p.x*5.+p.z*3.)*sin(p.z*6.)), lie=smoothstep(0.,1.,uSpent.z); p.y=max(p.y,h-uAt.y); p.y=mix(p.y,min(p.y,h+.25-uAt.y+.12*sin(p.x*3.)),lie*lie); }      // down: it settles on the ground and lies there in folds
-  vP=uAt+p; vR=uFrom+p; vN=vec3(-n.x,n.z,n.y); vC=aC.rgb*aC.rgb; vT=aT; vL=aL; gl_Position=uVP*vec4(uFrom+p,1.); }`;
+  if(uWing>=0.&&uSpent.z>0.){ float h=uSpent.y+dot(uLie.xy,p.xz)+.03+.05*(1.+sin(p.x*5.+p.z*3.)*sin(p.z*6.)), lie=smoothstep(0.,1.,uSpent.z); vec3 back=turn(uTurn,vec3(0.,0.,1.)); vec2 off=normalize(vec2(-back.x,back.y)+1e-5); float tall=p.y-h+uAt.y; if(kind<3) { p.xz+=off*tall*lie*.80; h+=dot(uLie.xy,off)*tall*lie*.80; }      // it stands on edge a moment and topples: what was above the ground falls away from him, what was below comes out toward him, and it lies spread
+    // cloth: its underside is on top now, the ribs between are under both, and all of it lies in the same soft folds, or one layer shows through another. The light goes by the folds and not by the wing it was
+    float part=floor(aC.r*6.375+.5), a_=p.x*3.1+p.z*1.7, b_=p.z*4.3-p.x*1.9, c_=p.x*7.3+p.z*6.1, soft_=(part<.5?.035:part<1.5?.075:part<2.5?.02:.0)+.045*(1.+sin(a_)*sin(b_))+.018*(1.+sin(c_+2.*sin(a_)));
+    if(kind==0){ vec2 g=.045*vec2(3.1*cos(a_)*sin(b_)-1.9*sin(a_)*cos(b_),1.7*cos(a_)*sin(b_)+4.3*sin(a_)*cos(b_))+.018*cos(c_+2.*sin(a_))*vec2(7.3+6.2*cos(a_),6.1+3.4*cos(a_)); vec3 m=normalize(vec3(-g.x,-g.y,.8)); n=normalize(mix(n,vec3(-m.x,m.y,m.z),lie)); }
+    p.y=max(p.y,h-uAt.y); p.y=mix(p.y,min(p.y,h+(kind==0?soft_:.05)-uAt.y),lie*lie); if(kind==0) p.y=mix(p.y,h+soft_-uAt.y,lie*lie*lie*lie); }      // down: it settles on the ground and lies there in folds
+  if(uWing>=0.&&uSpent.z>0.&&uTieA.w>0.&&kind>0&&kind<5) p=tied(p,kind);
+  if(uWing>=0.&&uPkB.x>0.){ float w=smoothstep(0.,1.,clamp(uPkB.x*1.9-.9*(kind==0?abs(aEnd.x*uReach)/3.05:kind<3?.2:0.),0.,1.)); vec3 e=aEnd*uReach, to=lay(e,kind); if(kind==1||kind==2||kind==6){ vec3 d=normalize(laid(lay(e+(kind==6?vec3(0.,.04,0.):vec3(0.,0.,.03)),kind))-laid(to)+1e-6); n=mix(n,vec3(-d.x,d.z,d.y),w); } p=mix(p,laid(to),w); p.y+=.22*sin(3.1416*w)*float(kind==0); }      // gathered in from the middle outward
+  if(uWing<0.&&uRig.w>0.) p.y=max(p.y,uRig.z+dot(uRig.xy,p.xz)+.012+.008*sin(p.x*41.)*sin(p.z*37.));      // the container on the ground: its harness lies flat under it
+  vP=uAt+p; vR=uFrom+p; vN=vec3(-n.x,n.z,n.y); vC=aC.rgb*aC.rgb; vT=aT; vL=uWing>=0.?floor(aC.r*6.375+.5):aL;
+  if(uWing>=0.&&uPkC.z>.99&&kind<6){ gl_Position=vec4(2.,2.,2.,1.); return; }      // in the container, and it is shut
+  if(uWing>=0.&&(kind==1||kind==2)){ vec3 e=uFrom+p, T=normalize(vN), S=normalize(cross(T,e)+1e-6); float d=length(e), one=aT.x*2.-1.; p=S*one*max(aT.y*.01,uPx*d*.55); vP+=p; vR+=p; vN=normalize(S*one*.8-e/d); gl_Position=uVP*vec4(e+p,1.); return; }      // a line is a strip turned to face the eye, and never thinner than a point on the screen, or it breaks into dots
+  if(uWing>=0.&&kind==6&&uFly.z>.5){ vec3 T=turn(uTurn,uPilot.xyz-uSewn), e=uFrom+p; T=vec3(-T.x,T.z,T.y); p+=normalize(cross(T,e)+1e-6)*sign(aEnd.x*uReach-.0095)*max(0.,uPx*length(e)*.55-.012); vP=uAt+p; vR=uFrom+p; }      // the same for the pilot chute's line, from far off
+  gl_Position=uVP*vec4(uFrom+p,1.); if(uWing>=0.&&(kind==5&&(uPlan.x<15.||uSpent.z>0.)||uPkD.w>1.5)) gl_Position=vec4(2.,2.,2.,1.);      // no slider on his rig (Ric, 2026-12-30: "Base rigs don't have sliders"): only the skydiving main has one (nine.js), until it lies on the ground
+  // His skin under his clothes is painted as if a little further off, or a stretched armpit comes through the shirt (Ric, 2026-12-30). Where it is painted doesn't move, only what it is behind; bare forearms, neck and head are left alone
+  if(uUnder>0.&&uWing<0.&&aL<.5){ vec3 r=aP*uReach; float in_=(1.-smoothstep(.27,.33,abs(r.x)))*(1.-smoothstep(1.49,1.53,r.z)); vec4 b=uVP*vec4((uFrom+p)+normalize(uFrom+p)*uUnder*in_,1.); gl_Position.z=b.z/b.w*gl_Position.w; } }`;
 const BODY_FS = `#version 300 es
 ${SKIN}
-uniform sampler2DArray uPaint,uBend; uniform float uWing; uniform vec3 uSpent; uniform vec4 uFly,uFault; in vec3 vE; flat in float vK; in vec3 vP,vR,vN,vC; in vec2 vT; flat in float vL; out vec4 o;
+uniform sampler2DArray uPaint,uBend; uniform float uWing; uniform vec3 uSpent; uniform vec4 uFly,uFault,uDye,uPlan; in vec3 vE; flat in float vK; in vec3 vP,vR,vN,vC; in vec2 vT; flat in float vL; out vec4 o;
 // Light on him. The land's own lightUp() throws so much red off the ground that skin came out flat orange, so he has his: less of the ground and more of the sky, a shine of the right kind on
 // each thing, and light that gets a little way through skin before it comes out again, redder, past the edge of the shadow
 vec3 bodyLight(vec3 c,vec3 n,vec3 g,float sun,int k){
@@ -471,26 +535,52 @@ vec3 bodyLight(vec3 c,vec3 n,vec3 g,float sun,int k){
   if(k==4){ float th=dot(normalize(cross(n,vec3(1,0,0))),h); nh=sqrt(max(0.,1.-th*th)); }      // hair shines in a band, not a spot
   l+=beam()*sun*edge*max(nl,0.)*much*pow(nh,gloss)*(gloss+8.)/16.+sky(reflect(-v,n)*vec3(1.,sign(reflect(-v,n).y),1.))*(much*.30+(k==7?.4:k==4||k==3?.02:skin?.07:.05)*fr)*shut;
   return l; }
-void main(){ int k=int(vL+.5); vec3 n=normalize(vN), rx=dFdx(vR), ry=dFdy(vR), g=normalize(cross(rx,ry)), c=vC; if(dot(g,vR)>0.) g=-g; bool worn=uWing<0.&&(k==1||k==2); if(worn){ if(dot(n,normalize(vR))>.35) n=-n; g=n; } else if(dot(n,g)<0.) n=-n;      // cloth and hair have two sides. In thinning his clothes, one triangle in eight folded over: turned by their own faces, those came out as black rips
+// Which color of cloth: straight cuts swept back from the middle to the tips. by: metres to the nearest cut
+vec3 panel(float s,float a,bool under,out float by){
+  const vec3 BLACK=vec3(.019,.0185,.020), SMOKE=vec3(.088,.086,.090), ASH=vec3(.27,.262,.248), NIGHT=vec3(.024,.043,.150);
+  float x=abs(s-7.)/7., b1=under?.36+.34*x:.24+.46*x, b2=b1+(under?.075:.055)*(1.-.62*x), b3=b2+.185*(1.-.70*x), b4=.845+.105*x, p=.062*(1.-.4*x), q=.040*(1.-.4*x);
+  by=min(min(abs(a-b1),abs(a-b2)),min(abs(a-b3),abs(a-b4)))*3.338; if(!under) by=min(by,min(abs(a-b1+p),abs(a-b1+q))*3.338); float w=max(fwidth(a)*.7,1e-5);
+  #define PAST(b) smoothstep(-w,w,a-(b))
+  vec3 c; if(under){ c=mix(SMOKE,ASH,PAST(b1)); c=mix(c,NIGHT,PAST(b2)); c=mix(c,BLACK,PAST(b3)); return mix(c,SMOKE,PAST(b4)); }
+  c=mix(BLACK,SMOKE,PAST(b1-p)); c=mix(c,BLACK,PAST(b1-q)); c=mix(c,ASH,PAST(b1)); c=mix(c,NIGHT,PAST(b2)); c=mix(c,SMOKE,PAST(b3)); return mix(c,BLACK,PAST(b4)); }
+void main(){ float open=0.; int k=int(vL+.5); vec3 n=normalize(vN), rx=dFdx(vR), ry=dFdy(vR), g=normalize(cross(rx,ry)), c=vC; if(dot(g,vR)>0.) g=-g; bool worn=uWing<0.&&(k==1||k==2); if(worn){ if(dot(n,normalize(vR))>.35) n=-n; g=n; } else if(uWing>=0.&&uSpent.z>.6&&vK<.5) n=g; else if(dot(n,g)<0.) n=-n;      // cloth and hair have two sides. In thinning his clothes, one triangle in eight folded over: turned by their own faces, those came out as black rips
   if(uWing>=0.&&uSpent.x>0.&&h21(floor(gl_FragCoord.xy))<uSpent.x) discard;
   if(uWing<0.&&k<7){ vec2 t=k==6?vT*45.:vec2(vT.x,1.-vT.y), tx=dFdx(vT), ty=dFdy(vT);
     if(k<6){ vec4 s=texture(uPaint,vec3(t,float(k))); if(k>3&&s.a<.42) discard; c*=s.rgb; }
     if(k==0) c=mix(vec3(dot(c,vec3(.3,.55,.15))),c,.80)*vec3(1.02,1.,1.);
     if(k<4||k==6){ vec3 b=texture(uBend,vec3(t,float(k==6?4:k))).xyz*2.-1.; float d=tx.x*ty.y-tx.y*ty.x; vec3 T=(rx*ty.y-ry*tx.y)*sign(d), B=(ry*tx.x-rx*ty.x)*sign(d); T-=n*dot(n,T); B-=n*dot(n,B); float l=max(dot(T,T),dot(B,B)); if(l>0.) n=normalize(n*max(b.z,.3)+(T*b.x+B*b.y)*inversesqrt(l)*(k==0?.8:1.)); } }
-  // His canopy's cloth (Ric, 2026-12-30: "the looks of the parachute I want to make look more realistic"). Seven cells, each with a rib down its middle, sewn to the cloth along every rib. The air pushes the cloth out between them, and it is
-  // gathered into short wrinkles where it is sewn. Up close, the squares of ripstop nylon; worn and dusty, most at the tail and along the seams. Worked out from where the point is on the open wing, so it moves with the cloth
-  float seen=1., rib=0.; if(uWing>=0.&&vK<.5){ vec3 e=vE-vec3(0.,.08,.5); float cell=atan(e.x,e.z)/.1375, near=abs(fract(cell)-.5), wide=max(fwidth(cell),1e-4), at=(.5-near)*.1375*3.55, load=mod(floor(cell+.5)+7.,2.), px=max(length(rx),length(ry)), end=smoothstep(7.25,6.9,abs(cell));
-    float puff=sin(fract(cell)*6.2832), gather=exp(-at/.085), lo=vE.y*1.; vec2 k=vec2(vE.y*17.+floor(cell)*3.7,at*5.); float w1=flatN(k,7)-.5, w2=flatN(k+vec2(.12,0.),7)-.5, w3=flatN(vec2(vE.y*2.6,cell*1.3)+9.,3)-.5, w4=flatN(vec2(vE.y*2.6+.15,cell*1.3)+9.,3)-.5, fine=smoothstep(.030,.006,px);
-    vec3 across=dFdx(cell)*ry-dFdy(cell)*rx, along=dFdx(vE.y)*ry-dFdy(vE.y)*rx; vec3 S=normalize(cross(n,along)+1e-6), L=normalize(cross(n,S)); if(dot(S,rx)*dFdx(cell)+dot(S,ry)*dFdy(cell)<0.) S=-S; if(dot(L,rx)*dFdx(vE.y)+dot(L,ry)*dFdy(vE.y)<0.) L=-L;
-    float out_=vK<.5?1.:0., inside=dot(cross(rx,ry),vR)>0.?1.:1.; n=normalize(n-S*puff*.24*end*out_*inside+L*((w2-w1)*2.1*gather*fine+(w4-w3)*.75));
-    rib=smoothstep(.013+px*.6,.008,at)*mix(1.,.45,smoothstep(.01,.05,px))*end; float tape=rib*(load>.5?1.:.55), sewn=smoothstep(.0035,.001,abs(at-.007))*step(.45,fract(vE.y*95.))*smoothstep(.004,.0012,px);
-    vec2 sq=abs(fract(vec2(cell*.1375*3.55,vE.y)/.0065)-.5); float weave=smoothstep(.36,.47,max(sq.x,sq.y))*smoothstep(.0032,.0010,px), worn=flatN(vec2(vE.y*1.7,cell*.9)+3.,5)*.6+flatN(vec2(vE.y*6.,cell*3.1),11)*.4, dust=smoothstep(.45,.95,worn+.30*smoothstep(1.2,2.3,vE.y)+.22*gather);
-    c*=1.-.34*tape; c=c*(1.+.16*weave)*(.86+.28*worn)+vec3(.55,.45,.36)*sewn*.25; c=mix(c,vec3(.22,.17,.13),dust*.07); seen=1.-.62*rib-.22*gather*(.5+w1); }
-  else if(uWing>=0.&&vK>6.5){ float px=max(length(rx),length(ry)); vec2 sq=abs(fract(vE.xy/.0065)-.5); c*=1.+.2*smoothstep(.36,.47,max(sq.x,sq.y))*smoothstep(.0032,.0010,px); }
+  // His canopy's cloth (Ric, 2026-12-30: "the looks of the parachute I want to make look more realistic"; 2026-12-31: "lets make the parachute itself better and more realistic"), from vT: how far across the wing and how far back a point is (tools/wing.py).
+  // Panels of cloth sewn along straight cuts, taped where they are sewn to the ribs and bound with pale tape round the open mouths; gathers along every seam; the squares of ripstop nylon up close; wear and dust. Inside the cells it is dark
+  float seen=1., rib=0., deepIn=1.; vec3 through=vec3(0); bool inside=false; if(uWing>=0.&&vK<.5){
+    float HW=uPlan.z, LONG=uPlan.y, s=vT.x*uPlan.x, s14=vT.x*14., mid=uPlan.x*.5, a=vT.y, i=floor(min(s,uPlan.x-.001)), t=s-i, dr=min(t,1.-t)*HW, px=max(length(rx),length(ry)), cut=9., other; bool even_=mod(i+step(.5,t),2.)<.5; vec2 m=vec2(s*HW,a*LONG), mx=dFdx(m), my=dFdy(m);
+    #define DYED(q) (uDye.w<.5?(q):uDye.w<1.5?uDye.rgb*(.10+3.1*dot(q,vec3(.3,.5,.2))):uDye.rgb*(.92+.3*dot(q,vec3(.3,.5,.2))))
+    vec3 above=DYED(panel(s14,a,false,other)); inside=!gl_FrontFacing;
+    if(k<2){ c=panel(s14,a,k==1,cut); c=DYED(c); if(uDye.w>1.5) cut=9.; through=k==1?sqrt(c*above)*1.25:c;
+      float d=mx.x*my.y-mx.y*my.x, near=exp(-dr/.075)+.8*exp(-cut/.03), fine=smoothstep(.030,.006,px), h0,h1,h2; vec2 e=vec2(.006,.02);      // creases: short ones square to a seam, and a few long soft ones across a cell
+      #define CREASE(q) ((flatN(vec2((q).y*15.+i*3.7,dr*5.),7)-.5)*near*.016*fine+(flatN(vec2((q).y*2.3+(q).x*1.6,(q).x*2.7-(q).y*.5)+9.,3)-.5)*.030+(flatN(vec2((q).y*6.+(q).x*3.,(q).x*7.),5)-.5)*.007*fine)
+      h0=CREASE(m); h1=CREASE(m+vec2(e.y,0.)); h2=CREASE(m+vec2(0.,e.x)); if(abs(d)>1e-12){ vec3 S=(rx*my.y-ry*mx.y)/d, L=(ry*mx.x-rx*my.x)/d; S/=max(length(S),.2); L/=max(length(L),.2); n=normalize(n-S*clamp((h1-h0)/e.y,-.5,.5)-L*clamp((h2-h0)/e.x,-.6,.6)); }
+      float w=max(px*.7,.0006), tape=1.-smoothstep(.0085-w,.0085+w,dr), hem=1.-smoothstep(.024-w,.024+w,(a-(k==1?.070:0.))*LONG*(k==1?1.:3.1)), end=1.-smoothstep(.018-w,.018+w,(1.-a)*LONG), seam=1.-smoothstep(.006-w,.006+w,cut), far=clamp(.0085/max(px,1e-5),0.,1.);
+      vec2 sq=abs(fract(m/.0058)-.5); float weave=smoothstep(.36,.47,max(sq.x,sq.y))*smoothstep(.0030,.0009,px), sewn=smoothstep(.0030,.0009,px)*step(.42,fract((dr<cut?m.y:m.x)*190.))*(smoothstep(.0014,.0004,abs(dr-.0062))+smoothstep(.0014,.0004,abs(cut-.0042))+smoothstep(.0014,.0004,abs((a-(k==1?.070:0.))*LONG*(k==1?1.:3.1)-.020)));
+      float worn=flatN(m*vec2(1.9,.55)+3.,5)*.6+flatN(m*vec2(6.5,1.8),11)*.4; c*=(.84+.32*worn)*(1.+.20*weave); c=mix(c,vec3(.20,.155,.12),smoothstep(.5,1.,worn+.25*smoothstep(.6,1.,a)+.2*near)*.10);
+      c*=1.-.30*exp(-dr/.018); c=mix(c,c*.45+.008,max(tape*far*(even_?1.:.6),seam*.8)); c=mix(c,vec3(.030,.030,.033),end);
+      if(k==1){ float v=s*.5, q=fract(v), g=uDye.w>.5?0.:mod(floor(v),2.);      // cells 2, 4 and 6 breathe through the bottom too: a slot across the cell behind a hood of cloth, black net inside
+        float y=(a-.240)*LONG, hole=g*step(.030,min(q,1.-q))*smoothstep(-w,w,y)*smoothstep(-w,w,.200-y), rim=g*(1.-smoothstep(.014-w,.014+w,abs(abs(y-.100)-.112)))*step(.018,min(q,1.-q)); c=mix(c,vec3(.075,.077,.085),rim); c=mix(c,mix(vec3(.0035),c*.55,smoothstep(.115,.050,y)*.8),hole); through*=1.-.85*hole; rib=hole;
+        if(even_) for(int j=0;j<4;j++){ float y=abs(a-(j==0?.094:j==1?.310:j==2?.531:.750))*LONG; c=mix(c,vec3(.15,.145,.135),step(dr,.010)*step(y,.045)); } }
+      else { vec2 q=vec2(abs(s-mid)*HW,abs(a-.945)*LONG); float in_=max(q.x-.17,q.y-.13); c=mix(c,c*.5+.012,1.-smoothstep(.006-w,.006+w,abs(in_)));      // the pocket on the tail that the lines are stowed in, and the tapes the bridle is sewn to
+        q=vec2(abs(s-mid)*HW,abs(a-.36)*LONG); c=mix(c,vec3(.11,.105,.10),step(min(abs(q.x-q.y*.5),abs(q.x+q.y*.5)),.011)*step(q.y,.19)); }
+      c=mix(c,vec3(.40,.385,.35)*(.75+.4*worn),hem); c+=vec3(.42,.38,.32)*sewn*.30; seen=(1.-.62*(1.-smoothstep(.009,.020+px,dr))*(even_?1.:.7))*(1.-.6*max(hem,end))*(1.-.5*seam)*(.88+.24*worn);
+      if(inside){ deepIn=mix(.55,.05,smoothstep(0.,.22,a-(k==1?.07:0.))); seen*=.35; } }
+    else if(k==2){ c=vec3(.030,.031,.036); c=mix(c,vec3(.40,.385,.35)*.8,1.-smoothstep(.005,.008,a)); deepIn=mix(.6,.05,smoothstep(0.,.20,a)); seen=.25; through=c; }
+    else { float hem=k==4?smoothstep(.93,.95,vT.x):0., y=9.; for(int j=0;j<4;j++) y=min(y,abs(a-(j==0?.094:j==1?.310:j==2?.531:.750))*LONG); c=k==4?vec3(.024,.024,.027):panel(3.5,a*.9+.05,true,other); c=mix(c,vec3(.11,.105,.10),max(hem,k==4?step(y,.010):0.)); vec2 q=vec2(vT.x*.35,a*LONG); float w1=flatN(q*vec2(4.,9.),5)-.5; n=normalize(n+vec3(w1*.25,(flatN(q*vec2(9.,5.)+4.,7)-.5)*.3,0.)); through=c; seen=1.-.6*hem; if(k==4) inside=false; else if(inside) deepIn=.1; } }
+  else if(uWing>=0.&&vK>6.5){      // the pilot chute: eight gores of black nylon with taped seams, and under its widest part a skirt of open net down to where the line is tied
+    vec3 q=vE-vec3(.0,3.59,4.48); vec3 up=vec3(-.061,.9944,.0864); float high=dot(q,up), px=max(length(rx),length(ry)); vec3 f=q-up*high; float g=atan(f.x,dot(f,normalize(cross(up,vec3(1.,0.,0.)))))/6.2832*8., r=length(f), seam=min(fract(g),1.-fract(g))/8.*6.2832*r; bool net=high<.43;
+    vec2 sq=abs(fract(vec2(g*r*.785,high)/(net?.0042:.0058))-.5); c=net?vec3(.030,.030,.033):vec3(.020,.020,.022)*(.8+.5*flatN(vec2(g*1.5,high*9.),8)); if(net) c=mix(c,vec3(.10,.10,.105),.35*smoothstep(.0030,.0010,px)*smoothstep(.30,.36,max(sq.x,sq.y))); else c*=1.+.25*smoothstep(.36,.47,max(sq.x,sq.y))*smoothstep(.0030,.0009,px);
+    c=mix(c,vec3(.115,.11,.105),1.-smoothstep(.007,.009+px,seam)); c=mix(c,vec3(.33,.315,.29),1.-smoothstep(.009,.012+px,abs(high-.435))); if(net&&seam>.009) open=.42; }
   float sun=shade(vP,g,texture(uL,vP.xz/uSize).r); vec3 l=bodyLight(c,n,n,sun,uWing>=0.||(k==7&&vC.g<.3)?8:k);      // of the parts with no picture only the pale ones are steel: the dark ones are his soles, laces and leather, and shone like chrome
   if(uWing>=0.&&vK>.5&&vK<6.5) l+=c*beam()*max(-dot(n,uLit),0.)*sun*.35;
-  else if(uWing>=0.){ float gray=dot(c,vec3(.3,.5,.2)); vec3 deep=max(mix(vec3(gray),c,1.35),0.); float to=max(dot(normalize(vR),uLit),0.); l+=deep*beam()*max(-dot(n,uLit),0.)*max(sun,.35)*seen*(.50+1.1*pow(to,6.)); l+=deep*sky(vec3(0,1,0))*max(-n.y,0.)*.16*seen; }      // the sun and the sky come through the cloth, deeper in color, and the ribs inside show as dark bars
-  o=vec4(tone(air(l,vP)),1.); }`;
+  else if(uWing>=0.){ if(vK>.5) through=c; l*=deepIn; float gray=dot(through,vec3(.3,.5,.2)); vec3 deep=max(mix(vec3(gray),through,1.35),0.); float to=max(dot(normalize(vR),uLit),0.); l+=deep*beam()*max(-dot(n,uLit),0.)*max(sun,.35)*seen*(.55+1.3*pow(to,6.)); l+=deep*sky(vec3(0,1,0))*max(-n.y,0.)*.20*seen; }      // the sun and the sky come through the cloth, deeper in color and by way of both skins underneath, and the ribs show as dark bars
+  l=air(l,vP); if(open>0.){ vec3 d=normalize(vR); l=mix(l,sky(vec3(d.x,max(d.y,.02),d.z)),open*mix(.3,1.,smoothstep(-.12,.02,d.y))); }      // net this fine is a gray veil from where he hangs: the sky through it, and less of it against the ground
+  o=vec4(tone(l),1.); }`;
 const DARK_FS = `#version 300 es
 precision highp float; void main(){}`;
 const DARK_LEAF_FS = `#version 300 es
@@ -879,11 +969,12 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
     strip(far.pic, far.next, far.strip++, STRIPS, false); if (far.strip === STRIPS) swap();
   };
   // --- the person: body.js says where each part of him is, this draws them. BODY: how far his shadow's own map reaches round him, metres
-  const BODY = 1.9, WING = 8.5; let man = null, bodyV = null; const wings = {};
+  const BODY = 1.9, WING = 8.5; let man = null, bodyV = null; const wings = {}, MAIN = [.20, .42, .62, 1], RESERVE = [.74, .73, .70, 2], PLAN = [14, 3.338, .4767, 1] /* the BASE wing: BODY_VS, uPlan */;      // the skydiving rig's cloths: the main's own colors, tinted; the reserve plain and pale. The last says which
   // (there are only 16 places for pictures and the ground fills them all, so his go where the close-up rock's are, which he doesn't use, while he is drawn)
   const vertices = (vao, b, list) => { gl.bindVertexArray(vao); for (const [l, n, type, norm, step, at, from] of list) { gl.bindBuffer(gl.ARRAY_BUFFER, from || b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, type, norm, step, at); } };
+  const bodyMesh = (into, from, names) => { for (const k of names) { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = buffer(gl.ARRAY_BUFFER, from[k]); vertices(vao, b, [[0, 3, gl.SHORT, true, 28, 0], [8, 1, gl.SHORT, false, 28, 6], [1, 3, gl.BYTE, true, 28, 8], [2, 2, gl.HALF_FLOAT, false, 28, 12], [3, 4, gl.UNSIGNED_BYTE, false, 28, 16], [4, 4, gl.UNSIGNED_BYTE, true, 28, 20], [5, 4, gl.UNSIGNED_BYTE, true, 28, 24]]); buffer(gl.ELEMENT_ARRAY_BUFFER, from[k + "Tri"]); into[k] = { vao, n: from[k + "Tri"].length }; } gl.bindVertexArray(null); };
   const dress = ({ guy, paint, bend }) => {
-    bodyV = { reach: guy.info.reach }; for (const k of ["man", "shut", "open"]) { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = buffer(gl.ARRAY_BUFFER, guy[k]); vertices(vao, b, [[0, 3, gl.SHORT, true, 28, 0], [8, 1, gl.SHORT, false, 28, 6], [1, 3, gl.BYTE, true, 28, 8], [2, 2, gl.HALF_FLOAT, false, 28, 12], [3, 4, gl.UNSIGNED_BYTE, false, 28, 16], [4, 4, gl.UNSIGNED_BYTE, true, 28, 20], [5, 4, gl.UNSIGNED_BYTE, true, 28, 24]]); buffer(gl.ELEMENT_ARRAY_BUFFER, guy[k + "Tri"]); bodyV[k] = { vao, n: guy[k + "Tri"].length }; } gl.bindVertexArray(null);
+    bodyV = { reach: guy.info.reach, hung: guy.info.hung }; bodyMesh(bodyV, guy, ["man", "shut", "open"]);
     const size = low || phone ? 512 : 1024, many = (list, inner) => { const t = gl.createTexture(), c = new OffscreenCanvas(size, size), g = c.getContext("2d", { willReadFrequently: true }); gl.bindTexture(TA, t); gl.texStorage3D(TA, Math.log2(size) + 1, inner, size, size, list.length); list.forEach((im, i) => { g.clearRect(0, 0, size, size); g.drawImage(im, 0, 0, size, size); gl.texSubImage3D(TA, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(g.getImageData(0, 0, size, size).data.buffer)); }); gl.generateMipmap(TA); finish(TA, true, gl.REPEAT); return t; };
     gl.activeTexture(gl.TEXTURE0 + UNIT.uSkin); bodyV.paint = many(paint, gl.SRGB8_ALPHA8); bodyV.bend = many(bend, gl.RGBA8); gl.bindTexture(TA, T.uSkin[1]);
   };
@@ -1002,7 +1093,7 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
       const w = canvas.width / canvas.height, t = 1 / Math.tan(fov / 2), r = [-f[2], 0, f[0]], rl = Math.hypot(r[0], r[2]) || 1; r[0] /= rl; r[2] /= rl;
       const u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]], V = [r[0], u[0], -f[0], 0, r[1], u[1], -f[1], 0, r[2], u[2], -f[2], 0, 0, 0, 0, 1];
       const lens = (n, far) => M4.mul([t / w, 0, 0, 0, 0, t, 0, 0, 0, 0, -(far + n) / (far - n), -1, 0, 0, (-2 * far * n) / (far - n), 0], V);
-      api.eye = eye; api.near = lens(0.12, 4000); api.far = lens(300, 90000); api.inv = M4.invert(api.far); api.fov = fov;
+      api.eye = eye; api.near = lens(0.12, 4000); api.far = lens(300, 90000); api.inv = M4.invert(api.far); api.fov = fov; api.px = 2 / t / canvas.height;
     },
     /** The way a point on the screen looks (0..1, 0..1). */
     ray(sx, sy) { const m = api.inv, x = sx * 2 - 1, y = 1 - sy * 2, q = [0, 1, 2, 3].map((i) => m[i] * x + m[4 + i] * y + m[8 + i] + m[12 + i]); const d = [0, 1, 2].map((i) => q[i] / q[3]), l = Math.hypot(...d); return d.map((v) => v / l); },
@@ -1011,11 +1102,16 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
     /** How many metres into rock a point is; less than 0 in the open. The first one in a new place takes a few milliseconds. */
     depth, brush, get felt() { return felt; }, person: null,
     /** Him and his two packs, ready to draw (Person.load); and one of his canopies (Person.canopy). */
-    dress, wing(c) { const at = buffer(gl.ARRAY_BUFFER, c.p), way = buffer(gl.ARRAY_BUFFER, c.m), color = buffer(gl.ARRAY_BUFFER, c.c), vao = gl.createVertexArray(); gl.bindVertexArray(vao); buffer(gl.ELEMENT_ARRAY_BUFFER, c.tri); gl.bindVertexArray(null); wings[c.way] = { ...c, p: at, m: way, c: color, vao, tri: c.tri.length, type: c.tri.BYTES_PER_ELEMENT === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT }; },
+    dress, kit(sky) { const o = {}; bodyMesh(o, sky, sky.info.pieces); bodyV.sky = o; }, wing(c) { const at = buffer(gl.ARRAY_BUFFER, c.p), way = buffer(gl.ARRAY_BUFFER, c.m), color = buffer(gl.ARRAY_BUFFER, c.c), e = buffer(gl.ARRAY_BUFFER, c.e), vao = gl.createVertexArray(); gl.bindVertexArray(vao); buffer(gl.ELEMENT_ARRAY_BUFFER, c.tri); gl.bindVertexArray(null); wings[c.way] = { ...c, p: at, m: way, c: color, e, vao, tri: c.tri.length, type: c.tri.BYTES_PER_ELEMENT === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT }; },
     /** Shows the person: what body.js says of him. None, and nobody is there. */
     show(b) {
       if (!b) { api.person = null; return; } const c = b.chute || b.spent, wing = c && wings[c.way], full = wing && c.t >= wing.at[1] /* not at[0]: the first stage in every open_*.bin came out as the finished canopy, and it flashed over him before he had thrown it (found 2026-12-30) */, s = !b.chute && b.spent;
-      api.person = { Q: b.skin.Q, X: b.skin.X, at: b.origin, mid: b.flying ? [b.p[0], b.p[1] + (full ? 3 : 0), b.p[2]] : [b.origin[0], b.origin[1] + 0.95, b.origin[2]], R: full ? WING : BODY, hidden: b.near, pack: b.pack, wing: full ? wing : null, t: full ? c.at : 0, q: c?.q, wingAt: s ? s.p : b.origin, fly: c?.fly, stall: c?.stall || 0, risers: c?.risers || [0,0], fold: c?.fold || [0, 0, 0, 0], fault: c?.fault ? [c.fault.code, c.fault.much, c.fault.side, c.fault.turn] : [0, 0, 0, 0], foot: c?.foot || [0, 0, 0], pin: c?.pin || [0, 0.3, -0.1], pilot: c?.pilot || [0, 3.59, 4.48, 1], nose: c?.nose || [0, 1, 0], blow: b.blow, beat: b.clock, spent: s ? [s.gone, s.ground, s.lies] : [0, 0, 0] };
+      const nine = (c) => wings[(b.sky?.kit === "sky" && !c.reserve && wings["nine_" + c.way] ? "nine_" : "") + c.way];      // the skydiving main, once nine.js has made it
+      const flown = (c, s) => ({ wing: nine(c), t: c.at, q: c.q, wingAt: s ? s.p : b.origin, fly: c.fly, hands: c.hands?.length === 6 ? c.hands : [0, 0, 0, 0, 0, 0], stall: c.sides || [0, 0, 0, 0], risers: c.risers || [0, 0], fold: c.fold || [0, 0, 0, 0], fault: c.fault ? [c.fault.code, c.fault.much, c.fault.side, c.fault.turn] : [0, 0, 0, 0], foot: c.foot || [0, 0, 0], pin: c.pin || [0, 0.3, -0.1], pilot: c.pilot || [0, 3.59, 4.48, 1], nose: c.nose || [0, 1, 0], spent: s ? [s.gone, s.ground, s.lies] : [0, 0, 0], lie: s?.lie || [0, 0, 0, 0], tie: s?.tie && s.lies > 0 ? [[...s.tie.at.map((v, i) => v - s.p[i]), s.tie.w], [...s.tie.left, s.tie.sag], [...s.tie.on, 0]] : null, packing: s?.packing || null });
+      const kit = b.sky?.kit === "sky" ? b.sky : null, lost = kit?.lost && wings[kit.lost.way] ? kit.lost : null, reserve = c?.reserve;
+      api.person = { Q: b.skin.Q, X: b.skin.X, at: b.origin, mid: b.flying ? [b.p[0], b.p[1] + (full ? 3 : 0), b.p[2]] : [b.origin[0], b.origin[1] + 0.95, b.origin[2]], R: full ? WING : BODY, hidden: b.near, pack: b.pack, pieces: kit?.pieces(b.pack === "open"), loose: kit?.loose() || [], blow: b.blow, beat: b.clock, rig: b.rig || null,
+        // his own canopy, and the main he has cut away. dye: the skydiving rig's two are other cloths than the BASE one, and have no vents (cutaway.js)
+        wings: [...(full ? [{ ...flown(c, s), dye: kit ? (reserve ? RESERVE : MAIN) : [0, 0, 0, 0] }] : []), ...(kit?.both && wings[kit.both.way] && kit.both.t >= wings[kit.both.way].at[1] ? [{ ...flown(kit.both, null), dye: RESERVE }] : []) /* two out */, ...(lost ? [{ ...flown(lost, lost), dye: lost.reserve ? RESERVE : MAIN }] : [])] };
     },
     /** Keeps a point out of the rock, and out of boulders and trunks: lifts it until it is in the open. */
     clear(p, room = 0.7) {
@@ -1123,13 +1219,17 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
       };
       api.triangles = 0; api.draws = 0; api.close = shown ? shown.tiles.length : 0;
       const him = (o, hidden) => {
-        const p = api.person, u = bodyU; gl.uniform3fv(u.uAt, p.at); gl.uniform1f(u.uWing, -1); gl.uniform1f(u.uBeat, p.beat); gl.uniform4fv(u.uBlow, p.blow); gl.uniform3fv(u.uSpent, p.spent);
+        const p = api.person, u = bodyU; gl.uniform3fv(u.uAt, p.at); gl.uniform1f(u.uWing, -1); gl.uniform1f(u.uBeat, p.beat); gl.uniform4fv(u.uBlow, p.blow); gl.uniform3f(u.uSpent, 0, 0, 0);
+        const packs = p.pieces && bodyV.sky ? p.pieces.map((k) => (k === "hung" ? { vao: bodyV.open.vao, n: bodyV.open.n - bodyV.hung, from: bodyV.hung } : bodyV.sky[k])) : [bodyV[p.pack]], some = (g) => { gl.bindVertexArray(g.vao); gl.drawElements(gl.TRIANGLES, g.n, gl.UNSIGNED_INT, (g.from || 0) * 4); api.draws++; api.triangles += g.n / 3; }, stiff = (q, x) => { const n = p.Q.length / 4, Q = new Float32Array(n * 4), X = new Float32Array(n * 3); for (let i = 0; i < n; i++) { Q.set(q, i * 4); X.set(x, i * 3); } gl.uniform4fv(u.uQ, Q); gl.uniform3fv(u.uX, X); gl.uniform1f(u.uReach, bodyV.reach); };
         if (u.uPaint) { gl.uniform1i(u.uPaint, UNIT.uSkin); gl.uniform1i(u.uBend, UNIT.uShape); gl.activeTexture(gl.TEXTURE0 + UNIT.uSkin); gl.bindTexture(TA, bodyV.paint); gl.activeTexture(gl.TEXTURE0 + UNIT.uShape); gl.bindTexture(TA, bodyV.bend); }
-        if (!hidden) { gl.uniform4fv(u.uQ, p.Q); gl.uniform3fv(u.uX, p.X); gl.uniform1f(u.uReach, bodyV.reach); for (const k of ["man", p.pack]) { gl.bindVertexArray(bodyV[k].vao); gl.drawElements(gl.TRIANGLES, bodyV[k].n, gl.UNSIGNED_INT, 0); api.draws++; api.triangles += bodyV[k].n / 3; } }
-        if (p.wing) {
-          const w = p.wing; let i = 0; while (i < w.at.length - 2 && p.t >= w.at[i + 1]) i++; const f = Math.min(1, Math.max(0, (p.t - w.at[i]) / (w.at[i + 1] - w.at[i]))), size = w.n * 8;
-          vertices(w.vao, null, [[0, 3, gl.SHORT, true, 8, i * size, w.p], [6, 3, gl.SHORT, true, 8, (i + 1) * size, w.p], [1, 3, gl.BYTE, true, 4, i * size / 2, w.m], [7, 3, gl.BYTE, true, 4, (i + 1) * size / 2, w.m], [5, 4, gl.UNSIGNED_BYTE, true, 4, 0, w.c], [9, 3, gl.SHORT, true, 8, (w.at.length - 1) * size, w.p]]);
-          gl.uniform1f(u.uWing, f); gl.uniform1f(u.uReach, w.span); gl.uniform1f(u.uStall, p.stall); gl.uniform2fv(u.uRisers, p.risers); gl.uniform4fv(u.uTurn, p.q); gl.uniform4fv(u.uFly, p.fly); gl.uniform4fv(u.uPilot, p.pilot); gl.uniform4fv(u.uFault, p.fault); gl.uniform3fv(u.uFoot, p.foot); gl.uniform3fv(u.uPin, p.pin); gl.uniform4fv(u.uFold, p.fold); gl.uniform3fv(u.uNose, p.nose); gl.uniform3fv(u.uAt, p.wingAt); gl.uniform3fv(u.uFrom, p.wingAt.map((v, k) => v - o[k])); gl.drawElements(gl.TRIANGLES, w.tri, w.type, 0); api.draws++; api.triangles += w.tri / 3;
+        if (!hidden) { gl.uniform4fv(u.uQ, p.Q); gl.uniform3fv(u.uX, p.X); gl.uniform1f(u.uReach, bodyV.reach); some(bodyV.man); if (!p.rig) packs.forEach(some); }
+        if (p.rig) { stiff(p.rig.Q, p.rig.X); gl.uniform4fv(u.uRig, p.rig.on); packs.forEach(some); gl.uniform4f(u.uRig, 0, 0, 0, 0); }      // off his back: one stiff piece, where he put it
+        if (bodyV.sky) for (const h of p.loose) { stiff(h.Q, h.X); some(bodyV.sky[h.piece]); }      // a handle he has pulled
+        for (const g of p.wings) {
+          const k = g.packing || [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; gl.uniform4fv(u.uPkA, k[0]); gl.uniform4fv(u.uPkB, k[1]); gl.uniform4fv(u.uPkC, k[2]); gl.uniform4fv(u.uPkD, k[3]); gl.uniform4fv(u.uLie, g.lie); const e = g.tie || [[0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, 0]]; gl.uniform4fv(u.uTieA, e[0]); gl.uniform4fv(u.uTieL, e[1]); gl.uniform4fv(u.uTieD, e[2]);
+          const w = g.wing; let i = 0; while (i < w.at.length - 2 && g.t >= w.at[i + 1]) i++; const f = Math.min(1, Math.max(0, (g.t - w.at[i]) / (w.at[i + 1] - w.at[i]))), size = w.n * 8;
+          vertices(w.vao, null, [[0, 3, gl.SHORT, true, 8, i * size, w.p], [6, 3, gl.SHORT, true, 8, (i + 1) * size, w.p], [1, 3, gl.BYTE, true, 4, i * size / 2, w.m], [7, 3, gl.BYTE, true, 4, (i + 1) * size / 2, w.m], [5, 4, gl.UNSIGNED_BYTE, true, 4, 0, w.c], [9, 3, gl.SHORT, true, 8, (w.at.length - 1) * size, w.p], [2, 2, gl.UNSIGNED_SHORT, true, 4, 0, w.e]]);
+          gl.uniform1f(u.uWing, f); gl.uniform3fv(u.uSpent, g.spent); if (u.uDye) gl.uniform4fv(u.uDye, g.dye); gl.uniform1f(u.uReach, w.span); gl.uniform4fv(u.uPlan, w.plan || PLAN); gl.uniform3fv(u.uSewn, w.sewn || [0, 0.1, 4.24]); gl.uniform2fv(u.uTail, w.tail || [2.315, 2.315]); gl.uniform4fv(u.uStall, g.stall); gl.uniform2fv(u.uRisers, g.risers); gl.uniform3fv(u.uHands, g.hands); gl.uniform4fv(u.uTurn, g.q); gl.uniform4fv(u.uFly, g.fly); gl.uniform4fv(u.uPilot, g.pilot); gl.uniform4fv(u.uFault, g.fault); gl.uniform3fv(u.uFoot, g.foot); gl.uniform3fv(u.uPin, g.pin); gl.uniform4fv(u.uFold, g.fold); gl.uniform3fv(u.uNose, g.nose); gl.uniform3fv(u.uAt, g.wingAt); gl.uniform3fv(u.uFrom, g.wingAt.map((v, k) => v - o[k])); gl.drawElements(gl.TRIANGLES, w.tri, w.type, 0); api.draws++; api.triangles += w.tri / 3;
         }
         gl.bindVertexArray(null); if (u.uPaint) { gl.activeTexture(gl.TEXTURE0 + UNIT.uSkin); gl.bindTexture(TA, T.uSkin[1]); gl.activeTexture(gl.TEXTURE0 + UNIT.uShape); gl.bindTexture(TA, T.uShape[1]); }
       }; let bodyU = null;
@@ -1164,7 +1264,7 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
       gl.depthRange(0, 0.9); const seen = loose(planesOf(api.near), e, true); seen.sort((p, q) => p.d - q.d);
       api.fading = list.filter((q) => q.m).length; if (api.fading || nowAt - boxAt < FADE || seen.some((q) => q.m)) dotted();
       gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); things(seen, api.near, e, stoneP, leafP, 0, planesOf(api.near)); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
-      if (api.person) { bodyU = common(bodyP, api.near, e); gl.uniform3fv(bodyU.uFrom, sub(api.person.at, e)); him(e, api.person.hidden); }
+      if (api.person) { bodyU = common(bodyP, api.near, e); gl.uniform1f(bodyU.uUnder, 0.045); gl.uniform1f(bodyU.uPx, api.px); gl.uniform3fv(bodyU.uFrom, sub(api.person.at, e)); him(e, api.person.hidden); }
       ground(list.filter((q) => q.l <= 0), api.near, e, tileP, rockP, holeP);
       gl.depthRange(0.9, 1); ground(list.filter((q) => q.l > 0), api.far, e, tileP, rockP); gl.depthRange(0, 1);
       const hv = api.heaven, turned = GAL.map((g) => [0, 1, 2].map((k) => hv[k] * g[0] + hv[3 + k] * g[1] + hv[6 + k] * g[2])); use(skyP);

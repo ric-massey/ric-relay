@@ -9,19 +9,20 @@
    any of it: Ric set the foot's 1 in 5, and the rest are judged, and far more often than real, so that they are met. Ric's to change, with his brother (RIG.md).
 
    foot    thrown from his back, the bridle goes round his ankle. The pilot chute pulls on his foot and never on the pin, so the pack stays shut. Nothing saves him
-   tow     the bridle was routed wrong when it was packed: the pilot chute drags behind him and can't pull the pin. Throw again and he reaches back and pulls the bridle himself, which may free it
-   twists  packed lopsided: the canopy opens and turns, and winds the lines up under it. He can't steer until they are unwound. Kicking the right way does it faster
-   turned  packed lopsided too: it opens facing another way, as much as straight back at the cliff
+   tow     the bridle was routed wrong when it was packed (under his leg strap, where it comes out of; on the skydiving rig the pilot chute was not cocked instead, and hangs there limp): the pilot chute drags behind him and can't pull the pin. Throw again and he reaches back and pulls the bridle himself, which may free it
+   twists  packed lopsided, or spun up by letting out of a stall unevenly (air.js, STALL): the canopy opens and turns, and winds the lines up under it. He can't steer until they are unwound. Kicking the right way does it faster
+   turned  an off-heading opening (Ric's name for it). Packed lopsided too: it opens facing another way, as much as straight back at the cliff. 1 in 100 until he can pack it badly himself
    brake   one brake was set badly and lets go as it opens: the wing turns toward the side still held, until he takes his toggles
    over    packed without care: a brake line comes over the front and ties the wing in two, a bow tie, and it spins. Throw again and he cuts the line with his hook knife; that toggle is dead from then on
-   knot    worn or untidy lines catch in a knot: one side is held down and it keeps turning. Pull both toggles right down and let up hard, and it may shake out */
+   knot    worn or untidy lines catch in a knot: one side is held down and it keeps turning. Pull both toggles right down and let up hard, and it may shake out
+   weak    not a fault: thrown with too little air going past, the pilot chute is out and can't pull the pin yet (body.js, PIN_HOLDS). Drawn like `tow`. `then` is what else is wrong with it, once it opens */
 const Faults = (() => {
   const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
   const FOOT = 0.2;                                                          // Ric: "1-5 chance". Only from his back: that is where his feet are above the pack
-  const PACKED = { twists: 0.05, turned: 0.05, brake: 0.02, over: 0.015, tow: 0.015, knot: 0.01 };      // however he falls: these were made when it was packed. About 1 throw in 6 in all
+  const PACKED = { twists: 0.05, turned: 0.01, brake: 0.02, over: 0.015, tow: 0.015, knot: 0.01 };      // however he falls: these were made when it was packed. About 1 throw in 8 in all. turned: Ric, 2026-12-31, "keep it at 1-100 rn. Because I think ima add actually packing the chute to the game and if you mess it up that happens"
   const LOOSE = 0.10;                                                        // twists come more often if he throws while leaning, diving or just rolled over: this much more at the worst
   const FREES = 0.45, SHAKES = 0.35, CUTS = 2.2, TUGS = 1.1;                 // how often a pull on the bridle frees it, and a hard pump shakes a knot out; seconds to cut a line, and to reach back
-  const CODE = { foot: 1, tow: 2, twists: 3, over: 4, knot: 5, turned: 6, brake: 7 }, KINDS = Object.keys(CODE);
+  const CODE = { foot: 1, tow: 2, weak: 2, twists: 3, over: 4, knot: 5, turned: 6, brake: 7 }, KINDS = Object.keys(CODE).filter((k) => k !== "weak");
 
   /** Whether this throw goes wrong, and how: its name, or null. loose: 0 steady, 1 as bad as it gets. */
   function draw(luck, onback, loose = 0) {
@@ -30,20 +31,23 @@ const Faults = (() => {
   }
   /** side: 1 his left, -1 his right. turn: how far he has been wound round under the wing, radians, to the right. much: how much of it there is, 0 to 1. shut: the pack never opened. */
   function start(kind, luck) {
-    const f = { kind, code: CODE[kind], side: luck() < 0.5 ? 1 : -1, shut: kind === "foot" || kind === "tow", turn: 0, spin: 0, much: 0, steer: 0, sag: 0, yaw: 0, set: [0, 0], hold: 0, pull: [0, 0], ask: false, cut: 0, tug: 0, clear: 0, free: false, over: false, armed: false };
-    f.goal = kind === "twists" ? -f.side * (1.5 + luck()) * TAU : kind === "turned" ? -f.side * (0.5 + 0.5 * luck()) * Math.PI : 0; return f;
+    const f = { kind, code: CODE[kind], side: luck() < 0.5 ? 1 : -1, shut: kind === "foot" || kind === "tow" || kind === "weak", turn: 0, spin: 0, much: 0, steer: 0, sag: 0, yaw: 0, set: [0, 0], hold: 0, pull: [0, 0], ask: false, cut: 0, tug: 0, clear: 0, free: false, over: false, armed: false, wound: false, beat: 0, kick: 0, tip: [0, 0], from: 0 };
+    if (kind === "weak" || kind === "tow") f.side = 0; f.goal = kind === "twists" ? -f.side * (1.5 + luck()) * TAU : kind === "turned" ? -f.side * (0.5 + 0.5 * luck()) * Math.PI : 0; return f;
   }
   /** One frame under the canopy. q: seconds since the lines came tight; pull: his two toggles; has: how far the toggles are in his hands, 0 to 1. */
   function step(f, dt, q, pull, has, luck) {
     const open = ease((q - 0.5) / 0.8), was = f.yaw; f.pull = [...pull]; f.steer = f.sag = f.hold = 0; f.set = [0, 0]; f.yawed = 0;
-    if (f.over) { if (f.kind === "over") f.pull[f.side > 0 ? 0 : 1] = 0; f.much = 0; f.ask = false; return f; }
+    if (f.over) { if (f.kind === "over") f.pull[f.side > 0 ? 0 : 1] = 0; f.much = 0; f.tip = [0, 0]; f.ask = false; return f; }
     if (f.kind === "twists") {
-      if (q < 1.6) { f.turn = f.goal * ease(q / 1.6); f.spin = 0; }
-      else { const far = Math.abs(f.turn), near = clamp(1 - far / 3, 0, 1); f.spin += (-0.10 * f.turn - 3 * near * f.turn + 2.2 * (pull[1] - pull[0]) * (1 - near) - (0.45 + 3.2 * near) * f.spin) * dt; f.turn += f.spin * dt; if (far < 0.06 && Math.abs(f.spin) < 0.15) { f.over = true; f.turn = 0; } }
-      f.much = clamp(Math.abs(f.turn) / 2, 0, 1); f.hold = ease((q - 0.5) / 0.6) * clamp((Math.abs(f.turn) - 0.4) / 0.8, 0, 1); f.steer = -0.12 * f.side * f.much; if (Math.abs(f.turn) > 0.9) f.pull = [0, 0];
-    } else if (f.kind === "turned") { f.yaw = f.goal * ease((q - 0.3) / 0.9); f.yawed = f.yaw - was; f.much = 0; if (q > 1.3) f.over = true; }
+      // Thrown round by the opening, he winds up fast, runs past where the lines will let him and is pulled back; then it comes out in jerks, each time a crossing slips, and at the end he swings past straight and back
+      // (Ric, 2026-12-31: "whats up with the psin tangle animation? that doesnt seem realistic at all"). Kicks come one after another, not as a steady push
+      if (q < 0.3) f.spin = 0;
+      else if (!f.wound) { f.spin += (5.8 * (0.85 * f.goal - f.turn) - 2.2 * f.spin) * dt; f.turn += f.spin * dt; if (f.spin * f.goal < 0) f.wound = true; }
+      else { const far = Math.abs(f.turn), near = clamp(1 - far / 3, 0, 1), kick = pull[1] - pull[0]; f.beat += dt; f.spin += (-0.10 * f.turn * (1 + 0.85 * Math.sin(far * 3.3) * (1 - near)) - 3 * near * f.turn + 2.2 * kick * (1 + 0.9 * Math.sin(f.beat * 6.5)) * (1 - near) - (0.45 + 1.3 * near) * f.spin) * dt; f.turn += f.spin * dt; f.kick = kick; if (far < 0.12 && Math.abs(f.spin) < 0.3) { f.over = true; f.turn = 0; } }
+      f.much = clamp(Math.abs(f.turn) / 2, 0, 1); f.hold = ease((q - 0.5) / 0.6) * clamp((Math.abs(f.turn) - 0.4) / 0.8, 0, 1); f.steer = f.much * (0.30 * Math.sin(f.turn * 0.9) - 0.18 * f.side); f.sag = 0.14 * f.much; f.tip = [-Math.min(0.42, 0.075 * Math.abs(f.spin)) + 0.10 * f.much * Math.sin(f.turn * 1.7), 0.12 * f.much * Math.cos(f.turn * 1.3)]; if (Math.abs(f.turn) > 0.9) f.pull = [0, 0];
+    } else if (f.kind === "turned") { f.yaw = f.goal * ease((q - 0.3) / 0.9); f.yawed = f.yaw - was; f.much = ease(q / 0.25) * (1 - ease((q - 0.7) / 1.1)); f.tip = [-0.10 * f.much, 0.30 * f.side * f.much]; if (q > 1.8) f.over = true; }      // much: how far one side is behind the other in filling (land.js). It turns away from the side that took his weight first, and he is swung out by it
     else if (f.kind === "brake") {
-      if (has > 0.3 && Math.max(...pull) > 0.2) f.clear += dt / 0.4; f.much = open * (1 - ease(f.clear)); f.steer = -0.5 * f.side * f.much; f.set[f.side > 0 ? 0 : 1] = 0.55 * f.much; if (f.clear >= 1) f.over = true;
+      if (has > 0.3 && Math.max(...pull) > 0.2) f.clear += dt / 0.4; f.much = open * (1 - ease(f.clear)); f.steer = -0.5 * f.side * f.much; f.set[f.side > 0 ? 0 : 1] = 0.75 * f.much; if (f.clear >= 1) f.over = true;
     } else {
       if (f.kind === "over") { if (f.ask && q > 1.5 && !f.cut) f.cut = 1e-3; if (f.cut) { f.cut += dt; f.hold = ease(f.cut / 0.5) * (1 - ease((f.cut - CUTS - 0.2) / 0.5)); if (f.cut > CUTS) f.clear += dt / 0.7; } f.pull[f.side > 0 ? 0 : 1] = 0; }
       else { const low = Math.min(...pull); if (low > 0.85) f.armed = true; else if (f.armed && low < 0.3) { f.armed = false; if (luck() < SHAKES) f.clear = 1e-3; } if (f.clear) f.clear += dt / 0.5; }
@@ -56,11 +60,12 @@ const Faults = (() => {
     if (f.kind === "tow") { if (f.ask && !f.tug) f.tug = 1e-3; if (f.tug) { const was = f.tug; f.tug += dt; if (was < 0.75 && f.tug >= 0.75 && luck() < FREES) f.free = true; if (f.tug > TUGS) f.tug = 0; } } f.ask = false; return f.free;
   }
   /** What to tell him, for somebody who has never seen one. key: how to say each button. */
-  const tells = (f, touch) => ({
+  const tells = (f, touch, second = false) => second ? { foot: "The pilot chute has caught his foot. It can't open the pack.", tow: "The pilot chute is out but the main won't open.", over: "A line is over the canopy, and it's spinning.", knot: "The lines are caught in a knot, and it keeps turning." }[f.kind] + (touch ? " Cut away, then push Up for the reserve." : " Press C to cut it away, then Space for the reserve.") : ({
     foot: "The pilot chute has caught his foot. It can't open the pack.",
     tow: "The pilot chute is out but the pack won't open. " + (touch ? "Push Up" : "Press Space") + " to reach back and pull the line, and keep trying.",
+    weak: "Your pilot chute is out, but there wasn't enough air to pull the parachute open. Fall fast enough and it will. " + (touch ? "Tap Pilot" : "Press E") + " on the ground to pick it up.",
     twists: "Line twists: you can't steer. " + (touch ? "Push the stick " + (f.turn > 0 || f.goal > 0 ? "left" : "right") : "Hold " + (f.goal > 0 ? "A" : "D")) + " to kick out of them.",
-    turned: "It opened facing the wrong way. Turn away from the rock.",
+    turned: "Off-heading opening: it opened facing another way. Turn away from the rock.",
     brake: "One brake came loose, and it's turning. Take the toggles.",
     over: "A line is over the canopy, and it's spinning. " + (touch ? "Push Up" : "Press Space") + " to cut the line.",
     knot: "The lines are knotted on one side. Pull both toggles right down and let up hard to shake it out.",

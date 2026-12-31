@@ -49,7 +49,7 @@ def lumps(u, v, size, seed):
 
 
 # --- meshes. Each part is points, faces, a place on its cloth for every corner, a material and what carries it
-PARTS = {}; RINGS = {}
+PARTS = {}; RINGS = {}; DOWN = {}                                       # DOWN: which way the foot of each big ring points, along the strap it is sewn into
 
 
 class Part:
@@ -180,6 +180,24 @@ def ring(name, c, out, along, r, wire, mat="steel", carry="torso", squash=1., wi
     a, b = unit(np.array(along, float)), None; out = unit(np.array(out, float)); a = unit(a - out * a.dot(out)); b = np.cross(out, a); q = np.linspace(0, 2 * math.pi, 41)[:-1, None]; sweep(Part(name, mat, carry), np.asarray(c) + (a * np.cos(q) * wide + b * np.sin(q)) * r, np.repeat(out[None], 40, 0), circle(wire, 10, squash), True)
 
 
+def plate(name, c, out, up, carry="back"):
+    """The big ring of a three-ring: not a hoop but one forged piece, a round hole in a plate that widens to a flat foot, where the harness is folded through it.
+    Its shape and size are read off photographs of real ones against the webbing beside them (RIG.md, "The three rings")."""
+    out = unit(np.array(out, float)); a = unit(np.array(up, float)); a = unit(a - out * a.dot(out)); b = np.cross(out, a); q = np.linspace(0, 2 * math.pi, 73)[:-1]; x, y = np.sin(q), np.cos(q); hole = .0170 * np.stack([x, y], 1)
+    foot = np.array([(.0226, 0), (.0256, -.0225), (.0240, -.0255), (0, -.0255)]); edge = []                 # round over the top, then straight out to the foot's corners
+    for u, v in zip(x, y):
+        if v >= 0: edge.append((.0226 * u, .0226 * v)); continue
+        d = np.array([abs(u), v]); best = 1.
+        for p, w in zip(foot[:-1], foot[1:]):
+            m = np.array([d, p - w]).T
+            if abs(np.linalg.det(m)) < 1e-12: continue
+            t, s = np.linalg.solve(m, p)
+            if t > 0 and -1e-6 <= s <= 1 + 1e-6: best = min(best, t)
+        edge.append((best * d[0] * (1 if u >= 0 else -1), best * d[1]))
+    edge = blur(np.vstack([edge] * 3), 1.0, 0)[72:144]; prof = [(0, 0), (.07, .55), (.24, .90), (.50, 1), (.76, .90), (.93, .55), (1, 0), (.93, -.55), (.76, -.90), (.50, -1), (.24, -.90), (.07, -.55)]
+    R = np.stack([np.asarray(c) + b * p[:, :1] + a * p[:, 1:] + out * .0029 * h for t, h in prof + prof[:1] for p in [lerp(hole, edge, t)]]); Part(name, "steel", carry).add(R, quads(len(R), 72, True), np.zeros((len(R) * 72, 2)))
+
+
 def fold(name, bar, out, way, wire, w, end, n_end, carry, t=.0024, start=1., mat="webbing", stiff=.5):
     """Webbing folded round a ring or a bar, which is the only thing that holds either: it comes from behind the bar, round the side away from `way`, and
     down on to the strap at `end`. So metal goes behind cloth here and nowhere else."""
@@ -305,17 +323,18 @@ def outside(G, N, side, over):
     return K
 
 
-def riser(over, S, path=None):
+def riser(over, S, path=None, down=None):
     """Under the cover: the riser that will carry the canopy, its three rings, and the steering toggle stowed on it. Each ring goes through the one below and folds
-    up over it: the big one on the harness, the middle one tied to the riser's end, the small one, and a cord loop from that to the grommet."""
+    up over it: the big one on the harness, the middle one tied to the riser's end, the small one, and a cord loop from that to the grommet. They lie close, nearly half of each over
+    the one below (Ric, 2026-12-30: "kinda far away from each other get an actual real good look"): 24 mm and 15 mm from middle to middle, off a photograph (RIG.md, "The three rings")."""
     q = np.radians(np.linspace(189, 40, 120)); x = S * np.interp(np.degrees(q), [40, 90, 150, 189], [.108, .126, .118, .112]); L, N = path if path else over(q, x, -.0062); run = np.r_[0, np.cumsum(np.linalg.norm(np.diff(L, axis=0), axis=1))]; T = unit(np.gradient(L, axis=0)); B = np.cross(N, T)
-    at = lambda d, h: np.array([np.interp(d, run, L[:, i]) for i in range(3)]) + h * nn(d); nn = lambda d: unit(np.array([np.interp(d, run, N[:, i]) for i in range(3)])); m = lambda d: int(np.argmin(abs(run - d))); c0, r0, w0, r1, w1, r2, w2 = .009, .0225, .0033, .0140, .0024, .0088, .0018
-    big = c0 + r0 + w0 + .003; top_ = None if path is None else m(.200) + 1; sweep(Part("riser", "webbing", "back"), L[m(big):top_], N[m(big):top_], strip(WEB, .0034), across=1 / WEB); ring("three-ring", at(c0, .0040), nn(c0), T[m(c0)], r0, w0, carry="back")
+    at = lambda d, h: np.array([np.interp(d, run, L[:, i]) for i in range(3)]) + h * nn(d); nn = lambda d: unit(np.array([np.interp(d, run, N[:, i]) for i in range(3)])); m = lambda d: int(np.argmin(abs(run - d))); c0, r1, w1, r2, w2 = .009, .0147, .0023, .0089, .0014
+    big = c0 + .0150; top_ = None if path is None else m(.200) + 1; sweep(Part("riser", "webbing", "back"), L[m(big):top_], N[m(big):top_], strip(WEB, .0034), across=1 / WEB); (None if path is None else plate("three-ring", at(c0, .0040), nn(c0), -down))      # packed, harness() has already put it on the strap
 
-    def lie(lo, hl, r, w, hh, wide):                                     # a ring lying from `lo` along the riser, hl high there and hh high at its far side, tied by its low side
-        a, b = at(lo, hl), at(lo + 2 * r, hh); al = unit(b - a); o = nn(lo + r); o = unit(o - al * o.dot(al)); mid = (a + b) / 2; ring("three-ring", mid, o, al, r, w, carry="back"); g = np.radians(np.linspace(0, 285, 25))[:, None]; R = w + .0003; sweep(Part("ring tape", "tape", "back"), a + R * (-o * np.cos(g) - al * np.sin(g)), -o * np.cos(g) - al * np.sin(g), strip(wide, .0008)); sweep(Part("ring tape", "tape", "back"), a - o * R + al * np.linspace(0, .010, 6)[:, None] - o * np.linspace(0, .0016, 6)[:, None], np.repeat(-o[None], 6, 0), strip(wide, .0008))
-    lo1 = c0 + r0 - w0 - w1 - .0012; lie(lo1, .0108, r1, w1, .0070, .0125); lo2 = lo1 + 2 * r1 - w1 - w2 - .0010; lie(lo2, .0140, r2, w2, .0072, .0075); top = lo2 + 2 * r2; g = top + .0135
-    loop = curve([at(top - .0085, .0038), at(top - .0050, .0095), at(top + .0002, .0112), at(top + .0070, .0085), at(g - .0008, .0066), at(g, .0030)], 30); sweep(Part("ring loop", "cord", "back"), loop, np.repeat(B[m(top)][None], 30, 0), circle(.0011, 8)); grommet(at(g, .0050), nn(g), .0045, "back")
+    def lie(lo, hl, r, w, hh, wide, end):                                     # a ring lying from `lo` along the riser, hl high there and hh high at its far side, tied by its low side
+        a, b = at(lo, hl), at(lo + 2 * r, hh); al = unit(b - a); o = nn(lo + r); o = unit(o - al * o.dot(al)); mid = (a + b) / 2; ring("three-ring", mid, o, al, r, w, carry="back"); g = np.radians(np.linspace(0, 285, 25))[:, None]; R = w + .0003; sweep(Part("ring tape", "tape", "back"), a + R * (-o * np.cos(g) - al * np.sin(g)), -o * np.cos(g) - al * np.sin(g), strip(wide, .0008)); P = curve([a - o * R, at(lo + .0035, lerp(hl - R, end, .7)), at(lo + .0070, end), at(lo + .0150, end)], 12); sweep(Part("ring tape", "tape", "back"), P, np.repeat(-o[None], 12, 0), strip(wide, .0008))      # and under the ring below, back to the riser
+    lo1 = c0 + .0240 - r1; lie(lo1, .0112, r1, w1, .0074, .0165, .0008); lo2 = c0 + .0240 + .0150 - r2; lie(lo2, .0156, r2, w2, .0086, .0100, .0024); top = lo2 + 2 * r2; g = top + .0100
+    loop = curve([at(top - .0085, .0038), at(top - .0050, .0095), at(top + .0004, .0116), at(top + .0055, .0092), at(g - .0008, .0066), at(g, .0030)], 30); X = np.cross(unit(np.gradient(loop, axis=0)), np.repeat(B[m(top)][None], 30, 0)); [sweep(Part("ring loop", "cord", "back"), loop + B[m(top)] * k, X, circle(.0013, 8)) for k in (-.0015, .0015)]; grommet(at(g, .0050), nn(g), .0045, "back")
     d = np.linspace(g + .0095, g + .042, 12); sweep(Part("ring cable", "cable", "back"), np.array([at(v, .0054) for v in d]), np.array([nn(v) for v in d]), circle(.0014, 8))
     for v in (g + .012, g + .038): j = np.linspace(-1, 1, 9)[:, None]; sweep(Part("cable keeper", "elastic", "back"), at(v, .0036) + B[m(v)] * j * .0060 + nn(v) * .0034 * (1 - j ** 4), np.repeat(nn(v)[None], 9, 0), strip(.006, .0008))
     if path: return
@@ -391,7 +410,7 @@ def harness(body, K, over):
         hip = np.array((MID + S * .1840, -.052, .990)); q, w, _, _ = body.tree.find_nearest(Vector(hip)); w = unit(np.array(w) * [1, 1, 0]); hip = np.array(q) + w * .0165; r, wire = .0265, .0031
         c, cn = over(np.radians(np.array(189 - 3.2)), np.array(S * .112), -.0062); c = c + cn * .0040; RINGS[S] = (c, cn); low, ln = over(np.radians(np.array(197.)), np.array(S * .113), -.0062)
         LN = strap(body, [low, (MID + S * .128, -.178, chest - .01), (MID + S * .158, -.130, 1.12), hip - w * .0045 + [0, 0, .046]], None, 80, .0022); L, N = LN[:, :3], unit(LN[:, 3:]); N[:12] = unit(lerp(ln, N[:12], ease(np.arange(12) / 11)[:, None])); L = L + N * (.0100 * ease((np.arange(80) - 50) / 22))[:, None] * (np.arange(80) < 80)[:, None]
-        d = np.linalg.norm(L - c, axis=1); a = int(np.argmax(d > .0225 + .0033 + .006)); L, N = L[a:], N[a:]; web("main lift web", np.hstack([L[6:], N[6:]]), "mlw"); n = len(L); mlw[S] = (L, N); d = unit(L[4] - c); d = unit(d - cn * d.dot(cn)); fold("ring keeper", c + d * .0225, cn, d, .0033, WEB, L[9] + N[9] * .0028, N[9], "mlw", start=.72); sewn(L + N * .0028, N, "mlw", 4 / n, 9 / n, kind="X")
+        d = np.linalg.norm(L - c, axis=1); a = int(np.argmax(d > .0225 + .0033 + .006)); L, N = L[a:], N[a:]; web("main lift web", np.hstack([L[6:], N[6:]]), "mlw"); n = len(L); mlw[S] = (L, N); d = unit(L[4] - c); d = unit(d - cn * d.dot(cn)); DOWN[S] = d; (None if FLYING else plate("three-ring", c, cn, -d)); fold("ring keeper", c + d * .0225, cn, d, .0033, WEB, L[9] + N[9] * .0028, N[9], "mlw", start=.94); sewn(L + N * .0028, N, "mlw", 4 / n, 9 / n, kind="X")
         # the wide lower band, from the container's corner round to his hip
         b = np.array([K.b(.074), K.b(.010) - 12]); e0, e1 = K.pt(b, np.full(2, S * 1.90))[0]; at_hip = hip - w * .012; tail = at_hip + [0, 0, .098], at_hip + [0, 0, .040]; mid = [(MID + S * .186, .020, 1.062), (MID + S * .188, .020, 1.004)]; A, B = (strap(body, [e, c_, t], None, 40, .0034)[:, :3] for e, c_, t in zip((e0, e1), mid, tail)); pad("lateral", body, A, B, 40, 12, .0026, "mlw", S, "side", .0030, .0012, 60 + S, (0, 0, 1, 1))
         side = strap(body, [(e0 + e1) / 2, (MID + S * .188, .020, 1.030), at_hip + [0, 0, .066]], None, 50, .0085); L2, N2 = web("lateral web", side, "mlw"); sewn(L2, N2, "mlw", .80, .97); sewn(L2, N2, "mlw", .03, .16, kind="X")

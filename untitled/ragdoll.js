@@ -10,7 +10,11 @@
    ball of radius r here in something? It gives null, or [nx, ny, nz, depth]. No page and no graphics in here: `node untitled/tools/ragdoll-test.mjs`.
 
    The method is position based (Müller and others, "Detailed Rigid Body Simulation with Extended Position Based Dynamics", 2020): each small step
-   moves every part freely, then puts right whatever is wrong, joints first, and takes the speeds from where things ended up. It cannot blow up. */
+   moves every part freely, then puts right whatever is wrong, joints first, and takes the speeds from where things ended up. It cannot blow up.
+
+   Bones can break, but only if `breaks` is set, and the game does not set it: "im going to add in broken bones.. i just need it to be realistic so i didnt want to do it yet" (Ric, 2026-12-30). What there is so far: Ric, 2026-12-30: "there shoud be times if the force is high enough to go farther but it breaks those things. like what if you were skydiving and hit something on the way down
+   and broke your foot?" So a joint stops where a real one does, until a limb is hit, squashed or bent harder than BREAKS says it can take. Then that limb is broken: its joint goes further than it should and
+   its muscles are gone, for the rest of the fall and whatever comes after it, until start() is called without it. */
 const Ragdoll = (() => {
   const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s, a[2] + b[2] * s], sub = (a, b) => add(a, b, -1), mul = (a, s) => [a[0] * s, a[1] * s, a[2] * s];
   const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], len = (a) => Math.sqrt(dot(a, a)), unit = (a) => mul(a, 1 / (len(a) || 1));
@@ -26,9 +30,9 @@ const Ragdoll = (() => {
     ["calf" + s, ["calf" + s], 0.043, [0.156 * m, -0.031, 0.527], [0.201 * m, -0.014, 0.075], 0.052, 4], ["foot" + s, ["foot" + s, "ball" + s], 0.014, [0.201 * m, 0.03, 0.02], [0.2 * m, -0.19, 0.012], 0.036, 3]];
   const PARTS = [["pelvis", ["pelvis"], 0.112, [0, 0.0, 0.94], [0, 0.01, 1.05], 0.10, 1, 0.075], ["belly", ["spine_01", "spine_02"], 0.163, [0, 0.0, 1.09], [0, 0.0, 1.22], 0.10, 1, 0.055],
     ["chest", ["spine_03"], 0.160, [0, 0.0, 1.27], [0, 0.0, 1.45], 0.105, 2, 0.085], ["head", ["neck_01", "head"], 0.069, [0, -0.035, 1.62], [0, -0.055, 1.76], 0.092, 2], ...side("_l", 1), ...side("_r", -1)];
-  // parent, child, where, and how far it goes. A ball: the middle of its range, how far round that, how far it twists. A hinge: its axis, and least and most bend
+  // parent, child, where, and how far it goes. A ball: the middle of its range, how far round that, how far it twists; shy: how near it may come to straight out sideways, which is less far than forward or back (limits.js). A hinge: its axis, and least and most bend
   const limbs = (s, m) => [{ a: "chest", b: "upperarm" + s, at: [0.187 * m, -0.02, 1.472], mid: [0.6 * m, -0.55, -0.3], cone: 105, twist: 80 }, { a: "upperarm" + s, b: "lowerarm" + s, at: [0.364 * m, -0.022, 1.27], hinge: 1, least: 2, most: 145 },
-    { a: "lowerarm" + s, b: "hand" + s, at: [0.508 * m, -0.227, 1.132], cone: 55, twist: 50 }, { a: "pelvis", b: "thigh" + s, at: [0.113 * m, 0.002, 0.983], mid: [0.25 * m, -0.6, -0.75], cone: 66, twist: 30 },
+    { a: "lowerarm" + s, b: "hand" + s, at: [0.508 * m, -0.227, 1.132], cone: 55, twist: 50, shy: 48 }, { a: "pelvis", b: "thigh" + s, at: [0.113 * m, 0.002, 0.983], mid: [0.25 * m, -0.6, -0.75], cone: 66, twist: 30, shy: 27 },
     { a: "thigh" + s, b: "calf" + s, at: [0.156 * m, -0.031, 0.527], hinge: [1, 0, 0], least: 1, most: 145 }, { a: "calf" + s, b: "foot" + s, at: [0.201 * m, -0.014, 0.075], cone: 32, twist: 12 }];
   const JOINTS = [{ a: "pelvis", b: "belly", at: [0, 0.024, 1.08], mid: [0, -0.2, 1], cone: 22, twist: 14 }, { a: "belly", b: "chest", at: [0, 0.03, 1.214], mid: [0, -0.2, 1], cone: 24, twist: 18 }, { a: "chest", b: "head", at: [0, -0.015, 1.565], mid: [0, -0.15, 1], cone: 48, twist: 55 }, ...limbs("_l", 1), ...limbs("_r", -1)];
   const STEPS = 10, TONE = 5, FRICTION = 0.75, TERMINAL = 55, STILL = 0.12;     // small steps in 1/60 s; how firmly joints resist moving, as muscles do even limp; metres a second belly to earth
@@ -37,6 +41,12 @@ const Ragdoll = (() => {
   const PULL = { belly: 260, chest: 240, head: 45, upperarm: 95, lowerarm: 75, hand: 12, thigh: 280, calf: 240, foot: 130 };
   const RIGHTING = 80;                                                      // the one push from outside him: a little help to stay head up in the air. People do this by wheeling their arms; these arms alone were not enough
   const REACT = 0.16, OUT_COLD = 7, HURT = 9;                              // seconds before he does anything; metres a second lost in one frame, by his head (out) or chest (weaker)
+  /* What each limb takes before it breaks. hit: something strikes it; along: squashed from end to end, as legs are in a landing (both in kN); bent: forced past the end of its joint (newton metres);
+     fast: met something hard at this many metres a second, however light the blow: a foot clipping a ledge on the way down is over too soon to push much, and breaks all the same.
+     Forces are over SPELL, about as long as a hard knock lasts. The feet and hands are near what was measured: feet broke at 4.3 to 11.4 kN (Yoganandan 1996, https://saemobilus.sae.org/content/962426) and a wrist
+     fallen on at about 2.5 (https://pmc.ncbi.nlm.nih.gov/articles/PMC4254763 and others). The rest are judged, and so is every `bent`, which is far over what a real ligament takes: these joints stop dead, where real ones give. */
+  const BREAKS = { foot: { hit: 9.2, along: 9.5, bent: 1500, fast: 14 }, calf: { hit: 8.5, along: 9.6, bent: 3200, fast: 14 }, thigh: { hit: 9.5, along: 10, bent: 3200, fast: 17 }, hand: { hit: 2.8, along: 2.8, bent: 260, fast: 15 }, lowerarm: { hit: 3.5, along: 3.5, bent: 350, fast: 15 }, upperarm: { hit: 4.5, along: 4.5, bent: 600, fast: 16 } };
+  const SPELL = 0.01, LOOSE = { cone: 32, twist: 45, bend: 32 };           // seconds; and how much further a broken one goes, in degrees
   const PALM = [-0.75, -0.013, -0.661];                                    // which way his left palm faces in the rest pose
   /* Poses. Arms and thighs: which way they point from the trunk, for his left side (x is out to the side, -y ahead, z up). fore: the same for the forearm. knee: how bent.
      back: how far he folds forward, chin: how far it is tucked, both in degrees; less than none is arched, or looking up. wrist: bent back,
@@ -61,7 +71,7 @@ const Ragdoll = (() => {
     const by = Object.fromEntries(parts.map((p) => [p.name, p]));
     const joints = JOINTS.map((j) => {
       const a = by[j.a], b = by[j.b], k = { ...j, a, b, ra: sub(j.at, a.x0), rb: sub(j.at, b.x0), way: b.way };
-      if (j.hinge) { k.axis = unit(j.hinge === 1 ? cross(a.way, b.way) : sub(j.hinge, mul(a.way, dot(j.hinge, a.way)))); if (dot(cross(a.way, b.way), k.axis) < 0) k.axis = mul(k.axis, -1); k.least *= RAD; k.most *= RAD; } else { k.mid = unit(j.mid || b.way); k.cone *= RAD; k.twist *= RAD; }
+      if (j.hinge) { k.axis = unit(j.hinge === 1 ? cross(a.way, b.way) : sub(j.hinge, mul(a.way, dot(j.hinge, a.way)))); if (dot(cross(a.way, b.way), k.axis) < 0) k.axis = mul(k.axis, -1); k.least *= RAD; k.most *= RAD; } else { k.mid = unit(j.mid || b.way); k.cone *= RAD; k.twist *= RAD; if (j.shy) { const m = j.b.endsWith("_r") ? -1 : 1, out = j.b.startsWith("hand") ? unit(cross([PALM[0] * m, PALM[1], PALM[2]], b.way)) : [m, 0, 0]; k.shy *= RAD; k.sides = j.b.startsWith("hand") ? [out, mul(out, -1)] : [out]; } }
       return k;
     });
     const joined = new Set(joints.flatMap((j) => [j.a.name + j.b.name, j.b.name + j.a.name])); for (const s of ["_l", "_r"]) for (const [a, b] of [["belly", "thigh"], ["chest", "lowerarm"]]) if (b === "thigh") joined.add(a + b + s).add(b + s + a);
@@ -73,17 +83,18 @@ const Ragdoll = (() => {
     function push(a, ra, b, rb, d) {                                       // moves point ra of a and rb of b toward each other by d
       const c = len(d); if (c < 1e-9) return 0; const n = mul(d, 1 / c), l = c / (give(a, ra, n) + (b ? give(b, rb, n) : 0)), p = mul(n, l); a.x = add(a.x, p, a.w); a.q = nudge(a.q, inv(a, cross(ra, p))); if (b) { b.x = add(b.x, p, -b.w); b.q = nudge(b.q, mul(inv(b, cross(rb, p)), -1)); } return l;
     }
-    function twist(a, b, d) { const c = len(d); if (c < 1e-9) return; const n = mul(d, 1 / c), ia = inv(a, n), ib = inv(b, n), l = c / (dot(n, ia) + dot(n, ib)); a.q = nudge(a.q, mul(ia, l)); b.q = nudge(b.q, mul(ib, -l)); }      // turns a by +d and b by -d, shared by how hard each is to turn
+    function twist(a, b, d) { const c = len(d); if (c < 1e-9) return 0; const n = mul(d, 1 / c), ia = inv(a, n), ib = inv(b, n), l = c / (dot(n, ia) + dot(n, ib)); a.q = nudge(a.q, mul(ia, l)); b.q = nudge(b.q, mul(ib, -l)); return l; }      // turns a by +d and b by -d, shared by how hard each is to turn
     function hold(j) {
       const { a, b } = j;
       if (j.hinge) {
         const n = turn(a.q, j.axis); twist(a, b, cross(n, turn(b.q, j.axis))); const u = turn(a.q, a.way), v = turn(b.q, b.way), m = turn(a.q, j.axis), f = Math.atan2(dot(cross(u, v), m), dot(u, v));
-        if (f < j.least) twist(a, b, mul(m, f - j.least)); else if (f > j.most) twist(a, b, mul(m, f - j.most));
+        if (f < j.least) j.stop += twist(a, b, mul(m, f - j.least)); else if (f > j.most) j.stop += twist(a, b, mul(m, f - j.most));
       } else {
-        const c = turn(a.q, j.mid), v = turn(b.q, j.way), f = Math.acos(Math.max(-1, Math.min(1, dot(c, v)))); if (f > j.cone) twist(a, b, mul(unit(cross(c, v)), f - j.cone));
-        const r = qmul(conj(a.q), b.q), t = 2 * Math.atan2(dot(r, j.way), r[3]), g = t > Math.PI ? t - 2 * Math.PI : t < -Math.PI ? t + 2 * Math.PI : t; if (Math.abs(g) > j.twist) twist(a, b, mul(turn(b.q, j.way), g - Math.sign(g) * j.twist));
+        const c = turn(a.q, j.mid), v = turn(b.q, j.way), f = Math.acos(Math.max(-1, Math.min(1, dot(c, v)))); if (f > j.cone) j.stop += twist(a, b, mul(unit(cross(c, v)), f - j.cone));
+        if (j.shy) for (const side of j.sides) { const own = j.sort === "hand", s = turn(own ? b.q : a.q, side), u = own ? turn(a.q, a.way) : v, e = Math.acos(Math.max(-1, Math.min(1, dot(s, u)))); if (e < j.shy) j.stop += twist(a, b, mul(unit(own ? cross(u, s) : cross(s, u)), e - j.shy)); }      // a wrist by the hand's own sides, however far the forearm is rolled
+        const r = qmul(conj(a.q), b.q), t = 2 * Math.atan2(dot(r, j.way), r[3]), g = t > Math.PI ? t - 2 * Math.PI : t < -Math.PI ? t + 2 * Math.PI : t; if (Math.abs(g) > j.twist) j.stop += twist(a, b, mul(turn(b.q, j.way), g - Math.sign(g) * j.twist));
       }
-      const ra = turn(a.q, j.ra), rb = turn(b.q, j.rb); push(a, ra, b, rb, sub(add(b.x, rb), add(a.x, ra)));
+      const ra = turn(a.q, j.ra), rb = turn(b.q, j.rb); const d = sub(add(b.x, rb), add(a.x, ra)), c = len(d); if (c > 1e-9) j.through = add(j.through, d, push(a, ra, b, rb, d) / c);
     }
 
     const between = (a, b) => { const c = cross(a, b), w = 1 + dot(a, b); if (w < 1e-6) return [1, 0, 0, 0]; const l = Math.hypot(...c, w); return [c[0] / l, c[1] / l, c[2] / l, w / l]; }, about = (n, a) => [...mul(n, Math.sin(a / 2)), Math.cos(a / 2)];
@@ -105,7 +116,18 @@ const Ragdoll = (() => {
       }
     }
 
-    const me = { parts, joints, by, hits: 0, still: 0, awake: 1, doing: "limp", fist: 0.4 };
+    const rests = () => { for (const j of joints) { j.stop = 0; j.through = [0, 0, 0]; j.b.struck = j.b.fast = 0; } };      // stop, through, struck: how hard its limit, its joint and the world pushed on it, this small step
+    const ends = joints.filter((j) => BREAKS[j.sort]); for (const j of joints) j.whole = { shy: j.shy, cone: j.cone, twist: j.twist, least: j.least, most: j.most, pull: j.pull };
+    /** Breaks a limb, by its part's name. */
+    const snap = (name) => { const j = joints.find((k) => k.b.name === name); if (!j || me.broken.has(name)) return; me.broken.add(name); j.pull = 0; if (j.hinge) { j.least -= LOOSE.bend * RAD; j.most += LOOSE.bend / 3 * RAD; } else { j.shy = 0; j.cone += LOOSE.cone * RAD; j.twist += LOOSE.twist * RAD; } };
+    function strains(h) { if (!me.breaks) return;                                                    // how hard each limb is being used, and whether it holds
+      const k = Math.exp(-h / SPELL); for (const j of ends) {
+        const f = j.force, b = BREAKS[j.sort]; f.fast = j.b.fast; f.hit = f.hit * k + j.b.struck / h / SPELL / 1000; f.along = f.along * k + len(j.through) / h / SPELL / 1000; f.bent = f.bent * k + j.stop / h / SPELL;
+        for (const how in b) if (f[how] > b[how] && !me.broken.has(j.b.name)) { snap(j.b.name); me.broke.push({ part: j.b.name, how, force: f[how] }); }
+      }
+    }
+
+    const me = { parts, joints, by, breaks: false, broken: new Set(), broke: [], hits: 0, still: 0, awake: 1, doing: "limp", fist: 0.4 };
     let clock = 0, since = 9, legs = 0, was = {}, mood = "air", set = -1;
     /* What he does about it, once a frame. `soon` is how long until he hits something, found by feeling ahead along the way he is going. */
     function think(dt, touch, gravity) {
@@ -128,7 +150,8 @@ const Ragdoll = (() => {
       }
     }
     /** `awake`: 1 and he fights the fall, 0 and he is limp. */
-    me.start = (pose = {}, v = [0, 0, 0], spin = [0, 0, 0], awake = 1) => {            // pose: for each part { x, q } as bones() gives; v, spin: how he was moving, all of him together
+    me.start = (pose = {}, v = [0, 0, 0], spin = [0, 0, 0], awake = 1, broken = []) => {            // pose: for each part { x, q } as bones() gives; v, spin: how he was moving, all of him together; broken: what was already, by name
+      me.broken.clear(); me.broke = []; for (const j of joints) { Object.assign(j, j.whole); j.force = { hit: 0, along: 0, bent: 0, fast: 0 }; } rests(); for (const n of broken) snap(n);
       let c = [0, 0, 0]; for (const p of parts) { const s = pose[p.name] || {}; p.q = (s.q || [0, 0, 0, 1]).slice(); p.x = add(turn(p.q, p.x0), s.x || [0, 0, 0]); }
       for (let k = 0; k < 40; k++) for (const j of joints) hold(j);            // an animation may shrug a shoulder further than these joints go: put right here, standing still, or it would come out as speed
       for (const p of parts) c = add(c, p.x, p.m / WEIGHT);
@@ -137,8 +160,9 @@ const Ragdoll = (() => {
     };
     const s3 = (pose, p, v, spin, c) => add(add(v, cross(spin, sub(p.x, c))), (pose[p.name] && pose[p.name].v) || [0, 0, 0]);
     me.step = (dt, touch, { gravity = [0, 0, -9.81], wind = [0, 0, 0] } = {}) => {
-      const h = dt / STEPS, g = len(gravity); think(dt, touch, gravity); for (const n of ["head", "chest"]) was[n] = add(by[n].v, gravity, dt); me.hits = 0; me.feet = false; const near = pairs.filter(([a, b, r]) => len(sub(a.x, b.x)) < r + 0.05);
+      const h = dt / STEPS, g = len(gravity); think(dt, touch, gravity); for (const n of ["head", "chest"]) was[n] = add(by[n].v, gravity, dt); me.hits = 0; me.feet = false; me.broke = []; const near = pairs.filter(([a, b, r]) => len(sub(a.x, b.x)) < r + 0.05);
       for (let n = 0; n < STEPS; n++) {
+        rests();
         for (const p of parts) {
           p.px = p.x; p.pq = p.q; const air = sub(p.v, wind), s = len(air); p.v = add(add(p.v, gravity, h), air, -Math.min(0.5, h * g * s / TERMINAL ** 2)); p.x = add(p.x, p.v, h); p.q = nudge(p.q, mul(p.o, h));
         }
@@ -148,13 +172,13 @@ const Ragdoll = (() => {
         if (touch) for (const p of parts) for (const c of p.balls) {
           const r = turn(p.q, c), at = add(p.x, r), t = touch(at[0], at[1], at[2], c[3]); if (!t || t[3] <= 0) continue;
           const nn = [t[0], t[1], t[2]], q = add(r, nn, -c[3]), was = add(p.px, turn(p.pq, back(p.q, q))), l = push(p, q, null, null, mul(nn, t[3])), slid = sub(add(p.x, turn(p.q, back(p.q, q))), was), along = add(slid, nn, -dot(slid, nn)), s = len(along);
-          if (s > 1e-9) push(p, q, null, null, mul(along, -Math.min(1, FRICTION * t[3] / s))); met.push([p, back(p.q, q), nn, l]);
+          if (s > 1e-9) push(p, q, null, null, mul(along, -Math.min(1, FRICTION * t[3] / s))); met.push([p, back(p.q, q), nn, l]); p.struck += l; p.fast = Math.max(p.fast, -dot(add(p.v, cross(p.o, r)), nn));
         }
         if (met.length) for (let k = 0; k < 2; k++) for (const j of joints) hold(j);      // again after a blow, or a hand that lands first bends the elbow backward
         for (const p of parts) { p.v = mul(sub(p.x, p.px), 1 / h); const d = qmul(p.q, conj(p.pq)); p.o = mul(d, (d[3] < 0 ? -2 : 2) / h).slice(0, 3); }
         for (const { a, b } of joints) { const d = sub(b.o, a.o), l = len(d); if (l < 1e-9) continue; const e = mul(d, 1 / l), f = Math.min(1, TONE * h) * l / (dot(e, inv(a, e)) + dot(e, inv(b, e))); a.o = add(a.o, inv(a, e), f); b.o = add(b.o, inv(b, e), -f); }
         for (const [p, , nn] of met) { const out = dot(p.v, nn); if (out > 0.4) p.v = add(p.v, nn, 0.4 - out); }      // a body thuds, it does not bounce
-        pull(h); me.hits += met.length; if (!me.feet) me.feet = met.some(([p]) => p.name.startsWith("foot"));
+        strains(h); pull(h); me.hits += met.length; if (!me.feet) me.feet = met.some(([p]) => p.name.startsWith("foot"));
       }
       const knock = (n) => len(sub(by[n].v, was[n])); if (me.hits && me.awake > 0) { if (knock("head") > OUT_COLD) me.awake = 0; else if (knock("chest") > HURT) me.awake = Math.max(0, me.awake - 0.12 * (knock("chest") - HURT + 1)); if (me.awake < 0.1) me.awake = 0; }
       let quick = 0; for (const p of parts) quick = Math.max(quick, len(p.v)); me.still = quick < STILL && me.hits ? me.still + dt : 0; if (me.still > 0) for (const p of parts) { p.v = mul(p.v, 0.9); p.o = mul(p.o, 0.9); } return me;
@@ -166,6 +190,6 @@ const Ragdoll = (() => {
     me.gap = (j) => len(sub(add(j.a.x, turn(j.a.q, j.ra)), add(j.b.x, turn(j.b.q, j.rb))));
     return me;
   }
-  return { make, PARTS, WEIGHT };
+  return { make, PARTS, WEIGHT, BREAKS };
 })();
 if (typeof module !== "undefined") module.exports = Ragdoll;

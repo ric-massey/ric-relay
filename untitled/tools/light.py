@@ -8,7 +8,7 @@ open. <moves folder> holds walk/walk.blend, run/run.blend and fall/fall.blend (p
 Every piece is taken back to his rest pose, thinned (`KEEP`), and given at most four bones a point. The clothes keep the folds they hung in, but no longer move by themselves:
 they go with his bones. The pack's colors, dust and all, are painted on to its points, so only his skin, hair, shoes and clothes need pictures.
 To bring in a move again after changing it, run both halves again: nothing here is made by hand. Climbing is left out (Ric, 2026-12-30: "climbing is the only thing i want you to hold off on")."""
-import ast, bpy, math, os, sys, time, traceback
+import ast, bmesh, bpy, math, os, sys, time, traceback
 import numpy as np
 from mathutils import Matrix, Quaternion, Vector
 from mathutils.bvhtree import BVHTree
@@ -124,7 +124,21 @@ def rigged(name):
         me = thin(bare(o), max(60, n * KEEP["rig"])); i = nearest(V, coords(me)); pm = np.zeros(len(me.vertices), int)
         for p in me.polygons: pm[list(p.vertices)] = p.material_index
         hard = [LAYER["plain" if any(k in m.name for k in ("steel", "knurl", "hole", "handle", "cable")) else "weave"] for m in src.materials]; total += H.add(me, ways(me), W[i], hard, np.array(looks)[pm] * wear[i])
-    print(name, total, "triangles", H.n, "points"); return H.done(name.replace("rig shut", "shut").replace("rig", "open"))
+    hung = total
+    if name == "rig": total += hung_rings(H)
+    print(name, total, "triangles", H.n, "points"); return H.done(name.replace("rig shut", "shut").replace("rig", "open")) | ({"hung": np.array(hung * 3)} if name == "rig" else {})      # hung: where the rings' triangles start, for the skydiving rig to use them too (cutaway.js)
+
+
+def hung_rings(H):
+    """The three rings on each shoulder once the canopy is out. opening.py's export leaves them off as too small, and the open pack never had them, so he flew on bare webbing (found 2026-12-31, when Ric
+    asked for "an actual real good look" at them). They are taken as they lie at the end of the opening, in line with the risers, and go with his chest."""
+    d = np.load(NPZ); back = np.array(WORLD @ bpy.data.objects["guy"].data.bones["spine_03"].matrix_local) @ np.linalg.inv(d["fin_spine"]); top = d["ring_c"][:, 2].max() + .12; total = 0
+    for o in bpy.data.collections["open riser"].objects:
+        if o.name.split(".")[0] not in ("three-ring", "ring tape", "ring loop"): continue
+        V = coords(o.data); wear = np.empty(len(V) * 4, "f4"); o.data.color_attributes["wear"].data.foreach_get("color", wear); wear = wear.reshape(-1, 4)[:, :3]; me = o.data.copy(); b = bmesh.new(); b.from_mesh(me); bmesh.ops.delete(b, geom=[v for v in b.verts if v.co.z > top], context="VERTS"); b.to_mesh(me); b.free()      # not the small ring higher up, on the back riser
+        n = sum(len(p.vertices) - 2 for p in me.polygons); me = thin(me, n * .4); i = nearest(V, coords(me)); put(me, coords(me) @ back[:3, :3].T + back[:3, 3]); W = np.zeros((len(i), len(BONES))); W[:, BONES.index("spine_03")] = 1; c, p = color(o.data.materials[0])
+        total += H.add(me, ways(me), W, LAYER["plain" if "steel" in o.data.materials[0].name else "weave"], (c if p is None else p.reshape(-1, 3).mean(0)) * wear[i])
+    print("rings", total, "triangles"); return total
 
 
 def bare(o):

@@ -1,0 +1,93 @@
+# The skydiving rig
+
+Ric, 2026-12-30: "look at the untitled game look at the base jumping rig now make a skydiving rig make sure to do your research." A BASE rig has one parachute. This has two: the reserve above, the main below.
+
+**It is on him when he jumps from the plane** (Ric, 2026-12-31: "when jumping from the plane have the skydiving rig. it should have two canopies and C should be the cutaway. make the animation for the pull. space is pull the secound chute."),
+and stays on until he is put down somewhere else. Everywhere else he wears the BASE rig, unless the page is opened as `index.html?rig=sky`. **It is for a game: nobody should learn from it.**
+
+## Using it (`cutaway.js`)
+
+| Key | What happens |
+|---|---|
+| Space, falling | throws the main's pilot chute, as on the BASE rig, with the same things that can go wrong (`faults.js`) |
+| C, once the main is thrown | cuts it away. Right hand to the red handle, left to the silver one; he peels the red off and drives it down to his arm's full length (0.88 s in all), and the rings let go. On touch screens the Pilot button reads Cut away |
+| Space, after C | pulls the silver handle the same way, and the reserve opens. Pressed early, it waits for the cutaway |
+| Space again, without C | pulls the reserve with the main still up: **two canopies out** (below) |
+| C, with two out | lets the main go, and the reserve swings back over his head |
+
+- The main folds up and drifts down on the wind, still in the world; each handle stays in his hand a moment and then falls. The three rings part: the big one stays on the harness. His pack opens in two halves, main and reserve.
+- **Two canopies out** (Ric, 2026-12-31: "if i click space. then click spce again it will open both chutes without dropping the first chute and i have two canopies out which is a real thing"; until then Space did nothing to a main still on him). `rig.both` is the reserve while the main flies; `pair()` in `cutaway.js` says how they sit:
+  - *Biplane*, 7 times in 10: the main ahead, the reserve behind. Steady, slow to turn, and sinks slower than one.
+  - *Side by side*, the other 3, or out of a biplane after 1.3 s of hard toggle or flare.
+  - *Downplane*, from side by side after 1.2 s more: they pull apart, point at the ground and dive at about 23 m/s. It does not mend itself; C does it.
+  - A main whose pack never opened leaves only the reserve. He can land under both; both then lie there.
+  - Sourced: the three ways, that a biplane is commonest and a downplane rarest, gentle steering, that flaring can pull two apart, and cutting the main away in a downplane ([USPA](https://uspa.org/VRvideos), [Skydive Mag](https://www.skydivemag.com/new/2018-06-06-two-canopies-out), [PIA TB-261](https://www.apf.com.au/ArticleDocuments/1406/PIA_TB-261.pdf.aspx?Embed=Y), read as search summaries). **Judged, for Ric's brother:** every number, and that the two never tangle, which real ones can.
+- With the main on, C is the answer to a pilot chute round his foot too, which nothing saves him from on a BASE rig.
+- On the ground the main he landed under holds him by its lines, and C cuts it away there too. Until he has packed it Space throws nothing, the reserve included (Ric, 2026-12-31: "you cant deploy again you have to go get your chute and pack it"). A real skydiver would still have the reserve; that is his to say.
+- The reserve never goes wrong and cannot be cut away. Once he has landed, holding E packs everything again: a real reserve is packed by a rigger.
+- **The main is its own nine-cell wing** (below), blue, with a slider. **The reserve is still the BASE wing's seven cells and flies on its numbers**, plain and pale, without vents: nearly all reserves are seven cells, but not that one. No bag, and no lanyard (RSL) working the reserve by itself: Ric wants Space to do it.
+- Sourced: cutting away and then pulling the reserve by hand straight after, even with a lanyard fitted ([USPA manual, chapter 4](https://uspa.org/SIM/4), read as a search summary). **Judged, for Ric's brother:** a hand on each handle rather than both on each in turn,
+  the timing, where his arms end, how the empty main falls, and how the flaps hang.
+
+## What is on it
+
+| Part | What it does |
+|---|---|
+| Reserve container, top: side flaps, a last flap, one straight pin on the ripcord's cable | holds the second parachute |
+| Red seal on the reserve pin, dark window beside it | show nobody has opened it since it was packed; the automatic opener's display |
+| Reserve pin cover, blue; **opens** | hides the pin |
+| Main container, below: bottom flap, middle flap with an arch, right side, left side last; one curved pin on the bridle | holds the main |
+| Main pin cover, blue tongue; **opens** | hides that pin |
+| Stretch pouch under the container, pilot chute, black leather handle at his right hand | what he throws for the main |
+| Shoulder covers; **open** | hide the risers |
+| Risers, three rings each, steering toggles | join the main to the harness, and let go of it |
+| Red cutaway pillow, right main lift web, yellow cables in housings | lets the main go |
+| Steel D handle, left main lift web, cable in a housing | opens the reserve |
+| Red lanyard, shackle and yellow tab on his right riser (the RSL) | pulls the reserve pin when a cut-away main leaves |
+| Lift webs, chest strap, leg straps, hip rings, buckles | the BASE rig's harness, without its hook knife |
+
+It keeps his BASE rig's black, charcoal, midnight blue and desert dust. No maker's marks, and no maker's pictures are in the project.
+
+## Where it comes from
+
+- **The main's flaps, pin and pouch**: [UPT's main packing instructions](https://uptvector.com/wp-content/uploads/2020/02/INSTRUCT_017___Main_Canopy_Packing_Procedure___Tips_08_28_26.pdf). Bottom flap, top, right, left; one curved pin on
+  the bridle; the grommets are not meant to line up; a closing loop of about 4.1 cm; at most 12 pounds to draw the pin; the pilot chute in a stretch pouch with only its handle showing.
+- **The reserve, harness and handles**: [UPT's Vector 3 manual](https://uptvector.com/wp-content/uploads/2018/09/Manual_Vector_3_MAN-004.pdf), pages 3, 45, 46, 66 and 67, and [Skydive Mag's walk round a rig](https://www.skydivemag.com/new/your-rig-a-top-to-bottom-breakdown):
+  cutaway on the right, reserve on the left, RSL on the right riser, a sealed pin under its own cover.
+- **Its proportions**: read off the straight-on photograph on [UPT's Vector 3 page](https://uptvector.com/vector3/).
+- **Its size**: about 8.2 litres for the main and 5.3 for the reserve. The V3.5 in [UPT's sizing chart](https://uptvector.com/wp-content/uploads/2018/09/V2_sizing.pdf) (the Vector 2's) holds 6.4 to 8.0 and 4.9 to 6.4, so the main is a shade over.
+- **The three rings**: [how they let go](https://en.wikipedia.org/wiki/3-ring_release_system); their shape, sizes and spacing are off photographs (`RIG.md`, "The three rings").
+
+**Judged, not sourced. Ask Ric's brother:** the outside size (52.7 cm tall, 32.4 wide, 10.2 deep: no maker's figure was found), the size of the handles and pouch, where each strap and housing runs, and how the seal and window sit.
+
+## Making it
+
+`tools/skyrig.py`; how to run it is at its top. It is sewn with `tools/pack.py`'s helpers and `tools/cordura.py`'s cloth, and nothing of the BASE rig's is changed. Keep its Blender files in a folder of their own, outside the repo.
+
+- Each build says in `pack.log` whether every pin and loop is covered with its cover shut, how big it is, and how far the straps moved when it was hung on his skeleton. All pass.
+- `<walking.blend>` is the dressed one the BASE rig was made on, **not `moves/walk/walk.blend`**: that has his chest twisted in mid-stride, and put both rigs 2 cm off to one side (2026-12-31).
+- `light` writes `person/sky.bin`: 1.6 MB, in pieces (`PIECES`): the containers shut, main open, both open and reserve open (`emptied()`), the risers, each handle. About 44,000 triangles are drawn at once. What is under a cover or too fine to see is left out (`HID`).
+  Under a canopy the three rings come from the BASE rig's open pack in `guy.bin` (`hung`): it is the same harness.
+- `Person.sky` refuses it if `guy.bin` has other bones or another scale: then run `light` again. `flight-test.mjs` checks the file, `cutaway-test.mjs` the whole sequence.
+- His shirt is still pressed in for the BASE pack. Nothing was seen coming through standing, walking (in Blender) or falling.
+
+## Its main: a nine-cell
+
+Ric, 2026-12-31: "Build the nine-cell". `nine.js` lays it out in the browser when he first has this rig on, so there is nothing to download; until that is done (a few seconds) the main is the BASE wing in blue. `tools/nine-test.mjs` checks it.
+
+**Measured from real ones**
+
+- Size: a 190 sq ft nine-cell, a common size for his weight. Span 6.76 m, 2.72 m deep in the middle and 2.27 at the ends, 2.59 times as wide as deep ([a shop's copy of the maker's table](https://wingstore.aero/?p=6643)).
+- Lines, from [the maker's trim chart](https://www.performancedesigns.com/_files/ugd/cc1125_bf42bdd2853e4646ac509e6bbf840fb2.pdf) (cm): A 354.9 in the middle to 354.4 at the ends; past that B 6.8 to 7.1, C 24.2 to 20.9, D 50.1 to 42.9; slider 31.8 by 89.4.
+  Solved for each pair of ribs, they give how far apart the rows are and how far the ends are swept back. The solution fits to 4 mm; the wing as built is within 3.1 cm on every line, because its rows are at the same shares of the chord on every rib.
+- Glide: 3 to 1, which [one safety adviser](http://www.skydive-safety.com/Articles-Basic-Aerodynamics.htm) gives for most canopies as trimmed. [A shop](http://scrisc.com/PD-Sabre2-skydiving-canopy) gives 2.58 for an older one of the same family.
+- Order of an opening: lines tight, a slow part with the slider held up, then it fills and the slider comes down (the maker's flight notes). Most openings are 3 to 6 g.
+
+**Worked out or judged. Ask Ric's brother**
+
+- **Its speed: 11.1 m/s ahead and 3.7 down, hands up. No measurement was found.** It is worked out from its size and his weight, at the lift coefficient the BASE wing already flies at. (The BASE wing: 9.4 and 4.0.)
+- How quickly it turns, how soon it stalls (the BASE wing's rule), how long it takes to open (about twice the BASE wing's inflation) and the 4.5 g its opening is held to.
+- How thick it is (13% of its depth), the size of its stabilisers, its colors, and how the slider's cloth hangs.
+
+**How it is made.** Every point goes through each opening with the point of the BASE wing that lies at the same share of the way across and back. So a new BASE opening needs nothing done here, but `nine.js` counts on the order `tools/wing.py` lays its points down in. It checks that, and leaves the main as the BASE wing if it has changed.
+It opens as the BASE wing's cloth does: there is no bag, and its pilot chute stays full behind it, where a real one is mostly drawn shut.

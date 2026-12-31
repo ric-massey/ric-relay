@@ -467,7 +467,7 @@ def risers(rig, was, now):
     high = np.mean([tops[S][0][2] for S in tops]) + .53; ahead = np.mean([tops[S][0][1] for S in tops]) + .085; mid = np.mean([tops[S][0][0] for S in tops])
     for S in (1, -1):
         c, n = tops[S]; side = 1 if S > 0 else 0; F, R = np.array([mid + S * .225, ahead - .065, high]), np.array([mid + S * .225, ahead + .060, high]); hang[(side, "front")], hang[(side, "rear")] = F, R; up = unit((F + R) / 2 - c); n = unit(n - up * n.dot(up)); start = c - n * .0040 - up * .009; fork = start + up * .215
-        L = np.vstack([start + up * np.linspace(0, .215, 60)[:, None]]); N = unit(lerp(n, unit(np.array([S * .25, -1, .1])), ease(np.linspace(0, 1, 60) * 1.4 - .4)[:, None])); pack.riser(None, S, (L, N)); nn = N[-1]
+        L = np.vstack([start + up * np.linspace(0, .215, 60)[:, None]]); N = unit(lerp(n, unit(np.array([S * .25, -1, .1])), ease(np.linspace(0, 1, 60) * 1.4 - .4)[:, None])); pack.riser(None, S, (L, N), D[:3, :3] @ pack.DOWN[S]); nn = N[-1]
         for e, T, o in (("front", F, .0036), ("rear", R, -.0036)):
             q = np.linspace(0, 1, 60)[:, None]; stop = T - [0, 0, .0140]; a = start + up * .150 + nn * o; d = unit(stop - a); k = np.linalg.norm(stop - a); P = curve([a, a + up * .050, lerp(a + up * .05, stop, .5) + nn * o * .6, stop - unit(stop - (a + up * .05)) * .022], 70); Q = np.repeat(nn[None], 70, 0); tp = np.interp(np.arange(70), [0, 50, 57, 69], [1, 1, .032 / WEB, .029 / WEB]); sweep(Part("riser", "webbing", "back"), P, Q, strip(WEB, .0030), across=1 / WEB, scale=tp); pack.fold("riser loop", stop + [0, 0, .0], nn, P[-8] - stop, .0024, .030, P[-14] + nn * .0032, nn, "back", start=.9); pack.sewn(P[8:20] + nn * .0031, Q[:12], "back", .1, .9)
             if e == "rear":

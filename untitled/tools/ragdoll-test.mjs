@@ -1,4 +1,4 @@
-// Throws him off things and checks that he still has the body of a person when he lands. `--film out.json [pose.json]` keeps one fall for Blender to draw, from a pose of his if given.
+// Throws him off things and checks that he still has the body of a person when he lands. `--film out.json [pose.json]` keeps one fall for Blender to draw, from a pose of his if given. `bones` runs only what breaks him, which is switched off in the game.
 import { createRequire } from "node:module"; import { writeFileSync, readFileSync } from "node:fs";
 const R = createRequire(import.meta.url)("../ragdoll.js"); let bad = 0; const ok = (is, what) => { console.log((is ? "ok   " : "FAIL ") + what); if (!is) bad++; };
 const plane = (n, d) => (x, y, z, r) => { const s = x * n[0] + y * n[1] + z * n[2] - d; return s < r ? [...n, r - s] : null; };
@@ -15,6 +15,14 @@ function drop(name, world, up, v, spin, seconds, awake = 0) {
     if (!rest && m.still > 0.5) rest = i / 60;
   }
   const ms = (process.cpuUsage().user - t0) / 1000 / (seconds * 60); console.log(`\n${name}: joints apart ${(gap * 100).toFixed(1)} cm, past a limit ${over.toFixed(1)} deg, into the ground ${(under * 100).toFixed(1)} cm, fastest ${top.toFixed(1)} m/s, still after ${rest || "never"} s, ${ms.toFixed(2)} ms a frame`); return { m, gap, over, under, top, rest, film, ms };
+}
+if (process.argv[2] === "bones") { // bones. Ric: "what if you were skydiving and hit something on the way down and broke your foot?" Twelve falls from each height, then a ledge that catches one part of him
+  const falls = (h) => { let n = 0; for (const spin of [-1.5, -0.5, 0.5, 1.5]) for (const v of [[0, -3.5, 0.3], [1, -1.5, 0.3], [0, 0, 0]]) { const m = R.make().start(Object.fromEntries(R.PARTS.map((p) => [p[0], { x: [0, 0, h] }])), v, [spin, 0.3, 0], 1); m.breaks = true; for (let i = 0; i < 110; i++) m.step(1 / 60, flat); n += m.broken.size > 0; } return n; }, n = [1.5, 3, 6, 10].map(falls);
+  console.log(`\nof 12 falls, something breaks in: 1.5 m ${n[0]}, 3 m ${n[1]}, 6 m ${n[2]}, 10 m ${n[3]}`); ok(n[0] === 0 && n[1] <= 3, "a small drop breaks nothing, and 3 m seldom"); ok(n[2] >= 4 && n[2] <= 10 && n[3] >= 11, "6 m often does, and 10 m always");
+  const q = [Math.SQRT1_2, 0, 0, Math.SQRT1_2], lying = Object.fromEntries(R.PARTS.map((p) => [p[0], { q, x: [0, 1, 0] }])), clip = (v, b, was) => { const m = R.make().start(lying, [0, 0, -v], [0, 0, 0], 1, was); m.breaks = true; const f = m.joints.find((j) => j.b.name === "foot_l"); let far = 0; for (let i = 0; i < 60; i++) { m.step(1 / 60, b); far = Math.max(far, m.bend(f)); } return { m, far, f }; };      // belly down
+  const under = box([0.1, 0.75, -20], [3, 3, -3]), c = clip(20, under); ok(c.m.broken.has("foot_l") && !c.m.broken.has("foot_r") && c.m.awake === 1, `falling at 20 m/s, a ledge catches his left foot: that foot breaks and he is still awake (${[...c.m.broken].join(", ")})`); ok(!clip(6, under).m.broken.size, "  at 6 m/s it doesn't");
+  const w = clip(20, null).f, whole = w.cone; ok(c.f.cone > whole + 0.4 && c.f.pull === 0 && c.far < c.f.cone * 180 / Math.PI + 8, "  a broken ankle goes further than it should, with no strength in it, and still not all the way round"); const k = clip(20, null, ["foot_l"]); ok(k.m.broken.has("foot_l"), "  one that was broken already stays so"); k.m.start(lying); ok(!k.m.broken.size && k.f.cone === whole && k.f.pull > 0, "  and started afresh he is whole");
+  process.exit(bad ? 1 : 0);
 }
 const a = drop("dropped 4 m", flat, 4, [0.5, -1, 0], [2, 1, 0], 7); ok(a.gap < 0.02, "joints hold together"); ok(a.over < 8, "no joint goes past its limit by much"); ok(a.under < 0.05, "stays on top of the ground"); ok(a.rest > 0, "comes to rest"); ok(a.m.middle()[2] < 0.45, "ends up lying down"); ok(a.ms < 12, "cheap enough for every frame");
 const b = drop("off a 3 m ledge", ledge, 3.03, [0, -2.2, 0.5], [1.2, 0, 0.3], 7); ok(b.gap < 0.02 && b.over < 8, "still a person"); ok(b.m.middle()[1] < -0.6 && b.m.middle()[2] < 0.5, "went over the edge"); ok(b.rest > 0, "comes to rest");

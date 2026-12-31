@@ -37,6 +37,17 @@ highline, basejumping game. thats why moab was chosen its the adventure extreme 
 
 - **Flight uses forces, not just clips** (2026-12-30): Ric requested aerodynamic torso/limb surfaces, retained angular momentum, an independently suspended canopy payload, brake and riser controls, wind and flares, and a start already under canopy. `FLIGHT.md` distinguishes the implemented reduced models from the cited research models and lists every numerical assumption. This later request adds front-riser inputs to the earlier two-toggle interface. Real data must be attributed; guessed parameters must stay labelled.
 
+- **Space throws the pilot chute. It does not open the parachute; the pilot chute does** (2026-12-30: "when you press space bar in the air your pulling out the pilot chute not deploying the chute ... and the
+  pilot shute pulls it"). Say "pilot chute" in the game's words and in code. Where this is going, in his words: "later in the game we will add static lines and rollovers and stuff like that"; and "it will be a very
+  deep game".
+  - **Built 2026-12-30:** the pilot chute has to have air to pull the pin. Thrown in a hop on the flat (Space twice), it comes out but the canopy stays packed: "you will throw your pilot but the chute wont
+    deploy". It drags after him, and if he then falls fast enough it opens by itself. `RIG.md`, "It needs air". E picks it up (below).
+  - **E picks it up, holds it and puts it away: built 2026-12-31.** "i think e will be interact and youll be able to pick up your pilot and hold it or sdomething", then "build step 2, E picks up the pilot chute". On the ground only; in the air E still rolls him. Whether E is "interact" for other things too is not settled.
+  - **He packs it himself, by holding E: built 2026-12-31.** "make it so you have to walk up to the chute after you land and hold e to put it up there should be an animation of him packing it. realistically." It takes about 31 seconds; a real pack job takes far longer. How long it should
+    take, and whether a bad pack job should cause trouble later, are his to say.
+  - **Until then he is stuck to it: built 2026-12-31.** "you should get stuck unless you cuttaway C but then your chute stays there and you cant deploy again you have to go get your chute and pack it."
+  - **Not built:** static lines and rollovers, later. Ask him and his brother how each should work.
+
 ## Open, and Ric's to answer
 
 - **How to make climbing fun.** "im not sure how to make it all fun yet specifically the climbing."

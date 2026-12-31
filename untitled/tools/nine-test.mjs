@@ -1,0 +1,25 @@
+// node untitled/tools/nine-test.mjs: his nine-cell main (nine.js): its size and lines against the maker's, and that every opening of it holds together. In seconds
+import { createRequire } from "node:module"; import { readFileSync } from "node:fs"; import { gunzipSync } from "node:zlib"; import assert from "node:assert";
+const need = createRequire(import.meta.url), P = need("../person.js"), N = need("../nine.js"), A = need("../air.js");
+const bin = (f) => { const b = gunzipSync(readFileSync(new URL("../person/" + f, import.meta.url))); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); }, d = (a, b) => Math.hypot(...a.map((v, i) => v - b[i]));
+{ // the maker's numbers for a 190 (SKYRIG.md): how long each line is, from the riser to the cloth, against the front one on its rib. Centimetres
+  const CHART = [[354.9, 6.8, 24.2, 50.1], [354.8, 6.9, 24.2, 50.2], [354.8, 7.0, 23.8, 49.5], [354.6, 7.2, 22.8, 47.3], [354.4, 7.1, 20.9, 42.9]]; let worst = 0;
+  CHART.forEach(([a, ...more], k) => { const s = 10 + 2 * k, foot = [0.2245, ...N.FOOT.slice(1)], L = N.AT.map((q) => d(N.at(Math.min(s, 18 - 1e-7), q, 0), foot) * 100); const off = [L[0] - a, ...more.map((m, i) => L[i + 1] - L[0] - m)]; worst = Math.max(worst, ...off.map(Math.abs)); }); assert(worst < 3.5, "a line is off the maker's by cm: " + worst);
+  let area = 0, wide = 0; for (let i = 0; i < 180; i++) { const s = (i + 0.5) / 10; area += N.chord(s) * N.CELL / 20; wide += N.CELL / 20; } area *= 1; assert(Math.abs(wide - 6.76) < 0.01); assert(Math.abs(area / 0.09290304 - 190) < 8, "square feet: " + area / 0.09290304); console.log(`ok  every line is within ${worst.toFixed(1)} cm of the maker's; ${(area / 0.09290304).toFixed(0)} sq ft, ${(wide * wide / area).toFixed(2)} times as wide as deep`);
+  assert(d(N.SEWN, A.NINE.sewn) < 0.01, "air.js has the pilot chute's line sewn somewhere else: " + N.SEWN);
+}
+const times = P.unpack(bin("moves.bin")).info.times; globalThis.bring = async (dir, f) => new Response(readFileSync(new URL("../person/" + f, import.meta.url)));
+for (const way of ["belly", "feet", "dive", "back"]) {
+  const t0 = performance.now(), c = await P.canopy("person/", way), w = await N.build(c, times[way][1]), ms = performance.now() - t0, u = w.span / 32767, at = (s, i) => [0, 1, 2].map((k) => w.p[(s * w.n + i) * 4 + k] * u); assert(w.n < 65536 && w.tri.every((i) => i < w.n)); assert.equal(w.stages, c.stages);
+  const L = N.layout(), last = w.stages - 1; for (let i = 0; i < L.n; i += 7) assert(d(at(last, i), L.P[i]) < 0.002, "open, it is the open wing");
+  // it comes out from where the BASE one does, grows as it opens, never jumps, and no line comes off the cloth
+  const wide = (s) => { let lo = 9, hi = -9; for (let i = 0; i < L.n; i += 5) { const x = at(s, i)[0]; lo = Math.min(lo, x); hi = Math.max(hi, x); } return hi - lo; }; assert(wide(0) < 2.2, way + " starts bunched: " + wide(0)); assert(wide(last) > 5, "and ends wide: " + wide(last));
+  let jump = 0, slack = 0; for (let s = 1; s <= last; s++) for (let i = 0; i < L.n; i += 23) jump = Math.max(jump, d(at(s, i), at(s - 1, i)) / (w.at[s] - w.at[s - 1])); let old = 0; for (let s = 1; s <= last; s++) for (let i = 0; i < N.BASE.kept; i += 23) { const a = (s * c.n + i) * 4, b = a - c.n * 4; old = Math.max(old, Math.hypot(...[0, 1, 2].map((k) => (c.p[a + k] - c.p[b + k]) * u)) / (c.at[s] - c.at[s - 1])); } assert(jump < old * 1.6, `${way}: a point goes ${jump.toFixed(0)} m/s, the BASE wing's fastest ${old.toFixed(0)}`);
+  let o = L.n + (c.n - N.BASE.kept - 2032); for (const r of L.runs) { const ends = r.kind === 1 ? [48, 53] : [60, 65, 70, 75]; for (let s = 0; s <= last; s += 3) ends.forEach((e, i) => { slack = Math.max(slack, d(at(s, o + e * 2), at(s, r.ends[i]))); }); o += r.kind === 1 ? 108 : 152; } assert(slack < 0.003, way + ": a line is off the cloth, m: " + slack);
+  console.log(`ok  ${way}: ${w.n} points, ${w.tri.length / 3} triangles, made in ${ms.toFixed(0)} ms, ${wide(0).toFixed(1)} m wide as it leaves the pack and ${wide(last).toFixed(1)} open`);
+}
+{ // it flies as it is meant to, and not as the BASE one does
+  const fly = (spec, pull, secs = 25) => { const w = A.wing().fit(spec).start(0), v = [0, -w.trim[1], -w.trim[0]]; for (let t = 0; t < secs; t += 1 / 60) w.step(1 / 60, v, pull, 1); return { on: Math.hypot(v[0], v[2]), down: -v[1], rate: Math.abs(w.rate) }; };
+  const n = fly(A.NINE, [0, 0]), b = fly(null, [0, 0]); assert(Math.abs(n.on / n.down - 3) < 0.05, "glide " + n.on / n.down); assert(n.on > b.on + 1, "quicker than the BASE wing"); const half = fly(A.NINE, [.5, .5]); assert(half.on < n.on && half.down < n.down); const t = fly(A.NINE, [1, 0]), tb = fly(null, [1, 0]); assert(t.down > n.down, "a turn costs height"); assert(t.rate > tb.rate, "and it turns quicker");
+  console.log(`ok  hands up ${n.on.toFixed(1)} m/s ahead and ${n.down.toFixed(1)} down (the BASE wing ${b.on.toFixed(1)} and ${b.down.toFixed(1)}); half brakes ${half.on.toFixed(1)} and ${half.down.toFixed(1)}; full turn ${(t.rate * 57.3).toFixed(0)} degrees a second against ${(tb.rate * 57.3).toFixed(0)}`);
+}

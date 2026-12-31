@@ -42,7 +42,7 @@ It flies a level circular circuit inside the map at 45 m/s, 2,800 m above the ma
 from its speed and turn radius. Those are preview choices, not measured Twin Otter flight performance. It keeps flying
 after the exit; P boards again for another look or jump. There is no aircraft piloting, takeoff, landing, boarding on foot,
 multiplayer or collision against the airframe yet. The existing character still wears the existing BASE rig; a separate
-two-parachute skydiving rig is outside this change (`RIG.md`). This is a game model, not a procedure for real jumping.
+two-parachute skydiving rig is put on him as he boards (`SKYRIG.md`). This is a game model, not a procedure for real jumping.
 
 `window.UNTITLED.plane` exposes `plane`, `model`, `board()`, `jump()` and `changeView()` for inspection.
 

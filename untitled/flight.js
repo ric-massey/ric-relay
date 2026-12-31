@@ -38,7 +38,7 @@ const Flight = (() => {
            pilot: q, the way he means to lie, or rate, how fast he means to turn about each of his own axes (null: he lets it go). It is a moment and never more than his limbs could get out of this much air
            (REACH, judged), so with no air he has next to nothing, and a spin he has thrown himself into has to be stopped, not switched off. */
         if(env.pilot){
-          const P=env.pilot, REACH=[.13,.05,.05], own=turn(conj(d.q),torque), got=turn(conj(d.q),d.momentum), o=inverse(I,got); let ask;
+          const P=env.pilot, REACH=[.13,.05,.12], own=turn(conj(d.q),torque), got=turn(conj(d.q),d.momentum), o=inverse(I,got); let ask;
           if(P.q){ let e=mul(conj(d.q),P.q); if(e[3]<0)e=scale(e,-1); const l=Math.hypot(e[0],e[1],e[2]), g=l>1e-6?2*Math.atan2(l,e[3])/l:2, k=P.firm??3.6; ask=[0,1,2].map(i=>k*k*e[i]*g-2*(P.damp??1)*k*(o[i]-(P.rate?P.rate[i]:0))); }
           else ask=P.rate.map((r,i)=>r===null?null:(P.firm??4)*(r-o[i]));
           const most=.5*density*area*dot(rel,rel)*1.8288; torque=add(torque,turn(d.q,[0,1,2].map(i=>{ if(ask[i]===null)return 0; const need=I[i].reduce((s,x,j)=>s+x*(ask[j]??0),0)-own[i], lim=most*REACH[i]+(P.push??4); return Math.max(-lim,Math.min(lim,need)); })));

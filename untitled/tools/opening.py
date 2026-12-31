@@ -128,7 +128,10 @@ def acting(h, rig, kind, final, spine, hang, guides, handle, stop=None):
         goal_ = Vector(place)
         def lead():      # on his back his wrist was bent square at the handle: his hand goes on in line with his forearm as far as it can
             f = (h.at(rig, "hand_r") - h.at(rig, "lowerarm_r")).normalized(); to = Vector(fingers).normalized(); a = f.angle(to); return tuple(f.slerp(to, min(1, math.radians(28) / max(a, 1e-4)))) if onback else fingers
-        for _ in range(4): h.reach(rig, "upperarm_r", "lowerarm_r", "hand_r", goal_, bend); h.hand(rig, "r", lead(), palm, curl, thumb, (1, 1, 1, 1), .8); goal_ = goal_ + (Vector(place) - Vector(inside(h, rig, "r").mean(0))); h.reach(rig, "upperarm_r", "lowerarm_r", "hand_r", goal_, bend)
+        mine = [b for b in rig.pose.bones if b.name.endswith("_r") and b.name.startswith(FINGERS + ("thumb",))]; was_ = [b.matrix_basis.copy() for b in mine]
+        for _ in range(4):
+            for b, k in zip(mine, was_): b.matrix_basis = k      # h.hand() bends each finger further from where it is: four times over, they went right round and backward (found 2026-12-31)
+            h.reach(rig, "upperarm_r", "lowerarm_r", "hand_r", goal_, bend); h.hand(rig, "r", lead(), palm, curl, thumb, (1, 1, 1, 1), .8); goal_ = goal_ + (Vector(place) - Vector(inside(h, rig, "r").mean(0))); h.reach(rig, "upperarm_r", "lowerarm_r", "hand_r", goal_, bend)
     h.swing(rig, "clavicle_r", Vector(g_(0, 0, 1)).rotation_difference(Vector(g_(0, 0, 1))) if 0 else __import__("mathutils").Quaternion(Vector(g_(0, 0, 1)), math.radians(12))); at_(goal, tuple(back * .8 + G @ np.array([.45, .35, 0])), g_(.75, -.1, -.5), (62, 78, 45), g_(-1, .1, .55)); print("HAND to handle", round(1000 * float(np.linalg.norm(inside(h, rig, "r").mean(0) - goal))), "mm")
     head = h.at(rig, "head"); h.reach(rig, "upperarm_l", "lowerarm_l", "hand_l", head + Vector(g_(.20, -.30, .02)), g_(1, .1, .2)); h.hand(rig, "l", g_(-.35, -.9, .2), g_(0, -.2, -1), (8, 12, 8), 0, (1, 1, 1, 1), .4); grip = pose_now(rig)
     strike(rig, fall(THROW)); sh = np.array(h.at(rig, "upperarm_r")); at_(sh + G @ np.array([-.40, .26, .06]), g_(-.7, .6, .3), g_(.3, .3, -.9), (62, 78, 45), g_(-.6, .3, .8)); pulled = pose_now(rig); strike(rig, fall(LET_GO)); at_(sh + G @ np.array([-.60, .02, 0]) + [0, 0, .08], tuple(G @ np.array([-1, -.05, 0]) + [0, 0, .15]), g_(0, -.35, -.9), (30, 40, 22), g_(-.3, .6, .5)); out = pose_now(rig)
@@ -139,7 +142,7 @@ def acting(h, rig, kind, final, spine, hang, guides, handle, stop=None):
     # the canopy has bitten: his harness is yanked up and the rest of him is left behind. Chin to chest, legs thrown out in front, arms flung down
     for b, d in (("spine_01", 5), ("spine_02", 6), ("spine_03", 5), ("neck_01", 15), ("head", 20), ("thigh_l", -46), ("thigh_r", -36), ("calf_l", 8), ("calf_r", 16)): h.turn(rig, b, "X", d)
     for s, m in (("l", 1), ("r", -1)): u = h.at(rig, "upperarm_" + s); h.reach(rig, "upperarm_" + s, "lowerarm_" + s, "hand_" + s, u + Vector((m * .30, -.34, -.24 - .06 * m)), (m * 1, .5, .1)); h.hand(rig, s, (m * .35, -.7, -.55), (m * -.3, .3, -.9), (10, 14, 9), 5, (.8, .9, 1.1, 1.2), .3)
-    slam = pose_now(rig); low = {k: g + np.array([0, -.01, -.24]) for k, g in guides.items()}; hanging(h, rig); holding(h, rig, low); off = pose_now(rig); track = []; R, L = arm("r"), arm("l"); tight = STRETCH
+    slam = pose_now(rig); low = {k: g + np.array([0, -.01, -.24]) for k, g in guides.items()}; hanging(h, rig); holding(h, rig, low); off = pose_now(rig); off[is_("hand_")] = final[is_("hand_")]; track = []; R, L = arm("r"), arm("l"); tight = STRETCH
     round_ = [in_trouble(h, rig, kind, j / 60, final) for j in range(60)] if kind in SAME else []
     for i in range(n):
         t = i / FPS; P = fall(t); Q = P.copy()
