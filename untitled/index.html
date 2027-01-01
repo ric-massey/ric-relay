@@ -92,35 +92,35 @@ h1{font-size:44px;line-height:1.1;margin:0 0 6px}
 <div id="chart" role="dialog" aria-label="Map" hidden><canvas tabindex="0" aria-label="The whole map from above, with places people BASE jump, climb, highline and hike. Click a place to start there."></canvas><p>Click a named place, or anywhere else, to start there. Scroll or pinch to zoom, drag to move.</p><button type="button" id="back">Close</button></div>
 <div id="wait"><h1 id="place">Untitled</h1><div id="track_" role="progressbar" aria-label="Loading" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="bar"></i></div><span id="step">Loading the map</span><p id="tip">Every cliff here is real Utah ground, measured by the US Geological Survey.</p></div>
 <script>/* a script that never came used to leave the bar standing still for good */ var missing = false; addEventListener("error", function (e) { if (e.target.tagName !== "SCRIPT" || e.target.src.indexOf("/untitled/") < 0 || missing) return; missing = true; try { var n = +sessionStorage.getItem("untitled.again") || 0; if (Date.now() - n > 60000) { sessionStorage.setItem("untitled.again", Date.now()); setTimeout(function () { location.reload(); }, 1200); document.getElementById("step").textContent = "Part of the game didn't arrive. Trying again"; return; } } catch (x) { /* then it is only said */ } document.getElementById("step").textContent = "Part of the game didn't arrive. Reload the page to try again."; }, true);</script>
-<script src="rock.js?v=297"></script>
-<script src="things.js?v=297"></script>
-<script src="land.js?v=297"></script>
-<script src="ragdoll.js?v=297"></script>
-<script src="person.js?v=297"></script>
-<script src="cutaway.js?v=297"></script>
-<script src="exits.js?v=297"></script>
-<script src="nine.js?v=297"></script>
-<script src="links.js?v=297"></script>
-<script src="sail.js?v=297"></script>
-<script src="hands.js?v=297"></script>
-<script src="feet.js?v=297"></script>
-<script src="air.js?v=297"></script>
-<script src="flight.js?v=297"></script>
-<script src="faults.js?v=297"></script>
-<script src="packgame.js?v=297"></script>
-<script src="packwork.js?v=297"></script>
-<script src="packing.js?v=297"></script>
-<script src="drape.js?v=297"></script>
-<script src="haul.js?v=297"></script>
-<script src="body.js?v=297"></script>
-<script src="chart.js?v=297"></script>
-<script src="dust.js?v=297"></script>
-<script src="sound.js?v=297"></script>
-<script src="sounds/made.js?v=297"></script>
-<script src="cues.js?v=297"></script>
-<script src="editor.js?v=297"></script>
-<script src="plane.js?v=297"></script>
-<script src="plane-page.js?v=297"></script>
+<script src="rock.js?v=298"></script>
+<script src="things.js?v=298"></script>
+<script src="land.js?v=298"></script>
+<script src="ragdoll.js?v=298"></script>
+<script src="person.js?v=298"></script>
+<script src="cutaway.js?v=298"></script>
+<script src="exits.js?v=298"></script>
+<script src="nine.js?v=298"></script>
+<script src="links.js?v=298"></script>
+<script src="sail.js?v=298"></script>
+<script src="hands.js?v=298"></script>
+<script src="feet.js?v=298"></script>
+<script src="air.js?v=298"></script>
+<script src="flight.js?v=298"></script>
+<script src="faults.js?v=298"></script>
+<script src="packgame.js?v=298"></script>
+<script src="packwork.js?v=298"></script>
+<script src="packing.js?v=298"></script>
+<script src="drape.js?v=298"></script>
+<script src="haul.js?v=298"></script>
+<script src="body.js?v=298"></script>
+<script src="chart.js?v=298"></script>
+<script src="dust.js?v=298"></script>
+<script src="sound.js?v=298"></script>
+<script src="sounds/made.js?v=298"></script>
+<script src="cues.js?v=298"></script>
+<script src="editor.js?v=298"></script>
+<script src="plane.js?v=298"></script>
+<script src="plane-page.js?v=298"></script>
 <script src="../projects/relay-return.js" data-home="../index.html"></script>
 </body>
 </html>

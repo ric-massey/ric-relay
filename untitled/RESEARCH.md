@@ -129,7 +129,26 @@ BASE Jump Online's [controls page](https://basejump.online/controls) (read):
     - **A hard pull can stall early.** USPA: too much, too abruptly, at speed. The same student course: a very quick flare. Germain: straight from fast flight to full brakes is a violent stall ([on stalls](https://www.youtube.com/watch?v=G-MMe1qJtSk), 3:49 to 4:14, transcript read). None gives a time.
     - Nothing found goes against the dive, or the weak flare while the wing is in front.
   - *Not found:* any instrument record of a flare, let up and flared again. Dropzone's old threads no longer open.
-- **4.4 Hard turn.** More toggle means a faster turn and more height lost; a hard spiral about doubles a big canopy's rate of descent, and his body swings out from under it ([USPA 5-9](https://www.uspa.org/sim/5-9), read; [Skydive Mag](https://www.skydivemag.com/new?p=16639), summary). Measured with one toggle right down for 5 s: the BASE wing leans 30 degrees and sinks 4.2 m/s where it was 4.0, so it hardly dives at all. The skydiving main: 44 degrees, 4.9. How far over a body really goes was not found in numbers: *needs pictures.* Looked again 2027-01-01: still no angle. "Almost level with the ground" is **Ric's account**; the only number to hold it to is USPA's doubled descent.
+- **4.4 Hard turn.** Studied properly 2027-01-01. Each line says whether it was *read*, *heard* (a film's own words), *seen* (frame by frame) or *judged*.
+  - **Almost level with the ground: Ric is right.** Catherine Bernier of Skydive Vibes says the same of a toggle held down: a full turn first, then faster and faster, and "your body may end up being flat to the ground" ([her exercises](https://www.youtube.com/watch?v=IvFDzaGXLz0), 1:24 to 1:49, heard).
+  - **Seen:** [a jumper with a level-keeping camera on his helmet](https://www.youtube.com/watch?v=E9ztQce11qY). The land stays still in the picture and the wing goes round him. It tips further over from 5 to 9 s, then sits just above the horizon from 10 to 15 s, one turn in about 4.4 s. Limits: it looks like a small fast wing, which inputs he used is not clear, the film may have been sped up or slowed, and the angle is by eye.
+  - **Why it builds.** Swung out, he weighs more, so it flies and falls faster; he is fastest just after the toggle comes back up, as he swings in under it (the British [canopy handling manual](https://axis.center/pdf/references/BPA_CanopyHandlingManual.pdf), page 5, read).
+  - **How fast down.** A big student canopy about doubles its descent in a hard spiral ([USPA 5-9](https://www.uspa.org/sim/5-9), read). Over 13 m/s is possible under a fully open canopy ([CYPRES 2 guide](https://www.cypres.aero/wp-content/uploads/2016/02/CYPRES_2_users_guide_English_2017-01.pdf), 2.3, read; it does not say in what). A front riser spiral loses far more height than a toggle one ([Performance Designs' seminar](http://www.skydive-safety.com/Articles-Flying-High-Performance-Parachutes.htm), read).
+  - **Worked out:** in a steady spiral his lines have to hold him up as well as round, so how far over he hangs fixes what he weighs: 2 g at 60 degrees, 2.9 at 70, 3.9 at 75. Really flat can't be held, only passed through.
+  - **What was wrong with ours.** It was all there in 3 s and then never changed, and the main lay at 71 degrees on 2.3 g, which is a pull for 64.
+  - **Built** (`SPIRAL` and `w.screw` in `air.js`), one toggle held right down:
+
+    | | BASE wing | Skydiving main |
+    |---|---|---|
+    | First full turn | 4.9 s | 4.6 s |
+    | In the end, from level | 24 degrees | 13 degrees |
+    | He weighs | 2.0 g | 3.1 g |
+    | Down | 8.8 m/s, from 4.0 | 13.6 m/s, from 3.7 |
+    | Fastest, held and then let up | 12.0, 12.5 m/s | 16.1, 16.9 m/s |
+
+    The two wings differ because the BASE one is bigger for his weight. How long it takes to wind in and how far each goes are *judged*, held to the above. The lean and the weight still differ by 6 degrees.
+  - **Not built:** line twists from letting up too fast, which Bernier warns of (1:56). Worked out, his body lags the wing by only 6 to 9 degrees when ours stops turning, so it would not wind him up; a small fast wing might.
+  - *Not found:* any measured angle, or any film of a BASE canopy in a spiral. Parachutist's "Canopy Turns, Spirals and Spins" and the Australian canopy guide would not open.
 - **4.5 Stall.** At first it feels like tipping back in a chair. Held on after that, it folds to a bow tie and the air leaves it ([USPA E](https://www.uspa.org/skydiveschool/e), read). Stalled on the rear risers, the back takes a "hot dog bun" shape (USPA 5-9, read). Looked again 2027-01-01: no page describes the tail, middle and ends before the bow tie; three Dropzone threads on it no longer open. So Ric's banana, still full, fits the first seconds, and the bow tie is what comes after if it is held. Keep both, in that order. **Pictures found** 2027-01-01, from below the wing: [a Sabre2 stalled on the brakes and on the back risers](https://www.youtube.com/watch?v=r3mRW78gcC8) (brakes 13 to 18 s and 26 to 32 s, risers 0 to 6 s). The tail is at the top of the picture: the pilot chute's line runs off it. (It was first written down here the wrong way round.) Still full, the tail is pulled in on both sides of the middle, which is left standing out, and the ends begin to sweep back. Then it lets go: the nose stays forward in the middle, and the ends swing round behind till they all but meet. Brian Germain calls that a fortune cookie, where the brake lines meet behind the parachute ([on stalls](https://www.youtube.com/watch?v=G-MMe1qJtSk), 2:12 to 2:28). Held, it opens and closes. On the back risers the middle folds from nose to tail first, and the ends stay wide. **Ric, 2027-01-01: "a great example", "from the bottom".** This is the one to match. **Built** (`STALLS` and `shape()` in `sail.js`): the wing is bent along its length round its nose, so that nothing stretches (under 1.15). Compared with the film by eye, from his head, moment by moment; the bends are judged, not measured. Ours swings back behind him later than the film's, about 1.4 s after it lets go.
 - **4.6 Rips.** Measured: rips from dragging it change nothing in the air. The sum for it exists (`costs()` in `cutaway.js`) and works for holes made in the air, but a new jump's canopy is never given the old rips. USPA calls a hole big enough for your head, or any hole you can see sky through in the bottom skin, reason to cut away ([USPA videos](https://uspa.org/VRvideos), summary). No descent rates for ripped canopies were found, 2027-01-01 either. A Dropzone article says small tears can usually be landed (summary). What a rip costs is judged.
 
@@ -158,17 +177,6 @@ All *summary*: only search results were seen, none of these was opened.
 - **Plants far off** are painted into the ground: [Serious Sam 4](https://gpuopen.com/gdc-presentations/2019/gdc-2019-agtd2-4-million-acres-serious-sam-4.pdf), [Activision](https://advances.realtimerendering.com/s2023/Etienne%28ATVI%29-Large%20Scale%20Terrain%20Rendering%20with%20notes%20%28Advances%202023%29.pdf). Built, with the real ones' places.
 - **Shaders are made while loading**, not in play: [Unreal](https://www.unrealengine.com/en-US/tech-blog/game-engines-and-shader-stuttering-unreal-engines-solution-to-the-problem), [Godot](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html). Built.
 - **Loading bars.** Studies disagree on tricks with the bar's speed, so ours is honest and steady, with something to read: [arXiv 2211.13909](https://arxiv.org/pdf/2211.13909), [Utrecht](https://dspace.library.uu.nl/bitstream/handle/1874/431886/3552327.3552329.pdf?sequence=1). Built.
-
-## Cliff tops (2027-01-01)
-
-From seven photographs Ric took or picked. Only looked at, nothing measured; sizes are guesses by the people and cars in them.
-
-- The top is flat or nearly so right up to the edge, then breaks at once into a sheer wall. It does not slope over.
-- A hard layer, about 1 to 3 m thick, stands out over softer rock worn back under it, in places by several metres. Often there is a second, shorter layer below.
-- Broken edges are square: blocks have come away along the joints and left corners and steps.
-- The rock at Arches is different: rounded domes with no such edge.
-
-Built: `capOf()` and `crisp` in `rock.js`.
 
 ## Still to do before building
 
