@@ -220,7 +220,7 @@ drop knees in `climb-study.js` were not reworked. **He has not seen this version
 
 - **The harder it is, the more carefully he goes.** `hardness()` in `climb.js` is 0 to 1, from how far the wall leans (`wall.angle`, degrees, + is over him) and how deep the ledges are; `wall.grade` sets it outright. Easy: a hand and the far foot together. Harder: one hand or foot at a time,
   feet first, slower, a hip turned in. On a slab he stands up straight over his feet.
-- **Three walls to try it on:** `climb.html?study=easy`, `moderate` and `hard` (in the list on the page too): 14 degrees off upright, upright, and 28 over him.
+- **Four walls to try it on:** `climb.html?study=easy`, `moderate`, `hard` and `red` (in the list on the page too): 14 degrees off upright, upright, and 28 and 45 over him.
 - **Slower, on purpose:** about 0.3 m/s easy, 0.16 moderate, 0.13 hard, 0.15 to 0.23 in the cracks. He used to do .77, the pace of a ladder. The distances the tests ask for came down with it.
 - **His grip stays on the hold,** within 1 cm on the face; it used to slide 5 to 19 cm. `aimed()` was asked twice in one picture and gave its old answer the second time.
 - **Cracks:** a limb at a time, hands never nearer each other than 15 cm, thumb-down locks with the elbow out, long arms, knees out. In a chimney the foot across from him lands below his hips: level with them it had nothing to push on.
@@ -301,6 +301,92 @@ going inside of each other", "Have him pick holds farther lots of straight arms"
 - **Legs:** the knee looks for room from the other leg as it was last drawn, the higher foot has to be clear of the other shin, a moving foot goes round the other, and in cracks from hand size up his hips go over the lower leg. In a fist crack the shoe goes in at an angle.
 - **Measure him posed at every sixtieth of a second.** Joints ease a little each time he is posed: looked at every third step, the chimney seemed to have ten times the faults it has.
 - **Still wrong:** in fist cracks a shin brushes the other shoe about a tenth of the time, by 5 cm at worst; the arm he hangs from is under 45 degrees only 10 to 40% of the time, and Ric's are often straight.
+
+### Hips first, and weight (2027-01-01)
+
+Ric: "Analyze what looks choppy or wrong or unreal. Then go research real climbers. Then fix the errors". The overhanging wall (`climb.html?study=hard`) was the one worked on; it counts on all open rock. **Cracks, and rock within 1.1 m of one, are as they were** (`open_()`). **He has not seen this version yet.** The numbers are at the end of `K` in `climb.js`.
+
+- **Twitches.** What was short of a hold moved his hips at once, by up to 1.7 cm in a picture. Now it pulls on them (`tug`, `drift`), and what stays short moves where he is going (`carry`).
+- **The hand went first** and his hips were dragged after it, while it hovered up to 10 cm short. Now his hips go and the hand stays behind for up to half the reach (`after`, `latest`, `lead`, `rise`). [Coaches say the same](https://climbfit.com.au/?p=393): feet, then hips, then the hand.
+- **His shoes turn** on the toe as that hip goes in (`pivot`), the [back step](https://www.alpineinstitute.com/climbing-technique-outside-edge-flag-and-drop-knee/). They used to stay put while his pelvis went round 88 degrees. Two hands in a row turn him less (`again`).
+- **His shoulder** rises all through a reach. Left to the last centimetres it jumped, and threw his elbow.
+- **Learned the hard way:** the "legs before the hand" check in `climb-load-test.mjs` rests on four or five moves from one place. Look at several starts before believing it either way.
+
+### Choosing how to move on steep rock (2027-01-01, last)
+
+Ric asked for a repertoire of movements and something that picks between them, instead of one cycle; and for arms near straight. From watching two lead climbers and Bibliographie (`RESEARCH.md`). Open rock steeper than about 20 degrees only. `plan()` in `climb.js` tries, in this order:
+
+1. **Rest on one arm** (`shake()`), after `K.tire` seconds of steep climbing, or after 1.5 s stood still: hips down and out until the holding arm is straight, the other hangs and is shaken. Pressing to climb cuts short a rest he took stood still.
+2. **Throw** (`single: "throw"`, in `planFace()`), if he has moved his feet three times running and a hold is out of static reach: up off both feet, catch, feet come off, swing, feet back on higher. At least `K.cuts` moves apart.
+3. **The careful move** (hand, foot, or hand with a trailing leg), as before.
+4. **When that finds nothing:** a throw, then **a high foot** (`K.fold`, `K.tuck`), then a slightly longer careful reach, then a throw whatever the gap since the last.
+5. The old hand-and-foot lunge, last. It still happens, mostly in the first moves off the ground.
+
+**Throws and cuts are physics, not a drawn curve** (later the same day; Ric: "Little too floaty and the cuts don't look right"). The first version moved his hips along a curve spread over 2.5 s, so nothing had weight. Now `fly()` in `climb.js` runs them, in real seconds: a dip (`K.wind`, `K.dip`; he keeps a little bend, `K.ready`, or the holding elbow snaps), up off his feet (`K.drive`, `K.leap`), the hand across as he stops rising (`K.flight`, `K.fling` for far ones). From the catch his hips are a weight on two arms: they are slack for `K.limp` s, then take him (`K.rope`, `K.taut`), with a push from the legs (`K.swing`, m/s). His feet leave one after the other (`K.parts`) and each is a weight on its own leg (`K.legs_`). Past the far end he draws himself in (`K.gather`, `K.pulls`) and the feet go back on one at a time (`K.plants`, `K.again_`, `K.round_`), never nearer his hips than `K.below`. `K.clear` keeps his hips off the rock. Two things that cost time: the reach used for planning (0.79 m) is more than his arm really has (0.685 m from shoulder to hold, measured), so the swing uses the real one from the shoulder as last drawn; and two new `K` names were already taken, which quietly changed ordinary climbing until they were renamed.
+
+**Feet only cut because he went for a hold** (later again; Ric: "you cut feet genrally going for a move. And then the feet come off the wall and you hold tension to bring it back in"). He used to have a second move, letting go with both feet to put them somewhere better. Nobody in the films does that, so it is gone: don't bring it back. Now every cut is the end of a throw. He goes out in one long piece (`K.folds`: how long his legs stay; `K.legs_`) and his swing is held, not free (`K.tense`). At the far end his middle draws his hips in first, nearer the rock than he will rest (`K.pulled`), with his knees coming up in front (`K.lifts`); after `K.brings` s the first foot goes back. He sinks on to his arms again only when both are on.
+
+Straight arms came from three things: the drawn arm was never allowed past a 20 degree bend even at full stretch (`K.long2`, `K.long3`, `K.lengthen`, `K.loosen`); he now leans out from the rock until an arm is straight (`K.lean`), since with his feet up sinking cannot do it; and a reaching arm may straighten as it arrives, or it lands 3 cm short. In cracks only hand, finger and thin fist jams get the longer arm: in wider ones it made the elbow snap going in and out.
+
+Six starts, 14 s each, earlier the same day to now: on `hard` the straighter holding arm is bent 35 to 17 degrees as a rule, and under 25 degrees 3% to 60% of the time; lunges 20 of 104 moves to 4 of 99 (counted from six starts, 20 s each). He climbs about a third slower (2.2 to 1.6 m), from resting and throwing. Not there yet: drop knees and heel and toe hooks chosen by himself, mantling, compression.
+
+### Straight arms on steep rock (2027-01-01, later)
+
+Ric: "His arms are still never straight btw. When climbing overhung your arms are straight a lot look at people climbing in RRG for 30 degrees and 45 degrees." Only where the rock leans over him (`S.steep`, 0 upright to 1 at 26 degrees), and never in or near a crack. `climb.html?study=red` is a 45 degree wall with big holds.
+
+| six starts, 14 s each, 28 degree wall | before | now |
+|---|---|---|
+| bend of the straightest arm he holds on with | 64 degrees | 35 (30 while a foot moves) |
+| feet level with each other | 52% of the time | 27% |
+| a leg out for balance | never | 11 times, 4% of the time |
+| hips off the rock while a foot moves | 51 cm | 48 |
+| climbed | 2.09 m | 2.22 |
+
+- **Why they never were:** his shoulder rose to the hold as soon as his arm was 86% long, which is a bend of 61 degrees, so nothing else tried made any difference. Now the arm goes long first (`slack`, `sag`) and the shoulder gives only while a hand is short (`yield`), and lets go slowly (`relax`), or his elbow snaps.
+- **Hanging:** he sinks off the straighter arm (`hangs`, `settle`), chest back from the rock (`back`), hands higher and feet lower (`long`, `tall`, `length`). It lets go while a hand is in the air (`let`), or it pulls him off the hold he is landing on.
+- **Feet:** one above the other (`stagger`). **Flag:** reaching, he takes the foot across from that hand off and trails it, toe on the rock and no weight on it (`flag()`), when the other two can nearly hold him (`spare`). `climb-load.js` gives a flag no force.
+- **Hips:** closer than this his knees go into the rock. Hanging from long arms is some of the distance, and the photographs show it too.
+- **Still wrong:** one move in five (one in eight at 45 degrees) is still a hand and foot at once, and quick, when he finds no better hold. At 45 degrees his shins touch in the first of these, up from the start: `climb-load-test.mjs` says KNOWN FAULT. Patching that lunge only moved the fault to other starts; he needs better moves to choose from. His arm is rarely straighter than 27 degrees bent, and the ones in the photographs look straighter: past that a hand comes off its hold. He flags less than people do.
+
+### Over the top, and ready before he touches the wall (2027-01-01)
+
+Ric asked for both. They work on the practice page (`climb.html?study=top`) and **are not in the game**.
+
+**Over the top** is `topout.js`. `TopOut.ready(climber, wall)` says when he can: no move under way, a hand at the edge and the other near it.
+`TopOut.make(guy, wall, climber)` then takes over from `climb.js` just as he hangs, and ends in the standing pose, flat on both feet. It takes 9 to 11 s.
+The wall has to say where its edge is (`top`) and how high the ground is behind it (`over(x, y)`).
+
+1. Both hands on the edge, and his feet walk up under him, the lower one each time.
+2. One palm turns down on top, fingers **in**, elbow up. With the fingers out his wrist was wrung and his forearm went into the rock. Then the other.
+3. He presses his hips up to the edge and his hands go forward, one at a time.
+4. One foot up between his hands, his weight over it, and the other foot comes up after.
+5. He crouches with his hands still down, then stands. His hands leave last.
+
+The order is from footage (`RESEARCH.md`, "Getting over the top"); the times and places are tuned by eye and by the test, not measured from anyone.
+He is worked out 60 times a second and mixed in between, so that he moves the same on every screen.
+
+Known: one way over only, on a straight level edge with flat ground behind. No heel hook, no belly flop, nothing for a sloping or broken top.
+His elbow hitches about 2 cm as his palm leaves the rock. Trousers go into the edge by up to 5 cm, as they do when he climbs.
+
+**Ready before he touches it** is `climb-ready.js`. `ClimbReady.make(guy)`, then `aim(wall, [x, z])` as he walks up, `work(ms)` every frame, and
+`take([x, z])` when he grabs: it gives a climber that has already settled, the very same as `Climb.make` would. `take` gives nothing if he is more than 0.35 m
+from where it was aimed. For this `Climb.make` has a fourth argument, `later`, and `settle(ms)`. On the practice walls the longest wait in one frame
+was 2.5 ms as a rule and 4 at worst, against 40 to 45 ms in one go (6 against 130 with other tests running at once).
+
+Tests: `tools/topout-test.mjs` (starts as numbers; `--fast` is 30 pictures a second, `--slow` 120) and `tools/prepare-test.mjs`.
+
+## Scrambling
+
+`scramble.js`, 2027-01-01, on the practice page only (`climb.html?study=scramble`, a slab of 30, 46 and 56 degrees with a flat top). Rock too steep to walk upright and too easy to climb. What it is made after: `RESEARCH.md`, "Scrambling".
+
+- **No stored pose.** Each step is planned on the rock that is there. How the hips and the foot move during a step (`STEPS`) is the middle case of 19 recorded steps up (Carnegie Mellon); going down it runs backward, which is an assumption.
+- **Set by eye from footage**, by how steep it is: how far he tips, how long a step is and how long it takes. His hips stay over the lower foot.
+- **Hands** rest and do not pull. The first goes down past about 36 degrees, the second past 46, each with the opposite foot, and comes up again 5 degrees sooner. The palm lies flat; its heel comes up only when the arm is too short. He never reaches for rock he can't touch.
+- `STEEPEST` is 60 degrees: he puts no foot on anything steeper, and stops there. To change it, change that one number, and add to the tables beside it.
+- Worked out 60 times a second and blended between, so it is the same at any picture rate.
+- The arms and legs are `limbs.js`, taken out of `topout.js`; the top-out's poses came out identical before and after.
+
+Not right or not made yet: on the steepest part he stands more upright than on the middle. He goes down facing in, whatever the slope; real people face out, or sit, where it is easy. No high steps on to blocks, no loose rock, no slipping, and nothing that changes him between walking, scrambling and climbing. `tools/scramble-test.mjs` tests joints, feet and hands that stay put, nothing in the rock and no jumps.
 
 ## Ragdoll
 

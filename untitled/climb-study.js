@@ -4,24 +4,43 @@
    none supplies a skeleton pose or changes the real map. Angles/timing are authored,
    not motion capture. What is still wrong: PERSON.md, "The core moves, reworked". */
 const ClimbStudy = (() => {
-  const C = typeof Climb === "object" ? Climb : require("./climb.js"), W = typeof ClimbWall === "object" ? ClimbWall : require("./climb-wall.js"), B = typeof ClimbBalance === "object" ? ClimbBalance : require("./climb-balance.js");
+  const C = typeof Climb === "object" ? Climb : require("./climb.js"), W = typeof ClimbWall === "object" ? ClimbWall : require("./climb-wall.js"), B = typeof ClimbBalance === "object" ? ClimbBalance : require("./climb-balance.js"), O = typeof TopOut === "object" ? TopOut : require("./topout.js"), S = typeof Scramble === "object" ? Scramble : require("./scramble.js");
   const choices = {
-    wall: "Free climbing · cracks and edges", easy: "Free climbing · easy, big holds, leaning back", moderate: "Free climbing · moderate, vertical edges", hard: "Free climbing · hard, small holds, overhanging", gaston: "Gaston · opposing feet", cross: "Cross-through · hip turn",
+    wall: "Free climbing · cracks and edges", scramble: "Scrambling · a slab, 30 to 56 degrees", top: "Over the top · climb up, get over, stand", easy: "Free climbing · easy, big holds, leaning back", moderate: "Free climbing · moderate, vertical edges", hard: "Free climbing · hard, small holds, overhanging", red: "Free climbing · very steep, 45 degrees, big holds", gaston: "Gaston · opposing feet", cross: "Cross-through · hip turn",
     heel: "Heel hook · oppose a barn door", toe: "Toe hook · oppose a barn door", slab: "Slab · smear and rock over", steep: "Overhang · backstep and drop knee",
     tips: "Crack · fingertips, 1.6 cm", fingers: "Crack · fingers, 2.4 cm", ring: "Crack · ring locks, 3.3 cm", thin: "Crack · thin hands, 4.3 cm", hands: "Crack · hands, 6 cm", cups: "Crack · wide hands, 8 cm", fists: "Crack · fists, 10 cm", handstack: "Crack · stacked hands, 12.5 cm", fiststack: "Crack · hand and fist, 16.5 cm", offwidth: "Crack · offwidth, 23 cm", wing: "Crack · wide offwidth, 31 cm", squeeze: "Crack · squeeze chimney, 45 cm", chimney: "Crack · chimney", roofcrack: "Roof · hand crack"
   };
   const widths = { tips: 0.016, cups: 0.080, handstack: 0.125, fiststack: 0.165, wing: 0.31, squeeze: 0.45, fingers: 0.024, ring: 0.033, thin: 0.043, hands: 0.062, fists: 0.102, offwidth: 0.235, chimney: 0.75, roofcrack: 0.062 };
   /* Three walls to climb freely, the same ledges scattered over each: what changes is how far it leans (degrees, + is over him), how deep the ledges are and how many. How he climbs them is not chosen here:
      climb.js works that out from the lean and the depth (hardness()). */
-  const grounds = { easy: { angle: -14, deep: [0.065, 0.045], wide: 0.17, keep: 0.95 }, moderate: { angle: 0, deep: [0.036, 0.018], wide: 0.11, keep: 0.80 }, hard: { angle: 28, deep: [0.022, 0.020], wide: 0.08, keep: 0.62 } };
+  const grounds = { easy: { angle: -14, deep: [0.065, 0.045], wide: 0.17, keep: 0.95 }, moderate: { angle: 0, deep: [0.036, 0.018], wide: 0.11, keep: 0.80 }, hard: { angle: 28, deep: [0.022, 0.020], wide: 0.08, keep: 0.62 }, red: { angle: 45, deep: [0.055, 0.035], wide: 0.15, keep: 0.80 } };
   function ground(name) {
     const g = grounds[name], y = (x, z) => -0.36 + (W.y(x, z) + 0.36) * 0.30, holds = W.holds.filter((h) => W.hash(h.seed, 3, 17) < g.keep && !(name === "easy" && h.side)).map((h) => { const deep = g.deep[0] + g.deep[1] * W.hash(h.seed, 5, 19); return { ...h, deep, y: y(h.x, h.z) + deep * 0.55, wide: h.side ? 0.15 : g.wide * (0.7 + 0.6 * W.hash(h.seed, 7, 23)), tall: 0.025 + deep * 0.45 }; });
     return { name, angle: g.angle, start: [0, 0.4], wall: { ...W, y, holds, cracks: [], crack: () => null, into: (p, r) => Math.max(0, y(p[0], p[2]) + r - p[1]), angle: g.angle, near: (x, z, r) => holds.filter((h) => Math.abs(h.z - z) < r && Math.hypot(h.x - x, h.z - z) < r) } };
+  }
+  /* Three and a half metres of moderate wall with a flat top, and its edge to hold on to. The face goes on past the edge in y(), for climb.js; topout.js, the page and the test know where it ends by `top`. */
+  function edge() {
+    const g = ground("moderate"), top = 3.5, w = g.wall, holds = w.holds.filter((h) => h.z < top - 0.16); for (let i = -12; i <= 12; i++) { const x = i * 0.2, deep = 0.06; holds.push({ x, z: top, y: w.y(x, top) + 0.004, deep, wide: 0.2, tall: 0.02, tilt: 0, seed: 9000 + i, side: 0, lip: true }); }
+    return { name: "top", top, angle: 0, start: [0, 0.4], wall: { ...w, holds, top, near: (x, z, r) => holds.filter((h) => Math.abs(h.z - z) < r && Math.hypot(h.x - x, h.z - z) < r) } };
+  }
+  /* A bare slab that starts at 30 degrees, steepens to 46 and then 56, and rolls over to a flat top. In from its foot by `d`, a little uneven. */
+  const SLAB = (() => { const lean = [[-9, 30], [0.6, 30], [1.9, 46], [3.3, 46], [4.1, 56], [4.9, 56], [5.9, 12], [6.3, 2], [20, 2]], at = (d) => { let i = 0; while (i < lean.length - 2 && d > lean[i + 1][0]) i++; const [a, b] = [lean[i], lean[i + 1]], u = Math.max(0, Math.min(1, (d - a[0]) / (b[0] - a[0]))); return a[1] + (b[1] - a[1]) * u * u * (3 - 2 * u); }, D0 = -3, N = 1400, E = 0.01, z = [-3 * Math.tan(Math.PI / 6)]; for (let i = 1; i < N; i++) z.push(z[i - 1] + Math.tan(at(D0 + (i - 0.5) * E) * Math.PI / 180) * E); return (d) => { const u = Math.max(0, Math.min(N - 1.001, (d - D0) / E)), i = Math.floor(u); return z[i] + (z[i + 1] - z[i]) * (u - i); }; })();
+  function slabs() {
+    const rough = (x, d) => 0.012 * (W.noise(x * 1.3, d * 1.3, 41) + 0.6 * W.noise(x * 3.1, d * 3.1, 43)) * Math.max(0, Math.min(1, (5.6 - d) / 0.6)), z = (x, y) => SLAB(-y) + rough(x, -y), top = SLAB(6.2), y = (x, h) => { let a = -3, b = 8; for (let k = 0; k < 26; k++) { const m = (a + b) / 2; if (z(x, -m) < h) a = m; else b = m; } return -a; };
+    return { name: "scramble", top, angle: 0, start: [0, 0], ground: { z }, wall: { ...W, TALL: top, y, top, holds: [], cracks: [], crack: null, near: () => [] } };
+  }
+  /** Up the slab to the top, a rest, and down again facing in. By hand he goes where he is told. */
+  function scrambles(guy, scene) {
+    let who = S.make(guy, scene.ground, scene.start), playing = false, way = 1, wait = 0, pose = who.pose();
+    return { get climber() { return who; }, get middle() { return who.body.p; }, get playing() { return playing; }, set playing(v) { playing = !!v; }, get label() { const n = Object.values(who.hands).filter((h) => h.on).length; return `${Math.round(who.angle)} degrees, ${["no hands", "one hand", "both hands"][n]}`; },
+      step(dt, want) { if (playing) { if (wait > 0) { wait -= dt; want = { x: 0, z: 0 }; } else { want = { x: 0, z: way }; if (way > 0 ? who.body.p[1] < -6.35 : who.body.p[1] > 0) { way = -way; wait = 2; } } } who.step(dt, want); return (pose = who.pose()); } };
   }
   function make(name = "wall") {
     if (!choices[name]) name = "wall";
     if (name === "wall") return { name, wall: W, angle: 0, start: [0, 0.4] };
     if (grounds[name]) return ground(name);
+    if (name === "top") return edge();
+    if (name === "scramble") return slabs();
     const angle = ({ heel: 55, toe: 90, slab: -30, steep: 40, roofcrack: 90 })[name] || 0, base = -0.36, y = () => base;
     if (widths[name]) {
       const c = { x: () => 0, wide: (z) => z > -0.5 && z < 16 ? widths[name] : 0, deep: widths[name] > 0.4 ? 1.5 : 0.9 }, crack = (x, z) => ({ c, off: Math.abs(x) - c.wide(z) / 2 });
@@ -87,10 +106,23 @@ const ClimbStudy = (() => {
     const pivot = name === "heel" ? { hand: "hand_r", foot: "foot_r", hook: "foot_l", release: "hand_l" } : name === "toe" ? { hand: "hand_l", foot: "foot_l", hook: "foot_r", release: "hand_r" } : null;
     return { name, angle, at, intent, moves: [...moves, ...back], pivot, wall: { ...W, y, holds, cracks: [], crack: null, near, angle }, start: [0, 0.5] };
   }
+  /** Up the wall, over the edge, and on his feet: climb.js until his hands are on top, topout.js from there. Playing, he starts again at the bottom after he has stood a while; by hand, when he is told to go on up. */
+  function over(guy, scene) {
+    let climber = C.make(guy, scene.wall, scene.start), top = null, stood = 0, playing = false, pose = climber.pose();
+    return { get climber() { return climber; }, get top() { return top; }, get middle() { return top ? top.body.p : climber.body.p; }, get playing() { return playing; }, set playing(v) { playing = !!v; }, get label() { return !top ? "climbing to the edge" : top.done ? "standing on top" : "over the top"; },
+      step(dt, want) {
+        if (playing) want = { x: 0, z: 1 }; else if (top && !top.done && want.z < -0.2) want = { x: 0, z: 0 };
+        if (top?.done && (stood += dt) > 2.5 && want.z > 0.2) { climber = C.make(guy, scene.wall, scene.start); top = null; stood = 0; }
+        if (!top && want.z > 0.2 && O.ready(climber, scene.wall)) top = O.make(guy, scene.wall, climber);
+        if (top) top.step(dt); else climber.step(dt, want); return (pose = (top || climber).pose());
+      } };
+  }
   function player(guy, scene) {
+    if (scene.ground) return scrambles(guy, scene);
+    if (scene.top) return over(guy, scene);
     const climber = C.make(guy, scene.wall, scene.start); if (scene.at) climber.stance(scene.at, scene.intent);
     let which = 0, rest = 0.75, label = "settle", playing = false, pose = climber.pose(), releaseHook = false, balance = null, swing = 0, rate = 0;
-    return { climber, get label() { return label; }, get playing() { return playing; }, set playing(v) { playing = !!v; }, get balance() { return balance; }, get swing() { return swing; }, get releaseHook() { return releaseHook; }, set releaseHook(v) { releaseHook = !!v; },
+    return { climber, get middle() { return climber.body.p; }, get label() { return label; }, get playing() { return playing; }, set playing(v) { playing = !!v; }, get balance() { return balance; }, get swing() { return swing; }, get releaseHook() { return releaseHook; }, set releaseHook(v) { releaseHook = !!v; },
       step(dt, want) {
         if (scene.moves) { if (!playing && want.z <= 0.2) return pose; if (!climber.busy) { rest -= dt; if (rest <= 0) { const m = scene.moves[which]; climber.move(m.n, m.p, m.intent); label = m.label; which = (which + 1) % scene.moves.length; rest = 0.65; } } climber.step(dt, { x: 0, z: 0 }); } else climber.step(dt, want);
         pose = climber.pose();

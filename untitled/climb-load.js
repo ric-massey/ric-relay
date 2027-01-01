@@ -20,7 +20,7 @@ const ClimbLoad = (() => {
 
   /** The ways a hand or foot at p can hold him: [[direction, most]]. An estimate, by what kind of hold it is. */
   function ways(n, p) {
-    const h = p.how, foot = n.startsWith("foot"), m = n.endsWith("_l") ? 1 : -1, fit = h?.fit || "", out = [], put = (x, y, z, most) => { const l = Math.hypot(x, y, z); out.push([[x / l, y / l, z / l], most]); };
+    const h = p.how, foot = n.startsWith("foot"), m = n.endsWith("_l") ? 1 : -1, fit = h?.fit || "", out = [], put = (x, y, z, most) => { const l = Math.hypot(x, y, z); out.push([[x / l, y / l, z / l], most]); }; if (fit === "flag") return out;      // a leg out for balance holds nothing if (fit === "flag") return out;      // a leg out for balance holds nothing
     if (h?.kind === "jam" && !foot) { const good = { finger: 0.55, "ring lock": 0.5, hand: 1.0, fist: 0.8, "stacked hand": 0.55, "stacked fist": 0.6 }[fit] ?? 0.6; put(0, 0, 1, good); put(1, 0, 0.3, good * 0.6); put(-1, 0, 0.3, good * 0.6); put(0, -1, 0.6, good * 0.7); put(0, 1, 0.8, good * 0.3); }      // a jam holds down, out and to either side; that is what makes it a jam
     else if (h?.kind === "jam") { put(0, 0, 1, 1.6); put(1, 0, 0.6, 0.5); put(-1, 0, 0.6, 0.5); put(0, 1, 0.8, 0.5); put(0, -1, 0.8, 0.35); }
     else if (h?.kind === "wide") {

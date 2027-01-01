@@ -178,6 +178,104 @@ All *summary*: only search results were seen, none of these was opened.
 - **Shaders are made while loading**, not in play: [Unreal](https://www.unrealengine.com/en-US/tech-blog/game-engines-and-shader-stuttering-unreal-engines-solution-to-the-problem), [Godot](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html). Built.
 - **Loading bars.** Studies disagree on tricks with the bar's speed, so ours is honest and steady, with something to read: [arXiv 2211.13909](https://arxiv.org/pdf/2211.13909), [Utrecht](https://dspace.library.uu.nl/bitstream/handle/1874/431886/3552327.3552329.pdf?sequence=1). Built.
 
+## Two lead climbers, looked at frame by frame (2027-01-01)
+
+Ric sent [Janja Garnbret and Ai Mori, lead final, Innsbruck 2024](https://youtu.be/qFMgFHFs2JQ), both on the same route side by side. Looked at as stills every 0.4 to 6 s, not as running video; arm angles are by eye from one camera, not measured. The wall's own painted angles: 15, 20, 21 and 35 degrees low down, 42 and 47 in the middle, 19 to 25 at the top. Times are the video's.
+
+- **Holding arm straight, or so near that no bend shows**, whenever they rest, chalk, or move a foot: Garnbret 0:53, 2:19, 2:23; Mori 2:25, 4:02, 4:30, 6:00. Ric, the same day: straightest arms "should be close to 0 no", cracks too. Bent when pulling, and when locked off close to a hold (Garnbret 4:12 to 4:17, both arms).
+- **One arm does the holding.** The other hangs, shakes or chalks. The body hangs off to one side of that arm, not square under both.
+- **The trunk goes where the feet pull it**, often near level on the steep part (Mori 4:02, 6:00), and once with the feet above the head (Garnbret 2:43, both feet up by the hands).
+- **Feet are rarely a pair:** one high and one low, a full split (Mori 4:06 to 4:14), a heel or toe up by the hands (Garnbret 0:52, 3:45), a leg out with nothing under it (Garnbret 1:23, 4:15).
+- **Cutting feet:** both, on the last move. Mori latches 6:04, both feet are off by 6:05 and swing out behind; Garnbret 6:21, off by 6:22, then brings her legs back up in front. Mori's feet also come off one after the other at 3:59 and 4:04, and go straight back on.
+- **Time is uneven:** stays of 20 s and more in one place, then several holds in a few seconds (Mori 3:46 to 3:54).
+
+### The same on real rock: Bibliographie (2027-01-01)
+
+Ric sent [Janja Garnbret on Bibliographie, 9b+, Ceuse](https://youtu.be/LCRSnXZjwY8) ("tons of footage in there of climbing outside"). The climb that succeeded is 24:30 to 28:30. Stills every 1 to 2 s there, every 8 to 13 s elsewhere, by eye; the lean of the rock was not measured.
+
+- **Steep part: trunk near level, hanging under long arms,** feet out to the side on the rock (25:02 to 25:11, 26:33 to 26:39). Arms long between moves, bent in the pull, long again on the next hold.
+- **Rest on one straight arm**, the other down to shake or chalk, hips turned (26:02 to 26:06, 27:08 to 27:09, 13:52 to 13:54).
+- **A foot up by the hands** on the hard moves (25:49 to 25:54, 26:14 to 26:24), the other leg out the far side.
+- **Knees turned in and out**, one hip to the rock, more often than square on to it (26:09 to 26:20).
+- **Where it eases off, she climbs differently:** upright, more on her feet, a leg stepped out wide to hip height or above (27:32 to 27:36, 21:18 to 21:22).
+- **Feet stayed on** in every still of that climb: cutting feet is for a move that needs it, not a habit.
+
+## Getting over the top (2027-01-01)
+
+For the top-out, before any of it was built. **Looked at as stills, by eye, not as running video; no sound was heard.** Times are the videos' own.
+
+- **[Boulder Lab, topping out](https://youtu.be/FJcU_IKL6t4)**, one climber, three goes (stills every 0.8 to 1.1 s). A gym boulder with a sloping top, so not our square edges:
+  - Head over the edge with the arms still bent, forearms nearly flat on the top (0:39 to 0:41, 1:14 to 1:17).
+  - **One hand turns over to a palm first, the other still holding the edge** (1:18 to 1:21, 1:45 to 1:47). The elbow of the turned hand sticks up and out while she is low.
+  - Chest goes forward over the hands, head well past them, and only then do the arms straighten (0:42 to 0:45, 1:47 to 1:48).
+  - Hands go further in, one at a time; a foot comes up beside and behind them, body folded small, back near level (0:45 to 0:47, 1:22, 1:49).
+  - Second leg follows, hands still down; hands leave last, and she rises through a stoop, back unfolding after the legs (0:48 to 0:49, 1:50 to 1:52).
+  - From head over the edge to standing: about 10 s, 9 s and 9 s.
+- **[Chris Schulte at Fontainebleau](https://youtu.be/oKrATkvFOck)**, real sandstone, 6:02 to 6:32, filmed from far off: a slow shuffle up to the edge, then bent double over it (6:27), hands and feet both on top (6:29), upright by 6:32. Once he goes, about 5 s.
+- **[How To Mantle](https://youtu.be/dSbNqltm6Nk)**: a high foot first, other leg straight below as the counterweight (0:30 to 0:56).
+- **Read:** feet as high as possible first, because feet lead the hips; on a flat ledge it is like getting out of the deep end of a pool, chest over the hands, arms straight, then a toe up to the edge, and stand up slowly ([La Fabrique Verticale](https://lafabriqueverticale.com/en/climbing-techniques-how-to-mantel/)).
+- **Summary only:** keep off the knee; move a hand to make room for the foot ([UKC](https://www.ukclimbing.com/articles/page.php?id=6849), whose page would not give its text, [Climbing House](https://climbinghouse.com/how-to-mantle-technique/), [REI](https://www.rei.com/learn/expert-advice/climbing-techniques.html)).
+
+### Cutting feet, timed (2027-01-01)
+
+Ric, of the first throws and cuts: "Little too floaty and the cuts don't look right". Stepped through at 10 to 14 pictures a second: a tutorial filmed square from the side on a steep board (youtube SUtyz4H-QEg, three cuts), a coach cutting loose under a roof (xjhuDG7oS2g, two), and a boulderer on an overhang (71sOWdAwViM, two). Times read by eye off the frames, good to about 0.1 s.
+
+- The hand is in the air about 0.2 to 0.25 s, and lands as the body stops rising.
+- The feet are still on at the catch. They leave after it, one and then the other, 0.1 to 0.4 s later.
+- From the last foot leaving to hanging straight down: about 0.35 s. The far end of the swing comes about 0.35 s after that.
+- Past the bottom the legs run on behind the hips and the knees fold, heels up behind.
+- Near the far end one knee drives up and that foot goes on, 1.1 to 1.5 s after the feet left; the other follows 0.3 to 0.5 s later. Never both together.
+- Arms, chest and hips make one line from the hands while he swings.
+
+Also looked at: Moonboard case studies (0ZL8elIP9uo) and campusing (HPJnUCg_JOs), too small or without feet to time.
+
+## Scrambling (2027-01-01)
+
+Ric: "What about scrambling?" and "The movement needs to be realistic." The slab is built; blocks, sitting and the ways down are not. Looked at as stills, by eye, without sound. Slopes are judged from the picture, not measured.
+
+**What the game does now** (read, `body.js`): he walks upright, never using his hands, until the ground is about 52 degrees steep (`SLIDES`), slides from there to about 66 (`WALL`), and past that it is a wall.
+
+**Straight up a smooth slab.** [Glenmore Lodge, smearing](https://youtu.be/MtFwOJieF28), an instructor with a pack on a slab of about 45 degrees, side on (1:24 to 1:34, 2:00 to 2:13, a still each half second):
+- **His legs stay upright and his hips stay over his feet.** He does not lie in against the rock as a climber does. His back tips forward from the hips, about 30 to 45 degrees, more as he sets off.
+- **His hands are only out in front of him**, arms nearly straight, palms or fingertips on the rock at about hip to chest height. Often only one is down and the other is free. They seem to steady him and not to pull.
+- Small steps, feet pointing up the slope, heels low, a foot seldom far past the other. Very roughly a step each 0.5 to 1 s. He looks at the rock just ahead of his hands.
+
+**Blocks, sitting and going down.** [Chase Mountains, scrambling basics](https://youtu.be/CLFSD3U1wAU):
+- High step (6:57 to 7:04): hands on the rock in front at chest to head height, one foot straight up to about hip height, knee up by his chest, the other leg straight. Then his weight goes over the high foot and he stands on it.
+- Going down, easy: facing out, knees well bent, sitting low, one hand back or to the side on the rock, one foot at a time (9:16 to 9:20, 9:38 to 9:47).
+- Going down, steeper: he **sits and lowers himself** on his seat and feet (8:11 to 8:18).
+- Going down, steeper again: he turns side on or faces in, both hands on the rock above, and reaches down with a nearly straight leg (8:28 to 8:37).
+- On the gentler crest he walks down upright with no hands (9:08 to 9:12).
+
+**Recordings of real people.** Carnegie Mellon's library, where his walk came from (`PERSON.md`), has nothing called scrambling. Eleven of the nearest were opened (Ric said yes, 2027-01-01), drawn as stick figures, and every step in them found by where a foot stands still and measured, scaled to his legs:
+- 36_04, 36_13, 36_20, 36_28 (blocks) and 13_35, 14_21 (three steps): upright, arms hanging, **no hands**. 19 steps up of 0.25 to 0.5 m: 0.67 s in the air, 0.38 m up and 0.66 m on. **The hips go first**: they have done half their rise before the foot is a fifth of the way along, and all of it by two thirds. The foot goes nearly straight up, is highest a little past half way, and comes down on to the step. Back tipped 10 to 17 degrees.
+- 13_33, 14_33 (a ladder): hands in front at waist to chest height, in turn with the feet; back tipped 18 to 25 degrees.
+- 01_02 (climbing on a playground): the nearest to the slab. 14 steps of more than half a metre up, back tipped 31 to 36 degrees, hips 0.1 to 0.2 m behind the foot he stands on as he starts.
+- 01_06, 01_08: playground too, with sitting, hanging and lowering. Not measured for those yet.
+None is on a slope of bare rock, so lean, step length and the hands on a slab are from the footage above. CIMI4D and AscendMotion ([paper](https://arxiv.org/abs/2503.21268v1)) are climbing on walls, so not this; their terms were not found.
+
+**What was built from it:** `scramble.js`, straight up, down and across a slab. `PERSON.md`, "Scrambling".
+
+### Why feet cut, and how they come back (2027-01-01)
+
+Ric, of the cuts above: "you cut feet genrally going for a move. And then the feet come off the wall and you hold tension to bring it back in". Looked again with that in mind, at 8 to 10 pictures a second where there was a cut:
+
+- "Cutting Feet is Bad Technique" (youtube qDRsm19CAWk), a 45-degree-looking board square from the side, three cuts (96.7, 116.7 and 122.4 s). Every one begins with a drive for a hold. The feet come off as the hand gets there, within about 0.1 to 0.2 s. He goes out as one long piece, legs nearly straight and together; the far end is 0.7 to 1.0 s after the feet leave. In the one shown whole (116.7 s) he comes back in, and only as his hips near the wall do his knees come up and a foot go on, about 1.7 s after they left.
+- Aidan Roberts on the 50-degree Schoolroom board (WlIBLWwzhxQ, 644 to 649 s): hardly any swing. He stays tight and lifts his legs back.
+- A coach on a steep Kilter board (bex5jR5BORQ, 257 and 599 s) and a tutorial on body tension (MfOMBr4wB30): long reaches with the feet kept on, for comparison.
+
+In none of them did anyone let go with both feet only to move them. Times by eye, good to about 0.1 s. "Swinging Off?" (FhCtFLxkl64) and two uncut Red River Gorge climbs were skimmed or filmed from too far off to time.
+
+## Climbing the overhang (2027-01-01)
+
+What was changed because of it is in `PERSON.md`, "Hips first, and weight". **Read as articles and search summaries, and photographs of two routes; no footage was watched.**
+
+- Set the feet, move from the hips, and the hand comes last. Arms stay long between moves ([Climbfit](https://climbfit.com.au/?p=393), [REI](https://www.rei.com/learn/expert-advice/climbing-techniques)).
+- On steep rock a hip turns in to the wall and that shoe pivots on to its outside edge ([Alpine Institute](https://www.alpineinstitute.com/climbing-technique-outside-edge-flag-and-drop-knee/)).
+- A foot with no hold is flagged out to the side for balance ([Gripped](https://gripped.com/?p=31309)). He does, a little, since later that day.
+- **Red River Gorge, looked at in photographs** of [BOHICA](https://www.mountainproject.com/route/106575756/bohica) and Flower Power, at Ric's word; the angles of the walls in them were not measured: the upper arm is one straight line from hold to shoulder, the shoulders hang well below the hands, the hips are low with the knees bent, and only the arm that pulls is bent. A coach's rule is [nearly straight, a few degrees of bend](https://www.ukclimbing.com/articles/page.php?id=12297), shoulders working (from a search summary).
+- Studies judge fluency by how jerky the hips are and how long a climber stands still ([jerk](https://www.researchgate.net/publication/263816970_Climbing_Skill_and_Complexity_of_Climbing_Wall_Design_Assessment_of_Jerk_as_a_Novel_Indicator_of_Performance_Fluency), [review](https://www.frontiersin.org/journals/psychology/articles/10.3389/fpsyg.2017.01744/full)). Only summaries of these two were read.
+
 ## Still to do before building
 
 1. Look at videos and pictures for everything marked *needs pictures*.
