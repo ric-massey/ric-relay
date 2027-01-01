@@ -33,12 +33,12 @@ const Air = (() => {
   const TRIM = [9.4, 4.0];                                                   // metres a second ahead and down, hands up
   const V0 = Math.hypot(...TRIM), DRAG = TRIM[1] / TRIM[0];
   // SI units. Geometry is our mesh; mass, polar and handling are estimates, NOT measured FLiK flight data. FLIGHT.md records each source and limitation.
-  const CANOPY = Object.freeze({ mass: 85, area: 240 * 0.09290304, rho: 1.225, aspect: 2, efficiency: 0.65, line: 3.5, radius: 10, banks: 1.15, builds: 7.5, rears: 1 });      // banks: radians, one toggle all the way down (SPIRAL); rears: how well it answers a back riser (REAR). Judged
+  const CANOPY = Object.freeze({ mass: 85, area: 240 * 0.09290304, rho: 1.225, aspect: 2, efficiency: 0.65, line: 3.5, radius: 10, cells: 7, banks: 1.15, builds: 7.5, rears: 1 });      // banks: radians, one toggle all the way down (SPIRAL); rears: how well it answers a back riser (REAR). Judged
   const CL0 = 2 * CANOPY.mass * G * Math.cos(Math.atan(DRAG)) / (CANOPY.rho * CANOPY.area * V0 ** 2), INDUCED = 1 / (Math.PI * CANOPY.aspect * CANOPY.efficiency), CD0 = CL0 * DRAG - INDUCED * CL0 ** 2;
   /* The skydiving main (nine.js; Ric, 2026-12-31: "Build the nine-cell"). Its area and how wide it is for its depth are the maker's for a 190 (SKYRIG.md). Its glide, 3 to 1, is what one safety adviser gives for most canopies as they are trimmed; a shop gives 2.58 for an
      older one of the same family. NOT found: any measured speed. So its speed is worked out from its size and his weight, at the lift coefficient the BASE wing is already taken to fly at. radius: judged, so that it turns quicker than the BASE wing, as nine cells are said to.
      line: to the middle of him. sewn: where the pilot chute's line is on it (nine.js). opens: how fast the opening clip runs until the slider is down, so the opening takes about twice as long; hardest: g. Those two are judged, inside the 3 to 6 g of most openings (RIG.md) */
-  const NINE = Object.freeze({ ...CANOPY, area: 190 * 0.09290304, aspect: 2.59, line: 3.9, radius: 9, banks: 1.36, rears: 1.22, glide: 3, sewn: [0, 0.251, 4.557], opens: 0.5, hardest: 4.5, builds: 13 });
+  const NINE = Object.freeze({ ...CANOPY, area: 190 * 0.09290304, aspect: 2.59, line: 3.9, radius: 9, cells: 9, banks: 1.36, rears: 1.22, glide: 3, sewn: [0, 0.251, 4.557], opens: 0.5, hardest: 4.5, builds: 13 });
   /** How a wing flies hands up, and what it drags, from its size, its load and its glide. */
   function polar(rig) {
     if (!rig.glide) return { trim: TRIM, cl0: CL0, induced: INDUCED, cd0: CD0 }; const g = Math.atan(1 / rig.glide), induced = 1 / (Math.PI * rig.aspect * rig.efficiency), v = Math.sqrt(2 * rig.mass * G * Math.cos(g) / (rig.rho * rig.area * CL0));
@@ -70,7 +70,9 @@ const Air = (() => {
      stroke: metres, 6 inches; goes: whole pulls a second as he starts down, and heavy: the share of that gone by the bottom, for a riser is much heavier than a toggle (the British manual): 4 inches take him over half a second (Ric, 2027-01-01: "should be heavy"); ups: and let up; turn: against a whole toggle;
      flat: radians a second it is turned with no bank; brakes: how much more of that with the tail held right down, for a riser turns him more while the brakes are set (the British manual; until Ric asked, 2027-01-01, it was the other way round here); lifts: as so much toggle on both; stalls: how far down both must be; comes: seconds to let go. All but the stroke and the stall's depth are judged, turn, flat and each wing's `rears` set so that a key held on a riser turns him nine tenths as fast as the same key on a toggle (Ric, the same day: it "starts just as quick but is maybe 10% less aggressive", "than with the handles") */
   const REAR = { stroke: 0.15, goes: 1.8, heavy: 0.85, ups: 3, turn: 0.45, flat: 0.11, brakes: 3, lifts: 0.6, stalls: 0.85, comes: 1.1 };
-  const RIPPED = 0.9;                                                        // how much more a ripped wing drags, for the share of it that is gone (4.6). Judged
+  /* What a ripped wing loses for the share of its span that is open (4.6; Cut.costs), worked out from parafoils flown with slits cut in the top: 14% open took one from 3.2 ahead for 1 down to 2.5, 56% to 1.1 and a
+     quarter off its speed (Gavrilovski 2012). lift: of that share; drag: in shares of its lift. Theirs come to 0.3, and 0.6 to 0.8; a 370 square foot jumper's canopy flown the same way, to nearer 0.5 (RESEARCH.md 4.6) */
+  const RIPPED = { lift: 0.3, drag: 0.65 };
 
   /* Rough air and what it does to the wing (Ric, 2026-12-30: "Add collapses"). A canopy keeps its shape only by the air running into its front. Behind a cliff the wind breaks up, and now and then half of it
      folds (it turns and dives toward the folded half) or its whole front tucks under (it drops), and then it fills again. Read: wind is broken up for 10 to 20 heights behind a thing that stands in it
@@ -120,7 +122,7 @@ const Air = (() => {
         const lean = w.roll.to((clamp(Math.atan(steer * (1 + SPIRAL.tight * hard) * mix(far * far, s * s, hard) / (G * rig.radius)), -most, most) + rough(w.t * 2.3, 54) * 0.10 * air) * open * (1-st), h);
         w.rate = G * Math.tan(lean) / Math.max(2, mix(far, s, hard * SPIRAL.speed)); w.rate += w.whirl + (w.rear[1]-w.rear[0])*REAR.flat*rig.rears*(1+REAR.brakes*(l+r)/2)*open*(1-st); w.yaw += w.rate * h;
         // lift is square to the way it goes and leans with the wing; drag is straight back
-        const q = 0.5 * rho * s * s * rig.area / rig.mass * grip, slow = clamp((s - 2.5) / 2.5, 0, 1), cl = CL0 * (1 + LIFTS * b * (1 - SPIRAL.slips * hard)) * (1-0.32*front) * slow * (1 - 0.85 * st) * (1 - FOLDS.lift * f), cd = flies.cd0 + flies.induced * cl * cl + CL0 * ((0.10*b + 0.13*b*b + Math.abs(one)*0.10) * (1 - SPIRAL.clean * deep) + RIPPED * rips), up = q*cl, back = q*mix(mix(mix(cd, 1.0, st), 0.62, limp), FOLDS.drag, f), d = rel.map((a) => a / s);
+        const q = 0.5 * rho * s * s * rig.area / rig.mass * grip, slow = clamp((s - 2.5) / 2.5, 0, 1), cl = CL0 * (1 + LIFTS * b * (1 - SPIRAL.slips * hard)) * (1-0.32*front) * slow * (1 - 0.85 * st) * (1 - FOLDS.lift * f), cd = flies.cd0 + flies.induced * cl * cl + CL0 * ((0.10*b + 0.13*b*b + Math.abs(one)*0.10) * (1 - SPIRAL.clean * deep) + RIPPED.drag * rips), up = q*cl, back = q*mix(mix(mix(cd, 1.0, st), 0.62, limp), FOLDS.drag, f), d = rel.map((a) => a / s);
         const fx = Math.sin(w.yaw), fz = -Math.cos(w.yaw), rx = Math.cos(w.yaw), rz = Math.sin(w.yaw);
         let u = [-d[1] * d[0], 1 - d[1] * d[1], -d[1] * d[2]]; let ul = Math.hypot(...u); if (ul < 0.25) { const on = fx*d[0]+fz*d[2]; u = [fx-on*d[0], -on*d[1], fz-on*d[2]]; ul = Math.hypot(...u); } u = u.map((a) => a / (ul || 1));      // coming straight down, it starts forward the way it faces
         // Orthonormal lift basis: lift must do NO work on airspeed, including in a bank. The old heading-right vector was not perpendicular to velocity.
@@ -230,6 +232,6 @@ const Air = (() => {
   const caught = (t) => { let i = 0; while (i < CATCH.length - 2 && t >= CATCH[i + 1][0]) i++; const [a, x] = CATCH[i], [b, y] = CATCH[i + 1]; return mix(x, y, clamp((t - a) / (b - a), 0, 1)); };
   const HARDEST = 6.5;                                                       // g: a firm opening. Real ones are usually 3 to 6 (RIG.md)
 
-  return { NINE, polar, behind, FOLDS, STALL, SPIRAL, REAR, falls, bites, HOLDS, flips, wing, pilot, TOW, spring, rough, caught, clamp, mix, ease, wrap, TRIM, HARDEST, G, CANOPY, CL0, CD0, density, payload };
+  return { NINE, polar, behind, FOLDS, STALL, SPIRAL, REAR, RIPPED, falls, bites, HOLDS, flips, wing, pilot, TOW, spring, rough, caught, clamp, mix, ease, wrap, TRIM, HARDEST, G, CANOPY, CL0, CD0, density, payload };
 })();
 if (typeof module === "object") module.exports = Air;

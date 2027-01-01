@@ -95,9 +95,9 @@ const Sail = (() => {
 
   /** How full of air each half cell should be, and how loose the cloth is. */
   function fills(me, g, dt) {
-    const { w } = me, { H } = w, o = g.fly[2], T = g.fault, burst = g.torn || 0;
+    const { w } = me, { H } = w, o = g.fly[2], T = g.fault, leaks = g.leaks;
     for (let i = 0; i < H; i++) {
-      const x = ((i + 0.5) / H * 2 - 1) * 3, side = x > 0 ? 0 : 1, out = abs(x) / 3, empty = letGo(g, x), a = atan2(w.rest[w.id(0, 4, i * 2 + 1) * 3], w.rest[w.id(0, 4, i * 2 + 1) * 3 + 2] - 0.5), f = g.fold[side] * st(0.10, 0.70, abs(a)); let to = o * (1 - 0.55 * empty[0]) * (1 - 0.96 * empty[1]) * (1 - 0.9 * min(1, f * 1.2)) * (1 - 0.7 * min(1, g.fold[2] * 1.2)) * (1 - 0.25 * burst);
+      const x = ((i + 0.5) / H * 2 - 1) * 3, side = x > 0 ? 0 : 1, out = abs(x) / 3, empty = letGo(g, x), a = atan2(w.rest[w.id(0, 4, i * 2 + 1) * 3], w.rest[w.id(0, 4, i * 2 + 1) * 3 + 2] - 0.5), f = g.fold[side] * st(0.10, 0.70, abs(a)); let to = o * (1 - 0.55 * empty[0]) * (1 - 0.96 * empty[1]) * (1 - 0.9 * min(1, f * 1.2)) * (1 - 0.7 * min(1, g.fold[2] * 1.2)) * (1 - 0.97 * (leaks ? leaks[i] : 0));      // leaks: what its rips let out of each (cutaway.js)
       if (T[1] > 0 && T[0] > 3.5) { const d = (a - T[2] * 0.40) * T[2]; if (T[0] < 4.5) to *= 1 - T[1] * (0.75 * exp(-d * d / 0.03) + 0.35 * st(0.02, 0.25, d)); else if (T[0] < 5.5) to *= 1 - T[1] * 0.6 * st(0.16, 0.34, a * T[2]) * (1 - st(0.66, 0.9, a * T[2])); else if (T[0] < 6.5) to *= 1 - T[1] * 0.9 * st(-0.12, 0.45, a * T[2]); }
       if (o < 1) to *= clamp(o * 1.6 - out * 0.5 * (1 - o) - 0.12 * (0.5 + 0.5 * sin(i * 5.1)) * (1 - o), 0, 1);      // the middle cells first, and no two quite alike
       if (g.bump && g.bump[0] > 0.02) to *= 1 - 0.75 * g.bump[0] * (g.bump[1] < 2.5 ? 1 - 0.6 * st(0.3, 0.9, abs(a)) : st(0.3, 0.9, a * g.bump[2]));      // and what was hit loses some of its air
@@ -171,6 +171,30 @@ const Sail = (() => {
     for (let q = 0; q < w.lines.length; q++) { const o = w.lines[q].p; for (const d of [0, 1]) if ((o % U) + d < U) pic[(o + d) * 4 + 3] = pic[(o - U + d) * 4 + 3] = me.slack[q] * much; } return pic; }
   /** Where the middle of what a brake line holds is. side: 0 his left, 1 his right. */
   const holds = (me, side) => { const { w, X } = me, q = [0, 0, 0]; for (const s of ENDS[w.H]) { const i = w.id(1, V - 1, clamp(Math.round((side ? s : w.H - s) * 2), 0, w.U - 1)) * 3; for (let k = 0; k < 3; k++) q[k] += X[i + k] / 4; } return q; };
-  return { of, make, step, touch, picture, holds, shape, V, RING, PLAN };
+  /* The loose cloth at a rip (Ric, 2027-01-01: "Make them look better make different types of rips"). In air, torn cloth isn't gone: it is blown out of the hole and streams back from the edge that still holds it, and cracks. So each rip has its flaps, made anew every frame from where the cloth is: a slit its two lips,
+     a corner its three-cornered tongue, a panel two or three ragged streamers off its back edge. land.js cuts the same shapes out of the wing, and paints these with the same cloth. Gives a row of numbers for each point: where, which way it faces, its place on the cloth, which skin, metres to its torn edge. The movement is judged: no film of one close up was found */
+  const SNAP = 11, flaps = (me, list, t, speed) => {
+    const { w, out: X } = me, { U, H, plan } = w, span = H * plan[2], chord = plan[1], v = [], tri = [], O = [0, 0, 0];
+    const at = (x, a, l, to) => { const c = clamp(x * H * 2, 0, U - 1), i = min(U - 3, 2 * Math.floor(c / 2)), f = c - i, A = [(f - 1) * (f - 2) / 2, f * (2 - f), f * (f - 1) / 2], rows = l ? w.low : w.up; let j = 0; while (j < V - 2 && a > rows[j + 1]) j++; const g = clamp((a - rows[j]) / (rows[j + 1] - rows[j]), 0, 1), B = [g * (-0.5 + g * (1 - 0.5 * g)), 1 + g * g * (-2.5 + 1.5 * g), g * (0.5 + g * (2 - 1.5 * g)), g * g * (-0.5 + 0.5 * g)];
+      to[0] = to[1] = to[2] = 0; for (let q = 0; q < 4; q++) for (let p = 0; p < 3; p++) { const o = w.id(l, clamp(j + q - 1, 0, V - 1), i + p) * 3, k = A[p] * B[q]; to[0] += X[o] * k; to[1] += X[o + 1] * k; to[2] += X[o + 2] * k; } return to; };
+    const unit = (d) => { const l = hypot(...d) || 1; return d.map((x) => x / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+    /** One flap. edge(h): where it is still held, h 0 to 1 along it, metres across and back from the rip's middle; into: which way the hole is from there; long(h): how much cloth; seed. */
+    const flap = (r, l, edge, into, long, nh, nr, seed, side) => {
+      const first = v.length / 10, rows = []; for (let i = 0; i <= nh; i++) {
+        const h = i / nh, e = edge(h), L = long(h), x = clamp(r[0] + e[0] / span, 0.001, 0.999), a = clamp(r[1] + e[1] / chord, 0.01, 0.995), p = [...at(x, a, l, O)], px = at(min(x + 0.006, 1), a, l, [0, 0, 0]), pa = at(x, min(a + 0.02, 1), l, [0, 0, 0]), back = a > 0.975 ? null : 1, p0 = at(max(x - 0.006, 0), a, l, [0, 0, 0]), p1 = at(x, max(a - 0.02, 0.005), l, [0, 0, 0]);
+        const across = unit(px.map((q, k) => q - p0[k])), aft = unit((back ? pa : p).map((q, k) => q - p1[k])), out = unit(cross(across, aft)).map((q) => l ? q : -q); if ((l ? -1 : 1) * (out[2] + 0.0) < -0.2) out.forEach((q, k) => { out[k] = -q; });
+        const d0 = across.map((q, k) => q * into[0] + aft[k] * into[1]), row = []; for (let k = 0; k < 3; k++) p[k] += out[k] * 0.004 - d0[k] * 0.012; let y = 0;
+        for (let j = 0; j <= nr; j++) {
+          const f = j / nr, s = f * L; row.push([...p]); v.push(p[0], p[1], p[2], out[0], out[1], out[2], x + into[0] * s / span, a + into[1] * s / chord, l, side ? min(L - s, h * side, (1 - h) * side) : L - s);
+          const step_ = L / nr, wave = sin(t * SNAP * (0.8 + 0.4 * seed) - s * 9 + seed * 20 + h * 1.7) + 0.5 * sin(t * SNAP * 1.9 - s * 15 + h * 4 + seed * 7), loose = st(0, 0.5, s + 0.06), blow = exp(-s / 0.10), bend = exp(-s / 0.07), g = clamp(speed / 11, 0.5, 1.6), lift = (0.9 * blow + 0.10 + 0.55 * loose * wave * g - clamp(y - 0.10, -0.3, 0.3) * 1.5), sway = 0.28 * loose * sin(t * 5.1 * g + seed * 9 - s * 4);
+          const d = unit([0, 1, 2].map((k) => d0[k] * bend * 0.8 + out[k] * lift + aft[k] * (1 - 0.9 * blow) + across[k] * sway)); for (let k = 0; k < 3; k++) p[k] += d[k] * step_; y += (d[0] * out[0] + d[1] * out[1] + d[2] * out[2]) * step_; if (y < 0.006) { for (let k = 0; k < 3; k++) p[k] += out[k] * (0.006 - y); y = 0.006; } } }
+      const n = nr + 1; for (let i = 0; i <= nh; i++) for (let j = 0; j <= nr; j++) { const o = (first + i * n + j) * 10, P_ = (a, b) => { const q = (first + clamp(a, 0, nh) * n + clamp(b, 0, nr)) * 10; return [v[q], v[q + 1], v[q + 2]]; }, a = P_(i + 1, j), b = P_(i - 1, j), c = P_(i, j + 1), d = P_(i, j - 1), m = unit(cross(a.map((q, k) => q - b[k]), c.map((q, k) => q - d[k]))), s = m[0] * v[o + 3] + m[1] * v[o + 4] + m[2] * v[o + 5] < 0 && j < 2 ? -1 : 1; v[o + 3] = m[0] * s; v[o + 4] = m[1] * s; v[o + 5] = m[2] * s; if (i < nh && j < nr) { const q = first + i * n + j; tri.push(q, q + n, q + n + 1, q, q + n + 1, q + 1); } } };
+    for (const r of list) { const kind = r[4] ?? 2, skins = r[5] ?? 3, h_ = r[2], c = cos(r[3]), s = sin(r[3]), turned = (u, q) => [u * c - q * s, u * s + q * c], seed = r[7] ?? 0.5; for (let l = 0; l < 2; l++) {
+      if (!(skins & (l + 1))) continue;
+      if (kind === 3) { const many = max(2, Math.round(r[6] * 3.2)), W = 2 * r[6] / many; for (let i = 0; i < many; i++) { const own = (sin((i + 1) * 12.99 + seed * 78.2 + l * 3) * 43758.5) % 1, k = abs(own), x0 = -r[6] + W * i, L = min(1.9, 2 * h_ * (0.35 + 0.45 * k)); flap(r, l, (h) => [x0 + W * h, h_], [0, -1], (h) => L * (0.72 + 0.28 * sin(h * 5 + k * 9)), 6, 16, k, W); } }
+      else if (kind === 1) { const A = turned(h_, -0.7 * h_), B = turned(-h_, 0.7 * h_), C = turned(-h_, -0.7 * h_), e = [B[0] - A[0], B[1] - A[1]], m = hypot(...e), n = [-e[1] / m, e[0] / m], d = (C[0] - A[0]) * n[0] + (C[1] - A[1]) * n[1], foot = ((C[0] - A[0]) * e[0] + (C[1] - A[1]) * e[1]) / m / m, into = n.map((q) => q * Math.sign(d)); flap(r, l, (h) => [A[0] + e[0] * h, A[1] + e[1] * h], into, (h) => abs(d) * max(0.02, h < foot ? h / foot : (1 - h) / (1 - foot)), 10, 7, seed, 0); }
+      else if (kind === 2) for (const q of [-1, 1]) { const wide = 1.3 * (0.03 + 0.14 * h_), into = turned(0, -q); flap(r, l, (h) => { const u = h * 2 - 1; return turned(u * h_, q * wide * (1 - u * u)); }, into, (h) => { const u = h * 2 - 1; return max(0.006, wide * (1 - u * u)); }, 14, 5, (seed + q * 0.31 + 1) % 1, 0); } } }
+    return { v: new Float32Array(v), tri: new Uint16Array(tri) }; };
+  return { of, make, step, touch, picture, holds, flaps, shape, V, RING, PLAN };
 })();
 if (typeof module === "object") module.exports = Sail;

@@ -26,10 +26,12 @@ const Haul = (() => {
       const hold = HOLDS[s.kind], k = luck(); c.snag = { ...s, holds: hold[0] + (hold[1] - hold[0]) * k ** 1.3, way: [...c.pull], work: 0, load: 0, hit: 0, age: 0, off: [s.at[0] - c.mid[0], s.at[2] - c.mid[2]] }; c.told = { what: "snag", kind: s.kind, n: (c.told?.n || 0) + 1 }; }
     /** It comes away: with a rip, or only off the twig. force: newtons it went at. */
     function goes(c, force, rip) {
-      const s = c.snag; c.snag = null; c.slip = 0; c.told = { what: rip ? "rip" : "free", kind: s.kind, n: (c.told?.n || 0) + 1 }; if (!rip) return; const list = c.torn ||= [], w = across(c), a = s.off[0] * w[0] + s.off[1] * w[1], long = clamp(0.16 + force / 9000, 0.18, 0.7);
+      const s = c.snag; c.snag = null; c.slip = 0; c.told = { what: rip ? "rip" : "free", kind: s.kind, n: (c.told?.n || 0) + 1 }; if (!rip) return; const list = c.torn ||= [], w = across(c), a = s.off[0] * w[0] + s.off[1] * w[1];
+      // What it caught on makes the rip (KIND in cutaway.js): a stone under it a small hole; a thorn two cuts at right angles and a flap; an edge of rock a long slit. Woven cloth tears along its threads, so front to back or side to side, and hardly ever both skins at once. The sizes are judged
+      const [kind, long] = s.kind === "bush" ? [1, clamp(0.05 + force / 14000, 0.07, 0.28)] : s.kind === "ground" ? [0, clamp(0.03 + force / 20000, 0.04, 0.12)] : [2, clamp(0.16 + force / 9000, 0.18, 0.7)];
       // where on the wing: across it by how far to the side it caught, and somewhere from its front to its back. A tear runs on from one that is near
       const at = [clamp(0.5 + a / 4.4, 0.06, 0.94), 0.2 + 0.65 * luck()], by = list.find((t) => Math.hypot((t[0] - at[0]) * 6, (t[1] - at[1]) * 3.3) < 0.8) || (list.length >= TEARS ? list[Math.floor(luck() * TEARS) % TEARS] : null);
-      if (by) by[2] = Math.min(1.1, by[2] + long * 0.6); else list.push([...at, long, 1.57 + (luck() - 0.5) * 1.5]);
+      if (by) { by[2] = Math.min(1.1, by[2] + long * 0.6); if (by[2] > 0.2 && by[4] < 2) by[4] = 2; } else { const way = luck(), skin = luck(); list.push([...at, long, (way < 0.65 ? 1.57 : 0) + (way - 0.5) * 0.14, kind, skin < 0.45 ? 1 : skin < 0.85 ? 2 : 3, 0, luck(), 0]); }
     }
     /** Before he moves. want: which way he wants to go, and how fast. Gives back what of it he can, and leaves in c: load, newtons in the lines; lean, 0 to 1, how hard he pulls. */
     function strains(c, want, v, p, dt) {

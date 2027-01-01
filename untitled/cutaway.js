@@ -81,14 +81,48 @@ const Cutaway = (() => {
   const burns = (heat) => { const half = heat * SHARE / MELTS / 2; return half > 0.03 ? Math.min(SEAM, half) : 0; };
   /** The heat of a reserve dragged up through the main's lines as fast as this. */
   const rubbed = (s, speed) => 0.5 * RHO * speed * speed * 0.3 * (Math.exp(GRIPS * s.wound) - 1) * 2;
-  /** The air stretches the cloth, and a hole long enough for how fast he goes runs on until it meets a seam. t: [across the wing, how far back, half its length, which way it runs] (land.js) */
-  const runs = (t, speed, dt) => { if (0.75 * 0.5 * RHO * speed * speed * t[2] > TEARS && t[2] < SEAM) t[2] = Math.min(SEAM, t[2] + dt * 4); return t; };
+  /* RIPS (TODO.md 4.6; Ric, 2027-01-01: "make different types of rips. If you can stick your head in it ... and if you can put your body through it isn't there a chance it rips more and it could fall apart").
+     One is a list: [across the wing 0 to 1, 1 his left; how far back 0 to 1; half its length, metres; which way it runs, 1.57 front to back; its KIND; which skin, 1 top, 2 bottom, 3 both; half how wide, metres, of a panel; a number of its own, for its looks; how far the next seam has gone]. With only the first four it is a slit through both.
+     KIND: hole, a small puncture; corner, what a thorn leaves, two cuts at right angles with a flap between them; slit, a long straight one; panel, a cell's cloth gone from seam to seam.
+     It is not luck that decides whether one runs on, but the air. The pull on the cloth at the end of a rip goes up with the pressure and with how long it is (the same sum the holes in a reserve had). Over TEARS the cloth goes, as far as the next seam. Over SEWN the seam goes too: then it is a panel, and then the cell beside it.
+     So one a hand goes in never runs; one a head goes in runs to a seam on a firm opening; and one a body goes through can take the canopy apart. TEARS is the cloth's own 5 lb. SEWN, that a taped seam holds six times as much, is judged */
+  const HOLE = 0, CORNER = 1, SLIT = 2, PANEL = 3, SEWN = 130, size = (rig) => { const span = Math.sqrt(rig.area * rig.aspect); return [span, span / rig.aspect, span / rig.cells]; };
+  /** Pascals on the cloth: the air he flies through, or as he opens, what holds so many g of him up spread over the whole wing. */
+  const presses = (speed, g, open, rho, rig) => Math.max(0.5 * rho * speed * speed * open, Math.min(g, 9) * MASS * 9.81 / rig.area);
+  /** It becomes a panel: all of the cell it is in, on that skin. */
+  const blows = (t, rig) => { const [, chord, cell] = size(rig), i = clamp(Math.floor(t[0] * rig.cells), 0, rig.cells - 1), half = clamp(Math.max(t[2], 0.3 * chord), 0, 0.43 * chord); t[5] = t[5] ?? 3; t[7] = t[7] ?? 0.5; t[0] = (i + 0.5) / rig.cells; t[1] = clamp(t[1], 0.05 + half / chord, 0.96 - half / chord); t[2] = half; t[3] = 1.5708; t[4] = PANEL; t[6] = cell / 2; t[8] = 0; return t; };
+  /** A rip under so much air for so long. Changes it, and says what went: "" nothing, "runs" the cloth, "seam" a seam. */
+  function grows(t, pascals, dt, rig) {
+    const pull = 0.75 * pascals * Math.max(t[2], t[6] || 0); if (pull <= TEARS) return ""; const [, chord, cell] = size(rig);
+    if (t[4] !== PANEL) { const seam = SEAM * Math.max(1, Math.ceil(t[2] / SEAM - 0.01)); if (t[2] < seam - 1e-6) { t[2] = Math.min(seam, t[2] + dt * 4); if (t[2] > 0.2) t[4] = SLIT; return "runs"; } if (pull <= SEWN) return ""; blows(t, rig); return "seam"; }
+    if (pull <= SEWN) return ""; if (t[2] < 0.43 * chord) { t[2] = Math.min(0.43 * chord, t[2] + dt * 4); t[1] = clamp(t[1], 0.05 + t[2] / chord, 0.96 - t[2] / chord); }
+    const lo = Math.round(t[0] * rig.cells - t[6] / cell), hi = Math.round(t[0] * rig.cells + t[6] / cell); if (hi - lo >= rig.cells) return ""; t[8] = (t[8] || 0) + dt * 4 / cell; if (t[8] < 1) return "runs"; t[8] = 0;
+    const up = lo <= 0 || hi < rig.cells && rig.cells - hi >= lo; t[0] += (up ? 0.5 : -0.5) / rig.cells; t[6] += cell / 2; return "seam";      // the next cell, on the side with more of them left
+  }
+  /** How empty each cell is for its holes, 0 to 1, his right first. What comes in at a cell's mouth goes out again through the hole, faster through the top, where the air outside sucks, than through the bottom: the plain sum for two openings one after the other. MOUTHS: how high a mouth is, metres (judged from the mesh).
+      SUCKS: the pressure outside against that of the air he meets, top and bottom. Judged */
+  const MOUTHS = 0.30, SUCKS = [-1, 0.2], empties = (list, rig) => {
+    const [span, , cell] = size(rig), out = new Array(rig.cells).fill(0), by = new Array(rig.cells).fill(0); for (const t of list || []) {
+      const k = t[4] ?? SLIT, skin = t[5] ?? 3, wide = k === PANEL ? t[6] : k === SLIT ? Math.max(0.05, t[2] * Math.abs(Math.cos(t[3]))) : t[2], area = k === PANEL ? 4 * t[2] * t[6] : k === SLIT ? 1.33 * t[2] * 2 * gapes(t[2]) : 1.4 * t[2] * t[2], x = t[0] * span;
+      for (let i = 0; i < rig.cells; i++) { const a = area * Math.max(0, Math.min((i + 1) * cell, x + wide) - Math.max(i * cell, x - wide)) / (2 * wide); if (skin & 1) { out[i] += a; by[i] += a * (1 - SUCKS[0]); } if (skin & 2) { out[i] += a; by[i] += a * (1 - SUCKS[1]); } } }
+    return out.map((q, i) => q ? Math.min(1, q * by[i] / ((cell * MOUTHS) ** 2 + q * q)) : 0); };
+  /** The same for each half cell, and for the whole of it once it has come apart: what sail.js draws. */
+  const leaks = (list, rig) => { const all = 0.75 * fails(costs(list, rig)[0]); return empties(list, rig).flatMap((e) => [Math.max(all, e), Math.max(all, e)]); };
+  /** Half how wide a slit gapes, metres, in the middle of it. land.js draws the same */
+  const gapes = (half) => 1.3 * (0.03 + 0.14 * half);
   /** A hole somewhere on that side of it, along the way the lines run. */
-  const hole = (half, side, luck) => [clamp(0.5 + side * (0.08 + 0.30 * luck()), 0.06, 0.94), 0.25 + 0.45 * luck(), half, 1.5708 + 0.5 * (luck() - 0.5)];
+  const hole = (half, side, luck) => [clamp(0.5 + side * (0.08 + 0.30 * luck()), 0.06, 0.94), 0.25 + 0.45 * luck(), half, 1.5708 + 0.5 * (luck() - 0.5), SLIT, 3, 0, luck(), 0];
   /** Holes from opening faster than it was proved for: none at all below TESTED. */
   const bursts = (speed, luck) => speed <= TESTED ? [] : Array.from({ length: Math.min(3, 1 + Math.floor((speed - TESTED) / 6)) }, (_, i) => hole(SEAM, i % 2 ? -1 : 1, luck));
-  /** What holes cost: how much of the wing is gone, a cell for one from seam to seam, and to which side of it, 1 his left. cells: how many it has. Judged */
-  const costs = (list, cells) => { let gone = 0, side = 0; for (const t of list || []) { const k = 0.8 * t[2] / SEAM / cells; gone += k; side += k * (t[0] - 0.5) * 2; } return [Math.min(0.6, gone), side]; };
+  /** What holes cost (TODO.md 4.6): the share of his wing's span that is spoilt, and to which side of it, 1 his left. rig: whose size it is (air.js).
+      Real parafoils have been flown with slits cut in the top, some at one side only, and the glide and turn measured (Gavrilovski 2012, Scheuermann 2015; RESEARCH.md 4.6): what counts is how much of the span
+      is open and how far forward, so a rip from front to back costs less than one as long from side to side. How wide it gapes is land.js's. AFT: what one costs by where its front end is, nose to tail, a third
+      of the way back being 1: the order is measured, the numbers between are judged */
+  const AFT = [1.3, 1.1, 1, 0.8, 0.65, 0.5, 0.35, 0.22, 0.1], aft = (x) => { const k = clamp(x, 0, 1) * 8, i = Math.min(7, Math.floor(k)); return AFT[i] + (AFT[i + 1] - AFT[i]) * (k - i); };
+  /* A hole as wide as it is long spoils a little more than its width (1.5, judged). UNDER: what one in the bottom skin alone costs against one in the top: the tests cut only the top, and a tear of 5 to 6 ft in the bottom of a middle cell is said to have flown well. Judged. A cell that has lost its air through a hole is lost as well, for as much of the span as it is */
+  const UNDER = 0.4, costs = (list, rig) => { const [span, chord] = size(rig); let gone = 0, side = 0; for (const t of list || []) { const kind = t[4] ?? SLIT, k = (kind === PANEL ? 2 * t[6] : kind === SLIT ? 2 * t[2] * Math.abs(Math.cos(t[3])) + 1.7 * (0.05 + 0.17 * t[2]) : 3 * t[2]) / span * aft(t[1] - t[2] * Math.abs(Math.sin(t[3])) / chord) * (t[5] !== 2 ? 1 : kind === PANEL ? 0.8 : UNDER); gone += k; side += k * (t[0] - 0.5) * 2; } empties((list || []).filter((t) => t[4] !== PANEL), rig).forEach((e, i) => { const k = e / rig.cells; gone += k; side += k * ((i + 0.5) / rig.cells - 0.5) * 2; }); const most = Math.min(1, 1 / (gone || 1)); return [gone * most, side * most]; };
+  /** With about this much of it gone it isn't a wing any more, but cloth on lines. RAG: metres a second he comes down under that; WHIRLS: how fast the side that is left turns him, radians a second. All judged: a skydiver whose two cells burst wrote that it spun too hard to look up (RESEARCH.md 4.6), and slits over 56 in 100 of the span were still flown, straight */
+  const RAG = 21, WHIRLS = 3.4, fails = (gone) => { const k = clamp((gone - 0.40) / 0.32, 0, 1); return k * k * (3 - 2 * k); };
   /** Metres a second he comes down in it. */
   const sinks = (s) => LEANS[0] + (LEANS[1] - LEANS[0]) * s.choke;
   /** The reserve's cloth in a tangle stays under the main's. q: a point from the main's rings, [left, back, up], in the main's frame; k: how much. The same sum as under() in land.js: the main's lower side is 3.54 + .176 y from the rings, less where the knot pulls it down */
@@ -156,7 +190,7 @@ const Cutaway = (() => {
     me.loose = () => me.pulls.filter((p) => p.held).map((p) => ({ piece: p.h.piece, ...p.held }));
     return me;
   }
-  const api = { make, pair, pressed, under, into, follows, tangle, holds, wrestle, parts, trails, burns, rubbed, runs, hole, bursts, costs, sinks, drags, bag, APART, FORE, TOUCH, MEET, TESTED, SEAM, BESIDE, SINKS, REACH, PEEL, OUT, DROPS, force: null };      // force: "tangle", "side", "bi" or "wrap" (the main catches the reserve as it leaves), every time two are out. index.html?two=tangle sets it, to look at one
+  const api = { make, pair, pressed, under, into, follows, tangle, holds, wrestle, parts, trails, burns, rubbed, grows, presses, blows, leaks, gapes, fails, RAG, WHIRLS, PANEL, hole, bursts, costs, sinks, drags, bag, APART, FORE, TOUCH, MEET, TESTED, SEAM, BESIDE, SINKS, REACH, PEEL, OUT, DROPS, force: null };      // force: "tangle", "side", "bi" or "wrap" (the main catches the reserve as it leaves), every time two are out. index.html?two=tangle sets it, to look at one
   return api;
 })();
 if (typeof module === "object") module.exports = Cutaway;
