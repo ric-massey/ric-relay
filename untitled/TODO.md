@@ -65,10 +65,20 @@ The same keys for BASE and skydiving. Ric's model is the controls at BASE jump.o
 
 ## 5. On the ground and at the edge
 
-- [ ] **5.1 Walking sideways and backward.**
+- [ ] **5.1 Walking: forward, sideways, backward and diagonal.** Ric, 2027-01-01: "Walking sideways and backwards are imprtant too and diagonal. All those are a bit different. And the walk itself. Need fixed. Research needs to be done into them". *Now:* there is one walk, forward. Whichever way he is sent, he turns to face it and walks that way (`walk()` in `body.js`), so he never steps sideways or backward. **Research each one by itself first** (videos and recordings of real people, into `RESEARCH.md`), because each is a different movement and not the forward walk turned or played in reverse:
+  - [ ] **The walk itself.** It needs fixing too. *Now:* a recording of a real person, `35_01` (`PERSON.md`, "Walking and running, from real people"). *Ask Ric* what looks wrong to him, and look at it close up from several sides.
+  - [ ] **Sideways**, left and right.
+  - [ ] **Backward.**
+  - [ ] **Diagonal**, forward and backward, to both sides.
+  - [ ] **Changing from one to another**, and starting and stopping in each. *To find out:* when a real person steps sideways or backward, and when they just turn and walk.
 - [ ] **5.2 E after landing:** E takes off the pack; E again at the pack starts packing.
 - [ ] **5.3 With the parachute out after landing, he can still jump and deploy it**, so from a ledge he can do a tard over (Q4). *Note:* this changes his 2026-12-31 rule that he can't deploy again until he has packed. Update `AGENTS.md`, `README.md` and `SKYRIG.md` with it.
 - [ ] **5.4 Better tard over animation, and he can move** (Q4).
+- [ ] **5.5 What the parachute does when he lands.** *Now:* the same scripted fall every time (`settling()` in `body.js`): it tips straight back like a board and lies about 4 m behind him after 2.6 s. How fast he lands, the toggles and the wind change nothing, and it never pulls on him as it comes down. In real life:
+  - [ ] It falls by how he lands. *Note:* in calm air it can probably fly on over him and fall in front or to one side if he stops quickly, and sink behind him if he holds the flare and takes a few steps. No source found yet: *needs landing videos.*
+  - [ ] It loses its air bit by bit, often one side first, and does not tip over in one piece. *Also needs videos.*
+  - [ ] The toggles still work once he is down: one pulled all the way in collapses it ([USPA](https://www.uspa.org/skydiveschool/e)).
+  - [ ] In strong wind it drags him and can fill again, until he collapses it or cuts it away ([USPA](https://www.uspa.org/skydiveschool/e), [paraglider pilots](https://flybubble.com/blogs/blog/strong-wind-landings-killing-your-paraglider)). *Note:* wind has been off since 2026-12-30 because Ric asked, so ask him before building this one.
 
 ## 6. The skydiving rig
 
