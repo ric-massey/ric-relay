@@ -45,7 +45,7 @@ highline, basejumping game. thats why moab was chosen its the adventure extreme 
   - **E picks it up, holds it and puts it away: built 2026-12-31.** "i think e will be interact and youll be able to pick up your pilot and hold it or sdomething", then "build step 2, E picks up the pilot chute". On the ground only; in the air E still rolls him. Whether E is "interact" for other things too is not settled.
   - **He packs it himself, by holding E: built 2026-12-31.** "make it so you have to walk up to the chute after you land and hold e to put it up there should be an animation of him packing it. realistically." Since later that day it is step by step with your own hand, on all three parachutes, and some mistakes cause
     trouble in the next opening: `PACKING.md`.
-  - **He can pull it around, and it snags, rips or pulls him back: built 2026-12-31.** "You should be able to pull the parachute around. It just can snag on stuff and rip or pull you back if you have momentum." Open, and his to say: should a ripped canopy fly worse, and how is it mended?
+  - **He can pull it around, and it snags, rips or pulls him back: built 2026-12-31.** "You should be able to pull the parachute around. It just can snag on stuff and rip or pull you back if you have momentum." A ripped canopy flies worse (Ric, 2027-01-01). Open, and his to say: how is it mended?
   - **Until he packs it he is tied to it: built 2026-12-31.** "you should get stuck unless you cuttaway C but then your chute stays there and you cant deploy again you have to go get your chute and pack it."
   - Static lines and rollovers are built (2026-12-31; `RIG.md`). His brother has not been asked about them yet.
 

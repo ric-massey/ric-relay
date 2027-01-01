@@ -18,7 +18,7 @@ near(A.CANOPY.area,22.2967296); assert.ok(A.density(1500)<A.density(0));
  const heavy=evolve(A.wing({mass:170}).start(0),[0,-5,-12],[0,0],{},25), thin=evolve(A.wing().start(0),[0,-5,-12],[0,0],{rho:A.CANOPY.rho/2},25);
  near(heavy[1]/-4,Math.SQRT2,.03);for(let i=0;i<3;i++)near(heavy[i],thin[i],.03);
  const deep=A.wing().start(0),v=[0,-4,-9.4];evolve(deep,v,[.85,.85],{},20);assert.ok(deep.stall<.05&&v[1]>-5,'deep brakes short of all the way down stay flying, however long');
- const held=A.wing().start(0),h=[0,-4,-9.4];evolve(held,h,[1,1],{},1);assert.ok(held.stall<.1,'a flare of a second does not stall');evolve(held,h,[1,1],{},7);assert.ok(held.stall>.99&&Math.min(...held.limp)>.99&&h[1]<-8&&h[1]>-12,'both toggles held right down: stalled, empty and coming down fast');
+ const held=A.wing().start(0),h=[0,-4,-9.4];evolve(held,h,[1,1],{},1);assert.ok(held.stall<.1,'a flare of a second does not stall');evolve(held,h,[1,1],{},10);assert.ok(held.stall>.99&&Math.min(...held.limp)>.99&&h[1]<-8&&h[1]>-12,'both toggles held right down: stalled, empty and coming down fast');
  const front=evolve(A.wing().start(0),[0,-4,-9.4],[0,0],{risers:[1,1]},20);assert.ok(front[1]<-4&&Math.abs(front[2])>9.4,'front risers steepen and speed up flight');
  const dt1=evolve(A.wing().start(0),[0,-4,-9.4],[0,.62],{},8,1/30),dt2=evolve(A.wing().start(0),[0,-4,-9.4],[0,.62],{},8,1/120);for(let i=0;i<3;i++)near(dt1[i],dt2[i],.15);
 }

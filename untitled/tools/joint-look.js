@@ -1,6 +1,7 @@
 // Where the graphics card really draws the end of each brake line and its toggle, read back from the card. By hand: in the console of the page,
 //   (0, eval)(await (await fetch("tools/joint-look.js")).text()); await JOINT.look()
 // with a canopy out and the page in sight (it waits for a picture to be drawn). Ric, 2026-12-31: "it can never float away from the toggle".
+// Stowed it reads 0: the loop is folded away to its top, and the flat one on the riser (links.js, stowage()) is drawn from the same point. Ours in his hand, 2027-01-01: 5.48 and 4.86 mm on both rigs.
 // The gap is from the middle of the line's end to the nearest corner of the toggle's webbing, so it is some millimetres; what counts is that it is the SAME wherever his hands are
 window.JOINT = (() => {
   const gl = document.querySelector("canvas").getContext("webgl2"), real = gl.drawElements.bind(gl), twins = new Map(); let want = null, got = [];
