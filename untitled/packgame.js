@@ -2,13 +2,14 @@
 /* Packing his parachute step by step, each step a thing done by hand. No page and no graphics in here: pack-page.js draws it and passes on the pointer.
 
    Ric, 2026-12-31, gave the thirteen steps and what goes wrong in four of them (`wrong` below, his words in PACKING.md), and: "The game should not tell you if it was done correctly or not."
+   Later the same day, of hand packing working only for the skydiving main and the other two still being the animation: "put this in please". So there are three packs (KITS). Of the steps that do no harm done badly: "no the 9 dont need consiquences". They stay harmless, and the steps only the other two packs have are harmless too.
    So nothing here is ever refused, nothing says right or wrong, and he can go on from any step whatever state it is in. A mistake can be SEEN by looking (the toggle beside its loop, three turns of a band), as on a real one.
    `verdict()` is for the malfunctions and for tests. Never show it to the player.
 
-   Everything is on a table 1000 wide and 640 high. A step: start() its state; down, move, up: the pointer; good(): was it done well; harm(): only where a poor job is not always the malfunction. */
+   Everything is on a table 1000 wide and 640 high. A step: start() its state; down, move, up: the pointer; good(): was it done well; harm(): only where a poor job is not always the malfunction */
 const PackGame = (() => {
   const W = 1000, H = 640, TAU = 2 * Math.PI, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), near = (p, x, y, r) => Math.hypot(p.x - x, p.y - y) < r, wrap = (a) => a - TAU * Math.round(a / TAU);
-  const RING = 250, EYE = 100, FOLD = 130, FLAPS = [[500, 600], [500, 60], [800, 330], [200, 330]], MID = [500, 330], BANDS = [320, 440, 560, 680], TRAY = [420, 340], HAND = [250, 330];
+  const RING = 250, EYE = 100, FOLD = 130, FLAPS = [[500, 600], [500, 60], [800, 330], [200, 330]], MID = [500, 330], BANDS = [320, 440, 560, 680], TRAY = [420, 340], HAND = [250, 330], STOWS = 6;
   /** The bend in the lines he runs his hands up. */
   const bend = (y) => 500 + 60 * Math.sin((y - 90) / 85);
 
@@ -33,9 +34,9 @@ const PackGame = (() => {
       move(s, p, e) { if (!s.held || p.y >= s.y) { if (s.held) s.x = p.x; return; } s.x = p.x; s.y = Math.max(90, p.y); const off = s.x - bend(s.y); if (Math.abs(off) > 42) { if (!s.out) { s.snags.push({ y: s.y, side: Math.sign(off) }); e("tick"); } s.out = true; } else s.out = false; },
       up(s) { s.held = false; }, good: (s) => s.y < 125 && !s.snags.length },
 
-    { id: "cells", name: "Count the cells",
+    { id: "cells", name: "Count the cells",      // nine, or seven (KITS)
       // Each cell is taken from the nose and put in his hand. Let go of too soon, it slips and hangs below, and can be picked up again
-      start: () => ({ cells: Array.from({ length: 9 }, () => "nose"), at: null, held: -1 }),
+      start: (kit) => ({ cells: Array.from({ length: kit?.cells || 9 }, () => "nose"), at: null, held: -1 }),
       where: (s, i) => (s.cells[i] === "slipped" ? [470 + i * 26, 505] : [470 + i * 50, 270]),
       down(s, p) { s.held = -1; let best = 60; s.cells.forEach((c, i) => { if (c === "hand") return; const [x, y] = this.where(s, i), d = Math.hypot(p.x - x, (p.y - y) * 0.45); if (d < best) { best = d; s.held = i; } }); s.at = { x: p.x, y: p.y }; },
       move(s, p) { if (s.held >= 0) s.at = { x: p.x, y: p.y }; },
@@ -59,6 +60,13 @@ const PackGame = (() => {
           const a = Math.atan2(p.y - 285, p.x - 500), r = Math.hypot(p.x - 500, p.y - 285); if (r > 18 && s.a !== null) { const was = Math.floor(Math.abs(s.turns)); s.turns += wrap(a - s.a) / TAU; if (Math.floor(Math.abs(s.turns)) !== was) e("cloth"); } if (r > 18) s.a = a; s.tag = { x: 500 + Math.cos(a) * 62, y: 285 + Math.sin(a) * 62 };
         } },
       up(s) { if (s.held === "tag" && !s.front) s.tag = { x: 500, y: 520 }; s.held = null; }, good: (s) => s.laid > 0.95 && Math.abs(s.turns) > 1.4 && Math.abs(s.turns) < 3.6 },
+
+    { id: "sides", name: "Fold the sides in",
+      // A BASE canopy is not wound up: each side is folded in to the width of the container. L, R: how far over, 0 to 1. Its edge is 250 out, and comes to just past the middle
+      start: () => ({ L: 0, R: 0, held: null }), edge: (t) => 95 + 155 * Math.cos(3 * t),
+      down(s, p) { s.held = ["L", "R"].find((k) => Math.abs(p.x - 500 - (k === "L" ? -1 : 1) * this.edge(s[k])) < 65 && Math.abs(p.y - 320) < 230) || null; },
+      move(s, p, e) { if (!s.held) return; const out = (p.x - 500) * (s.held === "L" ? -1 : 1), was = s[s.held]; s[s.held] = Math.acos(clamp((out - 95) / 155, Math.cos(3), 1)) / 3; if (was < 0.5 && s[s.held] >= 0.5) e("cloth"); },
+      up(s) { s.held = null; }, good: (s) => s.L > 0.8 && s.R > 0.8 },
 
     { id: "cock", name: "Cock the pilot chute",
       start: () => ({ pull: 0, held: false }),
@@ -91,6 +99,21 @@ const PackGame = (() => {
         const dx = p.x - t.x, dy = p.y - 300; if (Math.hypot(dx, dy) < 14) { s.a = null; return; } const a = Math.atan2(dy, dx), was = this.wraps(t); if (s.a !== null) t.turn += wrap(a - s.a); s.a = a; if (this.wraps(t) !== was) e("snap"); },
       up(s) { const t = s.stows[s.held]; if (t && !t.through) t.y = 450; s.held = -1; }, good(s) { return s.stows.every((t) => this.wraps(t) === 2); }, harm(s) { return s.stows.some((t) => this.wraps(t) > 2); }, wrong: "bands" },
 
+    { id: "pocket", name: "Stow the lines in the pocket",
+      // No bands on these two: the lines lie in the pocket in folds, from one edge of it to the other and back. folds: where each one turned
+      start: () => ({ folds: [], at: { x: 500, y: 400 }, held: false }),
+      down(s, p) { s.held = s.folds.length < STOWS && near(p, s.at.x, s.at.y, 75); }, move(s, p) { if (s.held) s.at = { x: clamp(p.x, 150, 850), y: clamp(p.y, 250, 480) }; },
+      up(s, p, e) { if (s.held && Math.abs(s.at.x - (s.folds.at(-1) ?? 500)) > 50) { s.folds.push(s.at.x); e("cloth"); } s.at.y = 400; s.held = false; },
+      off: (s) => s.folds.filter((x, i) => Math.abs(Math.abs(x - 500) - 125) > 45 || (i && (x > 500) === (s.folds[i - 1] > 500))).length + STOWS - s.folds.length,
+      good(s) { return !this.off(s); } },
+
+    { id: "folds", name: "Fold it into the container",
+      // The end the lines come out of goes in first, and the rest on top of it. in: how far each of the two got, 0 to 1
+      start: () => ({ in: [0, 0], n: 0, held: false }),
+      down(s, p) { s.held = Math.abs(p.x - 500) < 190 && p.y > 170; if (s.held) { if (s.n === 0 && s.in[0] > 0.5) s.n = 1; s.from = p.y + s.in[s.n] * 330; } },
+      move(s, p, e) { if (!s.held) return; const was = s.in[s.n]; s.in[s.n] = clamp((s.from - p.y) / 330); if (was < 1 && s.in[s.n] >= 1) e("thud"); }, up(s) { s.held = false; },
+      good: (s) => s.in.every((t) => t > 0.9) },
+
     { id: "into", name: "Put the bag in the container",
       // It is picked up with its lines pointing away. A tap turns it round
       start: () => ({ bag: { x: 800, y: 260 }, turned: false, in: false, held: false, moved: 0 }),
@@ -98,14 +121,23 @@ const PackGame = (() => {
       move(s, p) { if (!s.held) return; const d = [p.x - s.last.x, p.y - s.last.y]; s.moved += Math.hypot(...d); s.bag.x += d[0]; s.bag.y += d[1]; s.last = { x: p.x, y: p.y }; if (s.moved > 8) s.in = false; },
       up(s, p, e) { if (s.held) { if (s.moved < 8) { s.turned = !s.turned; e("cloth"); } if (near(s.bag, ...TRAY, 90)) { s.bag = { x: TRAY[0], y: TRAY[1] }; if (!s.in) e("thud"); s.in = true; } } s.held = false; }, good: (s) => s.in && s.turned },
 
+    { id: "spring", name: "Press the pilot chute down",
+      // The reserve's is on a spring and sits on top of it all: set in the middle, and pressed right down. Let go of early, it comes half way up again
+      start: () => ({ at: { x: 210, y: 420 }, on: false, down: 0, held: null }),
+      down(s, p) { s.held = near(p, s.at.x, s.at.y, 110) ? (s.on ? "press" : "it") : null; s.from = p.y - s.down * 170; },
+      move(s, p, e) { if (s.held === "it") s.at = { x: p.x, y: p.y }; else if (s.held === "press") { const was = s.down; s.down = clamp((p.y - s.from) / 170); if (was < 0.95 && s.down >= 0.95) e("snap"); } },
+      up(s, p, e) { if (s.held === "it" && near(s.at, ...MID, 130)) { s.on = true; e("cloth"); } if (s.held === "press" && s.down < 0.95) s.down *= 0.5; s.held = null; },
+      good: (s) => s.on && s.down >= 0.95 && near(s.at, ...MID, 45) },
+
     { id: "close", name: "Close the container",
       // shut: the flaps in the order they were brought in, each over the last. Only the top one can be opened again, and none while the pin is in
-      start: () => ({ shut: [], live: null, pin: { x: 860, y: 560 }, pinned: false, held: null }),
+      // The BASE rig has two pins, each with a loop of its own; the reserve has two flaps and a cover that goes with its pin
+      start: (kit) => { const pins = (kit?.loops || [MID]).map((at, i) => ({ x: 860, y: 560 - i * 130, at, in: false })); return { shut: [], live: null, flaps: kit?.flaps || [0, 1, 2, 3], pins, get pin() { return pins[0]; }, get pinned() { return pins.every((q) => q.in); }, held: null }; },
       where: (s, i) => (s.shut.includes(i) ? MID : FLAPS[i]),
-      down(s, p) { s.live = null; s.held = null; if (near(p, s.pin.x, s.pin.y, s.pinned ? 34 : 55)) { s.held = "pin"; s.pinned = false; return; } if (s.pinned) return;
-        const top = s.shut[s.shut.length - 1], out = FLAPS.findIndex((f, i) => !s.shut.includes(i) && near(p, ...f, 95)); if (out >= 0) s.held = out; else if (top !== undefined && near(p, ...MID, 100)) { s.held = top; s.shut.pop(); } if (s.held !== null) s.live = { x: p.x, y: p.y }; },
-      move(s, p) { if (s.held === "pin") s.pin = { x: p.x, y: p.y }; else if (s.held !== null) s.live = { x: p.x, y: p.y }; },
-      up(s, p, e) { if (s.held === "pin") { if (near(s.pin, ...MID, 45)) { s.pin = { x: MID[0], y: MID[1] }; s.pinned = true; e("snap"); } } else if (s.held !== null && near(s.live, ...MID, 110)) { s.shut.push(s.held); e("cloth"); } s.held = s.live = null; }, good: (s) => s.shut.join() === "0,1,2,3" && s.pinned, wrong: "close" },
+      down(s, p) { s.live = null; s.held = null; const pin = s.pins.findIndex((q) => near(p, q.x, q.y, q.in ? 34 : 55)); if (pin >= 0) { s.held = "pin"; s.which = pin; s.pins[pin].in = false; return; } if (s.pins.some((q) => q.in)) return;
+        const top = s.shut[s.shut.length - 1], out = FLAPS.findIndex((f, i) => s.flaps.includes(i) && !s.shut.includes(i) && near(p, ...f, 95)); if (out >= 0) s.held = out; else if (top !== undefined && near(p, ...MID, 100)) { s.held = top; s.shut.pop(); } if (s.held !== null) s.live = { x: p.x, y: p.y }; },
+      move(s, p) { if (s.held === "pin") Object.assign(s.pins[s.which], { x: p.x, y: p.y }); else if (s.held !== null) s.live = { x: p.x, y: p.y }; },
+      up(s, p, e) { if (s.held === "pin") { const q = s.pins[s.which], to = s.pins.find((o) => !s.pins.some((v) => v.in && v.to === o.at) && near(q, ...o.at, 45)); if (to) { Object.assign(q, { x: to.at[0], y: to.at[1], in: true, to: to.at }); e("snap"); } } else if (s.held !== null && near(s.live, ...MID, 110)) { s.shut.push(s.held); e("cloth"); } s.held = s.live = null; }, good: (s) => s.shut.join() === s.flaps.join() && s.pinned, wrong: "close" },
 
     { id: "stow", name: "Stow the pilot chute",
       // Folded in half, and again, then pushed into the pouch as far as it goes. in: 0 to 1; its handle should be left out
@@ -117,15 +149,28 @@ const PackGame = (() => {
   /* What each of Ric's four mistakes WILL do. When there is more than one, the first in this list that he meets is what happens; a hesitation only comes before the others. */
   const WRONG = { cock: "hesitation", close: "tow", bands: "baglock", toggles: "brake" };
 
-  /** A pack job. on(what): snap, tick, cloth, slip or thud, for sounds. */
-  function make(on = () => {}) {
-    const g = { i: 0, over: false, states: STEPS.map((s) => s.start()), get step() { return STEPS[g.i]; }, get state() { return g.states[g.i]; },
+  /* The three parachutes he can pack. "main" is Ric's thirteen steps. The other two leave out what those rigs have not got: a BASE rig has no bag, no bands and a pilot chute that needs no cocking, and its canopy is folded and not wound (RIG.md, "Packing it");
+     a reserve has a pocket for its lines and its pilot chute is on a spring (SKYRIG.md). In their order here they must keep to ORDER. */
+  const ORDER = STEPS.map((s) => s.id);
+  const KITS = {
+    main: { cells: 9, steps: ["lay", "toggles", "lines", "cells", "split", "cocoon", "cock", "press", "sfold", "bands", "into", "close", "stow"] },
+    base: { cells: 7, loops: [[500, 168], [500, 312]], steps: ["lay", "toggles", "lines", "cells", "split", "sides", "press", "pocket", "folds", "close", "stow"] },
+    reserve: { cells: 7, flaps: [2, 3], steps: ["lay", "toggles", "lines", "cells", "split", "cocoon", "press", "sfold", "pocket", "into", "spring", "close"] },
+  };
+  const WHAT = { reserve: { tow: "hesitation" } };      // closed wrongly, the reserve comes late, on its spring, and not never: there is nothing left after it. Judged
+
+  /** A pack job. on(what): snap, tick, cloth, slip or thud, for sounds. kit: which parachute, a name from KITS. */
+  function make(on = () => {}, kit = "main") {
+    const K = KITS[kit], steps = K.steps.map((id) => STEPS[ORDER.indexOf(id)]);
+    const g = { kit, K, steps, i: 0, over: false, states: steps.map((s) => s.start(K)), get step() { return steps[g.i]; }, get state() { return g.states[g.i]; },
       down: (p) => g.over || g.step.down(g.state, p, on), move: (p) => g.over || g.step.move(g.state, p, on), up: (p) => g.over || g.step.up(g.state, p, on),
-      again() { if (!g.over) g.states[g.i] = g.step.start(); }, next() { if (g.over) return; if (g.i === STEPS.length - 1) g.over = true; else g.i++; },
-      /** What this pack will do in the air. faults: Ric's malfunctions, certain. untidy: steps done badly that he has given nothing to yet. Not for the player. */
-      verdict() { const bad = [], harm = []; STEPS.forEach((s, i) => { const st = g.states[i], ill = !s.good(st); if (s.wrong && (s.harm ? s.harm(st) : ill)) harm.push(s.id); else if (ill) bad.push(s.id); }); return { faults: Object.keys(WRONG).filter((k) => harm.includes(k)).map((k) => WRONG[k]), untidy: bad, cocked: g.states[STEPS.findIndex((s) => s.id === "cock")].pull, side: g.states[1].side.map((t) => t.stowed && Math.abs(t.pull - EYE) < 13) }; } };
+      again() { if (!g.over) g.states[g.i] = g.step.start(K); }, next() { if (g.over) return; if (g.i === steps.length - 1) g.over = true; else g.i++; },
+      /** What this pack will do in the air. faults: Ric's malfunctions, certain. untidy: the other steps done badly, which do nothing (Ric, 2026-12-31). Not for the player. */
+      verdict() {
+        const bad = [], harm = []; steps.forEach((s, i) => { const st = g.states[i], ill = !s.good(st); if (s.wrong && (s.harm ? s.harm(st) : ill)) harm.push(s.id); else if (ill) bad.push(s.id); });
+        const cock = steps.findIndex((s) => s.id === "cock"); return { kit, faults: Object.keys(WRONG).filter((k) => harm.includes(k)).map((k) => WHAT[kit]?.[WRONG[k]] || WRONG[k]), untidy: bad, cocked: cock < 0 ? 1 : g.states[cock].pull, side: g.states[1].side.map((t) => t.stowed && Math.abs(t.pull - EYE) < 13) }; } };
     return g;
   }
-  return { W, H, STEPS, WRONG, RING, EYE, FLAPS, MID, BANDS, TRAY, HAND, bend, make };
+  return { W, H, ALL: STEPS, ORDER, KITS, STEPS: KITS.main.steps.map((id) => STEPS[ORDER.indexOf(id)]), WRONG, RING, EYE, FLAPS, MID, BANDS, TRAY, HAND, STOWS, bend, make };
 })();
 if (typeof module === "object") module.exports = PackGame;

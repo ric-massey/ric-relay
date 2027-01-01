@@ -2,7 +2,7 @@
 
 Ric, 2026-12-31: thirteen steps, each a small game of its own that you can get wrong. "Any of the bolds are a mistake that could result in a malfunction. Or. Actually will. The game should not tell you if it was done correctly or not."
 
-**Where it stands:** in the main game, for the skydiving main only. Ric, the same day: "We need to use the actual models. So the camera will go from behind the character to above the actual parachute", and "the guy should walk over to do all those". The BASE rig, and the reserve when he has landed under it, still have the 31-second animation (`packing.js`). It is for a game: nobody should learn from it.
+**Where it stands:** in the main game, for all three parachutes: the skydiving main, its reserve when he has landed under it, and the BASE rig (Ric, 2026-12-31, of the last two still being the animation: "put this in please"). Ric, the same day: "We need to use the actual models. So the camera will go from behind the character to above the actual parachute", and "the guy should walk over to do all those". The 31-second animation (`packing.js`) is still how he takes the rig off and puts it on; its middle is only used by tests (`me.byhand = false`). It is for a game: nobody should learn from it.
 
 - **Press E at the canopy** (tap Pack on a phone). The camera goes from behind him to above the work. Press, drag and let go; Start over, Next step and Walk away are at the bottom. Walking off leaves it half done, and E goes back to the same step.
 - **His hand does the work, not the pointer.** The pointer says where the hand is wanted. The hand follows the line you drew, at the speed a hand has, so a quick circle is still a circle. To lay it out he walks to the thing, picks it up and carries it.
@@ -12,33 +12,59 @@ Ric, 2026-12-31: thirteen steps, each a small game of its own that you can get w
 
 | File | What it is |
 |---|---|
-| `packgame.js` | the rules of the steps, and `verdict()` |
+| `packgame.js` | the rules of the steps, which parachute has which (`KITS`), and `verdict()` |
 | `packwork.js` | where each step is on the real thing, where he stands and the camera is, his hand, the shape of the cloth, and the small things drawn (toggles, bag, bands, pin) |
 | `body.js` `packs()`, `goesTo()`, `kneels()`, `carries()`, `layOut()`, `eye()` | him doing it |
 | `land.js` `work()` | the canopy in every state between lying there and in its bag |
 | `tools/packgame-test.mjs` | the rules alone |
-| `tools/packwork-test.mjs` (`good`, `bad`, `leave`, `quick`, `stones`, `jump`) | all of it through his body, and the jump after |
+| `tools/packwork-test.mjs` (`good`, `bad`, `leave`, `quick`, `stones`, `jump`, `base`, `reserve`, `slope`, `shut`) | all of it through his body, and the jump after |
 | `pack.html`, `pack-page.js` | the first try, flat from above. Not used by the game |
 
-## The steps
+## The steps of the main
 
 | Step | What you do | How it goes wrong | What that does (Ric's) |
 |---|---|---|---|
-| 1 Lay out | drag both into a straight line | crooked, bunched up | nothing given yet |
+| 1 Lay out | drag both into a straight line | crooked, bunched up | nothing (Ric) |
 | 2 Stow toggles | draw the brake line down, push the toggle through at the ring | its loop is not at the ring, so the toggle is only beside it; or left out | **dives to one side on opening until both are unstowed, and likely line twists** |
-| 3 Run lines | follow them up with your hand | wander off and they snag | nothing given yet |
-| 4 Count cells | take nine from the nose | one slips and hangs | nothing given yet |
-| 5 Separate lines | left A B C, then right A B C | wrong order, not far enough | nothing given yet |
-| 6 Cocoon | tag to the front, wind, lay down | too few or too many turns | nothing given yet |
+| 3 Run lines | follow them up with your hand | wander off and they snag | nothing (Ric) |
+| 4 Count cells | take nine from the nose | one slips and hangs | nothing (Ric) |
+| 5 Separate lines | left A B C, then right A B C | wrong order, not far enough | nothing (Ric) |
+| 6 Cocoon | tag to the front, wind, lay down | too few or too many turns | nothing (Ric) |
 | 7 Cock pilot chute | draw the kill line right through | skipped or half done: the window is not green | **pilot chute in tow, which pulls the pack open in the end**. How long is luck (how loose the pin sits), and less the further it was cocked |
-| 8 Tighten | sweep the air out slowly | rushed, air left in | nothing given yet |
-| 9 S-fold, bag | two folds, bag over | folds too long or short | nothing given yet |
+| 8 Tighten | sweep the air out slowly | rushed, air left in | nothing (Ric) |
+| 9 S-fold, bag | two folds, bag over | folds too long or short | nothing (Ric) |
 | 10 Rubber bands | line through each, circle to wind | **more than two turns on any band** | **bag lock** |
-| 11 Into container | turn it, drop it in | lines at the wrong end | nothing given yet |
+| 11 Into container | turn it, drop it in | lines at the wrong end | nothing (Ric) |
 | 12 Close | flaps bottom, top, right, left, then the pin | any other order, or no pin | **pilot chute in tow** |
-| 13 Stow pilot chute | fold twice, slide in | not folded, too far in, hanging out | nothing given yet |
+| 13 Stow pilot chute | fold twice, slide in | not folded, too far in, hanging out | nothing (Ric) |
 
 A mistake is never announced, but it can be seen by looking, and a step can be redone until you leave it.
+
+**The nine steps with no effect keep none.** Ric, 2026-12-31: "no the 9 dont need consiquences". Don't give them any. They are still noted (`untidy`), and nothing reads it.
+
+## The other two
+
+Each leaves out what that rig has not got. Steps not explained here are the main's. The ones in bold are the only ones that can go wrong in the air.
+
+| | BASE rig, eleven steps | Reserve, twelve steps |
+|---|---|---|
+| | Lay out | Lay out |
+| | **Toggles**: that brake comes loose | **Toggles**: that brake comes loose |
+| | Run lines (no slider) | Run lines |
+| | Count cells: seven | Count cells: seven |
+| | Separate lines | Separate lines |
+| | Fold the sides in: each edge to just past the middle | Cocoon |
+| | Tighten | Tighten |
+| | Lines in the pocket: six folds, edge to edge | S-fold, bag |
+| | Fold it into the container: the lines' end first, the rest on top | Lines in the pocket: on its bag |
+| | **Close**: bottom, top, right, left, then two pins. Wrong: pilot chute in tow | Into container: the top half |
+| | Stow pilot chute | Press the spring pilot chute down |
+| | | **Close**: right, left, pin; the cover follows. Wrong: it opens late |
+
+- The BASE order is the one in `RIG.md`, "Packing it", from Apex's manual.
+- **The reserve's order and its late opening are judged.** Closed wrong, it is slow (2 to 14 seconds) and never fails for good, as there is nothing after it. A real reserve is packed by a rigger.
+- How he packed the reserve is kept (`me.spare`) until a reserve is pulled, over as many jumps as that takes. The main he cut away comes back packed, as before.
+- **With main and reserve both out, how the reserve was packed is not counted.** Not made.
 
 ## What is sourced
 
@@ -59,4 +85,4 @@ A mistake is never announced, but it can be seen by looking, and a step can be r
 - **Bag lock and an uncocked pilot chute are drawn as a pilot chute in tow.** The bag up on the end of its lines is not made.
 - **A toggle not stowed** opens with that brake loose, and dives to that side. The likely line twists are not added.
 - From his list too: unstable when thrown, line twists; on his back, a horseshoe possible. `faults.js` has more twists when unstable, and a pilot chute round the ankle from his back. A horseshoe is a different thing and is not made.
-- The nine steps marked "nothing given yet" do nothing to the opening. They are remembered (`untidy`), for when Ric says what they should do.
+- The BASE container's flaps and the reserve's were modelled open and shut but not between. `turning()` in `packwork.js` swings each one round a fitted line and lays it on the shut pack's outside.

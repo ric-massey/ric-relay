@@ -43,8 +43,8 @@ highline, basejumping game. thats why moab was chosen its the adventure extreme 
   - **Built 2026-12-30:** the pilot chute has to have air to pull the pin. Thrown in a hop on the flat (Space twice), it comes out but the canopy stays packed: "you will throw your pilot but the chute wont
     deploy". It drags after him, and if he then falls fast enough it opens by itself. `RIG.md`, "It needs air". E picks it up (below).
   - **E picks it up, holds it and puts it away: built 2026-12-31.** "i think e will be interact and youll be able to pick up your pilot and hold it or sdomething", then "build step 2, E picks up the pilot chute". On the ground only; in the air E still rolls him. Whether E is "interact" for other things too is not settled.
-  - **He packs it himself, by holding E: built 2026-12-31.** "make it so you have to walk up to the chute after you land and hold e to put it up there should be an animation of him packing it. realistically." It takes about 31 seconds; a real pack job takes far longer. How long it should
-    take, and whether a bad pack job should cause trouble later, are his to say.
+  - **He packs it himself, by holding E: built 2026-12-31.** "make it so you have to walk up to the chute after you land and hold e to put it up there should be an animation of him packing it. realistically." Since later that day it is step by step with your own hand, on all three parachutes, and some mistakes cause
+    trouble in the next opening: `PACKING.md`.
   - **He can pull it around, and it snags, rips or pulls him back: built 2026-12-31.** "You should be able to pull the parachute around. It just can snag on stuff and rip or pull you back if you have momentum." Open, and his to say: should a ripped canopy fly worse, and how is it mended?
   - **Until he packs it he is tied to it: built 2026-12-31.** "you should get stuck unless you cuttaway C but then your chute stays there and you cant deploy again you have to go get your chute and pack it."
   - **Not built:** static lines and rollovers, later. Ask him and his brother how each should work.

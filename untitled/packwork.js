@@ -1,5 +1,5 @@
 "use strict";
-/* Packing the skydiving main with his own hands. Ric, 2026-12-31: "We need to use the actual models. So the camera will go from behind the character to above the actual parachute. And then worked from there", and
+/* Packing a parachute with his own hands: the skydiving main, its reserve, or the BASE rig (KITS in packgame.js). Ric, 2026-12-31: "We need to use the actual models. So the camera will go from behind the character to above the actual parachute. And then worked from there", and
    "They guy should walk over to do all those pay close attention to the animation".
    No page and no graphics in here. packgame.js has the rules; this says where he stands or kneels for each step, where his fists are, what the canopy, the container and the small things look like, and where the eye is. body.js moves
    him by it, land.js draws it, editor.js passes on the pointer.
@@ -25,19 +25,27 @@ const PackWork = (() => {
     cock: { at: [PILOT[0] + 0.42, PILOT[1], 0.05], x: R, y: ON, s: 0.001, stand: [PILOT[0] + 0.46, PILOT[1] - 0.62, 0], down: true, eye: [[PILOT[0] + 0.34, PILOT[1] + 0.02, 0.05], [0.06, 0.82, 0.86]], hand: 0.05 },
     press: { at: [0, 0.93, 0.16], x: R, y: UP, s: 0.0021, stand: [0, 0.53, 0], via: [-0.66, 0.2], down: true, eye: [[0, 0.95, 0.1], [0.30, 1.05, 1.25]], hand: 0.05 },
     sfold: { at: [-0.1526, 0.947, 0.12], x: L, y: UP, s: UNIT, stand: [-0.54, 0.92, 90], via: [-0.66, 0.2], down: true, eye: [[0, 0.98, 0.1], [0.15, 0.50, 1.25]], hand: 0.08 },
+    sides: { at: [0, 0.95, 0.10], x: R, y: UP, s: 0.002, stand: [0, 0.53, 0], via: [-0.66, 0.2], down: true, eye: [[0, 0.95, 0.1], [0.10, 0.70, 1.55]], hand: 0.08 },
+    pocket: { at: [0, EDGE - 0.02, 0.15], x: L, y: ON, s: 0.001, stand: [-0.60, EDGE - 0.02, 90], via: [-0.66, 0.2], down: true, eye: [[0, EDGE, 0.12], [0.06, 0.34, 0.76]], hand: 0.05 },
+    folds: { at: [0, 1.45, 0.12], x: L, y: UP, s: 0.0016, stand: [-0.56, 1.45, 90], down: true, eye: [[0, 1.45, 0.1], [0.12, 0.50, 1.25]], hand: 0.10 },
+    spring: { at: [-0.012, RIG[1] - 0.13, 0.10], x: R, y: ON, s: 0.001, stand: [-0.60, RIG[1] - 0.12, 90], down: true, eye: [[-0.06, RIG[1] - 0.10, 0.12], [0.10, 0.42, 0.86]], hand: 0.16 },
     bands: { at: [0, EDGE + 0.02, 0.10], x: L, y: ON, s: 0.0007, stand: [-0.60, EDGE - 0.02, 90], down: true, eye: [[0, EDGE + 0.02, 0.08], [0.06, 0.28, 0.62]], hand: 0.04 },
     into: { at: [-0.144, RIG[1] + 0.024, 0.12], x: L, y: ON, s: 0.0018, stand: [-0.53, RIG[1] - 0.22, 90], down: true, eye: [[0, 1.58, 0.1], [0.12, 0.50, 1.25]], hand: 0.12 },
     close: { at: [-0.012, RIG[1] + 0.05, 0.16], x: L, y: ON, s: 0.00075, stand: [-0.62, RIG[1] + 0.05, 90], down: true, eye: [[0, RIG[1] + 0.06, 0.12], [0.08, 0.32, 0.72]], hand: 0.06 },
     stow: { at: [-0.29, RIG[1] + 0.13, 0.10], x: R, y: ON, s: 0.001, stand: [-0.74, RIG[1] + 0.06, 90], down: true, eye: [[-0.22, RIG[1] + 0.14, 0.1], [0.20, 0.62, 0.72]], hand: 0.05 },
   };
+  /* The reserve has the top half of its container, so what is done there is done that much nearer the canopy. The BASE rig's pouch is lower than the skydiving rig's */
+  const moved = (P, df) => ({ ...P, at: [P.at[0], P.at[1] + df, P.at[2]], stand: [P.stand[0], P.stand[1] + df, P.stand[2]], eye: [[P.eye[0][0], P.eye[0][1] + df, P.eye[0][2]], P.eye[1]] }), HIGH = -0.18;
+  const OWN = { main: PLACES, base: { ...PLACES, stow: moved(PLACES.stow, 0.05) }, reserve: { ...PLACES, into: moved(PLACES.into, HIGH), close: moved(PLACES.close, HIGH) } };
   /** The table's own point for a place, and a place for the table's point. */
   const place = (P, p, up = 0) => { const a = (p.x - 500) * P.s, b = (p.y - 320) * P.s; return [P.at[0] + P.x[0] * a + P.y[0] * b, P.at[1] + P.x[1] * a + P.y[1] * b, P.at[2] + up]; };
   const point = (P, q) => { const d = [q[0] - P.at[0], q[1] - P.at[1]]; return { x: 500 + (d[0] * P.x[0] + d[1] * P.x[1]) / P.s, y: 320 + (d[0] * P.y[0] + d[1] * P.y[1]) / P.s }; };
 
   /** k: where it is laid out (body.js, layOut): { at, yaw, slope }. wing: about where the middle of the canopy lies now, [r, f]. on: sounds. */
-  function make(k, wing = [0, 0.9], on = () => {}) {
-    const g = Game.make((what) => on(what)), cy = Math.cos(k.yaw), sy = Math.sin(k.yaw), of = (id) => g.states[Game.STEPS.findIndex((s) => s.id === id)], id = () => g.step.id, P = () => PLACES[id()];
-    const me = { g, done: false, ready: false, grip: 0, clock: 0 };
+  function make(k, wing = [0, 0.9], on = () => {}, kit = "main") {
+    const PLACES = OWN[kit], BASE = kit === "base", TOP = kit === "reserve", HALF = TOP ? HIGH : 0, blank = {}, g = Game.make((what) => on(what), kit), cy = Math.cos(k.yaw), sy = Math.sin(k.yaw), of = (id) => { const i = g.steps.findIndex((s) => s.id === id); return i < 0 ? blank[id] ||= Game.ALL[Game.ORDER.indexOf(id)].start(g.K) : g.states[i]; },      // a step this kit has not got stays as it starts
+      id = () => g.step.id, P = () => PLACES[id()];
+    const me = { g, kit, place: () => PLACES[g.step.id], done: false, ready: false, grip: 0, clock: 0 };
     // --- the real places of things at the start of each step, where they are not the table's own
     { const s = of("lay"), P = PLACES.lay, w = point(P, [clamp(wing[0], -1.6, 1.6), clamp(wing[1], 0.75, 1.5)]); s.rig = point(P, [0.55, RIG[0]]); s.wing = { x: w.x, y: clamp(w.y, 90, 300) }; if (Math.abs(s.wing.x - s.rig.x) < 120) s.wing.x = s.rig.x + 190; }
     const fresh = () => { if (id() === "lay") { me.laid = 0; } if (id() === "sfold") g.state.bag = { x: 606, y: 178 }; if (id() === "into") { g.state.bag = point(PLACES.into, [0, EDGE - NOD]); } if (id() === "stow") g.state.at = { x: 330, y: 330 }; if (id() === "cells" || id() === "split" || id() === "cocoon") me.up = 1; };
@@ -57,19 +65,19 @@ const PackWork = (() => {
     me.stops = () => { stop(); me.ready = false; };
 
     // --- what it all looks like. v: each thing eased to where it should be, so nothing jumps between two steps
-    const v = { hang: 0, narrow: 0, wrap: 0, slack: 1, run: 0, out: 0, rig: [0.55, RIG[0], 0], bag: [0, EDGE - NOD, 0], turn: 0, press: 0, spread: 0, tail: 0, shut: [0, 0, 0, 0], pilot: [...PILOT], bunch: 0.42, stowed: 0, near: 0, L: [0, HOLD[0], HOLD[1]] }, cells = Array.from({ length: 9 }, () => [0, 0, 0]), parts = { LA: 0, LB: 0, LC: 0, RA: 0, RB: 0, RC: 0 };
+    const v = { hang: 0, narrow: 0, wrap: 0, slack: 1, run: 0, out: 0, rig: [0.55, RIG[0], 0], bag: [0, EDGE - NOD, 0], turn: 0, press: 0, spread: 0, tail: 0, shut: [0, 0, 0, 0], pilot: [...PILOT], bunch: 0.42, stowed: 0, near: 0, L: [0, HOLD[0], HOLD[1]], sides: [0, 0], fold: 0, cover: 0 }, cells = Array.from({ length: 9 }, () => [0, 0, 0]), parts = { LA: 0, LB: 0, LC: 0, RA: 0, RB: 0, RC: 0 };
     let fist = [0, 1.6, 0.6], other = [-0.2, 1.6, 0.6]; me.v = v;
     const to = (key, goal, dt, r = 7) => { const w = 1 - Math.exp(-dt * r); v[key] = Array.isArray(goal) ? v[key].map((a, i) => mix(a, goal[i], w)) : mix(v[key], goal, w); };
-    const past = (n) => g.over || g.i > Game.STEPS.findIndex((s) => s.id === n), now = (n) => !g.over && id() === n;
+    const past = (n) => g.over || Game.ORDER.indexOf(id()) > Game.ORDER.indexOf(n), STOWS = BASE || TOP ? "pocket" : "bands", shutAll = () => g.K.flaps ? g.K.flaps.every((i) => v.shut[i] > 0.93) : v.shut.every((q) => q > 0.93), now = (n) => !g.over && id() === n;
     /** Where the bag lies, once the cloth is folded: what it is lifted by goes with how far his hand has it. */
-    const bagAt = () => { if (past("into")) return [v.rig[0] - 0.012, v.rig[1] + 0.055, 0.035]; if (now("into")) { const s = g.state, q = place(PLACES.into, s.bag), far = Math.abs(q[1] - (v.rig[1] + 0.055)); return [q[0], q[1], s.held ? 0.20 : far < 0.1 || s.in ? 0.035 : 0]; } return [0, EDGE - NOD, 0]; };
+    const bagAt = () => { if (BASE) return [0, EDGE - NOD, 0]; if (past("into")) return [v.rig[0] - 0.012, v.rig[1] + 0.055 + HALF, 0.035]; if (now("into")) { const s = g.state, q = place(PLACES.into, s.bag), far = Math.abs(q[1] - (v.rig[1] + 0.055 + HALF)); return [q[0], q[1], s.held ? 0.20 : far < 0.1 || s.in ? 0.035 : 0]; } return [0, EDGE - NOD, 0]; };
 
     /** Where he is wanted: [r, f], which way he faces (radians, on the map), whether he kneels, how far he bends. pos: where he is, [r, f]. */
     me.stand = (pos) => {
       if (g.over) return { at: [-0.62, 1.2], yaw: k.yaw, down: false, bow: 0 }; const h = P(); let at = h.stand.slice(0, 2), face = h.stand[2];
       if (now("lay")) { const s = g.state, what = s.held || me.goes; if (phase && what) { const q = place(h, phase === "hold" ? want : s[what]); at = what === "rig" ? [q[0], q[1] - 0.46] : [q[0] - 0.30, q[1] + 0.52]; face = what === "rig" ? 0 : 180; } else if (pos) { at = me.stays || at; } if (phase) me.stays = at; }
       if (now("lines")) at[1] = place(h, hand)[1] + 0.10;
-      if (h.via && !me.went) { if (pos && Math.hypot(pos[0] - h.via[0], pos[1] - h.via[1]) > 0.3 && (me.viaFor !== id() || !me.passed)) { me.viaFor = id(); me.passed = false; if (pos[0] < -0.4 && id() === "sfold" && pos[1] > 0.5) me.passed = true; else at = h.via; } else { me.viaFor = id(); me.passed = true; } }
+      if (h.via && !me.went) { if (pos && Math.hypot(pos[0] - h.via[0], pos[1] - h.via[1]) > 0.3 && (me.viaFor !== id() || !me.passed)) { me.viaFor = id(); me.passed = false; if (pos[0] < -0.4 && (id() === "sfold" || id() === "pocket") && pos[1] > 0.5 || Math.hypot(pos[0] - h.stand[0], pos[1] - h.stand[1]) < 0.3) me.passed = true; else at = h.via; } else { me.viaFor = id(); me.passed = true; } }
       return { at, yaw: k.yaw + face * Math.PI / 180, down: !!h.down && at !== h.via, bow: now("lay") ? (phase === "go" && me.took ? 0.95 : 0) : now("cocoon") ? mix(h.bow, 0.95, ease(g.state.laid)) : h.bow || 0, passing: at === h.via };
     };
     /** Once a frame. pos: where he is, [r, f]. there: he is at his place, turned to it, and down on his knees if he should be. */
@@ -98,15 +106,16 @@ const PackWork = (() => {
     function shows(dt, pos) {
       const s = g.state, h = P(), lay = of("lay"), w = PLACES.lay;
       if (now("lay")) { const r = place(w, lay.rig), c = place(w, lay.wing), up = lay.held === "rig" ? 0.42 : 0; v.rig = [r[0], r[1], mix(v.rig[2], up, 1 - Math.exp(-dt * 7))]; v.bag = [c[0], c[1] + 0.285, 0]; v.L = [c[0], c[1] + 0.46, 0.62]; to("tail", lay.held === "wing" ? 1 : 0, dt); }
-      else { to("tail", 0, dt); const near = past("bands") ? 1 : now("bands") ? of("bands").stows.filter((t) => t.through).length / 4 : 0; to("rig", [0, mix(RIG[0], RIG[1], ease(near)), 0], dt, 3); to("bag", bagAt(), dt, now("into") && s.held ? 22 : 9); if (!now("cocoon")) to("L", [0, HOLD[0], HOLD[1]], dt); }
+      else { to("tail", 0, dt); const near = past(STOWS) ? 1 : now("pocket") ? of("pocket").folds.length / Game.STOWS : now("bands") ? of("bands").stows.filter((t) => t.through).length / 4 : 0; to("rig", [0, mix(RIG[0], RIG[1], ease(near)), 0], dt, 3); to("bag", bagAt(), dt, now("into") && s.held ? 22 : 9); if (!now("cocoon")) to("L", [0, HOLD[0], HOLD[1]], dt); }
       const c = of("cocoon"), ln = of("lines"); if (now("cocoon")) { const d = ease(c.laid); v.L = [0, mix(HOLD[0], EDGE, d), mix(HOLD[1], 0.02, d)]; to("hang", 1 - d, dt, 14); } else to("hang", now("cells") || now("split") ? 1 : 0, dt, 3.5);
-      to("narrow", past("split") ? clamp(Math.abs(c.turns) / 1.6 + (past("cocoon") ? 0.35 : 0)) : 0, dt); to("wrap", c.turns, dt, 12); to("run", past("lines") ? 1 : now("lines") ? clamp((560 - ln.y) / 470) : 0, dt, 14); to("slack", past("lines") ? 0 : 1, dt, 3);
-      of("cells").cells.forEach((q, i) => { const t = of("cells"), P = PLACES.cells; let d = [0, 0, 0]; if (now("cells")) { const at = t.held === i && t.at ? t.at : q === "hand" ? { x: Game.HAND[0] + 26, y: Game.HAND[1] - 32 + i * 8 } : { x: Game.STEPS[3].where(t, i)[0], y: Game.STEPS[3].where(t, i)[1] }, z = place(P, at, q === "slipped" && t.held !== i ? -0.10 : 0.02 + i * 0.003); d = add(z, v.L, -1); d[1] += q === "nose" && t.held !== i ? 0.05 : 0; d[2] += 0.05; } cells[i] = cells[i].map((a, j) => mix(a, d[j], 1 - Math.exp(-dt * (t.held === i ? 25 : 9)))); });
+      to("narrow", past("split") && !BASE ? clamp(Math.abs(c.turns) / 1.6 + (past("cocoon") ? 0.35 : 0)) : 0, dt); to("wrap", c.turns, dt, 12); to("run", past("lines") ? 1 : now("lines") ? clamp((560 - ln.y) / 470) : 0, dt, 14); to("slack", past("lines") ? 0 : 1, dt, 3);
+      of("cells").cells.forEach((q, i) => { const t = of("cells"), P = PLACES.cells; let d = [0, 0, 0]; if (now("cells")) { const at = t.held === i && t.at ? t.at : q === "hand" ? { x: Game.HAND[0] + 26, y: Game.HAND[1] - 32 + i * 8 } : { x: Game.ALL[3].where(t, i)[0], y: Game.ALL[3].where(t, i)[1] }, z = place(P, at, q === "slipped" && t.held !== i ? -0.10 : 0.02 + i * 0.003); d = add(z, v.L, -1); d[1] += q === "nose" && t.held !== i ? 0.05 : 0; d[2] += 0.05; } cells[i] = cells[i].map((a, j) => mix(a, d[j], 1 - Math.exp(-dt * (t.held === i ? 25 : 9)))); });
       for (const n in parts) parts[n] = mix(parts[n], past("lines") && !past("cocoon") ? of("split").out[n] * (now("cocoon") ? 1 - 0.6 * v.narrow : 1) : 0, 1 - Math.exp(-dt * 12)); to("spread", now("split") ? 1 : 0, dt);
-      const pr = of("press"); to("press", past("cock") ? clamp(1.25 * (1 - Game.STEPS[7].left(pr))) : 0, dt);
-      const b = of("into"); to("turn", past("bands") ? (b.turned ? 1 : 0) : 0, dt, 6); const bd = of("bands"); to("stowed", past("sfold") ? bd.stows.reduce((n, t) => n + (t.through ? 1 : clamp((450 - t.y) / 200) * 0.5), 0) / 4 : 0, dt, 12);
+      const pr = of("press"); to("press", past("cock") ? clamp(1.25 * (1 - Game.ALL[Game.ORDER.indexOf("press")].left(pr))) : 0, dt);
+      { const q = of("sides"); to("sides", [q.L, q.R], dt, 20); const f = of("folds"), c = of("close"); to("fold", (f.in[0] + f.in[1]) / 2, dt, 16); to("cover", c.pinned ? 1 : 0, dt, 5); }
+      const b = of("into"); to("turn", past(STOWS) ? (b.turned ? 1 : 0) : 0, dt, 6); const bd = of("bands"); to("stowed", STOWS === "pocket" ? of("pocket").folds.length / Game.STOWS : past("sfold") ? bd.stows.reduce((n, t) => n + (t.through ? 1 : clamp((450 - t.y) / 200) * 0.5), 0) / 4 : 0, dt, 12);
       const cl = of("close"); for (let i = 0; i < 4; i++) { const f = Game.FLAPS[i], live = cl.held === i && cl.live, full = Math.hypot(f[0] - Game.MID[0], f[1] - Game.MID[1]), goal = cl.shut.includes(i) ? 1 : live ? clamp(1 - Math.hypot(cl.live.x - Game.MID[0], cl.live.y - Game.MID[1]) / full, 0, 0.97) : 0; v.shut[i] = mix(v.shut[i], goal, 1 - Math.exp(-dt * (live ? 20 : 8))); }
-      const ck = of("cock"), st = of("stow"), z = now("stow") || g.over ? place(PLACES.stow, st.at, st.held ? 0.07 : 0.0) : now("close") ? [-0.46, RIG[1] + 0.02, 0.05] : PILOT; to("pilot", z, dt, now("stow") && st.held ? 20 : 4); to("bunch", past("close") ? (st.in > 0 ? 1 : 0.12 + 0.40 * Math.min(2, st.folds + st.live * (st.held === "edge" ? 1 : 0))) : 0.42 * (1 - ck.pull), dt, 10);
+      const ck = of("cock"), st = of("stow"), sp = of("spring"), z = TOP && (past("into") || g.over) ? place(PLACES.spring, sp.at, sp.held === "it" ? 0.10 : sp.on ? -0.02 + 0.13 * (1 - sp.down) * (1 - 0.8 * Math.max(v.shut[2], v.shut[3])) : -0.07) : now("stow") || g.over ? place(PLACES.stow, st.at, st.held ? 0.07 : 0.0) : now("close") ? [-0.46, RIG[1] + 0.02, 0.05] : PILOT; to("pilot", z, dt, (now("stow") && st.held) || (now("spring") && sp.held) ? 20 : 4); to("bunch", TOP ? (past("into") ? 0.75 : 0.12) : BASE && !past("close") ? 0.12 : past("close") ? (st.in > 0 ? 1 : 0.12 + 0.40 * Math.min(2, st.folds + st.live * (st.held === "edge" ? 1 : 0))) : 0.42 * (1 - ck.pull), dt, 10);
     }
     /** Where his fists are. One does it; the other steadies what is being worked on. */
     function hands(dt, pos) {
@@ -123,9 +132,11 @@ const PackWork = (() => {
         else if (now("toggles")) { const i = s.held ? s.held[0] : hand.x < 500 ? 0 : 1; b = place(h, { x: s.side[i].x - 26, y: Game.RING - 70 }, 0.05); }
         else if (now("cock")) b = place(h, { x: 408, y: 360 }, 0.03);
         else if (now("sfold")) b = s.held === "bag" ? add(a, [0, 0.22, 0]) : [-0.12, clamp(a[1] - 0.05, 0.75, 1.25), 0.2];
-        else if (now("bands")) b = [-0.14, EDGE - 0.10, 0.18];
-        else if (now("into")) { const q = v.bag; if (phase === "hold" && s.held) { a = [q[0] - 0.02, q[1] - 0.15, q[2] + 0.08]; b = [q[0] - 0.02, q[1] + 0.15, q[2] + 0.08]; } else b = [-0.22, v.rig[1] - 0.10, 0.16]; }
-        else if (now("close")) b = [-0.25, v.rig[1] - 0.06, 0.13]; else if (now("stow")) b = s.held === "push" ? [-0.16, v.rig[1] + 0.12, 0.16] : [v.pilot[0] - 0.07, v.pilot[1] - 0.08, 0.13];
+        else if (now("bands") || now("pocket")) b = [-0.14, EDGE - 0.10, 0.18];
+        else if (now("sides")) b = add(a, [0, a[1] > 0.95 ? -0.20 : 0.20, 0]); else if (now("folds")) { b = add(a, [-0.15, 0, 0]); a = add(a, [0.02, 0, 0]); }
+        else if (now("spring")) { if (s.held === "press" || s.on) a = add(a, [0, 0, -0.10 * s.down]); b = add(a, [0.11, 0.03, 0]); }
+        else if (now("into")) { const q = v.bag; if (phase === "hold" && s.held) { a = [q[0] - 0.02, q[1] - 0.15, q[2] + 0.08]; b = [q[0] - 0.02, q[1] + 0.15, q[2] + 0.08]; } else b = [-0.22, v.rig[1] - 0.10 + HALF, 0.16]; }
+        else if (now("close")) b = [-0.25, v.rig[1] - 0.06 + HALF, 0.13]; else if (now("stow")) b = s.held === "push" ? [-0.16, v.rig[1] + 0.12, 0.16] : [v.pilot[0] - 0.07, v.pilot[1] - 0.08, 0.13];
         if (!me.ready && !now("lines")) { a = b = null; }
         // which hand: whichever is on that side of him. It is not changed while he has hold of something
         if (a && b && !phase && !near) { const f = me.stand(pos).yaw - k.yaw, right = [Math.cos(f), -Math.sin(f)], d = (a[0] - b[0]) * right[0] + (a[1] - b[1]) * right[1]; if (Math.abs(d) > 0.06) side = d > 0 ? "r" : "l"; } if (near) side = "r";
@@ -139,16 +150,16 @@ const PackWork = (() => {
     me.local = (p) => { const x = p[0] - k.at[0], z = p[2] - k.at[2]; return [cy * x + sy * z, sy * x - cy * z]; };
     /** For lay() in land.js, after the place itself (uPkA): uPkB to uPkD as packing.js has them, then its own. */
     me.shape = () => {
-      const f = of("sfold"), on_ = past("sfold") || f.on, l1 = f.folds[0] ?? (f.folds.length === 0 ? f.live : 0), l2 = f.folds[1] ?? (f.folds.length === 1 ? f.live : 0), a1 = LONG - l1 * UNIT, a2 = a1 - l2 * UNIT, tail = v.tail;
-      return [[now("lay") ? me.laid : 1, v.narrow, v.narrow, v.press], [v.stowed, 0, v.shut.every((q) => q > 0.93) && past("close") ? 1 : 0, v.rig[1]], [...v.pilot, g.over ? 2 : Math.min(1.4, v.bunch)],
-        [Math.max(v.hang, tail * 0.62), ...v.L], [v.wrap * v.hang, v.run, 114 * v.slack / 1000, v.rig[0]], [...v.bag, v.turn * Math.PI], [a1, ease(l1 / 60), a2, ease(l2 / 60)], [on_ ? 1 : 0, 1, now("toggles") ? 1 : 0, v.spread], ["LA", "LB", "LC"].map((n) => parts[n]), ["RA", "RB", "RC"].map((n) => parts[n]), cells.flat()];
+      const f = of("sfold"), on_ = !BASE && (past("sfold") || f.on), l1 = f.folds[0] ?? (f.folds.length === 0 ? f.live : 0), l2 = f.folds[1] ?? (f.folds.length === 1 ? f.live : 0), a1 = LONG - l1 * UNIT, a2 = a1 - l2 * UNIT, tail = v.tail;
+      return [[now("lay") ? me.laid : 1, ...(BASE ? v.sides : [v.narrow, v.narrow]), v.press], [v.stowed, BASE ? v.fold : 0, shutAll() && past("close") ? 1 : 0, v.rig[1]], [...v.pilot, g.over || TOP && shutAll() ? 2 : Math.min(1.4, v.bunch)],
+        [Math.max(v.hang, tail * 0.62), ...v.L], [v.wrap * v.hang, v.run, 114 * v.slack / 1000, v.rig[0]], [...v.bag, v.turn * Math.PI], [a1, ease(l1 / 60), a2, ease(l2 / 60)], [on_ && !BASE ? 1 : 0, STOWS === "pocket" ? 2 : 1, now("toggles") ? 1 : 0, v.spread], ["LA", "LB", "LC"].map((n) => parts[n]), ["RA", "RB", "RC"].map((n) => parts[n]), cells.flat()];
     };
-    me.rigAt = () => v.rig; me.flaps = () => ({ t: v.shut, over: [0, 1, 2, 3].map((i) => Math.max(0, of("close").shut.indexOf(i))) }); me.pouched = () => g.over;
-    me.mesh = () => things(me, g, v, { of, past, now, place, map }); return me;
+    me.rigAt = () => v.rig; me.flaps = () => ({ kit, t: TOP ? [0, v.cover, v.shut[2], v.shut[3]] : v.shut, cover: v.cover, over: [0, 1, 2, 3].map((i) => Math.max(0, of("close").shut.indexOf(i))) }); me.pouched = () => g.over && kit === "main";
+    me.mesh = () => things(me, g, v, { of, past, now, place, map, PLACES, BASE, TOP, HALF, STOWS, shutAll }); return me;
   }
 
   // --- the small things there is no model of: risers and toggles laid out, the bag, its rubber bands, the kill line, the tag and the pin
-  function things(me, g, v, { of, past, now, place, map }) {
+  function things(me, g, v, { of, past, now, place, map, PLACES, BASE, TOP, HALF, STOWS, shutAll }) {
     const p = [], n = [], c = [], u = [], kind = [], tri = [], BLACK = [0.022, 0.022, 0.025], TAPE = [0.10, 0.095, 0.09], PALE = [0.42, 0.40, 0.36], STEEL = [0.55, 0.55, 0.56], RED = [0.42, 0.03, 0.025], GREEN = [0.05, 0.30, 0.10], RUBBER = [0.33, 0.25, 0.15], BLUE = [0.035, 0.085, 0.16];
     const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], unit = (a) => { const l = len(a) || 1; return a.map((x) => x / l); };
     const put = (q, m, col, k, s, t) => { p.push(map(q)); n.push(m); c.push(col); kind.push(k); u.push([s, t]); return p.length - 1; };
@@ -166,22 +177,31 @@ const PackWork = (() => {
       ring(at(t.x, eye, 0.015), 0.007, 0.012, [0, 0, 1], PALE, 0.0018, 7, 14); const grip = t.tip ? at(t.tip.x, t.tip.y, 0.03) : t.stowed ? at(t.x, Game.RING, 0.016) : at(t.x + m * 110, 400, 0.012), low = add(grip, [0, 0.115, t.stowed ? 0 : 0.0]); tube(bow(at(t.x, eye + 12, 0.014), end, 0, 6), 0.0016, 0.0016, PALE, 7, false, 6); tube(bow(end, low, 0.004, 10, [0, 0.03, 0]), 0.0016, 0.0016, PALE, 7, false, 6);
       tube([add(grip, [0, -0.022, 0]), add(grip, [0, 0.004, 0])], 0.0055, 0.0035, STEEL, 7); tube(bow(add(grip, [0, 0.004, 0]), low, -0.006, 8), 0.0135, 0.0050, RED, 6);      // its peg, and the part he holds
     }); }
-    // the slider he runs up the lines: a square of cloth with a grommet at each corner
-    if (now("lines") || (past("lines") && !past("cocoon"))) { const h = now("lines") ? me.fists.r && place(PLACES.lines, { x: g.state.x, y: g.state.y }, 0.33) : add(v.L, [0, 0.13, -0.34]); if (h) { const w = 0.085; tube(bow(add(h, [-w, 0, 0]), add(h, [w, 0, 0]), 0.012, 10), 0.055, 0.0018, BLUE, 6); for (const x of [-1, 1]) for (const y of [-1, 1]) ring(add(h, [x * w * 0.94, y * 0.044, 0.002]), 0.011, 0.011, [0, 0, 1], STEEL, 0.0026, 7, 14); } }
+    // the slider he runs up the lines: a square of cloth with a grommet at each corner. The BASE rig has none
+    if (!BASE && (now("lines") || (past("lines") && !past("cocoon")))) { const h = now("lines") ? me.fists.r && place(PLACES.lines, { x: g.state.x, y: g.state.y }, 0.33) : add(v.L, [0, 0.13, -0.34]); if (h) { const w = 0.085; tube(bow(add(h, [-w, 0, 0]), add(h, [w, 0, 0]), 0.012, 10), 0.055, 0.0018, BLUE, 6); for (const x of [-1, 1]) for (const y of [-1, 1]) ring(add(h, [x * w * 0.94, y * 0.044, 0.002]), 0.011, 0.011, [0, 0, 1], STEEL, 0.0026, 7, 14); } }
     // the tag on the tail
     if (now("cocoon")) { const s = g.state, t = place(PLACES.cocoon, s.tag, 0.02), foot = [v.L[0] - 0.02, v.L[1] - 0.10, v.L[2] - 0.30 * v.hang]; const w = s.front ? add(v.L, [Math.cos(s.a ?? 0) * 0.06, -Math.sin(s.a ?? 0) * 0.06, 0.02]) : t; tube(bow(foot, w, -0.01, 8), 0.02, 0.0015, BLUE, 6); tube([w, add(w, [0, -0.035, 0.004])], 0.012, 0.0016, RED, 6); }
     // the pilot chute's bridle, with the kill line inside it: a window shows its colored part once it is right through
-    if (past("lay") && !past("stow")) { const pull = of("cock").pull, a = add(v.pilot, [0.03, 0, 0.012]), end = past("sfold") ? add(v.bag, [-0.10, 0, 0.12]) : [-0.38, 1.30, 0.03]; if (now("cock")) { const P = PLACES.cock, at = (x, z = 0) => place(P, { x, y: 368 }, z), W = 480; tube(bow(a, at(400, 0.004), 0, 6), 0.0125, 0.0018, TAPE, 6); tube(bow(at(400, 0.004), at(900, 0.004), 0, 12), 0.0125, 0.0018, TAPE, 6); tube([at(424, 0.0068), at(452, 0.0068)], 0.008, 0.0012, pull >= 0.93 ? GREEN : BLACK, 6); tube([at(424 + 60 * pull, 0.0075), at(W + pull * 330, 0.0075)], 0.0024, 0.0024, PALE, 7, false, 6); ring(at(W + pull * 330 + 14, 0.010), 0.017, 0.011, [0, 0, 1], RED, 0.0034, 6, 16); tube(bow(at(900, 0.004), end, 0, 8), 0.0125, 0.0018, TAPE, 6); } else if (!now("stow") || of("stow").in < 0.9) tube(bow(a, past("into") ? [-0.10, v.rig[1] + 0.10, 0.17] : end, 0.02, 14, [0, 0.10, 0]).map((q) => [q[0], q[1], Math.max(q[2], 0.012)]), 0.0125, 0.0018, TAPE, 6); }
+    if (past("lay") && !past("stow") && !(TOP && past("into"))) { const pull = of("cock").pull, a = add(v.pilot, [0.03, 0, 0.012]), end = past("sfold") ? add(v.bag, [-0.10, 0, 0.12]) : [-0.38, 1.30, 0.03]; if (now("cock")) { const P = PLACES.cock, at = (x, z = 0) => place(P, { x, y: 368 }, z), W = 480; tube(bow(a, at(400, 0.004), 0, 6), 0.0125, 0.0018, TAPE, 6); tube(bow(at(400, 0.004), at(900, 0.004), 0, 12), 0.0125, 0.0018, TAPE, 6); tube([at(424, 0.0068), at(452, 0.0068)], 0.008, 0.0012, pull >= 0.93 ? GREEN : BLACK, 6); tube([at(424 + 60 * pull, 0.0075), at(W + pull * 330, 0.0075)], 0.0024, 0.0024, PALE, 7, false, 6); ring(at(W + pull * 330 + 14, 0.010), 0.017, 0.011, [0, 0, 1], RED, 0.0034, 6, 16); tube(bow(at(900, 0.004), end, 0, 8), 0.0125, 0.0018, TAPE, 6); } else if (!now("stow") || of("stow").in < 0.9) tube(bow(a, past("into") ? [-0.10, v.rig[1] + 0.10 + HALF, 0.17] : end, 0.02, 14, [0, 0.10, 0]).map((q) => [q[0], q[1], Math.max(q[2], 0.012)]), 0.0125, 0.0018, TAPE, 6); }
     // the bag, its flap and its rubber bands
-    if (past("cock") && !g.over && !v.shut.every((q) => q > 0.93)) {
+    if (!BASE && past("cock") && !g.over && !shutAll()) {
       const s = of("sfold"), on = s.on || past("sfold"), a = v.turn * Math.PI, at = on ? add(v.bag, [0, 0, BAG[2] / 2 + 0.004]) : s.held === "bag" ? place(PLACES.sfold, s.bag, 0.09) : [...place(PLACES.sfold, now("press") ? { x: 606, y: 178 } : s.bag).slice(0, 2), 0.03], rot = ([x, y, z]) => add(at, [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a), z]);
       pillow(at, on ? BAG : [BAG[0], BAG[1], 0.035], a, BLACK); tube(bow(rot([-0.145, 0.137, 0.012]), rot([0.145, 0.137, 0.012]), 0, 8), 0.012, 0.003, TAPE, 6);
-      if (on) of("bands").stows.forEach((t, i) => { const P = PLACES.bands, x = -(t.x - 500) * P.s, root = rot([x, 0.140, 0.020]), axis = [-Math.sin(a), Math.cos(a), 0], turns = Math.abs(t.turn) / TAU; ring(rot([x, 0.146, 0.026]), 0.013, 0.010, axis, STEEL, 0.0018, 7, 14);
+      if (on && !TOP) of("bands").stows.forEach((t, i) => { const P = PLACES.bands, x = -(t.x - 500) * P.s, root = rot([x, 0.140, 0.020]), axis = [-Math.sin(a), Math.cos(a), 0], turns = Math.abs(t.turn) / TAU; ring(rot([x, 0.146, 0.026]), 0.013, 0.010, axis, STEEL, 0.0018, 7, 14);
         const live = now("bands") ? Math.max(0, (450 - t.y) / 188) : t.through ? 1 : 0; if (t.through) { const all = 1 + Math.floor(turns + 0.15); for (let j = 0; j < Math.min(all, 6); j++) ring(rot([x, 0.160 + j * 0.0052, 0.028]), 0.0105, 0.0095, axis, RUBBER, 0.0019); tube(Array.from({ length: 13 }, (_, j) => { const q = j / 12 * TAU / 2, e = Math.sin(q); return rot([x + Math.cos(q) * 0.012 * (0.6 + e), 0.156 + e * 0.036 - 0.02 * (1 - e), 0.028]); }), 0.0048, 0.0036, PALE, 6, false, 6); }
         else { ring(add(root, axis, 0.022), 0.011, 0.018, [0, 0, 1], RUBBER, 0.0019); if (now("bands") && live > 0.02) { const q = place(P, { x: t.x, y: t.y }, 0.02); tube(bow(add(q, [-0.012, 0.06, -0.03]), add(q, [0.012, 0.06, -0.03]), -0.03, 8, [0, -0.06, 0]), 0.004, 0.003, PALE, 6, false, 6); } } });
     }
-    // the closing loop and the pin
-    if (past("into") && !g.over) { const P = PLACES.close, s = of("close"), h = 0.05 + 0.018 * s.shut.length, m = place(P, { x: Game.MID[0], y: Game.MID[1] }, h - 0.02); if (now("close") || past("close")) { ring(add(m, [0, 0, 0.014]), 0.006, 0.013, [0, 1, 0], PALE, 0.0014, 7, 14); const q = s.pinned ? add(m, [0, 0, 0.020]) : place(P, s.pin, s.held === "pin" ? 0.06 : -0.13); tube(Array.from({ length: 11 }, (_, i) => { const t = i / 10 * 2 - 1; return add(q, [t * 0.030, 0.012 * t * t, 0]); }), 0.0021, 0.0021, STEEL, 7, false, 8); ring(add(q, [-0.036, 0.013, 0]), 0.006, 0.006, [0, 0, 1], STEEL, 0.0018, 7, 14); if (now("close")) tube(bow(add(q, [-0.042, 0.014, 0]), s.pinned ? [-0.24, v.rig[1] + 0.12, 0.10] : [-0.40, v.rig[1] + 0.10, 0.03], 0.004, 8), 0.0125, 0.0018, TAPE, 6); } }
+    // the lines in their pocket, folded where he turned them: on the back of the canopy by its tail, or, for the reserve, on its bag
+    if (STOWS === "pocket" && (now("pocket") || past("pocket")) && !g.over && !shutAll() && v.fold < 0.6) {
+      const s = of("pocket"), P = PLACES.pocket, a = v.turn * Math.PI, high = TOP ? BAG[2] + 0.012 : 0.155, in_ = ease(v.fold * 2), at = ([x, y, z]) => { const q = [v.bag[0] + x * Math.cos(a) - y * Math.sin(a), v.bag[1] + x * Math.sin(a) + y * Math.cos(a), v.bag[2] + z]; return BASE ? [q[0], mix(q[1], v.rig[1] - 0.17, in_), mix(q[2], 0.10, in_) + 0.20 * Math.sin(Math.PI * in_)] : q; };
+      const row = (i) => NOD - 0.03 - i * 0.016, across = (x) => -(x - 500) * P.s, pts = [[0, NOD + 0.02, high - 0.01]]; s.folds.forEach((x, i) => { const r = across(x), was = pts.at(-1); pts.push([mix(was[0], r, 0.5), row(i) + 0.002, high + 0.002], [r, row(i), high], [r, row(i) - 0.012, high]); });
+      if (pts.length > 1) tube(pts.map(at), 0.0062, 0.0042, PALE, 6, false, 6); tube([-0.15, -0.05, 0.05, 0.15].map((x) => at([x, NOD - 0.005, high - 0.006])), 0.006, 0.0022, TAPE, 6);
+      if (now("pocket") && s.folds.length < Game.STOWS) { const q = place(P, s.at, s.held ? 0.05 : 0.0), last = at(pts.at(-1)); tube(bow(last, q, -0.02, 8), 0.0062, 0.0042, PALE, 6, false, 6); tube(bow(q, [0, v.rig[1] - 0.36, 0.04], 0.03, 12), 0.0062, 0.0042, PALE, 6, false, 6); }
+    }
+    // the reserve pilot chute's spring, under its cloth
+    if (TOP && past("into") && !g.over && !shutAll()) { const s = of("spring"), low = s.on ? 0.045 : s.held ? v.pilot[2] - 0.13 : 0.01, high = Math.max(v.pilot[2], low + 0.02); tube(Array.from({ length: 61 }, (_, i) => { const t = i / 60, q = t * 5 * TAU; return [v.pilot[0] + 0.058 * Math.cos(q), v.pilot[1] + 0.058 * Math.sin(q), mix(low, high, t)]; }), 0.0016, 0.0016, STEEL, 7, false, 6); }
+    // the closing loops and the pins: two on the BASE rig
+    if (past("into") && !g.over) { const P = PLACES.close, s = of("close"), h = BASE || TOP ? 0.065 - 0.035 * v.cover : 0.05 + 0.018 * s.shut.length; if (now("close") || past("close")) s.pins.forEach((pin, i) => { const m = place(P, { x: pin.at[0], y: pin.at[1] }, h - 0.02), to_ = pin.in && pin.to !== pin.at ? place(P, { x: pin.to[0], y: pin.to[1] }, h - 0.02) : m; ring(add(m, [0, 0, 0.014]), 0.006, 0.013, [0, 1, 0], PALE, 0.0014, 7, 14); const q = pin.in ? add(to_, [0, 0, 0.020]) : place(P, pin, s.held === "pin" && s.which === i ? 0.06 : -0.13); tube(Array.from({ length: 11 }, (_, i) => { const t = i / 10 * 2 - 1; return add(q, [t * 0.030, 0.012 * t * t, 0]); }), 0.0021, 0.0021, STEEL, 7, false, 8); ring(add(q, [-0.036, 0.013, 0]), 0.006, 0.006, [0, 0, 1], STEEL, 0.0018, 7, 14); if (now("close")) tube(bow(add(q, [-0.042, 0.014, 0]), pin.in ? [-0.24, v.rig[1] + 0.12 + HALF, 0.10] : [-0.40, v.rig[1] + 0.10 + HALF, 0.03], 0.004, 8), 0.0125, 0.0018, TAPE, 6); }); }
     return { p, n, c, u, kind, tri };
   }
 
@@ -201,6 +221,37 @@ const PackWork = (() => {
         return true;
       } };
   }
+  /* The same for the BASE rig's open container (guy.bin, open) and the reserve's half of the skydiving rig (sky.bin, box2 and box3). Each flap goes round a line: which way it points, a place on it, how far round, and how far along. The BASE rig's were fitted to where the shut pack has them, within 2 cm, its open
+     ones being curled; the reserve's sides are tools/skyrig.py's, backward. Then the cloth is laid on the outside of the shut pack, `over`. Order as above; 4 is the BASE rig's pin cover, sewn along the left flap's edge, which lies back on that flap until the pins are in */
+  const ROUND = {
+    base: [[[0.9997, 0.0195, 0.0149], [-0.0065, 0.1787, 1.0828], 1.711, -0.0072], [[-0.9687, -0.1388, -0.2056], [-0.0007, 0.1470, 1.4493], 1.098, 0.0038], [[-0.1952, 0.0649, -0.9786], [-0.1220, 0.1878, 1.0957], 1.478, -0.0665], [[-0.1292, 0.0121, 0.9915], [0.1161, 0.1833, 1.0838], 1.843, 0.0800]],
+    reserve: [null, [[-1, 0, 0], [0, 0.150, 1.487], 2.15, 0], [[0, 0, -1], [-0.167, 0.135, 0], 1.9, 0], [[0, 0, 1], [0.143, 0.135, 0], 1.9, 0]],
+  };
+  const WITHIN = [[-0.141, 0.122, 1.045, 1.125], [-0.100, 0.092, 1.314, 1.482], [-0.166, -0.010, 0.997, 1.338], [0.013, 0.150, 0.995, 1.339], [-0.055, 0.018, 1.104, 1.349]];      // where the shut BASE pack has each of them: across from, to, up from, to
+  const WHOSE = {
+    base: ({ lo, hi }) => (hi[1] < 0.17 || lo[1] < 0.05 ? -1 : lo[2] > 0.98 && hi[2] < 1.09 ? 0 : lo[2] > 1.43 && hi[2] < 1.49 ? 1 : hi[2] > 1.30 ? -1 : hi[0] < -0.08 ? 2 : lo[0] > 0.12 && lo[1] > 0.19 ? 4 : lo[0] > 0.08 ? 3 : -1),
+    reserve: ({ lo, hi }, q) => (lo[2] > 1.46 && hi[1] > 0.30 ? 1 : lo[2] > 1.21 && hi[2] < 1.50 && (lo[0] < -0.2 || hi[0] > 0.2) && hi[1] > 0.2 ? (q[0] < -0.012 ? 2 : 3) : -1),
+  };
+  function turning(kit, buf, tri, reach, over, hung = tri.length) {
+    const bytes = new Uint8Array(buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength)), view = new DataView(bytes.buffer), n = bytes.length / 28, P = Array.from({ length: n }, (_, i) => [0, 2, 4].map((a) => view.getInt16(i * 28 + a, true) / 32767 * reach)), up = new Uint32Array(n).map((_, i) => i), top = (i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, same = new Map();
+    P.forEach((q, i) => { const key = q.map((x) => Math.round(x * 2e4)).join(); if (same.has(key)) up[top(i)] = top(same.get(key)); else same.set(key, i); }); for (let i = 0; i < hung; i += 3) { up[top(tri[i])] = top(tri[i + 1]); up[top(tri[i + 1])] = top(tri[i + 2]); }
+    const boxes = new Map(); P.forEach((q, i) => { const k = top(i); let b = boxes.get(k); if (!b) boxes.set(k, b = { lo: [9, 9, 9], hi: [-9, -9, -9] }); for (let a = 0; a < 3; a++) { b.lo[a] = Math.min(b.lo[a], q[a]); b.hi[a] = Math.max(b.hi[a], q[a]); } });
+    const own = P.map((q, i) => WHOSE[kit](boxes.get(top(i)), q)), skin = new Map(), CELL = 0.012, cell = (x, z) => Math.round(x / CELL) * 4096 + Math.round(z / CELL), sv = new DataView(over.buffer, over.byteOffset, over.byteLength);      // skin: how far out the shut pack comes, by where on his back
+    for (let i = 0; i < over.byteLength / 28; i++) { const [x, y, z] = [0, 2, 4].map((a) => sv.getInt16(i * 28 + a, true) / 32767 * reach); if (y > 0.11 && Math.abs(x) < 0.2 && z > 0.97 && z < 1.52) { const k = cell(x, z); skin.set(k, Math.max(skin.get(k) ?? 0, y)); } }
+    const out = (x, z) => { for (let w = 2; w < 6; w++) { let sum = 0, many = 0; for (let i = -w; i <= w; i++) for (let j = -w; j <= w; j++) { const y = skin.get(cell(x + i * CELL, z + j * CELL)); if (y) { sum += y; many++; } } if (many > 3) return sum / many + 0.004; } return 0.14; };      // smoothed: its own bumps, at another mesh's points, put the two sides of a flap through each other
+    const round = ([u, , , ], a, q) => { const c = Math.cos(a), s = Math.sin(a), d = u[0] * q[0] + u[1] * q[1] + u[2] * q[2]; return [q[0] * c + (u[1] * q[2] - u[2] * q[1]) * s + u[0] * d * (1 - c), q[1] * c + (u[2] * q[0] - u[0] * q[2]) * s + u[1] * d * (1 - c), q[2] * c + (u[0] * q[1] - u[1] * q[0]) * s + u[2] * d * (1 - c)]; };
+    const R = ROUND[kit], goes = (f, w, q) => { const [u, at, a, slide] = R[f], d = add(q, at, -1); let near_ = 1; if (kit === "reserve") near_ = ease((f === 1 ? Math.hypot(d[1], d[2]) : Math.hypot(d[0], d[1])) / 0.03); return [add(add(round(R[f], a * w * near_, d), at), u, slide * w), a * w * near_]; };
+    const list = own.map((f, i) => [f, i]).filter(([f]) => f >= 0).map(([f, i]) => { const [end] = goes(f === 4 ? 3 : f, 1, P[i]), b = kit === "base" && WITHIN[f]; if (b) { end[0] = clamp(end[0], b[0], b[1]); end[2] = clamp(end[2], b[2], b[3]); } const m = [8, 9, 10].map((a) => view.getInt8(i * 28 + a) / 127), g = f === 4 ? 3 : f; const lining = kit === "base" && (f === 2 || f === 3) && bytes[i * 28 + 26] <= bytes[i * 28 + 24], under = round(R[g], R[g][2], m)[1] < 0; return { f, i, end, out: out(end[0], end[2]) - (under ? 0.004 : 0) - (lining ? 0.010 : 0) + (kit === "reserve" && f === 1 ? 0.014 : 0), m }; }), seam = WITHIN[4][1]; let last = "";
+    // each sheet has an outside and an inside, and the BASE rig's side flaps a lining as well (the cloth that isn't blue): they lie in that order, or they show through each other
+    return { count: [0, 1, 2, 3, 4].map((f) => own.filter((o) => o === f).length), bytes, src: P, own, list,
+      /** As flaps().set. cover: how far the BASE rig's pin cover is over its pins. */
+      set(t, lies = [0, 0, 0, 0], cover = 0) {
+        const key = t.map((x) => x.toFixed(3)).join() + lies + cover.toFixed(3); if (key === last) return false; last = key;
+        for (const { f, i, end, out, m } of list) { const g = f === 4 ? 3 : f, w = t[g], [q, a] = goes(g, w, P[i]); let k = round(R[g], a, m), flat = w ** 3; q[0] = mix(q[0], end[0], flat); q[2] = mix(q[2], end[2], flat); if (f === 4) { const back = Math.PI * w * (1 - cover), d = seam - q[0]; q[0] = seam - d * Math.cos(back); q[1] = mix(q[1], out, flat) + Math.abs(d) * Math.sin(back) + 0.004 * w; flat = 0; if (back > Math.PI / 2) k = k.map((x) => -x); } q[1] = mix(q[1], out + 0.0015 * lies[g], flat);
+          for (let j = 0; j < 3; j++) { view.setInt16(i * 28 + j * 2, clamp(Math.round(q[j] / reach * 32767), -32767, 32767), true); view.setInt8(i * 28 + 8 + j, clamp(Math.round(k[j] * 127), -127, 127)); } }
+        return true;
+      } };
+  }
   const half = (x) => { const s = x < 0 ? 0x8000 : 0; x = Math.abs(x); if (x < 6.1e-5) return s; const e = Math.min(15, Math.floor(Math.log2(x))); return s | (e + 15) << 10 | Math.min(1023, Math.round((x / 2 ** e - 1) * 1024)); };
   const REACH = 8;
   /** The small things, in the same 28 bytes a point as his rig, about `o` on the map. land.js draws them with bone 0 at rest. */
@@ -210,6 +261,6 @@ const PackWork = (() => {
   }
   /** A direction, [r, f, up], in his model's own axes. */
   const way = (yaw) => { const c = Math.cos(yaw), s = Math.sin(yaw); return ([r, f, up]) => [-(c * r + s * f), s * r - c * f, up]; };
-  return { PLACES, RIG, REACH, make, flaps, bytes, way, place, point };
+  return { PLACES, OWN, RIG, REACH, make, flaps, turning, bytes, way, place, point };
 })();
 if (typeof module === "object") module.exports = PackWork;

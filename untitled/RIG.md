@@ -114,7 +114,7 @@ Ric, 2026-12-30: "The caught on the foot one needs to be from the pilot chute. S
 | `tow` | the pilot chute drags over his back and can't pull the pin | the line was routed wrong when it was packed | Space again: he reaches back and pulls the line. Each pull works 45 times in 100 | 1.5 in 100 |
 | `twists` | he is spun round under it and the lines wind up 1½ to 2½ times. The wing is held in and hunts about over him. No steering | packed lopsided, or spun by letting out of a stall unevenly; thrown leaning, diving or just rolled over adds up to 10 in 100 | it unwinds by itself in about 13 s, or 9 s if he kicks the right way (A or D) | 5 in 100 |
 | `spinning` | **twists that spin** (Ric, 2026-12-31, said yes to them). The skydiving rig only: BASE wings are gentler, and there is no second parachute to go to. The wing goes over on its side and round about once in 2 s, he is flung out flat on a rope of lines, and it falls at about 24 m/s, some 45 m (150 ft) a turn | the same as `twists` | nothing but C, then Space for the reserve | 1 in 3 of that rig's twists (judged) |
-| `turned` | **off-heading opening**: it opens facing 90 to 180 degrees off | packed lopsided | turn away from the rock | **1 in 100** (Ric's, 2026-12-31: he means to have the player pack it, and a bad pack cause this. Don't raise it before then) |
+| `turned` | **off-heading opening**: it opens facing 90 to 180 degrees off | packed lopsided | turn away from the rock | **1 in 100** (Ric's, 2026-12-31. He meant a bad pack to cause this; then he said the steps that could are to have no effect, so it stays by chance) |
 | `brake` | one brake lets go as it opens, and it turns toward the side still held | the brake was set badly | take the toggles | 2 in 100 |
 | `over` | a brake line lies over the front and ties the wing in two; it spins and drops fast | packed without care | Space again: he cuts the line with the hook knife. That toggle is dead from then on | 1.5 in 100 |
 | `knot` | the lines of one side catch in a knot; that side is held down and it keeps turning | worn or untidy lines | both toggles right down and up hard. Each try works 35 times in 100 | 1 in 100 |
@@ -132,7 +132,9 @@ Ric, 2026-12-30: "The caught on the foot one needs to be from the pilot chute. S
 down to an uneven pack as well. Of 45 BASE deaths put down to gear between 2007 and 2017, 11 were a tangled bridle and 6 a pilot chute in tow ([Bouchat and Brymer](https://journals.sagepub.com/doi/full/10.1016/j.wem.2019.07.001); only its search summary was read, not the paper). **No source gives odds.**
 The foot's and the off-heading opening's are Ric's. All but the foot come to about 1 throw in 8; the rest are judged, and far more often than real so that they are met; so are the fall speeds, the turning, and how often a cure works. **Ask Ric's brother about all of them.** A BASE rig has no second parachute, so with the pack shut he falls to the ground.
 
-### Packing mistakes, for when he can make them (research only, nothing here is built)
+### Packing mistakes (research)
+
+He can make some of these since 2026-12-31 (`PACKING.md`): brakes not stowed, the pilot chute not cocked, and a container closed wrong. Ric wants no others to count ("no the 9 dont need consiquences").
 
 Ric, 2026-12-31: "I think ima add actually packing the chute to the game and if you mess it up that happens", then "look into more errors for packing that cause problems. Or dust errors."
 
@@ -201,7 +203,7 @@ Ric, 2026-12-30: "it should look like its actualy pulling the parachute the para
     `land.js`'s `BODY_VS` draws the risers and lines from his shoulders to the cloth. C on the ground is `unties()`, then `lets()`: on the skydiving rig's main he pulls the red handle, as in the air; on the BASE rig, and under a reserve, both hands go to his shoulders and undo the risers. Most real BASE rigs have no way to do that; the game has one because he asked for C.
   - **The order is a real one**, from [Apex BASE's owner's manual](https://apexbase.com/wp-content/uploads/2017/06/Apex_Owners_Manual_Sixth_Edition_7-14.pdf): rig off; canopy, lines and container in a straight line; cells flaked to both sides; each side folded in to the container's width; the air pressed out; lines
     S-folded into the tail pocket; canopy into the container in two folds; flaps and pins; pilot chute folded into its pouch; rig on.
-  - **Left out or judged**: his knots, line checks, clamps, the pull-up cord and the slider question; every time, size and hand position is by eye, and it is much quicker than life. For Ric's brother. It always packs well: nothing he does here changes the odds in `faults.js`.
+  - **Left out or judged**: his knots, line checks, clamps, the pull-up cord and the slider question; every time, size and hand position is by eye, and it is much quicker than life. For Ric's brother. Since later the same day this animation is only the taking off and putting on: he packs the BASE rig step by step, and a toggle not stowed or flaps shut wrong is what the next opening does (`PACKING.md`).
 - **The pilot chute is flown, not posed** (Ric, 2026-12-30: "the pilot chute is also not acting like a real one it is stagnant"). `pilot()` in `air.js` is a light bag of air on 3.5 m of line sewn to the top of the wing: it rides up behind
   because the wing is sinking, shakes and swings about 10 to 18 degrees off the wind, goes wide in a turn, comes overhead in a stall, hangs slack when nothing pulls it, and drops to the ground after he lands. Its weight, drag and shake
   are judged; drag uses air-relative velocity and transverse damping opposes motion. Where the line is sewn on is written twice, `SEWN` in `body.js` and in `BODY_VS`.
