@@ -404,6 +404,8 @@ card**: 23 to 30% less time a frame, sun moving, and 31 to 51% fewer triangles. 
 comparison means anything. Nobody has timed it on a real phone yet.
 
 **After changing any script, raise every `?v=` in `index.html`** (the workers take the same number): browsers kept old copies, and Ric was looking at a version hours old.
+The number does not keep an old *page* from getting new scripts, because GitHub Pages ignores it. On 2027-01-01 that stopped the game on Ric's phone (`$("bar")` was null). When loading
+fails, `outdated()` in `editor.js` fetches the page afresh and, if its version is another one, loads it again once.
 
 ## The person in it
 

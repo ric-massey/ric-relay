@@ -3,7 +3,17 @@
    "dont mark climbs or highlines dont do anything you werent told to do"). */
 "use strict";
 (async () => {
-  const $ = (id) => document.getElementById(id), canvas = $("view");
+  const $ = (id) => document.getElementById(id), canvas = $("view"), mine = document.currentScript?.src.match(/\?v=(\d+)/)?.[1];
+  // A browser can keep an old page and still be sent today's scripts: the web server takes no notice of ?v=. The old page lacks what they ask for (2027-01-01, Ric's phone: no "bar"). So when loading fails, a fresh
+  // copy of the page is fetched, past the browser's store, and if it names another version the page loads again. Once a minute at most, or it could go round for good
+  const outdated = async () => {
+    try {
+      if (!mine || Date.now() - (+sessionStorage.getItem("untitled.outdated") || 0) < 60000) return false;
+      const r = await fetch(location.href, { cache: "reload" }), now = r.ok && (await r.text()).match(/editor\.js\?v=(\d+)/)?.[1];
+      if (!now || now === mine) return false;
+      sessionStorage.setItem("untitled.outdated", Date.now()); location.reload(); return true;
+    } catch { return false; }
+  };
   if (typeof missing !== "undefined" && missing) return;      // index.html has said so
   let map, land, him, packed, paint;      // packed: what he wears and flies, still to be made ready
   // Low or High. Low is held to 60 frames a second (Ric, 2026-12-29: "we are aiming for on low 60fps"); a phone starts on it
@@ -28,7 +38,8 @@
     $("step").textContent = "Loading the map 90%"; await new Promise((r) => setTimeout(r, 30));      // let it show: building the land holds the page still for a moment
     map = m; land = makeLand(canvas, map, skins, quality, coarse, opened); land.dress(guy); him = guy; paint = opened.state; packed = { kit, sewn: sewn.filter(Boolean) };
   } catch (e) {
-    lost = true; $("step").textContent = "The map didn't load. " + e.message; console.error(e); return;
+    lost = true; console.error(e); if (await outdated()) { $("step").textContent = "The game has been updated. Loading it again"; return; }
+    $("step").textContent = "The map didn't load. " + e.message; return;
   }
   bar(0.9);
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), [mw, mh] = map.size;
