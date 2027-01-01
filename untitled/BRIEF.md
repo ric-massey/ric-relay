@@ -47,7 +47,7 @@ highline, basejumping game. thats why moab was chosen its the adventure extreme 
     trouble in the next opening: `PACKING.md`.
   - **He can pull it around, and it snags, rips or pulls him back: built 2026-12-31.** "You should be able to pull the parachute around. It just can snag on stuff and rip or pull you back if you have momentum." Open, and his to say: should a ripped canopy fly worse, and how is it mended?
   - **Until he packs it he is tied to it: built 2026-12-31.** "you should get stuck unless you cuttaway C but then your chute stays there and you cant deploy again you have to go get your chute and pack it."
-  - **Not built:** static lines and rollovers, later. Ask him and his brother how each should work.
+  - Static lines and rollovers are built (2026-12-31; `RIG.md`). His brother has not been asked about them yet.
 
 ## Open, and Ric's to answer
 

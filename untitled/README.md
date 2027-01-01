@@ -6,7 +6,7 @@ A new game (Ric, 2026-12-29: "new game. idk what to call it yet. so put untitled
 Open it by typing `untitled` in the terminal, or at `/untitled/`. Until it is ready it is unlisted:
 `noindex`, and out of the Arcade, the terminal's `PROJECTS`, the sitemap and the site search.
 
-[`BRIEF.md`](BRIEF.md) says what the game is; this file is the map and how it is made.
+[`BRIEF.md`](BRIEF.md) says what the game is; [`TODO.md`](TODO.md) is what Ric wants next; this file is the map and how it is made.
 
 ## What is here
 
@@ -22,13 +22,13 @@ The first map, an editor view for flying round it, a person to walk, run, jump, 
 - `plane.js`, `plane-page.js`: the Twin Otter-inspired jump plane, its cabin and the way out into freefall. **P** boards, **V** looks out from the cabin, **Space** jumps. Its model, references and limits are in [`PLANE.md`](PLANE.md) (Ric, 2026-12-30: "make a realistic plane that people would jump out of").
 - `body.js`: what the person does (walks, runs, jumps, falls, skydives, flies his canopy), and the camera behind him; `packing.js`: the steps of packing his parachute, how long each takes, and where the canopy and his hands are; `haul.js`: his landed parachute dragged by its lines, what it catches on, and its rips; `air.js`: wing forces and the suspended payload; `flight.js`: body-segment aerodynamics; `feet.js`: where each foot is on the ground; `person.js`: his bones and moves; `ragdoll.js`: his body in a fall ("The person in it").
 - `person/`: him, his moves, his packs, the four openings and the two that go wrong, light enough for the game. Made by `tools/light.py`, `tools/togame.py` and `tools/mocap.py`, never edited by hand ("Him, from Blender to here").
-- `chart.js`: the map from above, for picking where to start.
+- `chart.js`: the map from above, for picking where to start, with real places named on it.
 - `holds.js`: what a climber could hold, anywhere ("Holds").
 - `textures/`: the close-up surfaces, made by `tools/textures.py`. Painted by code from scratch, not photographs,
   but for the night sky (`tools/sky.py`; "The light") and four scans of real rock (`tools/scans.py`; "Real rock").
-- `maps/moab/`: made by `tools/stitch.py`, never edited by hand.
+- `maps/moab/`: made by `tools/stitch.py` (`places.json` by `tools/places.py`), never edited by hand.
 - [`RIG.md`](RIG.md): his parachute rig, its canopy four ways it opens and two ways it goes wrong, made by `tools/pack.py`, `tools/canopy.py`, `tools/opening.py` and `tools/cordura.py`. He wears it and flies it here.
-- [`SKYRIG.md`](SKYRIG.md): his skydiving rig, made by `tools/skyrig.py`; `cutaway.js` is letting the main go and pulling the reserve, and `nine.js` is its nine-cell main. `links.js` (links, line ends, toggles) and `sail.js` (cloth) serve every canopy: `RIG.md`. It is on him when he jumps from the plane; `index.html?rig=sky` puts it on him everywhere.
+- [`SKYRIG.md`](SKYRIG.md): his skydiving rig, made by `tools/skyrig.py`; `cutaway.js` is letting the main go and pulling the reserve, `exits.js` is static lines and rollovers (`RIG.md`), and `nine.js` is its nine-cell main. `links.js` (links, line ends, toggles) and `sail.js` (cloth) serve every canopy: `RIG.md`. It is on him when he jumps from the plane; `index.html?rig=sky` puts it on him everywhere.
 
 ## What Ric has decided (2026-12-29)
 
@@ -44,6 +44,8 @@ The first map, an editor view for flying round it, a person to walk, run, jump, 
   appriciate the quality of the rock." So: judge every change from two metres off the wall, not from the air.
 - **"Dont mark climbs or highlines dont do anything you werent told to do."** Place names, pins, a highline tool and
   bushes were built and taken out the same day. Don't add things to the map or the editor that he has not asked for.
+  **Since then he has asked for the names** (2026-12-31: "can we add tags for real places on the maps? places that people base jump, climb,
+  hike that locals would know?"). They are on the map from above only ("Place names", below); the land itself still has no marks.
 
 **Not decided:** the map's final edges, what the goal is (if any), the name.
 
@@ -129,6 +131,18 @@ correctly", "the tops and bottoms of cliffs still have issues"):
 - Near a rim the ground turns over from flat to sheer, and a block pushed half a metre sideways drops or rises several. So blocks step in and out less and
   less over the last 4 m, may not stand higher than the ground just behind them (a lip, with a trench behind), and lose their tops only where the land is steep.
 - Look at it on screen as well as measuring. Two versions measured better and looked worse.
+- **A shelf between two cliffs is not the middle of one tall wall** (Ric, 2026-12-31: "Fix ditches and lips"). Sharpening it as one raised a ridge along the lower rim and dug a trench under the upper wall: nearly every
+  lip and ditch on the map. `job.one` in `column()` says whether neighbouring heights share a wall, and `lay()` moves no point further than 1.4 m along the slope would take it. On 124 bad tiles, 115 lips and ditches became 13; on 140 others, 6 became 0.
+  Moving points less than that mends a few more, but walls lose their steepness.
+- **Thin sheets had two causes** (Ric, 2026-12-31: "Fix the thin sheets"), found by switching off one rule at a time at 21 of them. Cracks sliced off corners: one now opens only where the ground either side of it is level. And blocks near a rim
+  stood up past it as blades: they now flatten out by how far from the rim they are as well as how far below it, because on a steep wall 9 m down is only a step out. On the cliffs checked, 15 became 5. It closed about a fifth of the big cracks.
+- **The Fisher Towers have layers of their own** (Ric, 2026-12-31, from a drone photo: stacked knobs, narrow necks, lumpy caps, made by rules and not by hand). `mudOut` is a stack of round bellies 1.4 to 14 m high with washed-back necks between them; in `shaped()` it is made
+  uneven round the tower, with lumps, upright grooves, and a neck a few metres under the top of a spire. It applies within `MUD` (about 2.5 km round the towers, fading out by 3.3) and below layer 1860 to 1910. The place has to be given: the Titan's top is as high as Castleton's foot, so height does not tell the two rocks apart.
+  Outside that circle nothing changed. The survey still sets each tower's outline, so a spire it saw as a point is still pointed, and Ancient Art's corkscrew is not there.
+- **Castle Valley and Indian Creek break into square blocks under flat tops** (Ric, 2026-12-31). `blocky` in `rock.js` says where: Indian Creek's rock, and Castle Valley's outside `MUD`. Canyon walls that are partly Indian Creek's rock get some of it. Three parts:
+  `lay()` makes the wall steeper and fills it out to a flat rim (`job.brow`); `block()` steps square blocks in and out, about 13 m and 5 m wide; and the last 11 m under a rim (`cap`) break into ledges.
+  A point is never raised past the ground 3 m uphill of it, which halved the lips and ditches it first made, and the blocks are only on sheer rock (`c.sheer`): on gentler walls they dug ditches. On 223 steep tiles there the checker finds 7 faults (0 before), and a tile there takes up to
+  a third longer to build. How far the blocks stand out is judged by eye. The survey still sets where each cliff is, so a rim it saw as a slope is still a slope.
 - The slope is measured from the finished shape, not by formula, or rims come out as teeth.
 - **Nothing hangs in the air** (Ric, 2026-12-30: "there is a blob suspending and a random rock"). Two causes, both general and not one spot. A point's distance from the wall came from the
   slope right under it, so where a wall leans back, air 4 m out passed for 1 m and a bulge or ledge formed there on its own: `awayFrom()` in `rock.js` now asks how far off the ground really gets that high. And a stone
@@ -178,6 +192,8 @@ and the survey. None of those photographs is in the project. Sizes: Delicate, La
 **Read off pictures, not measured:** the fine outlines, the exact middles of the Windows, and where Double's small span stands. Other arches
 are still solid fins.
 
+Picked on the map, or pointed at from above, **Delicate Arch puts him on its top** (Ric, 2027-01-01: "You should be able to stand on delicate arch"), because it is marked `stand` in `map.json`. The other arches still put him on the ground below. `onTop()` in `editor.js`.
+
 **Bare slickrock** (`slickAt()` in `rock.js`, and the same rule in `LIGHT_FS` in `land.js`: change both or neither): in Arches, ground that
 slopes with no cliff above it is bare rock, with no loose stones and hardly a plant.
 
@@ -217,9 +233,12 @@ twentieth of the ground read 114 of 255 where the photographs read 3 to 31, and 
 ### The distant ground
 
 Ric (2026-12-30): "Do the distant ground". Real bushes and small stones are drawn to 420 m, trees and boulders to about 2 km, and a canyon floor past that was smooth sand. Drawing more of them would cost too much, so
-`farGround()` in `land.js` paints them: blackbrush, junipers and groves, blocks with their shadows on slopes steep enough for rubble, and broken ledges by height.
+`farGround()` in `land.js` paints them: blackbrush, junipers, loose blocks and their shadows, and broken ledges by height.
 
-- They are spread by the same noise as the real ones (`scatter()` in `rock.js`) and fade in where those thin out, but a painted bush is not the place of a real one. Change how thick one kind grows and change the other.
+- **A painted bush, tree or block is a real one, in its own place** (Ric, 2027-01-01: "keep all the green in the same place even at long distances"). `lot()` works out place, size and kind by the same
+  chance numbers as `scatter()` in `rock.js`: **change one and change the other.** Each is painted in at the distance where that same one fades out (`THING_VS`). Before, they were made up, one to a square, and stood in rows.
+  They stand up toward you, and aren't flat discs, or they vanish at a low angle. Not exact: rubble under a cliff is thinner painted than real, since the shader can't look for the cliff above.
+- To check: `land.grown = 0.02` paints everything, `2.5` draws everything for real. The two pictures should match. On 2027-01-01 their average colors were within 2 of 255 in both views measured.
 - Anything smaller than a dot of the screen goes to its average color, or the far country sparkles as you move. Measured turning by a third of a dot at a time: 1.8 of 255 before, 1.9 with it.
 - Ledges of one height and one width read as the lines on a contour map. Wandering lines read as worms. So each breaks into blocks some 8 m long, higher or lower, thick or thin, some missing.
 
@@ -241,7 +260,7 @@ Ric (2026-12-30): "Do the camera effects". Two of them, in `LENS_FS`, `look()` a
 - **The eye:** those small pictures also say how bright the view is, the middle counting most, and `uExpose` in `tone()` opens or closes to suit: about half a second to close, a second to open.
 - **It rests at the brightness each hour was given.** `USUAL` holds how bright open views measured by the height of the sun, so noon, sunset and night look as they were tuned, and only a view darker or brighter than its hour moves the eye. It never goes below 0.80 or above 1.45. If the daylight or the night is retuned, measure `land.lens.sees` in a few open views and set `USUAL` again.
 - The brightness is read back a frame or two late, so the page never waits for the graphics card.
-- `land.lens.on = false` turns both off, as they are on a phone and on Low, where they took 3 ms of a 17 ms frame (1.3 ms on High, both at 1920 by 1080).
+- `land.lens.on = false` turns both off, as they are on a phone and on Lowest, Low and Medium, where they took 3 ms of a 17 ms frame (1.3 ms on High, both at 1920 by 1080).
 
 ### Dust and sounds
 
@@ -263,17 +282,28 @@ Ric (2026-12-30): "Do dust and sounds". `dust.js` watches him and `sound.js` pla
 
 ## Speed
 
-**Low has to hold 60 frames a second** (Ric, 2026-12-29: "we are aiming for on low 60fps"), which is 16.7 ms a frame. The
-button in the corner switches Low and High; it is remembered, and a phone starts on Low. On a Radeon RX 5500 XT at 1920 by
-1080, by the card's own timer:
+**Settings** (Ric, 2027-01-01: "I want to be able to play this game on a bad pc as well as a great one"). Five levels, in `QUALITY` in `land.js`; the panel at the top right picks one, and the page comes back
+where you were. Until someone picks, `guess()` in `editor.js` goes by the graphics card's name. **The land is the same on all of them**: only how finely it is drawn changes, and what he stands on never does.
+**Low has to hold 60 frames a second** (Ric, 2026-12-29: "we are aiming for on low 60fps"), which is 16.7 ms a frame.
 
-| | standing still, six places | flying low: middle, 95th, worst |
-|---|---|---|
-| Low | 5 to 12 ms | 8, 11, 15 ms |
-| High | 9 to 22 ms | 13, 15, 31 ms |
+On a Radeon RX 5500 XT at 1920 by 1080, 2027-01-01, the card's own timer, standing still, in ms:
 
-Low has no edge smoothing, plainer texture filtering, fine rock reaching less far, and 9 cm cubes near you in place of 4.
-It draws fewer pixels if it can't keep up (under about 51 frames a second on Low, 24 on High).
+| | Castleton | foot of the Titan | Indian Creek |
+|---|---|---|---|
+| Lowest (at full size; it really draws 3/4 as many dots each way) | 6 | 9 | 9 |
+| Low | 11 | 15 | 13 |
+| Medium | 12 | 19 | 16 |
+| High | 15 | 22 | 21 |
+| Ultra | 23 | 33 | 32 |
+| High before this | 18 | 30 | 28 |
+
+Only High was timed again after the painted bushes were changed (it took 1.5 to 2.5 ms more), and "High before this" is this build with the card's own edge smoothing, which earlier runs put level with the old one.
+**By the clock, frames come slower than the timer says**: 13, 19 and 16 ms on Low, and 16 and 26 on High at the first two (not taken at the third; the version before: 21, 43, 39), in a hidden browser pane. Nobody has timed it in a window in front.
+
+- **Edges are smoothed over the finished picture** (`SOFT_FS`), on all but Lowest and Ultra. The card's own way (`antialias`) took up to half as long again: the rock is millions of small triangles. This takes 0.1 to 0.8 ms.
+- **Keep the card busy while timing** (several frames queued at once). With a pause between frames it slows itself down, and the same frame read 10.7 or 19.2 ms.
+- It draws fewer dots when it can't keep up (`late`, `early`, `floor`), and says so once if it still can't.
+- `mid` is how far the 2.75 m rock reaches. It is what a far tower's outline is made of: shorter on Lowest, Castleton had another shape.
 
 Measure with `EXT_disjoint_timer_query_webgl2`, not by reading a pixel back: that alone took 9 ms here, so the figures
 written down before this were too high. Another tab showing the map also spoils a live frame count.
@@ -287,11 +317,18 @@ What did it, so it is not undone:
 - **Shaders are made while the map downloads (`openLand()`), handed over one at a time, and none is asked after until all are.** Asked after one by one, they
   held the page still for over a minute on a first visit. Handed over all at once, they kept the card's queue shut for about ten seconds, and the browser with it (Ric,
   2026-12-30: "sometimes my browser frezes at 54%"); now the longest hold is about a second. Making them all, on a first visit or after any change to a shader, takes about
-  33 seconds on this PC (22 on Low, longer if the PC is busy), on a later visit about 3; the map no longer waits for the longest (`QUICK`, below). Half of the loading number is the files, half the shaders.
+  33 seconds on this PC (22 on Low, longer if the PC is busy), on a later visit about 3; the map no longer waits for the longest (`QUICK`, below). Of the loading number, 45 is the files, 45 the shaders and 10 him and his canopies.
 - **The map opens before its four big shaders are made** (Ric, 2026-12-30: "anyway to make the loading and lag better?"). Those that paint the ground take the card over half a minute the first time. So each has a short
   stand-in (`QUICK` in `land.js`: the same colors, light and shadows, without varnish, scans or cracks), and all four change to the full ones at once when they are made. On a first visit the map opened after 7 s and the
   full ones came at 40; with the computer very busy, 30 and 66. On a later visit the full ones are there from the start (about 4 s in all). Change the ground's colors in `groundAt()` and change them in `QUICK` too.
   The short ones must be looked over (`checked()`) before the full ones replace them, or every second visit fails to load.
+- **He and his canopies are made, and drawn once, behind the loading screen** (Ric, 2026-12-31: "make it load the person and the chute in the loading screen so it stops freezing when i jump of go to person mode for the
+  first time"). On a first visit, going to person mode held the page still for 19.5 s and the first canopy for 13.8. Two causes, two mends:
+  - His points were sent to the card with plain whole numbers in them, and Windows makes the whole shader again for that, at the first drawing (28.7 s alone; 1.9 without). So in `bodyMesh()` every number is sent
+    as a share of its greatest, and the shader multiplies it back. Don't add a whole number sent any other way.
+  - The rest (2 to 3 s each for him and a canopy) is the card finishing a shader when it is first drawn with. `ready()` in `editor.js` makes all twelve canopies (four openings each of the BASE wing, the
+    skydiving main and the reserve) and draws a second body once with each. Anything new he wears or flies belongs in there.
+  After it, a made-from-nothing first visit had no stop over 0.15 s at walking, jumping or throwing. The map opens about 11 s later on a first visit, and at about 8 s, not 4, on a later one.
 - `flatN()` reads one dot holding all four corners, not four dots. `slabAt()` reads four blocks at a time and is written out, not looped.
 - **Slopes (`dFdx`) are worked out once at the top of `groundAt()` and handed down.** Inside an `if`, Windows may run both sides of it, so nothing is saved.
   `skin()`, `over()`, `crackAt()` and `raise()` take `dx, dy`: pass them, never work them out inside.
@@ -338,6 +375,26 @@ browser pane, which tops out at about 77 drawing nothing at all; the card needs 
 
 Far patches of plants and stones are joined and drawn as one (`JOIN`, `join()`): about 620 draws a frame there in place of 1,450.
 
+### The world keeps its shape
+
+Ric (2027-01-01): "I want it so the world itself doesn't change the map doesn't change the edges don't change. But the textures get better", and "More like people's eyes".
+
+- **Each size of rock slides into the next** (`slides()` in `rock.js`, `aM` in `ROCK_VS`). Every point knows the way to the coarser rock's surface and how that is lit. By the distance where the coarser one takes over it has
+  gone all the way there, so there is nothing left to jump. Off by, for 99 of 100 points, in metres, before and after: 5.5 m rock 4.88 and 0.002, 2.75 m 3.19 and 1.29, 1.4 m 1.52 and 0.65, 0.17 m 0.16 and 0.06.
+  What is left is where the fine rock has a feature the coarse one hasn't.
+- Rock that comes late starts in the coarse shape and eases into its own over 0.9 s (`SETTLE`).
+- The stand-in ground shader (`QUICK`) was paler than the full one; its colors now match within about 7% at Castleton (12% at worst, far up a wall).
+- Not shown by pictures: comparing frames while moving in came out too noisy to say how much smoother it looks.
+
+### Loading
+
+Ric (2027-01-01): "Can you add in a bar? And can you look into the best way to do a loading screen". Sources are in `RESEARCH.md`.
+
+- **After any jump of more than 250 m a curtain stays shut** (`curtain()` in `editor.js`, `land.hold`) until everything in view is made, the full shaders are in and the shadows have caught up: 5 to 9 s on this PC. On a first
+  visit, or after a change to a shader, it also waits for the card, which can take a minute. It opens by itself after 30 s if only rock is missing, and after two minutes whatever happens.
+- The bar counts real work and never goes back. Over it is the place's name, under it a tip.
+- A script that never comes makes the page load again once, and then say so. It used to stand at 90% for good.
+
 **A phone** (`phone` in `land.js`, `coarse` in `editor.js`; Ric: "it lags on phone a bit") draws less even on High: no edge smoothing, at
 most 1.75 dots to a point, the ground's fine sizes nearer, 9 cm cubes in place of 4, simpler plants and stones sooner, and near shadows
 redrawn less often. It gives up sharpness below about 42 frames a second. Against the version before, at a phone's size but **on the PC's
@@ -367,11 +424,13 @@ a new `doing` in `body.js` beside `sky` and `chute`, with its poses from `guy.at
   through turns leaning in, looks where he is about to go, and steps shorter on a hill. Set by feel, a bit quicker than people really are so he does as he is told, and Ric's to change.
 - **Standing, the jump, landing and getting up are worked out in `body.js`**, not made in Blender: joints bent by hand from the poses there are. He shifts from leg to leg and looks about; dips and swings his arms before a jump; leaps with one leg out in front on the run; gathers his legs under him to get up. Animations made for them would be better.
 - **Flight is a simulation** (Ric, 2026-12-30: "i want tit all backed by real numbers and real data and how parachutes really work"). The evidence ledger, numerical assumptions, limitations and generated-asset inventory are in [`FLIGHT.md`](FLIGHT.md). `flight.js` sums forces and moments on twelve surfaces from the posed skeleton and integrates angular momentum. The live editor enables this model; `Air.falls`/`flips` remain a comparison path for older tests.
-- **Freefall**: the keys are Ric's (2026-12-30: "a is rotate to the left d is rotate to the right, w is forward movement (even go into a front flip). S is all backwards movement (including into a backflip). Q is roll to the left and e is roll to the right. Rolls are like straightening your arm"). A/D turn him and the view goes round with him (`twist` and `me.turned` in `body.js`), W glides, S backs up, Q/E roll him about his length, one arm punched across and then the other (PERSON.md, "Rolling"), X is a seated posture, and he still turns to where the mouse looks. **Shift held tucks** (Ric: "It has to use like shift"; Down on a phone, where the stick then flips and rolls): with W a front flip, with S a backflip, and rolls go faster. The phone's buttons are `PadUp` and `PadDown`, so Q and E are free. It counts only if pressed in the air, or running off an edge with Shift down would throw him into a flip. W looking steeply down is a dive, S looking up puts him on his back; on a phone the stick pushed all the way. Limb positions affect the physics; letting go cannot instantly reset a spin. He balances himself (`pilot` in `flight.js`, `means()` in `body.js`): without it the forces alone tumbled him and looking didn't turn him. `body-test.mjs live` tests this path, `steer` the older one. This is not a reproduction of the cited research simulator's validated performance.
+- **Freefall**, the same for BASE and skydiving: the keys are Ric's (2026-12-30: "a is rotate to the left d is rotate to the right ... Q is roll to the left and e is roll to the right. Rolls are like straightening your arm"; 2027-01-01: "If you want to move your chest forward in rotation you hold w. S is backwards"). A/D turn him and the view goes round with him (`twist` and `me.turned` in `body.js`), **W and S turn him over** (`leansTo()` in `body.js`): off an edge with no W he falls upright and stays so; a tap of W and he leans on to his front; held, he front flips and goes on flipping. Let go, he carries on to the next place he can lie. S is the same backward: his back, then backflips, or a gainer when held as he jumps. From the plane, or after a cutaway, he starts on his front. Q/E roll him about his length, one arm punched across and then the other (PERSON.md, "Rolling"), X is a seated posture, and he still turns to where the mouse looks. **Shift held tracks**, and looking steeply down with it is a dive; with S he backs up. It counts only if pressed in the air, because he may have run off the edge with it down. **Caps Lock held tucks**, and flips and rolls go faster (not Ctrl: Ctrl+W closes the tab). A Mac reports Caps Lock as on or off and not as held, so there it may be one press to tuck and one to open out; not tried. On a phone the stick is W, S, A and D, **Track** is Shift (stick all the way forward with it dives) and Down tucks (`PadTrack`, `PadDown`). Limb positions affect the physics; letting go cannot instantly reset a spin. He balances himself (`pilot` in `flight.js`, `means()` in `body.js`): without it the forces alone tumbled him and looking didn't turn him. `body-test.mjs live` tests this path, `steer` the older one. This is not a reproduction of the cited research simulator's validated performance.
 - **E on the ground is for his pilot chute** (Pilot, Grab or Stow on a phone). Ric, 2026-12-30: "i think e will be interact and youll be able to pick up your pilot and hold it". Lying out after a hop, he pulls it in by its line and has it in his right hand; in his hand, E puts it back in its pouch; packed, E takes it out to hold. Space then throws it from his hand, about 0.2 s sooner than from the pouch. In his hand it opens nothing. E used to jump as well as Space and no longer does; in freefall it still rolls him. `me.grab` and `me.pilot` in `body.js`; how it is made is in `RIG.md`, "Picked up and held".
-- **Space throws the pilot chute, which pulls the canopy out, any time he is in the air** (Up on touch screens; C still works too, except on the skydiving rig, where it cuts the main away: `SKYRIG.md`). Ric, 2026-12-30: "Make it so you can always deploy the parachute when falling." So from any height and out of a tumble; asked for too soon, it is remembered. The pilot chute needs air to pull the canopy out: thrown in a hop it only trails on its line with the pack shut, and opens later if he falls fast enough (`RIG.md`, "It needs air"). It can't be thrown when he is knocked out or dead, or when it is already out, where Space reaches for a stuck pilot chute or cuts a line instead. Thrown too low it opens too late to save him. There are four normal openings and seven things that can go wrong (`faults.js`, `RIG.md`); the hand/body and canopy tracks now come from the same source GLB. Deployment still uses the existing Blender clip plus an approximate inflation force curve, not a cloth/flow solver. Malfunction probabilities remain game estimates (`RIG.md`).
+- **Space throws the pilot chute, which pulls the canopy out, any time he is in the air** (Up on touch screens; C still works too, except on the skydiving rig, where it cuts the main away: `SKYRIG.md`). Ric, 2026-12-30: "Make it so you can always deploy the parachute when falling." So from any height and out of a tumble; asked for too soon, it is remembered. The pilot chute needs air to pull the canopy out: thrown in a hop it only trails on its line with the pack shut, and opens later if he falls fast enough (`RIG.md`, "It needs air"). It can't be thrown when he is knocked out or dead, or when it is already out, where Space reaches for a stuck pilot chute or cuts a line instead. Thrown too low it opens too late to save him. There are four normal openings and nine things that can go wrong (`faults.js`, `RIG.md`); the hand/body and canopy tracks now come from the same source GLB. Deployment still uses the existing Blender clip plus an approximate inflation force curve, not a cloth/flow solver. Malfunction probabilities remain game estimates (`RIG.md`).
+- **Static line and rollover** (Ric, 2026-12-31): near the edge of something high, L ties a line that opens his parachute as he falls, and R lets the parachute down over the edge first, for Space to somersault over. Each has a button that shows when he could. In the plane L hooks up too. On the skydiving rig R unhooks the line by which a cut-away main pulls the reserve. `RIG.md`, "Static lines and rollovers", and `SKYRIG.md`.
 - **Canopy / O** starts in an already inflated wing above the current view. A/D pull toggles, both flare; Shift+A/D pull front risers. The hand reaches the riser and its front suspension moves. On touch screens the stick operates the toggles. No rear-riser or harness controls yet.
 - **The wing flies relative to air** (`air.js`): 85 kg assumed mass and a 240 ft² mesh, with explicit density, lift, profile/induced drag and estimated brake/riser response. Lift stays perpendicular to airflow. The wing banks before turning, and a flare trades speed for a brief reduction in sink. Exact coefficients remain estimates.
+- **Hit something under a good canopy and it stays with him** (Ric, 2027-01-01: "the chute disappears"). It folds up and streams out above him as he tumbles, then lies where he comes down, on a cliff too steep to lie on as well. It does not slow his fall, and how much it should is not researched. On the BASE rig there is nothing left to throw; on the skydiving rig C cuts it away and the reserve can open. Knocked out in the air, he can pull again once he comes round. `comesDown()` in `body.js`.
 - **It stalls** (Ric, 2026-12-31: "look into stalling and what it loks like and what happens to the canopy and the flight and add it into the game too please"). Hold both toggles right down for more than about two seconds and it gets too slow to fly: he swings out in front, the wing drops up to 45 degrees behind him and its back is pulled under. Held to about five seconds the air is gone and it is a crumpled bow tie, coming down at nearly 10 m/s with the pilot chute overhead or in front. Let up slowly it fills and flies; let up all at once it dives about 35 degrees ahead and loses some 25 m; one side first, it spins toward the side still held and after about a turn and a half winds his lines into twists. Deep brakes short of right down never stall, and one toggle alone from full flight only turns him. `STALL` in `air.js`, `shape()` in `sail.js`; what is sourced is in `FLIGHT.md`. `body-test.mjs stall` checks it.
 - **The canopy** (Ric, 2026-12-31: "lets make the parachute itself better and more realistic please") is a clean mesh from `tools/wing.py`, not Blender's thinned one: seven cells standing open to the wind as pairs of dark, taped mouths, cloth swelling between the ribs, stabilisers, and every line. It goes through Blender's opening stages, so how it opens is unchanged. `BODY_FS` works out panels, seams, vents, tape, ripstop, wear and sunlight coming through from where each point is on the wing, so edges stay sharp at any distance. No pictures, so nothing more to download. **Full of air the cloth is still** (Ric: "dont real canopies have no wind ripples?"): only the last of the tail and the loose end panels flutter, and all of it while opening, stalling or folding. Lines are flat strips turned to the eye and never thinner than about a pixel, so they don't break into dots. The pilot chute has taped gores and a skirt of net you can see the sky through.
 - **The person hangs on taut lines** (Ric, 2026-12-31): he leans with the wing in a turn, and only rocks back and forth and twists a little by himself (`FLIGHT.md`, "Suspended body"). This is a reduced suspended-body model, not the research poster's full nine-DOF solver. His hands stay at the toggles/risers, and fabric, suspension lines and pilot chute each move separately. The canopy's cloth is a small live simulation (`sail.js`; `RIG.md`, "The cloth"), not one of the air.
@@ -414,7 +473,7 @@ a new `doing` in `body.js` beside `sky` and `chute`, with its poses from `guy.at
   bump at 4 m/s dims it by a third for half a second, one at nearly 7 by most of it for three; from there he is out, and it is all black until he wakes.
 - **Dead**, it goes all black, says "You died", then opens the map to pick where to start again ("after you die it says you died and shows the map to respawn"). That map can't be closed without picking.
 - **M, or the Map button, opens the map from above** (`chart.js`; "you can spawn wherever for now"): click a place and he starts there, or at the nearest spot he can stand. Scroll or pinch to zoom, drag to move.
-  It is drawn from the heights themselves. Only roads and water are on it, and an arrow for where you are: no names, climbs or highlines.
+  It is drawn from the heights themselves, with roads, water, an arrow for where you are and the names of real places (below). Click a name and he starts there.
 - He steps up 42 cm, slides on anything steeper than about 52 degrees, and can't stand past about 66. Those, and the 43 cm jump, were set by feel and are Ric's to change.
 - His shadow has its own small map, drawn every frame, as a fourth layer beside the land's three. Those are only redrawn now and then, and his would have jerked.
 - Cost, measured 2026-12-30: about 0.1 ms a frame to walk and about 10 ms at worst in a fall (both with the stand-in). Drawing the real him made no difference that could be measured on High: 29 to 30 frames a second with him and without, with Blender running too. Tried on six cliffs (drops of 60 to 200 m) and
@@ -422,6 +481,19 @@ a new `doing` in `body.js` beside `sky` and `chute`, with its poses from `guy.at
 - **The wall is ready before he falls past it.** With an edge up to 36 m in front, or once he is falling, `ahead()` in `body.js` works out the way down and `land.ahead` has the rock along it and the landing
   made first, two places a frame (0.3 ms each). The same 128 m jump, rock within 25 m: something missing in 97 of 266 frames before, none of 264 after. Tumbling on down a slope he can still outrun it a little (under 2% of the rock).
   It looks where he is heading, so a jump sideways off a rim gets less warning.
+
+## The checker
+
+Ric (2026-12-30): "there is lots of errors in the maps right now and i dont want to have to go over every cliff that would take forever". `tools/check-map.mjs` looks for faults on its own, on the triangles `rock.js` really makes.
+It changes nothing. Every small shape comes from a rule, so mend the rule behind a fault, never the one cliff, then run it again.
+
+- `node untitled/tools/check-map.mjs`: a minute of cliffs from all over the map, in a shuffled order that is the same every time, so wherever it stops is a fair sample. `--minutes 5` for more. `--all` is every cliff, about two hours with the computer busy; it has not been run.
+- `--needles`: every free-standing summit on the whole map, in under a minute. `--at x,z,metres`: everything round one place. `--out file.json` keeps the list. `--test` plants faults and sees that each is found.
+- **It finds:** needle points, lips along rims, ditches at the foot of walls, thin sheets and bars standing off a wall, pieces joined to nothing, holes, tiles that do not meet, ragged patches, loose boulders in the air. It also says how much shape the walls have in each kind of rock.
+- **It misses:** anything about color or light, faults smaller than its 69 cm cubes (`--cell 0.171875` looks finer), small stones and plants, and rock that measures well and looks wrong. Look at pictures too.
+- **Not every report is a fault.** Drawn under plain light, sheets, lips and ditches were mostly real, but some pieces joined to nothing are hidden inside a crack. A hollow the survey has too is a gully, and is left out. A sheet has a gap behind it running up and down; the notch behind a ledge is short, and is left out too. How bad a thing must be to count (`LIMIT`) was chosen by eye.
+- To compare two versions of the rules, set `UNTITLED_ROCK` to another copy of `rock.js` and run it again: the same cliffs come up in the same order.
+- `jobFor()` in it is land.js's: change both or neither.
 
 ## Making the map
 
@@ -437,6 +509,19 @@ the repo. All are public land.
 
 `PIECES` says where each piece lands and `OWN` which piece has which ground. It prints NO GROUND if a piece is asked for
 land it does not have.
+
+## Place names
+
+50 real places, each marked for what people do there: BASE jump, climb, highline or hike. `python untitled/tools/places.py <folder>` writes `maps/moab/places.json`; its `LIST` is what to edit,
+and `--fetch` gets the positions from OpenStreetMap first. Mary's Gash is the end of a GPS track instead: save the one linked from [Moab BASE Access](https://moab.baseaccess.org/exitpoints) as `marys-gash.gpx` in `<folder>`. Run it again if `stitch.py`'s pieces move. `node untitled/tools/places-test.mjs` checks them.
+
+- **What is saved is metres on the game's own map, never a real coordinate**, because the site's first rule is no location data in the repo. Public, well-known places only.
+- Towers are moved to the highest ground near their pin, so he starts on top.
+- **BASE** is only where a published source says people jump: the Sweet Spot, Mary's Gash, Mineral Bottom (the ground below the cliffs, not an exit), Parriott Mesa, Castleton, Ancient Art, the Titan (sources in `LIST`). It is banned in Arches and Canyonlands, so nothing there has the mark. The climbs and hikes were picked from general knowledge of the area and nobody local has checked them.
+- **Not on it, because the map does not reach them:** Tombstone, the G-Spot and the rest of Kane Creek and the River Road, Washer Woman, Dead Horse Point, Newspaper Rock.
+- **Not on it, because no position was found:** Battle of the Bulge, the Bridger Jack towers.
+- **Left out on purpose:** False Kiva and rock art, which are fragile.
+- The Fruit Bowl is marked for highlining only: Moab BASE Access asks people not to jump there, for the wildlife.
 
 ## When it gets a name
 

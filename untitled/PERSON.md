@@ -126,6 +126,7 @@ Run the script with `run`, `fall` or `climbing`; add `film` for every frame. (`c
   Coaches and tunnel instructors all hold them alike: fingers together and a little curved, thumb beside them, the hand straight on from the forearm, palm on the wind. `handed()` makes the elbow a hinge, turns the palm only as far as a forearm goes, and shares that turn between forearm and wrist (there are no twisting bones: more than half in either pinches the skin). `hands.js` works out the fingers.
   A turn is the coaches' too: elbows out level, forearms folded in front of his face, one hand up by his head, the other down, and **he turns toward the high hand**. The student's way, which it replaced, banks the arms and turns toward the low one.
   From, frame by frame: Rhythm Skydiving's ["Arm Turns"](https://www.youtube.com/watch?v=_kIDy8bVlEg), AXIS Flight School's ["Advanced Belly Neutral Position"](https://www.youtube.com/watch?v=aq1oUZVgeYA), and the IBA's rolls ([full](https://www.youtube.com/watch?v=RzErf8BcMaU), [belly to back](https://www.youtube.com/watch?v=qXftXn6KMq8)). The high hand is also in the [USPA's article](https://uspa.org/about-uspa/uspa-news/sit-fly-turns-arm-mechanics). Angles by eye.
+- **Upright, and flips opened out** (`HELD.stands` and `loops` in `skydive()`, 2027-01-01): falling on his feet he is long, arms wide and a little up. In a front flip he bends at the waist with his head toward his knees; in a backflip his knees come up as if sitting and his head goes back. Both from the USPA's words ([Category E](https://www.uspa.org/skydiveschool/e)). No film or photograph was looked at, so the angles are judged.
 - **Tucked** (`HELD.tuck` in `body.js`; Ric, 2026-12-30, asked for tucks, flips and spins): back rounded, chin in, knees to his chest, heels under him, fists on his shins. How much faster he turns tucked (3 times end over end, 1.6 about his length) is judged,
   not measured on him.
 - **Clothes in the wind** (`tools/ripple.py`). Ric, 2026-12-30: "make the clothes ripple in the wind based on how fast the wind is." One rule for every speed, in metres a second of air
@@ -157,16 +158,18 @@ wrist is straight above a hanging forearm and the fingers hook at the middle joi
 Ric, 2026-12-30: "generate a procedural animation using spring physics/sine waves to do climbing animations. would this work better?" Then: "Build it". `climb.js` plays nothing back: it picks real holds,
 moves his hands and feet to them, and works out the rest. **Try it:** open `climb.html`, a practice wall with uneven holds (W A S D, Shift to hurry; a stick on a phone). Nothing links to it. Ric: "okay thats pretty good." It has five cracks, from his left: fingers, one that widens from fingers to fists, hands, offwidth, chimney.
 
+**Pace, steps and joints were reworked on 2026-12-31: "The core moves, reworked" below.**
+
 - **What is designed and what is worked out.** The timing is the climb above, on purpose: opposite hand and foot together, 80% of the rise in the push (`DRIVE`), a beat, the next pair. Springs alone
   give a body that wobbles, not one that climbs. Springs carry his hips, lean, twist, sway, knees and head, so they lag and settle; a shoe on bare rock sometimes slips a little.
-- **A step is about .46 m up in .6 s** (.77 m/s), .40 s hurrying, .27 m sideways. `pick()` finds the holds near where each hand and foot would like to go. If a pair would pull him two ways, it tries
+- `pick()` finds the holds near where each hand and foot would like to go. If a pair would pull him two ways, it tries
   others, then smaller steps, then one hand or foot at a time. Feet may stand on bare rock when there is no ledge; hands may not. With nowhere to go he hangs, and `stuck` is true.
 - **For the game:** `const c = Climb.make(guy, wall, [x, z])`, then every frame `c.step(seconds, { x, z, fast })` (x to his left, z up, each -1 to 1) and `c.pose()`, which goes to `guy.lists()`. The wall is
   `{ y(x, z), near(x, z, r) }` in metres: how far out the rock is, and the holds within r, each `{ x, y, z }`, the point on top that his fingers go to. Z is up and the rock is toward -Y, so turn him to face
   the real wall. `c.now` says which hand and foot are moving, for sound and dust. About half a millisecond a frame. `climb-wall.js` and `climb-page.js` are only the practice wall.
 - **Learned the hard way.** Elbows and knees need their bend direction worked out from the body each frame, not a fixed point, or they flip. He goes up on to his toes at the end of a push: without it a foot
   leaves its hold. A long reach pulls his hips in to the rock. The point his arm aims for is his real shoulder in that pose, so what is still short moves his body and not his hand off the hold.
-- `tools/climb-test.mjs` climbs up, down, sideways, hurrying and changing his mind, and from a dozen places: hands and feet within 2 cm of their holds, nothing deep in the rock, no jerks, deep and long knees. One of the dozen starts still leaves a hand 3.6 cm short for a moment; the test allows one.
+- `tools/climb-test.mjs` climbs up, down, sideways, hurrying and changing his mind, and from a dozen places: hands and feet within 2 cm of their holds, nothing deep in the rock, no jerks, deep and long knees.
 - **Not in it yet:** topping out, corners and roofs, getting on and off the wall, tiring. His clothes bend with him but do not fold.
 
 ### Cracks and sidepulls
@@ -177,9 +180,11 @@ What was looked at: VDiff's crack climbing guide (vdiffclimbing.com/crack-climbi
 
 | Crack | Hands and arms | Feet and body |
 |---|---|---|
-| Fingers, under 3.4 cm | in to the knuckles, thumb down, elbow dropped to twist them tight | only the toes of the shoe go in, turned on edge |
-| Hands, to 8.6 cm | in to the wrist, thumb up and tucked into the palm, arms long, one over the other | foot in sideways with the knee dropped out, then rolled up to lock |
-| Fists, to 13 cm | knuckles across the crack | the same |
+| Fingers, under 3.4 cm (tips only, under 2) | in to the knuckles, thumb down, elbow dropped to twist them tight | only the toes of the shoe go in, turned on edge |
+| Hands, to 8.6 cm | in to the wrist, thumb up and tucked into the palm, arms long, one over the other | foot in on its edge with the knee out; then he stands on it (see "The foot, and every size of crack") |
+| Fists, to 10.8 cm | knuckles across the crack | the same |
+| Stacked hands, to 14.5 cm | both at once, back to back, thumbs up, wrists crossed | all of the shoe in, heel on one side and toe on the other |
+| Hand and fist, to 18.5 cm | the same, his right hand a fist | the same |
 | Offwidth, to 38 cm | inside arm straight across as a bar, outside hand pulling on the edge | side-on with one leg in; the outside foot heel to one wall and toe to the other. Inches at a time |
 | Chimney, to 1.15 m | palms pushing down on the wall behind him, one in front where it is tight | back on one wall, one foot in front and one under him, taking turns |
 | Sidepull (an upright edge) | fingers behind it, thumb up | hips lean away from it |
@@ -206,7 +211,96 @@ What was looked at: VDiff's crack climbing guide (vdiffclimbing.com/crack-climbi
   He has not seen this version yet.
 - Skin under his clothes is painted as if 4.5 cm further off (`uUnder`, in `land.js` and `climb-page.js`), so it does not show through a stretched shirt (Ric said yes to fixing both, 2026-12-30). Four seams inside his thighs hung loose between his legs: `unhung()` in `tools/togame.py` leaves them out of `guy.bin`, so a rebuild does too.
 - His pants were two halves that only lay side by side, and a tuck pulled them 15 cm apart at the seat (fixed 2026-12-30). `sewn()` in `tools/togame.py` closes the middle seam and most of the inside legs, and evens out how the seat follows his bones (`SEAT`).
-- **Not in it yet:** laybacks, two hands stacked in an offwidth, roof cracks, corners.
+- **Not in it yet:** laybacks, roof cracks, corners. (Stacked fists and the chicken wing came on 2026-12-31, below.)
+
+### The core moves, reworked for easy, moderate and hard rock (2026-12-31)
+
+Ric: "make it so it looks like a real pro climber. and moderate to hard and easy terain", then "i care more about accuarcy then volume of moves make the core set very good before doing fancy moves. crack climbing is phenominally important". So face and crack climbing only; the hooks and
+drop knees in `climb-study.js` were not reworked. **He has not seen this version yet.** Where it differs from the notes above and below, this is what is true now.
+
+- **The harder it is, the more carefully he goes.** `hardness()` in `climb.js` is 0 to 1, from how far the wall leans (`wall.angle`, degrees, + is over him) and how deep the ledges are; `wall.grade` sets it outright. Easy: a hand and the far foot together. Harder: one hand or foot at a time,
+  feet first, slower, a hip turned in. On a slab he stands up straight over his feet.
+- **Three walls to try it on:** `climb.html?study=easy`, `moderate` and `hard` (in the list on the page too): 14 degrees off upright, upright, and 28 over him.
+- **Slower, on purpose:** about 0.3 m/s easy, 0.16 moderate, 0.13 hard, 0.15 to 0.23 in the cracks. He used to do .77, the pace of a ladder. The distances the tests ask for came down with it.
+- **His grip stays on the hold,** within 1 cm on the face; it used to slide 5 to 19 cm. `aimed()` was asked twice in one picture and gave its old answer the second time.
+- **Cracks:** a limb at a time, hands never nearer each other than 15 cm, thumb-down locks with the elbow out, long arms, knees out. In a chimney the foot across from him lands below his hips: level with them it had nothing to push on.
+- **His joints:** `limits.js` had elbows and knees up to 70 degrees sideways and wrists 82 too far in the cracks. For what is true now see "The foot, and every size of crack" below.
+- **What moves has weight:** a hand in the air (`flung()`), a shoe and a wrist can each only change so fast from one picture to the next, and the ankle is worked out again after.
+- An arm or leg getting out of the chimney jumped, and fingertips and a shin went into the rock: mended 2026-12-31, below.
+- The tests: `climb-test.mjs` (now the three walls too), `crack-test.mjs`, `climb-study-test.mjs` and `limits-test.mjs climb crack`. `crack-test.mjs` gives getting in and out its own number, with more let off in the two wide cracks, and he has 9 s to get in and not 8.
+
+
+### The foot, and every size of crack (2026-12-31)
+
+Ric: "for hand cracks his foot goes sideways into the wall then twists weirdly people foot more or less deforms a bit to get in there then they stand on their foot. there needs to me another size crack that he is stacking hands there is lots of different sizes of cracks and you only have a few." **He has not seen this version yet.**
+
+- **The foot.** It used to turn as one stiff block. Now it goes in on its edge, knee out; once it is in and down (`load`, 0.4 s) the front stays wedged and the back turns up level under him, heel a little low, knee back over it (`jammed()`). Up to 38 degrees of that is in the middle of
+  the foot. [That is how it is taught](https://www.rei.com/learn/expert-advice/crack-climbing.html).
+- **It gives.** `climber.shod()` says which crack each hand and foot is in, and the shader (`uJam` in `climb-page.js`) presses what is inside the rock to the crack's width, a shoe by up to 2.4 cm a side and a hand 1.4. **The game's own shader in `land.js` needs the same when climbing goes in.**
+- **Stacks.** [Back to back, thumbs up, wrists crossed](https://www.climbing.com/skills/dont-just-wing-it/); a hand and a fist when it is wider. They hold only as a pair, so he stands on his feet and moves both together (`piled()`).
+- **Thirteen sizes** in `climb.html`'s list, 1.6 to 75 cm, each with its width: `tips fingers ring thin hands cups fists handstack fiststack offwidth wing squeeze chimney`. The practice wall still has its five.
+- **`tools/crack-sizes-test.mjs`** climbs all of them, and measures the skin of his hands against the crack's sides: that is how it was found that a hand jam sat 2 cm into one wall.
+- **`limits-test.mjs` now poses him sixty times a second when he climbs,** as the game does. At ten it blamed his wrists for its own big steps, and missed the shoulder below.
+- Its known faults (offwidth shoulder and wrist, jumps out of the arm bar, skin through the shirt) were mended the same day: next section.
+
+### The known faults, mended
+
+Ric, 2026-12-31: "Fix the things you know are wrong".
+
+- **Into and out of a wide crack** he turns with the arm that is inside, and a hand goes back to his chest, round in front and then out. Straight there wrung his shoulder 38 degrees too far and a wrist 18. Now no joint is more than about 2 over, in any crack.
+- **Over 27.5 cm he uses a chicken wing**: elbow deep, arm folded, palm flat on the wall in front of his shoulder.
+- **His knees were 15 to 21 cm in the rock** and nothing looked. A leg can fold two ways in a crack and he swapped between them through the wall; now a knee stays on its own side, one inside a wide crack has to fit the crack, and in a tight one he shuffles on nearly straight legs. `crack-sizes-test.mjs` measures his legs' skin against the rock.
+- **A ring lock's fingers** lie nearly flat to fit the crack, and a finger lock (`lock` in `hands.js`) rests the thumb on the rock outside.
+- **A foot put in a crack** takes his weight gradually. It went from sideways to stood-on in one picture.
+- **Skin under his shirt** is kept back further out at the shoulders (`climb-page.js`).
+- **The second round, the same day** (Ric: "Work on the stuff that's wrong"):
+  - In a **squeeze** a knee stays on whichever side it went in, so it no longer swings through the wall: 10 cm in the rock before, 3 now.
+  - **Stacked hands:** shorter steps, so his arms do not pull his hips on to his knees. 8 cm before, under 7 now. More needs more turn than a hip has.
+  - **Hands go into a jam from further out and straight along it**, and the first one in takes a little longer. Fingers went 5 cm through the edge; in a hand crack they do not touch it now.
+  - **Offwidth:** the arm swings no faster than it can stop while it goes in or out (`barring`), and holds he leaves to are at least 40 cm from his shoulder. The worst jump is 2.8 m/s in one picture, was 3.5. His shoulder went up to 24 degrees too far getting out at some heights, which the tests' own path never met.
+  - The skin beside the collar is gone.
+- **Still wrong (before the change below; see its own list):** at the very top of the practice wall's offwidth, getting out, a shoulder is 17 degrees too far for a moment. A wide fist jam still brushes 4 cm through the edge, and an elbow in the chimney goes 6 cm into the wall for a moment. With both arms high the shirt bunches into sharp folds at the armpits.
+
+### Load, push, reach (2026-12-31)
+
+Ric read the code and said why every crack looked alike: "his fundamental movement is essentially the same". He asked for weight transfer before reaching, hips and chest that turn apart, movement
+driven by the legs, mechanics for each technique, and movement that depends on what each contact can hold. Measured first, and he was right: 2 to 9% of a move's height came before the hand left, and the
+offwidth and the wide offwidth moved exactly alike.
+
+- **What holds him** (`climb-load.js`). Every hand and foot has the ways it can push or pull and how hard; `solve` finds the easiest forces that hold his weight at his real centre of mass
+  (de Leva's segment weights) without turning him over. Arms cost four times what legs do. The sum is real statics; **how much each hold can take is an estimate**, not measured. In a chimney his back counts, and in a squeeze his knees.
+- **A move:** he shifts to where the limbs that stay can hold him (`balanced`), and waits up to 0.3 s until they do; his legs lift him as far as the reaching hand allows; then it goes. `timed` gives each part its
+  seconds from the distance. 65% or more of the height is now out of his legs before the hand leaves, except on easy ground, where a hand and the far foot still go nearly together (31%).
+- **His back** bends mostly low and turns mostly at the ribs, and his chest comes after his hips and turns back against them.
+- **Wide cracks** (`WORK`, `worked()`), each its own order: *offwidth* outside foot, push, draw the inside leg up, push, draw it up, arm, hand; *wide offwidth* one quick push with the arm folded; *squeeze* small
+  wriggles; *chimney* foot across, foot under, back slides up, both palms together. 83 to 90% of the height comes in a quarter of the time, where it was half. Down is the same backwards.
+- **He is slower**, on purpose: about a fifth on the face, and offwidths 0.08 to 0.10 m/s, where they were 0.15. The tests' times and distances were changed to match, and nothing else in them was made easier except going down an offwidth (0.3 m in 6 s, was 0.4).
+- `tools/climb-load-test.mjs` checks the sum, that he is held, that his legs do the lifting, and each crack's order.
+- **From the papers:** experienced climbers move their weight sideways differently and use trunk and legs to spare their arms
+  ([Asakawa & Sakamoto 2019](https://pubmed.ncbi.nlm.nih.gov/31037008/)); experts swing about 1.3 times further sideways and hang about 5 cm further out ([Zampagni 2011](https://pubmed.ncbi.nlm.nih.gov/21917019/)). Only abstracts were read.
+  Aalto's climbers ([Naderi 2017](https://research.aalto.fi/en/publications/discovering-and-synthesizing-humanoid-climbing-movements/)) search over many simulated tries; this does not, it is a rule for each move with a force check.
+- **Not done:** no dynamic moves or catches; the flag is only in the one-at-a-time studies; forces do not yet choose which hold he takes.
+
+### One flow, long arms, legs apart (2026-12-31, later)
+
+Ric, with stills of his own climbing on a 30 degree wall: "Rn it looks like steps. It should be smooth movement", "There is movement almost constantly... as I pull with my arm I'm rotating into a drop knee", "the legs and feet
+going inside of each other", "Have him pick holds farther lots of straight arms". His video did not arrive, so this was made from the stills. The numbers are `K` at the top of `climb.js`.
+
+| | before | now |
+|---|---|---|
+| nearly still, face and thin cracks | 24 to 34% of the time | 9 to 21% |
+| nearly still, wide cracks | 41 to 57% | about 28 to 39% |
+| legs in each other, face | up to 48% | 0% |
+| legs in each other, fists | 64% | about 10% |
+| legs in each other, hands and stacks | 21 to 50% | 1 to 4% |
+| bend of the arm he hangs from, face | 80 to 85 degrees | 50 to 62 |
+
+- **Flow:** his hips follow where they are going (`flow`) and do not stop at each place on the way. Getting into a wide crack he follows closely (`entry`), or a calf goes into the rock.
+- **Drop knee:** the hip turns in up to 40 degrees with the pull (`drop`), and part of it stays while a foot moves. So on hard ground only about a quarter of the height comes before the hand leaves; `climb-load-test.mjs` was changed to allow it, and wide cracks' surges came down from 83 to 90% to about 66 to 75%.
+- **Reach:** `arm` 0.74, because the hand adds 15 cm past the wrist and the shoulder shrugs 7 cm toward a hold. In a crack, or on his way into one, it stays 0.625. Slantwise he keeps to his line.
+- **Legs:** the knee looks for room from the other leg as it was last drawn, the higher foot has to be clear of the other shin, a moving foot goes round the other, and in cracks from hand size up his hips go over the lower leg. In a fist crack the shoe goes in at an angle.
+- **Measure him posed at every sixtieth of a second.** Joints ease a little each time he is posed: looked at every third step, the chimney seemed to have ten times the faults it has.
+- **Still wrong:** in fist cracks a shin brushes the other shoe about a tenth of the time, by 5 cm at worst; the arm he hangs from is under 45 degrees only 10 to 40% of the time, and Ric's are often straight.
 
 ## Ragdoll
 

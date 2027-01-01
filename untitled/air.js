@@ -55,6 +55,7 @@ const Air = (() => {
      by how slowly it is going for its weight. NOT found for any BASE canopy: the speed, how far down the toggles are, the height lost. Those are judged here, and for Ric's brother.
      at: how far down a toggle must be; keeps: once stalled, it stays so until the toggle is above this; slow: the share of the slowest speed at which the wing can carry him; comes, goes: seconds to let go and to take
      hold again; empties, fills: seconds for the air to leave, and to come back; back, dive: how far behind him it drops and how far ahead it dives, radians; spin: radians a second with one half stalled */
+  const SIDE = 1.6;      // how hard the air pushes on a wing going partly sideways, as a share of its area (wing(), below). Judged
   const STALL = { at: 0.9, keeps: 0.72, slow: 0.97, comes: 2.0, goes: 0.9, empties: 2.4, fills: 1.2, back: 0.62, dive: 0.85, spin: 2.6 };
 
   /* Rough air and what it does to the wing (Ric, 2026-12-30: "Add collapses"). A canopy keeps its shape only by the air running into its front. Behind a cliff the wind breaks up, and now and then half of it
@@ -110,6 +111,8 @@ const Air = (() => {
         // Orthonormal lift basis: lift must do NO work on airspeed, including in a bank. The old heading-right vector was not perpendicular to velocity.
         const side0 = [u[1]*d[2]-u[2]*d[1], u[2]*d[0]-u[0]*d[2], u[0]*d[1]-u[1]*d[0]], sideLen = Math.hypot(...side0) || 1, right = side0.map(x=>-x/sideLen), c = Math.cos(lean), e = Math.sin(lean);
         const on_ = fx*d[0]+fz*d[2], away = q*0.13*limp; const force = d.map((x,k)=>up*(u[k]*c+right[k]*e)-back*x-away*((k===0?fx:k===2?fz:0)-on_*d[k]));      // with its tail pulled under its nose it slides a little backward w.force = force.map(x=>x*rig.mass); w.power = force.reduce((a,x,k)=>a+x*rel[k]*rig.mass,0);
+        // Slipping, its sides and its ribs take the air and push him round to where it points (TODO.md 1.1; Ric, 2027-01-01: "you should always go where its pointed"). Until then nothing did, and after a hard turn he slid 29 degrees off for good. Square to the way he goes, so it takes no speed. Not while twists spin him (slips): there the lines turn the wing, not the air. SIDE is judged
+        const slip = d[0]*rx + d[2]*rz, turns_ = SIDE * q * slip * (1 - st) * Math.max(0, 1 - (environment.slips || 0) * 10); for (let k=0;k<3;k++) force[k] -= turns_ * ((k===0?rx:k===2?rz:0) - slip*d[k]);
         for (let k=0;k<3;k++) v[k] += (force[k]-(k===1?G:0))*h;
       }
       if (air > 0) for (const i of [0, 1, 2]) v[i] += rough(w.t * [1.7, 2.1, 1.5][i], 51 + i) * GUST * air * open * dt;

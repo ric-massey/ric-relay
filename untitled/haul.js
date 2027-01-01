@@ -1,6 +1,6 @@
 "use strict";
 /* Pulling his landed parachute along the ground by its lines. Ric, 2026-12-31: "You should be able to pull the parachute around. It just can snag on stuff and rip or pull you back if you have momentum."
-   No page and no graphics in here. body.js asks it twice a step: strains() before he moves, for what the lines do to him, and moves() after, for what he does to the canopy. land.js draws `heap`, `pull`, `snag` and the tears.
+   No page and no graphics in here. body.js asks it twice a step: strains() before he moves, for what the lines do to him, and moves() after, for what he does to the canopy. land.js draws `bunch` (one number; `heap` is exits.js's and is four, and sharing the name froze the game once he dragged it: Ric, 2026-12-31), `pull`, `snag` and the tears.
 
    A canopy and its lines weigh about 4 kg, so what holds him is rubbing, and at a run the air it catches; neither is much against a man. A snag is: then he is on a rope with 85 kg of his own momentum. The rope gives a little (the
    lines, the cloth, the harness, his body), so a walk into the end of it is a tug of about 1,100 newtons and a run 3,500 or more. Every snag holds only so much: under that it stops him or throws him back, over it it lets go, usually by the cloth
@@ -50,12 +50,12 @@ const Haul = (() => {
     }
     /** After he has moved: it comes along after him. beds: how the ground lies under it. Gives how far it went. */
     function moves(c, p, dt) {
-      if (c.reel) c.reel = Math.max(0, c.reel - dt); c.heap ||= 0; c.run ||= 0; c.quick = (c.quick || 0) * Math.exp(-dt * 6); const d = [p[0] - c.mid[0], p[2] - c.mid[2]], l = Math.hypot(...d) || 1, n = d.map((x) => x / l), x = l - c.far; c.pull ||= [...n];
+      if (c.reel) c.reel = Math.max(0, c.reel - dt); c.bunch ||= 0; c.run ||= 0; c.quick = (c.quick || 0) * Math.exp(-dt * 6); const d = [p[0] - c.mid[0], p[2] - c.mid[2]], l = Math.hypot(...d) || 1, n = d.map((x) => x / l), x = l - c.far; c.pull ||= [...n];
       if (c.snag) { if (x > 1.1) goes(c, c.snag.holds, true); else return 0; } if (x <= 0) return 0;
       c.mid[0] += n[0] * x; c.mid[2] += n[1] * x; c.p[0] += n[0] * x; c.p[2] += n[1] * x; const k = 1 - Math.exp(-x * 1.5), to = [c.pull[0] + (n[0] - c.pull[0]) * k, c.pull[1] + (n[1] - c.pull[1]) * k], m = Math.hypot(...to); if (m > 0.05) c.pull = to.map((v) => v / m);
       const o = [c.p[0] - c.mid[0], c.p[2] - c.mid[2]], err = wrap(ang(...n) - ang(...o)), a = err * (1 - Math.exp(-x * 0.9)), cs = Math.cos(a), sn = Math.sin(a); c.p[0] = c.mid[0] + o[0] * cs - o[1] * sn; c.p[2] = c.mid[2] + o[0] * sn + o[1] * cs; c.yaw = wrap(c.yaw + a); c.round = a;      // it swings round behind him
-      c.heap += (1 - c.heap) * (1 - Math.exp(-x * 0.55)); c.run += x; c.quick += (Math.min(1, x / Math.max(dt, 1e-3) / 4) - c.quick) * (1 - Math.exp(-dt * 12)); c.slip = (c.slip ?? 0) + x; c.since = (c.since || 0) + x;
-      if (c.since > LOOKS) { c.since = 0; if (c.slip > FREE) { const w = across(c), wide = 2.7 * (1 - 0.55 * c.heap); for (let i = 0; i < 3 && !c.snag; i++) { const r = (luck() * 2 - 1) * wide, f = (luck() * 2 - 1) * 0.8, s = what(c, c.mid[0] + w[0] * r + c.pull[0] * f, c.mid[2] + w[1] * r + c.pull[1] * f); if (luck() < CATCH[s.kind]) catches(c, s); } } }
+      c.bunch += (1 - c.bunch) * (1 - Math.exp(-x * 0.55)); c.run += x; c.quick += (Math.min(1, x / Math.max(dt, 1e-3) / 4) - c.quick) * (1 - Math.exp(-dt * 12)); c.slip = (c.slip ?? 0) + x; c.since = (c.since || 0) + x;
+      if (c.since > LOOKS) { c.since = 0; if (c.slip > FREE) { const w = across(c), wide = 2.7 * (1 - 0.55 * c.bunch); for (let i = 0; i < 3 && !c.snag; i++) { const r = (luck() * 2 - 1) * wide, f = (luck() * 2 - 1) * 0.8, s = what(c, c.mid[0] + w[0] * r + c.pull[0] * f, c.mid[2] + w[1] * r + c.pull[1] * f); if (luck() < CATCH[s.kind]) catches(c, s); } } }
       return x;
     }
     return { strains, moves, goes, catches, what };

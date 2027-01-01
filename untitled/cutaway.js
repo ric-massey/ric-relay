@@ -5,9 +5,11 @@
 
    Later that day: "if i click space. then click spce again it will open both chutes without dropping the first chute and i have two canopies out which is a real thing". So Space with the main still on him pulls the reserve beside it (`both`; pair() says how the two sit).
 
-   So Space throws the main's pilot chute, as on the BASE rig. C: his right hand goes to the red handle and his left to the silver one, he peels the red one off and drives it down, the three rings let go and the main leaves. He falls again
-   with his left hand still on the silver handle, and Space pulls that: the reserve. Real rigs mostly carry a lanyard from the main that pulls the reserve's pin by itself (SKYRIG.md); here it is left off, because Space is to do it.
-   One hand to each handle is one of the ways it is really taught, both hands to each in turn is the other. The times below are judged. Nothing here is instruction. */
+   So Space throws the main's pilot chute, as on the BASE rig. C: his right hand goes to the red handle, he peels it off and drives it down, the three rings let go and the main leaves. He falls again
+   with both hands free, and on Space his left goes to the silver handle and pulls that: the reserve. (Ric, 2027-01-01: after a cutaway he falls normally, not holding the reserve handle. It used to wait there from the moment of C.)
+   Later still: "c always cuts away if thew line gets pulled then it should pull the secound chute. but if the line isnt hooked up then the secound chute has to be deployed". So there is the line real rigs carry, from the main's riser to the reserve's pin (an RSL; `rsl`). Hooked up, and it is until he undoes it, the main pulls it as it goes.
+   A main that never left the pack takes no riser away with it, so nothing pulls the line: then it is Space.
+   One hand to each, one after the other, is judged: RESEARCH.md, 3.2. The times below are judged. Nothing here is instruction. */
 const Cutaway = (() => {
   // Seconds from asking. REACH: his hand is on the handle. PEEL: it is off its patch. OUT: his arm is at its full length and the cable is clear. DROPS: he lets the handle go
   const REACH = 0.42, PEEL = 0.58, OUT = 0.88, DROPS = 1.35, GONE = 4, G = 9.81;
@@ -16,35 +18,47 @@ const Cutaway = (() => {
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); }, mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
 
   /* Two canopies on one man sit in one of three ways: "bi", one behind the other, the usual one; "side", next to each other; and "down", pulled apart and both diving at the ground, which only letting the main go gets him out of. SKYRIG.md has the sources.
-     APART: how far each leans out from over his head, radians. FORE: how far the main sits ahead and the reserve behind: at TOUCH the reserve's nose is against the main's tail, and any less would put one through the other (cutaway-test.mjs measures it).
+     APART: how far each leans out from over his head, radians. FORE: how far the main sits ahead and the reserve behind: at TOUCH the reserve's nose is against the main's tail, tucked just under it, and any less would put one through the other (cutaway-test.mjs measures it).
      Side by side they lean on each other, and their inner ends are squashed up (pressed). ROUGH: seconds of hard toggle or flare that push them on to the next. All judged. */
-  const APART = { bi: 0, side: 0.47, down: 1.22 }, FORE = 0.37, TOUCH = 0.34, ROUGH = { bi: 1.3, side: 1.2 }, BESIDE = 0.3, SINKS = 25, SOFT = 0.30;
+  const APART = { bi: 0, side: 0.47, down: 1.22 }, FORE = 0.26, TOUCH = 0.26, ROUGH = { bi: 1.3, side: 1.2 }, BESIDE = 0.12, SINKS = 25, SOFT = 0.30;
   /* Or they tangle: the reserve comes up through the main's lines, wraps round one side of them and only half fills. Nobody publishes how often (SKYRIG.md), so there are no odds here. Ric, 2026-12-31: "When I say chance I lean if it actually would". It goes by where the air takes the reserve and where the main is then (into);
      by friction of line wound round line, which holds e^(GRIPS x how far round) times what holds its loose end, and by how hard the main pulls, once he lets it go (parts); by the heat of nylon dragged across nylon, which melts a hole (burns); and by how hard the air stretches the cloth round that hole (runs).
      SPREAD: how far astray a reserve goes on its way up, radians, and how much more for each radian a second he spins. LOOSE: newtons that hold the loose end, the middle of the spread. LEANS: metres a second he comes down in a tangle, and with the main wrapped round the reserve. DRAGS: square metres of drag of a main streaming from it. GOES_IN: it has to go this far into the main's lines to catch there; short of it, it brushes past the cloth and opens beside it. Those six are judged: with them about 1 in 7 of the reserves pulled within four seconds of the main tangles, and PIA's test jumps had 1 in about 10.
      GRIPS: nylon on nylon. MELTS: joules for a metre of hole 3 mm wide, worked out from the cloth's weight; SHARE: how much of the heat stays in one place, judged. TEARS: newtons that tear the cloth on, its 5 lb. TESTED: 180 knots, which a reserve is proved to; nothing here opens apart below it. SEAM: half of what lies between two seams, metres */
+  const RISES = 4.6, NARROW = 0.5;      // metres the reserve goes up before its lines are tight, and how near the main it has to pass to go into it: half of two bunches of cloth and line. Judged
   const SPREAD = [0.22, 0.25], LOOSE = [110, 0.7], LEANS = [13, 28], DRAGS = 1.0, GRIPS = 0.25, MELTS = 69, SHARE = 0.005, GOES_IN = 0.5, TEARS = 22, TESTED = 92.6, SEAM = 0.5, MASS = 85, RHO = 1.225;
   const strays = (luck) => { const u = clamp(luck(), 0.002, 0.998); return Math.log(u / (1 - u)) / 1.7; };      // near enough the bell curve
-  /** b: the reserve that is out beside the main. pull: his toggles. flying: are both full. */
-  function pair(b, dt, pull, flying) {
-    const hard = Math.abs(pull[0] - pull[1]) > 0.55 || Math.min(...pull) > 0.55; b.strain = flying && hard ? b.strain + dt : Math.max(0, b.strain - dt * 0.6);
-    if (b.strain > ROUGH[b.form]) { b.form = b.form === "bi" ? "side" : "down"; b.strain = 0; }
-    // Each is a weight on a spring: they swing apart and back, nudge one another and never sit quite still. full: how open the reserve is. It comes up behind the main, and pushes it forward as it fills
-    b.clock = (b.clock || 0) + dt; const t = b.clock, full = b.full ?? 1, on = b.form === "bi" || full < 0.7 ? 0 : 1, goal = on ? APART[b.form] + 0.03 * Math.sin(t * 1.1) : 0.035 * Math.sin(t * 0.7), stiff_ = b.form === "down" ? 2.2 : 3.4;
-    b.va = (b.va || 0) + ((goal - b.apart) * stiff_ - (b.va || 0) * 1.5) * dt; b.apart += b.va * dt;
-    const ahead = 1 - ease((b.apart - 0.30) / 0.14), rest = full * (FORE + 0.045 * Math.sin(t * 0.9) + 0.02 * Math.sin(t * 2.3)) * ahead + 0.02 * Math.sin(t * 1.3) * (1 - ahead); b.vf = (b.vf || 0) + ((rest - b.fore) * 5 - (b.vf || 0) * 2.2) * dt; b.fore += b.vf * dt;
-    if (full > 0.95 && ahead > 0.95 && b.fore < TOUCH) { b.fore = TOUCH; b.vf = Math.abs(b.vf) * 0.35; }      // the reserve's nose is on the main's tail
+  /* b: the reserve that is out beside the main. pull: his toggles, which are the main's: the reserve's brakes stay stowed. flying: are both full. twisted: is the main wound up.
+     Ric, 2027-01-01: "they dont hit each other. and they dont act how real ones would act". Each is a weight on a spring now, in gusts of its own, and answers the toggles; where they meet they knock, spring back and dent (b.dent; sail.js). What they do is the Dual Square Report's (RESEARCH.md, 1.3): one behind the other is where they belong, and only a steady pull keeps
+     them out of it, unless they opened side by side (born); side by side they touch, end to end; and a downplane soon comes back by itself, unless the main is twisted. Turned away from the reserve they part, turned toward it the main runs into it, and in a flare it drops back on to the reserve's nose.
+     MEET: how far each leans when their ends touch. CALM: seconds of easy flying before they go back. How hard and how often they knock is judged */
+  const MEET = 0.42, CALM = { side: 3, down: 1.5 }, KNOCK = 0.06;
+  function pair(b, dt, pull, flying, twisted = false) {
+    const away = (pull[0] - pull[1]) * b.side, slow = Math.min(...pull), hard = Math.abs(away) > 0.55 || slow > 0.55, parts_ = b.form !== "side" || away > 0.55; b.born ??= b.form; b.strain = flying && hard && parts_ ? b.strain + dt : Math.max(0, b.strain - dt * 0.6); b.calm = hard || !flying ? 0 : (b.calm || 0) + dt;
+    const to = (form) => { b.form = form; b.strain = b.calm = 0; b.clear = false; };
+    if (b.strain > ROUGH[b.form]) to(b.form === "bi" ? "side" : "down"); else if (b.form === "down" && !twisted && b.calm > CALM.down) to("side"); else if (b.form === "side" && b.born !== "side" && (b.calm > CALM.side || away < -0.55 && b.clear)) to("bi");
+    // full: how open the reserve is. It comes up behind the main, and pushes it forward as it fills
+    b.clock = (b.clock || 0) + dt; const t = b.clock, full = b.full ?? 1, on = b.form !== "bi" && full >= 0.7, gust = full * 0.27 * (Math.sin(t * 0.83 + 1) + 0.6 * Math.sin(t * 2.13 + 2.3)), blow = full * 0.52 * (Math.sin(t * 1.07 + 0.5) + 0.7 * Math.sin(t * 2.71)); let hit = 0;
+    const goal = !on ? 0 : b.form === "down" ? APART.down : b.clear ? MEET - 0.03 : APART.side + 0.06; b.va = (b.va || 0) + ((goal - b.apart) * (b.form === "down" ? 2.2 : 3.4) - (b.va || 0) * 1.5 + gust * (on ? 1 : 0.5) + full * 0.7 * clamp(away, -1, 1) + (b.clear && b.apart < MEET ? (MEET - b.apart) * 55 - b.va * 5 : 0)) * dt; const was = b.apart; b.apart = Math.max(-0.25, b.apart + b.va * dt);
+    if (b.form === "side" && b.apart > MEET) b.clear = true; if (b.form === "side" && b.clear && b.apart < MEET && was >= MEET) hit = -b.va;      // end to end: they squash into each other and spring back
+    const ahead = 1 - ease((Math.abs(b.apart) - 0.30) / 0.14), rest = full * (TOUCH - 0.01) * ahead; b.vf = (b.vf || 0) + ((rest - b.fore) * 5 - (b.vf || 0) * 1.7 + blow * ahead - full * 1.6 * slow * ahead) * dt; b.fore += b.vf * dt;
+    if (full > 0.95 && ahead > 0.95 && b.fore < TOUCH) { hit = Math.max(hit, b.bi ? -b.vf : 0); b.bi = b.bi || b.fore > TOUCH - 0.03; b.fore = b.bi ? TOUCH : Math.min(TOUCH, b.fore + dt * 0.25); b.vf = Math.abs(b.vf) * 0.4; } else if (ahead < 0.5) b.bi = false;      // the reserve's nose is on the main's tail
+    b.hit = hit > KNOCK ? hit : 0; b.knock = Math.max((b.knock || 0) * Math.exp(-dt * 3.2), Math.min(1, b.hit * 2.6), full * 0.55 * (b.form === "side" ? (b.clear ? clamp(-away, 0, 1) : 0) : b.bi && b.fore < TOUCH + 0.03 ? slow : 0)); b.dent = (b.dent || 0) + (b.knock - (b.dent || 0)) * (1 - Math.exp(-dt * 16));
     b.lag = 0.62 * (1 - full); b.press = full * ease((b.apart - 0.18) / 0.12) * (1 - ease((b.apart - 0.85) / 0.15));      // squashed before they slide past each other, never after
-     b.dives = ease((b.apart - 0.7) / 0.45); return b;
+    b.tuck = full * ahead;      // one behind the other, the top of the reserve's nose is below the main's tail (under)
+    b.dives = ease((b.apart - 0.7) / 0.45); return b;
   }
   /** Where a point of a wing that leans `apart` out from the other goes, so that it stops at the plane half way between them. a: how far round the point is, radians, toward the other wing; r: how far from his rings. The same sum as squashed() in land.js. */
-  const pressed = (a, r, apart) => { const from = apart - SOFT; if (a <= from) return [a, r]; const to = from + SOFT * (1 - Math.exp(-(a - from) / SOFT)); return [to, r + 0.9 * (a - to)]; };
+  const pressed = (a, r, apart) => { const from = apart + 0.5 * Math.sin(apart) / Math.max(r, 1) + 0.02 - SOFT;      // they lean about his rings and are measured from half a metre above those, so without the sine there was a gap between two that touch (Ric, 2027-01-01)
+    if (a <= from) return [a, r]; const to = from + SOFT * (1 - Math.exp(-(a - from) / SOFT)); return [to, r + 0.9 * (a - to)]; };
   /** Does the reserve go into the main as its lines come tight? air: the way the air goes past him, in the main's own frame [left, back, up]; open: how far the main is spread, 0 to 1; spin: radians a second he turns. 0 is no, and up to 1 is right into the middle of it.
       A main that flies has the air coming from in front, so the reserve goes out behind under its tail. One that is still opening, stalled or going round has it from below, and the reserve goes straight up into it */
   function into(air, open, spin, luck) {
     const s = Math.hypot(SPREAD[0], SPREAD[1] * spin), back = Math.atan2(air[1], air[2]) + 0.10 + s * strays(luck), side = Math.atan2(air[0], Math.max(air[2], 0.01)) + s * strays(luck), hi = 0.16 + 0.49 * open, lo = -0.10 - 0.15 * open, wide = 0.10 + 0.80 * open;
     const deep = Math.min(1, 2 * (hi - back) / (hi - lo), 2 * (back - lo) / (hi - lo), 1.5 * (wide - Math.abs(side)) / wide); return deep > GOES_IN ? (deep - GOES_IN) / (1 - GOES_IN) : api.force === "tangle" ? 0.5 : 0;
   }
+  /** Does the reserve go up into a main he has let go of? along: how far off it is the way the reserve goes, metres; off: how far to one side of that, [x, y] */
+  const follows = (along, off, spin, luck) => { const s = Math.hypot(SPREAD[0], SPREAD[1] * spin) * Math.max(along, 1); return along > -0.5 && along < RISES && Math.hypot(off[0] - s * strays(luck), off[1] - s * strays(luck)) < NARROW; };
   /** A tangle. wound: how far line goes round line, radians; hold: newtons at the loose end of it. k: how far into it they are; fill: how much of the reserve has air in it, and at 1 it is out; side: which of the main's sides it is round; choke: how far the main has shut the reserve by wrapping round it. */
   const tangle = (deep, spin, luck) => { const wound = 2 + 3 * deep + Math.min(3, 0.8 * spin); return { k: 0, fill: 0, side: luck() < 0.5 ? 1 : -1, armed: false, pumped: 0, clock: 0, turn: 0, wound, most: wound, hold: LOOSE[0] * Math.exp(LOOSE[1] * strays(luck)), choke: 0, wraps: false, cut: false }; };
   const holds = (s) => s.hold * Math.exp(GRIPS * s.wound);
@@ -85,7 +99,7 @@ const Cutaway = (() => {
   /** What a tangle does to how he flies, 0 to 1. */
   const drags = (s) => s ? s.k * (1 - 0.6 * s.fill) : 0;
 
-  /** The reserve's bag, sewn on to the end of a canopy file's points (Person.canopy) as kind 5: land.js draws it only for a reserve. It is not tied to the canopy, which is why it is called a freebag. Its size is judged. */
+  /** The reserve's bag, sewn on to the end of a canopy file's points (Person.canopy) as kind 5: and the main's. land.js draws it while there is one. The reserve's is not tied to the canopy, which is why it is called a freebag; the main's stays on its pilot chute's line. Its size is judged. */
   function bag(c) {
     const [W, L, D] = [0.17, 0.21, 0.07], n = 6, P = [], N = [], T = []; for (let f = 0; f < 6; f++) { const ax = f >> 1, sg = f & 1 ? 1 : -1, at = P.length; for (let i = 0; i <= n; i++) for (let j = 0; j <= n; j++) { const q = [0, 0, 0]; q[ax] = sg; q[(ax + 1) % 3] = i / n * 2 - 1; q[(ax + 2) % 3] = j / n * 2 - 1; const l = Math.hypot(...q), soft = q.map((x) => x * 0.72 + x / l * 0.42), wave = 1 + 0.07 * Math.sin(q[0] * 5 + q[1] * 7) * Math.sin(q[2] * 4 + q[1] * 3); P.push([soft[0] * W * wave, soft[1] * L, soft[2] * D * wave]); N.push(q.map((x) => x / l)); if (i && j) { const k = at + i * (n + 1) + j, t = [[k - n - 2, k - 1, k], [k - n - 2, k, k - n - 1]]; for (const v of t) T.push(...(sg > 0 ? v : [v[0], v[2], v[1]])); } } }
     const more = P.length, m = c.n + more, p = new Int16Array(c.stages * m * 4), w = new Int8Array(c.stages * m * 4), col = new Uint8Array(m * 4), e = new Uint16Array(m * 2); col.set(c.c); e.set(c.e); P.forEach((_, i) => { const edge = Math.abs(P[i][1]) > L * 0.86 ? 0.6 : 1; col.set([66 * edge, 70 * edge, 78 * edge, 5], (c.n + i) * 4); });
@@ -95,20 +109,22 @@ const Cutaway = (() => {
 
   function make(guy) {
     const { qmul, turn, conj, slerp } = guy.maths, fist = guy.at("open_belly", 1e4, false).q, chest = guy.id.spine_03;
-    /* kit: "base" or "sky". let_: what has left the pack. shut: the main never came out of it. pulls: each handle he is about: t, seconds since he went for it; waits: he only holds it, and goes no further than REACH */
-    const me = { kit: "base", let_: {}, pulls: [], lost: null, both: null, asked: false };
-    me.fresh = () => { me.let_ = {}; me.pulls = []; me.lost = me.both = null; me.asked = false; };
-    const pull = (h) => me.pulls.find((p) => p.h === h), goes = (h, waits) => { const p = pull(h); if (p) { if (!waits) p.waits = false; return p; } const q = { h, t: 0, waits, w: 0, done: false, free: null }; me.pulls.push(q); return q; };
+    /* kit: "base" or "sky". let_: what has left the pack. shut: the main never came out of it. pulls: each handle he is about: t, seconds since he went for it */
+    const me = { kit: "base", let_: {}, pulls: [], lost: null, both: null, asked: false, rsl: true, auto: 0 };      // auto: seconds until the line has the reserve's pin out. let_.auto: it was the line that did it, so the silver handle is still on him
+    me.fresh = () => { me.let_ = {}; me.pulls = []; me.lost = me.both = null; me.asked = false; me.auto = 0; };
+    const pull = (h) => me.pulls.find((p) => p.h === h), goes = (h) => { if (!pull(h)) me.pulls.push({ h, t: 0, w: 0, done: false, free: null }); };
     /** Is there a main to let go of? Only once it has been thrown. */
-    me.canCut = () => me.kit === "sky" && !!me.let_.thrown && !me.let_.cut && (!me.let_.reserve || !!me.both) && !pull(RED);
-    me.cut = () => { if (!me.canCut()) return false; goes(RED, false); if (!me.let_.reserve) goes(SILVER, true); return true; };
+    me.canCut = () => me.kit === "sky" && !!me.let_.thrown && !me.let_.cut && (!me.let_.reserve || !!me.both || !!me.lost?.on) && !pull(RED);      // lost.on: a main that never opened, still on him with the reserve out
+    me.cut = () => { if (!me.canCut()) return false; goes(RED); return true; };
     me.canPull = () => me.kit === "sky" && !me.let_.reserve && !!me.let_.thrown;
+    /** The main has pulled the line: nothing is left for his hand to do. */
+    me.fires = () => { me.auto = 0; me.asked = false; me.let_.auto = true; };
     me.second = () => { if (!me.canPull()) return false; me.asked = true; return true; };
     /** Once a frame. Says what has just happened: "cut" as the rings let go, "reserve" as its pin comes out. */
     me.step = (dt) => {
-      if (me.asked && (me.let_.cut || !pull(RED))) { me.asked = false; goes(SILVER, false); } const said = [];
+      if (me.asked && !(me.auto > 0) && (me.let_.cut || !pull(RED))) { me.asked = false; goes(SILVER); } const said = [];      // auto: the line has it out before he could get there, and a reach broken off would snap his arm back
       for (const p of me.pulls) {
-        p.t += dt; if (p.waits) p.t = Math.min(p.t, REACH); if (!p.done && p.t >= OUT) { p.done = true; if (p.h === RED) { me.let_.cut = true; said.push("cut"); } else { me.let_.reserve = true; said.push("reserve"); } }
+        p.t += dt; if (!p.done && p.t >= OUT) { p.done = true; if (p.h === RED) { me.let_.cut = true; said.push("cut"); } else { me.let_.reserve = true; said.push("reserve"); } }
       }
       me.pulls = me.pulls.filter((p) => p.t < GONE); return said;
     };
@@ -120,7 +136,7 @@ const Cutaway = (() => {
           const from = guy.grip(s, sd), to = t < REACH ? h.at : t < PEEL ? mix(h.at, h.off, ease((t - REACH) / (PEEL - REACH))) : mix(h.off, h.down, ease((t - PEEL) / (OUT - PEEL))), goal = on(to); if (t < REACH) { const out = 0.10 * Math.sin(Math.PI * p.w), k = turn(s.Q[chest], [h.elbow[0] * out, -out, 0]); for (let i = 0; i < 3; i++) goal[i] += k[i]; }      // round to it from in front, not through his ribs
           guy.arm(s, sd, mix(from, goal, p.w), turn(s.Q[chest], h.elbow)); hinged(s, sd, p.w); closes(s, sd, ease((t - REACH * 0.6) / (REACH * 0.4)) * p.w);
         }
-        if (t >= REACH && t < DROPS && !p.waits) { const c = guy.id["hand" + sd]; p.rel ||= qmul(conj(s.Q[c]), s.Q[chest]); const Q = qmul(s.Q[c], p.rel), g = guy.grip(s, sd); p.held = { Q, X: turn(Q, h.at).map((x, i) => g[i] - x) }; p.free = null; }
+        if (t >= REACH && t < DROPS) { const c = guy.id["hand" + sd]; p.rel ||= qmul(conj(s.Q[c]), s.Q[chest]); const Q = qmul(s.Q[c], p.rel), g = guy.grip(s, sd); p.held = { Q, X: turn(Q, h.at).map((x, i) => g[i] - x) }; p.free = null; }
         else if (t >= DROPS && p.held) {
           if (!p.free) p.free = { p: guy.grip(s, sd).map((x, i) => x + origin[i]), v: [...v], q: p.held.Q }; const f = p.free, sp = Math.hypot(...f.v), slow = Math.min(0.5, G * sp / 484 * dt); f.v = f.v.map((x) => x * (1 - slow)); f.v[2] -= G * dt; f.p = f.p.map((x, i) => x + f.v[i] * dt); f.q = qmul([0, Math.sin(dt * 4), 0, Math.cos(dt * 4)], f.q);      // 22 m/s: as fast as it falls. Judged
           p.held = { Q: f.q, X: turn(f.q, h.at).map((x, i) => f.p[i] - origin[i] - x) };
@@ -133,14 +149,14 @@ const Cutaway = (() => {
     }
     /** Which pieces of the rig are on him (tools/skyrig.py, PIECES). "hung" is not in its file: it is the rings under a canopy, off the BASE rig, whose harness this is. open: a canopy has come out of the pack. */
     me.pieces = (open) => {
-      const l = me.let_, main = open && !l.shut, has = (h) => !me.pulls.some((p) => p.h === h && p.t >= REACH && !p.waits) && !(h === RED ? l.cut : l.reserve);
-      return ["fixed", "box" + (l.reserve ? (main ? 2 : 3) : main ? 1 : 0), ...(l.cut ? ["big"] : main ? ["hung"] : ["risers", "big"]), ...(has(RED) ? ["red"] : []), ...(has(SILVER) ? ["silver"] : []), ...(l.thrown ? [] : ["pouched"])];
+      const l = me.let_, main = open && !l.shut, has = (h) => !me.pulls.some((p) => p.h === h && p.t >= REACH) && !(h === RED ? l.cut : l.reserve && !l.auto);
+      return ["fixed", "box" + (l.reserve ? (main ? 2 : 3) : main ? 1 : 0), ...(l.cut ? ["big"] : main ? ["hung"] : ["risers", "big"]), ...(has(RED) ? ["red"] : []), ...(has(SILVER) ? ["silver"] : []), ...(l.thrown && !l.pouch ? [] : ["pouched"])];      // pouch: the main is out and its pilot chute isn't (faults.js, horseshoe)
     };
     /** The handles that are off him, in his hand or falling. */
     me.loose = () => me.pulls.filter((p) => p.held).map((p) => ({ piece: p.h.piece, ...p.held }));
     return me;
   }
-  const api = { make, pair, pressed, under, into, tangle, holds, wrestle, parts, trails, burns, rubbed, runs, hole, bursts, costs, sinks, drags, bag, APART, FORE, TOUCH, TESTED, SEAM, BESIDE, SINKS, REACH, PEEL, OUT, DROPS, force: null };      // force: "tangle", "side", "bi" or "wrap" (the main catches the reserve as it leaves), every time two are out. index.html?two=tangle sets it, to look at one
+  const api = { make, pair, pressed, under, into, follows, tangle, holds, wrestle, parts, trails, burns, rubbed, runs, hole, bursts, costs, sinks, drags, bag, APART, FORE, TOUCH, MEET, TESTED, SEAM, BESIDE, SINKS, REACH, PEEL, OUT, DROPS, force: null };      // force: "tangle", "side", "bi" or "wrap" (the main catches the reserve as it leaves), every time two are out. index.html?two=tangle sets it, to look at one
   return api;
 })();
 if (typeof module === "object") module.exports = Cutaway;

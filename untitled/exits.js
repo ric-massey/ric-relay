@@ -1,0 +1,33 @@
+"use strict";
+/* Ways off that don't begin with a hand on the pilot chute: a static line, and a rollover. No page and no graphics: body.js asks, land.js draws what it says. RIG.md, "Static lines and rollovers", has the sources.
+
+   Ric, 2026-12-31: "Parachute: static lines, rollovers, horseshoes, a proper bag lock [...] the main's bag, and the line that pulls the reserve automatically." Asked which, he chose static lines off cliffs and out of the plane, and for the rollover sent a table: the canopy
+   "Lowered below the exit point at full line stretch", then a "Frontflip (dive) over the suspended canopy", in "Dead calm / no wind (tailwind risks line-overs)", with a "Moderate" heading that "depends heavily on maintaining line tension".
+
+   Static line off a cliff: one end is tied to the rock, the other by a break cord to the pilot chute's own line. He falls its length, it pulls the pin and draws the canopy out to the end of its lines, and the cord breaks.
+   Out of the plane (the skydiving rig): the line is hooked up inside and sewn to the main's bag, which the school rigs call a direct bag: it pulls the pin and the bag off his back, and keeps the bag. There is no pilot chute.
+   Lengths and speeds are judged: nobody we found gives them. For Ric's brother. Nothing here is instruction. */
+const Exits = (() => {
+  const G = 9.81, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), add = (a, b, k = 1) => a.map((v, i) => v + b[i] * k), len = (a) => Math.hypot(...a), unit = (a) => { const l = len(a) || 1; return a.map((v) => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /* LINE: metres. CLEAR: metres of open air there has to be under the edge. REACH: how near the edge he has to be to tie on, and to lower it over. TIES: seconds to tie it. ABOARD: where it is hooked up in the plane, in the plane's own axes (plane.js). JAMB: the back edge of its door, that the line bends round once it trails. STOWS: seconds until somebody pulls the plane's in again */
+  const LINE = { cliff: 3, plane: 4 }, CLEAR = 14, REACH = { line: 2.5, roll: 2.4 }, TIES = 1.5, ABOARD = [-0.55, 1.05, 0.55], JAMB = [-1.02, 0.75, 2.1], STOWS = 14;
+  /* The rollover. OUTS: seconds to take it out of his pack and have it in both hands. LOWERS, LIFTS: seconds to let it down, hand over hand, and to have it back up. HANGS: metres from his rings to the middle of the bunched cloth, all lines out. OFF: how he leaves, metres a second out and up: an easy jump if that clears the rock, or a hard one. TILTS: how far out it hangs for each metre down, the steepest that clears a rounded rim. LEVEL: how level it must be where he stands (1 flat). RAG: how fast bunched cloth falls, which is what puts him under it. FLIPS: seconds his somersault takes.
+     OVER: the chance of a line over the front for each metre a second of wind from behind him. All judged */
+  const OUTS = 2.4, LOWERS = 5.6, LIFTS = 5, HANGS = 3.9, OFF = [[1.5, 1.5], [2.5, 1.8]], TILTS = [0.42, 0.7, 1], LEVEL = 0.7, RAG = 5, FLIPS = 1.6, OVER = 0.05;
+  const NEVER = { cliff: ["tow", "foot", "hesitation", "baglock", "horseshoe"], roll: ["tow", "foot", "hesitation", "baglock", "horseshoe", "over"] }; NEVER.plane = NEVER.cliff;      // what can't go wrong, with no pilot chute to do it. A line over comes from the wind on a rollover
+  /** Two places on the map joined by a line so long: where it runs, with what is spare hanging down in the middle. via: the lip it goes over, if it does. */
+  function runs(a, b, long, via = null, n = 14) {
+    const bits = via ? [[a, via], [via, b]] : [[a, b]], total = bits.reduce((s, [p, q]) => s + len(add(q, p, -1)), 0), spare = Math.max(0, long - total), out = [];
+    bits.forEach(([p, q], k) => { const d = len(add(q, p, -1)), own = k === bits.length - 1 ? spare : 0, sag = Math.sqrt(0.375 * Math.max(d, 0.3) * own); for (let i = k ? 1 : 0; i <= n; i++) { const t = i / n, o = p.map((v, j) => v + (q[j] - v) * t); o[1] -= sag * 4 * t * (1 - t); out.push(o); } }); return out;
+  }
+  /** Mesh of lines and a bag, in the same 28 bytes a point as his rig, about `o` on the map. ropes: [{ pts, r, color }]; bags: [{ at, up, size, color }]. reach: metres that the numbers go up to, which land.js needs. */
+  function mesh(ropes, bags, o) {
+    const p = [], n = [], c = [], tri = []; let far = 1; const put = (q, m, col) => { const d = add(q, o, -1); far = Math.max(far, ...d.map(Math.abs)); p.push([-d[0], d[2], d[1]]); n.push([-m[0], m[2], m[1]]); c.push(col); };
+    for (const { pts, r, color } of ropes) { const first = p.length, S = 6; pts.forEach((q, i) => { const T = unit(add(pts[Math.min(pts.length - 1, i + 1)], pts[Math.max(0, i - 1)], -1)), U = unit(cross(T, Math.abs(T[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), V = cross(T, U); for (let j = 0; j < S; j++) { const a = j / S * 2 * Math.PI, m = U.map((u, k) => u * Math.cos(a) + V[k] * Math.sin(a)); put(add(q, m, r), m, color); } if (i) for (let j = 0; j < S; j++) { const a = first + (i - 1) * S + j, b = first + (i - 1) * S + (j + 1) % S; tri.push(a, b, a + S, b, b + S, a + S); } }); }
+    for (const { at, up, size, color } of bags) { const Y = unit(up), X = unit(cross(Y, Math.abs(Y[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])), Z = cross(X, Y), first = p.length, N = 8, M = 12; for (let i = 0; i <= N; i++) for (let j = 0; j <= M; j++) { const a = i / N * Math.PI, b = j / M * 2 * Math.PI, s = (x, e) => Math.sign(x) * Math.abs(x) ** e, q = [s(Math.sin(a), 0.5) * s(Math.cos(b), 0.5), s(Math.cos(a), 0.5), s(Math.sin(a), 0.5) * s(Math.sin(b), 0.5)], m = unit([0, 1, 2].map((k) => X[k] * q[0] / size[0] + Y[k] * q[1] / size[1] + Z[k] * q[2] / size[2])); put([0, 1, 2].map((k) => at[k] + X[k] * q[0] * size[0] + Y[k] * q[1] * size[1] + Z[k] * q[2] * size[2]), m, color); if (i && j) { const k = first + i * (M + 1) + j; tri.push(k - M - 2, k - 1, k, k - M - 2, k, k - M - 1); } } }
+    const b = new DataView(new ArrayBuffer(p.length * 28)); p.forEach((q, i) => { const w = i * 28; q.forEach((v, a) => b.setInt16(w + a * 2, clamp(Math.round(v / far * 32767), -32767, 32767), true)); b.setInt16(w + 6, 6, true); n[i].forEach((v, a) => b.setInt8(w + 8 + a, Math.round(clamp(v, -1, 1) * 127))); b.setUint8(w + 20, 255); c[i].forEach((v, a) => b.setUint8(w + 24 + a, Math.round(Math.sqrt(clamp(v, 0, 1)) * 255))); b.setUint8(w + 27, 255); });
+    return { v: new Uint8Array(b.buffer), t: Uint32Array.from(tri), reach: far };
+  }
+  return { G, LINE, CLEAR, REACH, TIES, ABOARD, JAMB, STOWS, OUTS, LOWERS, LIFTS, HANGS, OFF, TILTS, LEVEL, RAG, FLIPS, OVER, NEVER, runs, mesh };
+})();
+if (typeof module === "object") module.exports = Exits;

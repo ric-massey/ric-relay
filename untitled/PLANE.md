@@ -32,6 +32,7 @@ caches its active program, so simply leaving another one bound would break the n
 
 - **P / Board plane** puts you aboard on an exterior view. Move the mouse to look around; scroll to move nearer or farther.
 - **V / Cabin** switches to a first-person view inside, looking through the open jump door; V again returns outside.
+- **L / Static line** hooks him up, or unhooks him: the main then opens by itself as he leaves (`RIG.md`, "Static lines and rollovers"). Now and then he rubs his pack on the door and it opens by itself (a horseshoe, `SKYRIG.md`).
 - **Space / Jump** leaves the port rear door, behind the engines and propellers, with the plane's forward velocity plus a
   small outward push. The existing body physics then takes over: freefall, Space again for the existing parachute, and its normal controls.
 - **F** leaves the ride for the flying editor. Picking a place on **M / Map** also ends the ride and uses normal ground placement.

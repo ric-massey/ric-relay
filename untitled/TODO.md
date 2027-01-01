@@ -1,0 +1,95 @@
+# To do next
+
+Ric's list, 2027-01-01, sorted by area. **Everything here is his ask**; lines marked *Now* or *Note* are from the
+project's documents and code, added to help whoever builds it. A ticked box is built and tested; Ric still has to say it looks right.
+
+## The rule: research first, every time
+
+**Do the research before you start any item on this list** (Ric, 2027-01-01: "before working on a todo research will need to be done").
+
+1. Read what [`RESEARCH.md`](RESEARCH.md) already has for that item's number. It also says what is still missing.
+2. Find out the rest. For something real: videos, photographs, manuals. For a bug: its cause, shown by running it.
+3. Write it in `RESEARCH.md`, with the source, **before changing any code**. An item marked *needs pictures* there is not ready to build.
+4. Then build it.
+
+Tick a box when it works in the game and its test passes, and update the document that describes it in the same change.
+Ric says when it looks right. Real behavior gets looked up (videos, photographs, manuals), not guessed; `FLIGHT.md` has the rules for evidence.
+
+## Ask Ric first
+
+- [x] **Q1. Front flip or skydiving jump?** *Ric, 2027-01-01:* how long W is held. None: he falls "pretty vertical". A tiny bit: belly flop position. A lot: flips. *Asked:* He asked for both from holding W as you jump: a front flip (2.3) and "a skydiving jump" off a ledge (2.5). Which is it, or what tells them apart (running or standing, a short or long press)?
+- [x] **Q2. A or S for backward?** *Ric, 2027-01-01:* "S is backwards." *Asked:* He wrote A for the backflip and the gainer. Now S is backward and A turns left. If A becomes backward, what turns him left?
+- [x] **Q3. Is Ctrl all right for the tuck?** *Ric, 2027-01-01:* "Caps lock works for tuck." *Asked:* Ctrl+W closes the browser tab, and a page can't reliably stop that. Tucking while holding W would quit the game. Another key would avoid it.
+- [ ] **Q4. What should "you need to be able to move" cover?** Walking about with the canopy out, moving in the air, or both? *Note:* a TARD-over is a real jump, a front flip over the canopy held in his hands. The game's rollover (R) is a different one. 5.3 and 5.4 are read as adding the TARD-over; say if the rollover was meant. (5.3, 5.4)
+
+Q1 to Q3 are answered. Q4 holds up only 5.3 and 5.4.
+
+## 1. Bugs
+
+- [x] **1.1 He sometimes flies the wrong way in the air.** He should always go where he is pointed. *Fixed 2027-01-01:* under canopy he now goes where he points.
+- [x] **1.2 The parachute sometimes disappears** if it was out and he hits something. *Fixed 2027-01-01:* it folds up and comes down with him. Not done: whether it should slow his fall, which needs research.
+- [x] **1.3 Second parachute out at the same time as the first is buggy.** Ric, 2027-01-01: "they dont hit each other. and they dont act how real ones would act". *Fixed 2027-01-01:* they touch, squash and knock, and they move from one way of sitting to another and back as the Dual Square Report says. `index.html?two=tangle`, `side`, `bi` and `wrap` force each case.
+- [x] **1.4 Twist, second parachute out, then cut away: the parachute let go of is laggy.** *Fixed 2027-01-01:* it was not the frame rate. It stayed spread out as if he still flew it, swinging slowly round the end of its lines. Now its middle caves in within half a second, as in the photograph Ric sent, and by three seconds it is loose cloth tumbling down.
+  - [x] There must also be a chance that it turns out okay. *Checked 2027-01-01:* in 100 tries with nothing forced, 97 came clear and 3 stayed caught on the reserve.
+- [x] **1.5 A cut-away parachute should fall slower than a person under a parachute.** *Fixed 2027-01-01:* 3 m/s, where he comes down at about 4.
+- [x] **1.6 He should be able to stand on Delicate Arch.** *Fixed 2027-01-01:* starting there from the map puts him on top, and landing on it works.
+
+## 2. Freefall and jump controls
+
+The same keys for BASE and skydiving. Ric's model is the controls at BASE jump.online; look at it first.
+
+- [x] **2.1 Shift tracks.** *Built 2027-01-01.* Looking straight down with it dives.
+- [x] **2.2 W is forward, then goes into a front flip. Backward goes into a backflip** (Q2). *Built 2027-01-01.* The flips' angles come from the USPA's words, not pictures.
+- [x] **2.3 Held as he jumps:** W goes into a front flip, backward into a gainer (Q1, Q2). *Built 2027-01-01.*
+- [x] **2.4 Caps Lock tucks** (Q3; it was Ctrl). *Built 2027-01-01.*
+- [x] **2.5 Holding W and jumping off a ledge goes into a skydiving jump** (Q1). *Built 2027-01-01:* a short hold.
+- [x] **2.6 BASE and skydiving match.** Change the on-screen help and the phone buttons with them. *Built 2027-01-01:* phones have a Track button.
+
+## 3. Opening, cutaway and reserve
+
+- [ ] **3.1 He deploys in the position he is in.** *Now:* he sits up when he deploys.
+- [x] **3.2 After a cutaway he falls normally**, not holding the reserve handle. *Done 2027-01-01:* C only uses his right hand now.
+- [x] **3.3 He reaches for the reserve handle and pulls it** when the reserve is pulled. *Done 2027-01-01:* his left hand does it, on Space. Ric offered to explain; ask if anything is unclear. *Note:* with the reserve line hooked up, the main pulls the reserve by itself, so the reach belongs to the pull he makes himself.
+- [ ] **3.4 The skydiving pilot chute collapses once the parachute opens**, and the collapse looks real. *Now:* it stays full behind the wing (`SKYRIG.md`).
+
+## 4. Flying the parachute
+
+- [ ] **4.1 Unstowing the toggles is an action** the player does.
+- [ ] **4.2 The toggles work immediately after that.** *Note:* his line ends at "after"; read here as after unstowing.
+- [ ] **4.3 Flare, let up, flare again straight away.** Ric thinks it dives a bit when let up, and that a second flare right then stalls it. Look up what really happens, then build that.
+- [ ] **4.4 A hard toggle pull dives it a bit**, and pulled all the way his body goes almost level with the ground.
+- [ ] **4.5 The stall folds more like a banana.** It is still full of air, so less waving. Look at videos and pictures first. *Now:* it ends as a crumpled bow tie.
+- [ ] **4.6 Rips change how fast he falls**, and how he falls, realistically. *Now:* rips are only seen. This answers the question left open in `README.md` and `BRIEF.md`; whether he can mend one is still open.
+
+## 5. On the ground and at the edge
+
+- [ ] **5.1 Walking sideways and backward.**
+- [ ] **5.2 E after landing:** E takes off the pack; E again at the pack starts packing.
+- [ ] **5.3 With the parachute out after landing, he can still jump and deploy it**, so from a ledge he can do a tard over (Q4). *Note:* this changes his 2026-12-31 rule that he can't deploy again until he has packed. Update `AGENTS.md`, `README.md` and `SKYRIG.md` with it.
+- [ ] **5.4 Better tard over animation, and he can move** (Q4).
+
+## 6. The skydiving rig
+
+- [ ] **6.1 The rings can be seen.** Look at more real rigs for how they sit.
+- [ ] **6.2 The rig sticks out more.** It holds two parachutes. *Now:* 10.2 cm deep, which was judged, not sourced.
+- [ ] **6.3 An altimeter for skydiving.**
+- [ ] **6.4 Skydiving packing is different from BASE packing.** *Now:* they have their own step lists (`PACKING.md`), but share many steps. Ask Ric what still looks the same to him.
+
+## 7. Looks and speed
+
+Ric, 2027-01-01. Built and tested the same day; he still has to say it looks right. `README.md`: "Speed", "The world keeps its shape", "Loading", "The distant ground".
+
+- [x] **7.1 Display settings**, from an old laptop to a strong PC.
+- [x] **7.2 The world keeps its shape** as it loads; only the detail gets better, little by little.
+- [x] **7.3 No tan first frame.**
+- [x] **7.4 Green at every distance, in the same places**, and not in a grid.
+- [x] **7.5 A loading bar**, and nothing half made behind it.
+- [x] **7.6 Frames a second, top right.**
+
+## Suggested order (not Ric's)
+
+1. **Section 1**, because bugs get in the way of judging everything else.
+2. **Section 2** (built 2027-01-01).
+3. **3.1 to 3.3, then section 4**: 4.3 to 4.5 all touch the stall and dive, so do them together.
+4. **Section 5**, with 5.3 and 5.4 together.
+5. **Section 6 with 3.4**: 6.1 and 6.2 mean building the rig again in Blender.

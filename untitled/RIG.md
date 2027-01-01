@@ -117,6 +117,8 @@ Ric, 2026-12-30: "The caught on the foot one needs to be from the pilot chute. S
 | `turned` | **off-heading opening**: it opens facing 90 to 180 degrees off | packed lopsided | turn away from the rock | **1 in 100** (Ric's, 2026-12-31. He meant a bad pack to cause this; then he said the steps that could are to have no effect, so it stays by chance) |
 | `brake` | one brake lets go as it opens, and it turns toward the side still held | the brake was set badly | take the toggles | 2 in 100 |
 | `over` | a brake line lies over the front and ties the wing in two; it spins and drops fast | packed without care | Space again: he cuts the line with the hook knife. That toggle is dead from then on | 1.5 in 100 |
+| `baglock` | the skydiving main only: the bag is out on its lines and never opens (`SKYRIG.md`) | too many turns on the rubber bands | nothing but C | 1 in 100 (judged) |
+| `horseshoe` | the skydiving main only: the main is out and its pilot chute still in the pouch (`SKYRIG.md`) | the container rubbed on the plane's door | Space, twice at most; then C | 1.5 in 100 jumps from the plane (judged) |
 | `knot` | the lines of one side catch in a knot; that side is held down and it keeps turning | worn or untidy lines | both toggles right down and up hard. Each try works 35 times in 100 | 1 in 100 |
 
 **How to tell them apart by eye.** Ric, 2026-12-31: "Someone who looks at fails should be able to tell what went wrong by looking at the animations. Not too obvious. But realistic." So each one shows its own signs, and none is louder than the real thing (`wrong()` in `land.js`; judged from still photos and written accounts, not measured from footage):
@@ -208,6 +210,20 @@ Ric, 2026-12-30: "it should look like its actualy pulling the parachute the para
   because the wing is sinking, shakes and swings about 10 to 18 degrees off the wind, goes wide in a turn, comes overhead in a stall, hangs slack when nothing pulls it, and drops to the ground after he lands. Its weight, drag and shake
   are judged; drag uses air-relative velocity and transverse damping opposes motion. Where the line is sewn on is written twice, `SEWN` in `body.js` and in `BODY_VS`.
 - How it flies is `air.js`, with a separately suspended payload; the source ledger and limits are in `FLIGHT.md`. Stall state is a separate shader input, never added to toggle travel.
+
+### Static lines and rollovers
+
+`exits.js`, and `me.tie`, `me.roll` and `somersault` in `body.js`. Ric asked for both on 2026-12-31. **Nothing here is instruction.** No lengths were found published, so every length, time and speed below is judged, for Ric's brother.
+
+- **Static line from a cliff** (L near an edge, or the button): he ties 3 m of line to the rock. He jumps, and when he has fallen its length it opens his pack. It pulls until his lines are tight and then breaks away, and what is left hangs down the rock. L again unties it, and so does walking off. A real one is tied to the bridle with a cord meant to break, and if that breaks too soon he just opens lower ([Apex BASE](https://apexbase.com/?p=15807)); that is not made.
+- **Static line from the plane** (L aboard): 4 m, hooked up inside. It takes the main out by its bag and keeps the bag, which trails from the door for 14 s until somebody pulls it in. So no pilot chute, and no bag, follow him down.
+- On either, what comes of a pilot chute cannot happen (`NEVER`: in tow, round his foot, bag lock, horseshoe). What he packed wrong still counts.
+- **Rollover** (R at an edge, or the button). Ric's description: canopy "Lowered below the exit point at full line stretch", body "Frontflip (dive) over the suspended canopy", wind "Dead calm / no wind (tailwind risks line-overs)", heading "Moderate; depends heavily on maintaining line tension". He walks to the nearest place he can stand, up to 2.4 m off and behind him too, takes it out of his pack (2.4 s), lets it down (5.6 s), and stands there holding the lines. R again pulls it back up (5 s) and it is packed. Space, and he somersaults over it: he falls past his canopy, which the air holds back, the lines go slack and come tight again about 14 m down, and it opens from there.
+- **His hands do it** (Ric, 2026-12-31: "Animate his hands"; until then his arms hung and it came out by itself). His right hand goes round to the pack, which stays shut until it is there, and draws the cloth round to his front; his left meets it; then hand over hand down the lines, one always holding, and the same backwards to pull it up. The cloth is placed by his real hands (`handling()` and `slings()` in `body.js`). It is bundled small by the sum that makes a bag (`uBag` in `land.js`), but has no bag. Times, places and the length of each pull are judged, by eye. Tying a static line, his hands now reach the rock: they used to stop 60 cm short. `tools/exits-test.mjs hands` measures all this.
+- A line-over is 5 in 100 for each m/s of wind behind him. The game has no wind, so for now it never happens. Heading is the usual 1 in 100: "moderate" was not turned into a number, for Ric to say.
+- It is only offered where he can stand, the canopy hangs clear of the rock and he clears it himself (`brink()`). This rock mostly rounds over, so on a round rim it hangs further out (`TILTS`) and he jumps harder (`OFF`); both judged. Until 2026-12-31 it looked only ahead of him and for a steep hang, and right at the lip R did nothing (Ric: "i walk up to the edge and click r and he doesnt take it out of the pack"): at 34 real edges, walked up to until he could go no further, 4 or fewer had a place.
+- R does the reserve line on the skydiving rig, in the air or aboard the plane. On the ground in that rig it only says that a rollover needs the BASE rig.
+- TARDs were in the same table and were not asked for.
 
 ## What it was measured against
 

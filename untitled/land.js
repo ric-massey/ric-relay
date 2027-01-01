@@ -215,26 +215,36 @@ vec3 varied(vec3 c,vec3 p,float le,float isRock,vec4 rk){
   vec3 s=mix(c,l*vec3(1.52,1.09,.74),smoothstep(-.05,.5,q)*.85); s=mix(s,l*vec3(.91,.745,.64),smoothstep(.12,.6,r)*.8); s=mix(s,l*vec3(1.30,.64,.50),smoothstep(.15,.65,-r-q*.4)*.7);
   float k=vn(vec2(le*.085+q*.6,61.5))*.7+vn(vec2(le*.37+r*.5,63.5))*.3; vec3 w=mix(c,l*vec3(1.59,1.20,.90),smoothstep(.56,.74,k)*.7); w=mix(w,l*vec3(.94,.51,.43),smoothstep(.46,.28,k)*.75);
   c=mix(c,mix(s,w,isRock),.85*(1.-.5*rk.y)); return mix(c,vec3(dot(c,vec3(.3,.55,.15))),.22-.08*rk.y); }      // Arches (rk.y) really is mostly orange: half as much there
-// Far off, bushes, broken rock and ledges are drawn as color alone: real ones stop at 420 m (trees at 2 km), and the floor past that was bare sand. Spread by the same noise as the
-// real ones (scatter() in rock.js) and faded in where those thin out. speck(): x, how much of this dot is one; y, how much is its shadow. Smaller than a dot of the screen, they go to their average, or they sparkle
+// Far off, bushes, trees, broken rock and ledges are drawn as color alone. Each one painted is a real one: its place, size and kind are worked out here by the very numbers scatter() in rock.js
+// uses (change both), and it is painted in as that one thing fades out (THING_VS). They used to be made up, one to a square, so the green stood in rows and moved as you came (Ric, 2027-01-01:
+// "keep all the green in the same place even at long distances"). Smaller than a dot of the screen, they go to their average, or they sparkle
 vec4 chance4(ivec2 i,int s){ int a=(i.x*73856093)^(i.y*19349663)^(s*83492791); a^=(a>>13)&0x7ffff; return texelFetch(uChance,ivec2(a&255,(a>>8)&255),0)*.5+.5; }
-vec2 speck(vec2 q,float gap,int s,float many,float r0,float r1,float px,vec2 away){
-  q/=gap; vec2 i=floor(q),f=q-i; vec4 c=chance4(ivec2(i),s); float a=px/gap, r=mix(r0,r1,c.a*c.a)/gap, m=(r0+(r1-r0)*.33)/gap, w=1.-smoothstep(.22,.60,a); vec2 even=vec2(1.,.9)*clamp(many,0.,1.)*3.14*m*m; if(w<=0.) return even;
-  vec2 o=.5+(c.gb-.5)*.45, v=f-o; float k=min(1.,4.*r*r/(a*a)), on=clamp((r-length(v))/a+.5,0.,1.)*k; v-=away*r; float sh=clamp((r-length(v))/a+.5,0.,1.)*k*(1.-on);
-  return mix(even,c.r<many?vec2(on,sh):vec2(0.),w); }
+float hashN(ivec2 g,int s){ uint n=(uint(g.x)*1597334673u)^(uint(g.y)*3812015801u)^(uint(s)*958689277u); n=(n^(n>>15))*2246822519u; n=(n^(n>>13))*3266489917u; return float(n^(n>>16))/4294967296.; }
+struct Lot { vec2 plant,stone; float kind; };      // how much of this dot is one, and how much its shadow. kind: the plant's own number for what it is
+Lot lot(vec2 p,float dist,int tier,float gap,float reach,float many,float rocks,float tal,float px,vec2 along,float cot,vec2 away){
+  Lot o=Lot(vec2(0),vec2(0),1.); if(many<=0.&&rocks<=0.) return o; float a=px/gap, w=1.-smoothstep(.30,.75,a), big=tier==0?2.76:.70, tall=min(big*.8*cot,gap*.6), all=smoothstep(.40,.98,dist/reach); many=clamp(many,0.,1.-rocks);
+  vec2 even=vec2(3.14*.20*big*big+.9*big*tall,3.14*.20*big*big*.8)/(gap*gap)*many*all, evenR=vec2(3.14*(tier==0?.55:.06),3.14*(tier==0?.5:.05))/(gap*gap)*rocks*all;
+  if(w>0.){ ivec2 i0=ivec2(floor(p/gap-.5-along*tall*.5/gap)); for(int k=0;k<4;k++){ ivec2 g=i0+ivec2(k&1,k>>1); int s=100+tier*40; float pick=hashN(g,s+2); bool rock=pick<rocks; if(!rock&&pick<=1.-many) continue;
+    float h3=hashN(g,s+3), h4=hashN(g,s+4), size=rock?(tier==0?.8+.9*h3+5.2*pow(h3,5.5)*(.35+tal):.20+.95*pow(h3,2.6)):(tier==0?(h4<.10?1.6+1.8*h3:1.6+2.9*pow(h3,1.5)):.43+.60*h3);
+    float end=reach*clamp(.36+size*.10+hashN(g,s+8)*.44,.36,1.), on=smoothstep(end*.88,end,dist); if(on<=0.) continue;
+    vec2 v=p-(vec2(g)+vec2(hashN(g,s),hashN(g,s+1)))*gap; float R=size*(rock?.44:tier==0?.44:.36)*(1.+.30*w*(vn(p*2.6/size+h4*40.)-.5)*(rock?.5:1.6)), L=min(size*(rock?.45:.8)*cot,gap*.6); on*=min(1.,4.*R*R/(px*px)); vec2 f=v-along*clamp(dot(v,along),0.,L), h=v-away*R*(rock?.45:.8);
+    float it=clamp((R-length(f))/px+.5,0.,1.)*on, sh=clamp((R-length(h))/px+.5,0.,1.)*on*(1.-it); if(rock) o.stone=max(o.stone,vec2(it,sh)); else { if(it>o.plant.x) o.kind=h4; o.plant=max(o.plant,vec2(it,sh)); } } }
+  o.plant=mix(even,o.plant,w); o.stone=mix(evenR,o.stone,w); o.kind=mix(.5,o.kind,w); return o; }
+uniform vec3 uGrown; uniform float uSeam;      // how far off trees, bushes and stones are drawn as things; how far off the rock knows of its cracks
 void farGround(inout vec3 c,inout vec3 bend,vec3 p,vec3 bn,float le,float grad,float isRock,float wall,float bare,vec4 rk,float dist,vec3 dx,vec3 dy){
   float a=length(dx.xz),b=length(dy.xz),px=max(.05,.35*max(a,b)+.65*min(a,b)), sunny=smoothstep(-.02,.2,uLit.y); vec2 away=-uLit.xz/max(length(uLit.xz),.01)*clamp(length(uLit.xz)/max(uLit.y,.2),.4,1.7);
-  float patch1=flatN(p.xz*.021,41)*.5+.5, wash=flatN(p.xz*.006,42)*.5+.5, soil=1.-smoothstep(.15,.6,max(wall,isRock*.75));
-  float tal=smoothstep(.30,.62,grad)*(1.-smoothstep(1.1,1.7,grad))*(1.-.75*rk.y), f=smoothstep(180.,520.,dist);
+  float patch1=flatN(p.xz*.021,41)*.5+.5, wash=flatN(p.xz*.006,42)*.5+.5;
+  float tal=smoothstep(.30,.62,grad)*(1.-smoothstep(1.1,1.7,grad))*(1.-.75*rk.y);
   { vec2 bq=p.xz/vec2(8.3,7.1)+vec2(flatN(p.xz*.05,43),flatN(p.xz*.05,44))*.9; vec4 bk=chance4(ivec2(floor(bq)),6);      // a ledge breaks into blocks: each stands a little higher or lower, thicker or thinner, and some are gone
     float s=le+flatN(p.xz*.011,46)*4.+flatN(p.xz*.055,49)*1.3+(bk.g-.5)*1.9, h=11., q=s/h, i=floor(q), u=(q-i)*h, z=max(.7,2.+2.4*chanceN(int(i)*7+301))*(.75+.6*flatN(p.xz*.03+i,45))*(.15+1.5*bk.r), e=length(vec2(dx.y,dy.y))+.05, has=smoothstep(.02,.22,flatN(p.xz*.0085+i*3.7,47)+.7*flatN(p.xz*.035+i*1.9,48))*smoothstep(.10,.24,grad)*(1.-smoothstep(1.,1.6,grad))*(1.-.6*rk.y)*mix(.25,1.,smoothstep(150.,600.,dist));
     float on=smoothstep(-e,e,u)*(1.-smoothstep(z-e,z+e,u)), lip=smoothstep(z-e*.5,z+e,u)*(1.-smoothstep(z+.7,z+1.6+e,u)), foot=smoothstep(h-1.6-e,h,u)*.5; has*=1.-smoothstep(3.,7.,e);
     c*=1.-has*on*(.28+.30*bk.b); c=mix(c,c*vec3(1.38,1.34,1.27),has*lip*(.25+.6*bk.a)); bend+=vec3(bn.x,-.25,bn.z)/max(length(bn.xz),.05)*has*on*.45; tal=max(tal,has*foot); }
-  if(f>0.){ vec3 lum=vec3(dot(c,vec3(.3,.55,.15)));
-    vec2 r1=speck(p.xz+7.,5.2,3,tal*.80,.45,1.9,px,away), r2=speck(p.zx+3.,17.,4,tal*.60,1.5,5.0,px,away.yx); vec2 r=max(r1,r2)*f; c=mix(c,mix(c,lum*vec3(1.35,.96,.74),.4)*1.22,r.x*.8); c*=1.-.62*r.y*sunny;
-    float many=(.30+.55*wash)*(.55+.75*patch1)*(1.-bare*.75)*soil; vec2 s1=speck(p.xz,3.4,1,many*1.15,.55,1.25,px,away)*f; c=mix(c,vec3(.115,.112,.058)*(.8+.5*wash),s1.x*.92); c*=1.-.68*s1.y*sunny;
-    float big=(.12+.55*patch1*patch1)*(1.-wall)*(grad<.9?1.:.3); vec2 s2=speck(p.zx+31.,8.,2,big,1.0,2.7,px,away.yx)*smoothstep(500.,1300.,dist); c=mix(c,vec3(.075,.090,.042),s2.x*.92); c*=1.-.6*s2.y*sunny;
-    vec2 s3=speck(p.xz+11.,29.,5,(.10+.75*wash*wash)*(1.-wall),2.2,6.5,px,away)*smoothstep(900.,2200.,dist); c=mix(c,vec3(.085,.092,.047),s3.x*.80); c*=1.-.45*s3.y*sunny; } }
+  vec3 ray=(p-uEye)/dist; float across=abs(dot(ray,bn)), cot=sqrt(1.-across*across)/max(across,.08); vec2 along=ray.xz/max(length(ray.xz),.01); wall=smoothstep(.20,.35,wall); float flatter=1./sqrt(1.+grad*grad), heap=smoothstep(.28,.9,grad)*.55, clean=1.-.88*bare*rk.y; vec3 lum=vec3(dot(c,vec3(.3,.55,.15)));
+  if(dist>uGrown.y*.34){ float many=(.30+.55*wash)*(.55+.75*patch1)*(1.-bare*.75)*(.55+.45*flatter)*(.25+.75*clean)*(1.-wall), rocks=((.07+bare*.05)*clean+heap*.70)*(1.-wall);
+    Lot q=lot(p.xz,dist,1,2.2,uGrown.y,many,rocks,heap,px,along,cot,away); float w2=wash*wash; vec3 green=q.kind<.18+.34*w2?vec3(.215,.220,.145):q.kind<.30+.34*w2?vec3(.330,.300,.130):vec3(.190,.190,.085);
+    c*=1.-.50*max(q.stone.y*.7,q.plant.y)*sunny; c=mix(c,lum*vec3(1.62,1.02,.80)*1.15,q.stone.x*.8); c=mix(c,green,q.plant.x*.85); }
+  if(dist>uGrown.x*.34){ float many=(.07+.32*patch1*patch1)*(1.-wall)*(grad<.79?1.:.3)*clean, rocks=(.035*clean+heap*.62)*(1.-wall);
+    Lot q=lot(p.xz,dist,0,8.,uGrown.x,many,rocks,heap,px,along,cot,away); c*=1.-.60*max(q.stone.y*.7,q.plant.y)*sunny; c=mix(c,lum*vec3(1.62,1.02,.80)*1.2,q.stone.x*.85); c=mix(c,mix(vec3(.145,.150,.050),vec3(.095,.095,.040),smoothstep(200.,800.,dist)),q.plant.x*.92); } }
 // the ground itself. p is where, n which way it faces, dark how shut in it is
 vec3 groundAt(vec3 p,vec3 n,float dark,bool near){
   vec3 dx=dFdx(p),dy=dFdy(p); vec2 dcrk=vec2(dFdx(crk.x),dFdy(crk.x)); vec2 uv=p.xz/uSize; float dist=distance(p,uEye); vec3 bn=texture(uN,uv,-1.5).xyz*2.-1.; bn.xz*=1.-2.*mod(floor(uv),2.); bn=normalize(bn);
@@ -288,10 +298,10 @@ vec3 groundAt(vec3 p,vec3 n,float dark,bool near){
     c=mix(c,c*vec3(.60,.55,.54),skin1*side*.92); c=mix(c,vec3(.094,.057,.045)*(.40+.70*lum),max(skin2*.84,stripe*.80)*side); gloss=skin2*side*(1.-worn);
     c*=1.+(.34*flake.y-.30*flake.z)*side;
     float line=max(.10,dist*.0011); c*=1.-.62*(1.-smoothstep(line*.4,line,sl.z))*side*(1.-far)*smoothstep(4.,30.,dist); }
-  if(dist>60.) farGround(c,b.bend,p,bn,le,grad,isRock,wall,bare,rk,dist,dx,dy);
+  if(dist>40.) farGround(c,b.bend,p,bn,le,grad,isRock,wall,bare,rk,dist,dx,dy);
   float road=smoothstep(.12,.42,mk.r)*(1.-hard); c=mix(c,(mk.r>.7?vec3(.27,.245,.235):vec3(.60,.345,.215))*(.8+.4*f2),road*.8); c=mix(c,vec3(.62,.38,.25)*(.8+.4*f2),smoothstep(.10,.4,mk.g)*.45*(1.-hard));
   vec3 lift3=vec3(0); float hx=dFdx(stand),hy=dFdy(stand); if(dist>9.&&dist<110.&&real<1.&&wall>.02&&hard>.1) lift3=raise(dx,dy,n,hx,hy)*side*smoothstep(9.,22.,dist)*(1.-smoothstep(50.,110.,dist)); vec3 nn=normalize(n+lift3+a.bend*mix(1.,.35,road)+b.bend*.75*mix(.5,1.-.62*k.z,isRock)*(1.-road)); float ao=mix(1.,a.ao,fade*.9)*mix(1.,b.ao,.75)*dark;
-  Crack ck=Crack(0.,0.,1.,vec3(0),0.); crk.y*=smoothstep(.02,.6,wall); if(near&&wall>.02) ck=crackAt(p,n,real>.5?H:.5,dx,dy,dcrk.x,dcrk.y); if(ck.lip>0.) nn=normalize(nn+ck.to*ck.lip*.55*-1.); if(ck.on>0.){ nn=normalize(mix(nn,ck.to+n*.35,ck.on*.8)); sunk=mix(sunk,max(sunk,ck.in1),step(.5,ck.on)); gloss*=1.-ck.on; }
+  Crack ck=Crack(0.,0.,1.,vec3(0),0.); crk.y*=smoothstep(.02,.6,wall); if(near&&wall>.02) { ck=crackAt(p,n,real>.5?H:.5,dx,dy,dcrk.x,dcrk.y); float come=1.-smoothstep(uSeam*.55,uSeam*.95,dist); ck.on*=come; ck.lip*=come; } if(ck.lip>0.) nn=normalize(nn+ck.to*ck.lip*.55*-1.); if(ck.on>0.){ nn=normalize(mix(nn,ck.to+n*.35,ck.on*.8)); sunk=mix(sunk,max(sunk,ck.in1),step(.5,ck.on)); gloss*=1.-ck.on; }
   float sun=shade(p,n,lit.r); vec3 L=lightUp(c*mix(1.,.6+.4*dark,.6),nn,n,sun,ao*mix(lit.g,1.,near?.35*(1.-smoothstep(200.,900.,dist)):0.)); L*=mix(1.,.045+.62*ck.shut,ck.on);
   if(gloss>.01){ vec3 v=normalize(p-uEye), r=reflect(v,n); float fr=.012+.16*pow(1.-max(dot(-v,nn),0.),5.); L+=sky(normalize(vec3(r.x,abs(r.y)+.15,r.z)))*fr*ao*ao*gloss; }   // hardly any shine, and only at a slant: varnish is matte
   float wet=smoothstep(.45,.6,mk.b);
@@ -309,12 +319,12 @@ vec3 groundAt(vec3 p,vec3 n,float dark,bool near){
   vec3 dx=dFdx(p),dy=dFdy(p); vec2 uv=p.xz/uSize; float dist=distance(p,uEye); vec3 bn=texture(uN,uv,-1.5).xyz*2.-1.; bn.xz*=1.-2.*mod(floor(uv),2.); bn=normalize(bn);
   vec3 lit=texture(uL,uv).rgb, mk=texture(uMarks,uv).rgb, r3=texture(uRock,uv).rgb; vec4 rk=vec4(max(0.,1.-r3.r-r3.g-r3.b),r3); rk/=max(dot(rk,vec4(1)),.01);
   float le=p.y-(texture(uLift,uv).r*510.-256.)+flatN(p.xz*.006,5)*9.+flatN(p.xz*.03,6)*1.6, grad=length(bn.xz)/max(bn.y,.05), wall=smoothstep(.75,1.9,grad), f1=fbm(p.xz*.045), steep=1.-n.y;
-  float bare=lit.b*rk.y*smoothstep(.30,.55,lit.b+(f1-.47)*.8), hard=clamp(max(wall,smoothstep(.20,.46,steep+(f1-.47)*.25)),0.,1.), beds=smoothstep(.35,.65,rk.z*.6+(1.-wall)*.5+(vn(vec2(le*.045,3.5))-.5)*.85), top=smoothstep(.74,.93,n.y);
+  float bare=mix(smoothstep(.05,.4,flatN(p.xz*.0125,31)+.5*flatN(p.xz*.05,32)),.34,smoothstep(1200.,4500.,dist))*(1.-smoothstep(.28,.9,grad)); bare=max(bare,lit.b*rk.y*smoothstep(.30,.55,lit.b+(f1-.47)*.8)); float hard=clamp(max(wall,smoothstep(.20,.46,steep+(f1-.47)*.25)),0.,1.), beds=smoothstep(.35,.65,rk.z*.6+(1.-wall)*.5+(vn(vec2(le*.045,3.5))-.5)*.85), top=smoothstep(.74,.93,n.y);
   vec4 k=vec4((1.-beds)*(1.-top),beds*(1.-top),top,0.)*hard; k+=vec4(0,0,bare,0)*(1.-hard)*.9; k.w=max(0.,1.-k.x-k.y-k.z); float isRock=k.x+k.y+k.z, fade=exp(-dist/260.);
-  vec3 mean=vec3(.545,.262,.155); Rock a=skin(k,p,n,1.,.95*max(fade,.25),dx,dy), b=skin(k,p+13.7,n,7.7,.95,dx,dy); vec3 paint=rockTint(le,rk)/vec3(.58,.265,.148), c=mix(mean,a.c,max(fade,.35))*mix(vec3(1.),clamp(b.c/mean,.45,1.7),.55);
+  vec3 mean=vec3(.545,.262,.155); Rock a=skin(k,p,n,1.,.95*max(fade,.25),dx,dy), b=skin(k,p+13.7,n,7.7,.95,dx,dy); { float w=k.w*(1.-smoothstep(25.,110.,dist)); b.c=mix(b.c,mean,w); b.ao=mix(b.ao,1.,w); b.bend*=1.-w; } vec3 paint=rockTint(le,rk)/vec3(.58,.265,.148), c=mix(mean,a.c,max(fade,.35))*mix(vec3(1.),clamp(b.c/mean,.45,1.7),.55);
   vec3 sand=mix(vec3(.92,.86,.80),vec3(1.12,1.32,1.45),smoothstep(1350.,1800.,le)); sand=mix(sand,vec3(.98,.86,.76),rk.y*.7); sand=mix(sand,vec3(.70,.58,.60),rk.z*.75); sand=mix(sand,paint*vec3(1.,1.06,1.08),smoothstep(.10,.45,grad)*.7);
-  c*=mix(sand*(.84+.34*f1),paint*mix(vec3(1),mix(vec3(1.06),vec3(1.,.90,.84),rk.y),k.z),isRock)*mix(1.,.78,wall*(1.-top)); c=varied(c,p,le,isRock,rk); if(dist>60.) farGround(c,b.bend,p,bn,le,grad,isRock,wall,bare,rk,dist,dx,dy); float road=smoothstep(.12,.42,mk.r)*(1.-hard); c=mix(c,mk.r>.7?vec3(.27,.245,.235):vec3(.60,.345,.215),road*.8);
-  vec3 nn=normalize(n+a.bend*fade+b.bend*.4); float sun=shade(p,n,lit.r); vec3 L=lightUp(c*mix(1.,.6+.4*dark,.6),nn,n,sun,mix(1.,a.ao,fade*.9)*dark*mix(lit.g,1.,near?.35*(1.-smoothstep(200.,900.,dist)):0.));
+  c*=mix(sand*(.84+.34*f1),paint*mix(vec3(1),mix(vec3(1.06),vec3(1.,.90,.84),rk.y),k.z),isRock)*mix(1.,.78,wall*(1.-top)); c=varied(c,p,le,isRock,rk); if(dist>40.) farGround(c,b.bend,p,bn,le,grad,isRock,wall,bare,rk,dist,dx,dy); float road=smoothstep(.12,.42,mk.r)*(1.-hard); c=mix(c,mk.r>.7?vec3(.27,.245,.235):vec3(.60,.345,.215),road*.8);
+  vec3 nn=normalize(n+a.bend*fade+b.bend*.75*mix(.5,1.-.62*k.z,isRock)); float sun=shade(p,n,lit.r); vec3 L=lightUp(c*mix(1.,.6+.4*dark,.6),nn,n,sun,mix(1.,a.ao,fade*.9)*mix(1.,b.ao,.75)*dark*mix(lit.g,1.,near?.35*(1.-smoothstep(200.,900.,dist)):0.));
   float wet=smoothstep(.45,.6,mk.b); if(wet>0.){ vec3 r=reflect(normalize(p-uEye),vec3(0,1,0)); L=mix(L,mix(vec3(.17,.155,.09)*beam()*.5,sky(vec3(r.x,abs(r.y),r.z)),.35),wet); }
   if(uEdge>.5){ vec2 q=abs(p.xz-uSize*.5)-uSize*.5; float ed=max(q.x,q.y), wd=max(1.5,dist*.0027); if(abs(ed)<wd) L=mix(L,vec3(2.2,1.7,1.1)*(.03+.97*smoothstep(-.12,.15,uSun.y)),.5); if(ed>0.) L=mix(L,vec3(dot(L,vec3(.33)))*mix(vec3(.78,.93,1.29),vec3(1),smoothstep(-.20,.03,uSun.y)),.6)*.72; }
   return L; }`;
@@ -343,8 +353,9 @@ uniform vec3 uBoxA,uBoxB; in vec3 vP,vN; in vec2 vS; in float vD; out vec4 o; vo
 const HOLE_D = `#version 300 es
 precision highp float; uniform vec3 uBoxA,uBoxB; in vec3 vP; void main(){ if(all(greaterThan(vP,uBoxA))&&all(lessThan(vP,uBoxB))) discard; }`;
 const ROCK_VS = `#version 300 es
-precision highp float; layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec2 aS; uniform mat4 uVP; uniform vec3 uAt,uFrom; out vec2 vS; out vec3 vP,vN; out float vD;
-void main(){ vS=aS; vP=aP+uAt; vN=aN.xyz; vD=aN.w; gl_Position=uVP*vec4(aP+uFrom,1.); }`;
+precision highp float; layout(location=0) in vec3 aP; layout(location=1) in vec4 aN; layout(location=2) in vec2 aS; layout(location=3) in vec4 aM; layout(location=4) in vec4 aC; uniform mat4 uVP; uniform vec3 uAt,uFrom,uEyeV; uniform vec4 uSlide; out vec2 vS; out vec3 vP,vN; out float vD;
+// aM: the way to the next coarser level's surface. By the distance where that one takes over, this has slid all the way on to it, and is lit as it is (aC), so nothing jumps (README, "The world keeps its shape")
+void main(){ vS=aS; float m=max(clamp((distance(aP+uAt,uEyeV)-uSlide.x)*uSlide.y,0.,1.),uSlide.z); vec3 p=aP+aM.xyz*uSlide.w*m; vP=p+uAt; vN=mix(aN.xyz,aC.xyz,m); vD=mix(aN.w,aC.w,m); gl_Position=uVP*vec4(p+uFrom,1.); }`;
 const ROCK_FS = `#version 300 es
 ${SKIN}${BACK}
 in vec3 vP,vN; in vec2 vS; in float vD; out vec4 o; void main(){ crk=vS; if(!gl_FrontFacing){ o=vec4(tone(air(inside(vP),vP)),1.); return; } o=vec4(tone(air(groundAt(vP,normalize(vN),vD,true),vP)),1.); }`;
@@ -380,11 +391,12 @@ void main(){ vec3 n=normalize(vN); vec2 uv=vP.xz/uSize; float sun, ao; vec3 c;
 // The person (person.js): each point goes with up to four of his bones, turned by uQ and moved by uX, from his own frame (Z up, facing -Y) to the map's.
 // With uWing at 0 or more it is his canopy instead: part of the way from one stage of its opening to the next, turned whole
 const BODY_VS = `#version 300 es
-precision highp float; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT; layout(location=3) in vec4 aB; layout(location=4) in vec4 aW; layout(location=5) in vec4 aC; layout(location=6) in vec3 aP2; layout(location=7) in vec3 aN2; layout(location=8) in float aL; layout(location=9) in vec3 aEnd; layout(location=10) in vec4 aOn; layout(location=11) in vec4 aOn2;      // aEnd: where a point of the canopy is once it is open
-uniform mat4 uVP; uniform vec3 uAt,uFrom; uniform vec4 uQ[53],uTurn,uFly,uBlow; uniform vec3 uX[53],uSpent,uNose; uniform vec4 uPilot,uFault; uniform vec3 uFoot,uPin; uniform float uWing,uReach,uBeat,uUnder,uPx; uniform vec4 uStall; uniform vec4 uPlan; uniform vec3 uSewn; uniform vec2 uTail; uniform vec4 uBag; out vec3 vE; flat out float vK; out vec3 vP,vR,vN,vC; out vec2 vT; out vec3 vS; flat out float vL;
+precision highp float; layout(location=0) in vec3 aP; layout(location=1) in vec3 aN; layout(location=2) in vec2 aT; layout(location=3) in vec4 aB; layout(location=4) in vec4 aW; layout(location=5) in vec4 aC; layout(location=6) in vec3 aP2; layout(location=7) in vec3 aN2; layout(location=8) in float aL_; layout(location=9) in vec3 aEnd; layout(location=10) in vec4 aOn; layout(location=11) in vec4 aOn2;      // aEnd: where a point of the canopy is once it is open
+uniform mat4 uVP; uniform vec3 uAt,uFrom; uniform vec4 uQ[53],uTurn,uFly,uBlow; uniform vec3 uX[53],uSpent,uNose; uniform vec4 uPilot,uFault; uniform vec3 uFoot,uPin; uniform float uWing,uReach,uBeat,uUnder,uPx; uniform vec4 uStall; uniform vec4 uPlan; uniform vec3 uSewn; uniform vec2 uTail; uniform vec4 uBag,uHeap; out vec3 vE; flat out float vK; out vec3 vP,vR,vN,vC; out vec2 vT; out vec3 vS; flat out float vL;
 vec3 turn(vec4 q,vec3 v){ vec3 t=2.*cross(q.xyz,v); return v+q.w*t+cross(q.xyz,t); }
 // Which wing (person.js's BASE one, or nine.js). uPlan: half cells across, metres of chord, metres across half a cell, how long its lines are against the BASE wing's. uSewn: where the pilot chute's line is on it. uTail: how far back its tail is, in the middle and at the ends
 // The canopy, live. uFly: how far the left and the right toggle are down, how open the wing is, metres a second of air. Metres from the rings on his harness, Z up, his left +X, the tail +Y
+#define aL (aL_*32767.)
 const vec3 RING=vec3(0.,.08,.5);
 // What the cloth does (sail.js, picture): four blocks, one over another. uSilkOn: how many points across, how many along, and whether there is one. aOn, aOn2: where on it a point of the canopy is, twice: across, along, which skin (of a line: which of those on its side it is), and how much of it goes with that place. What is left over stays where the canopy file has it: the foot of a line
 uniform sampler2D uSilk; uniform vec4 uSilkOn;
@@ -425,6 +437,11 @@ vec3 flaps(float side){ float t=uBeat; return uFault.x>6.5&&uFault.x<7.5&&side*u
 /** Where the top of a toggle is, and so where its brake line begins: the one place both are drawn from (Ric, 2026-12-31: "Fix the underlying attachment so it can never float away from the toggle"). */
 vec3 joint(int s){ return drawn(uTop[s]+flaps(s==0?1.:-1.)); }
 float own_(float nth,float side){ return nth*2.1+side; }
+/* The main's own bag (Ric, 2026-12-31). uBag.w: the reserve's is 1 (body.js, sheds); the main's is below 0: -2 with everything in it, at uBag.xyz, and -1 empty, riding on its pilot chute's line over the wing. In between, the cloth has come that far out of it.
+   uHeap: a canopy that has not opened and is not where the file has it: how far off, and how loose its lines are (body.js: a rollover, a horseshoe) */
+float bagged(){ return uBag.w<-.5?clamp(-uBag.w-1.,0.,1.):0.; }
+vec3 bagUp(){ return normalize(mix(vec3(0.,.1,1.),normalize(uPilot.xyz-mix(uSewn+uHeap.xyz,uBag.xyz,bagged())+vec3(0.,0.,1e-4)),uFault.x>8.5?0.:uFly.z)); }
+vec3 heaped(vec3 p){ if(uHeap.w>0.){ float t=uBeat; p+=uHeap.xyz+uHeap.w*(.05+.06*min(uFly.w/30.,1.))*vec3(sin(t*19.+p.z*7.+p.y*4.),sin(t*23.+p.z*6.+p.x*5.),.6*sin(t*17.+p.x*8.)); } return mix(p,uBag.xyz,bagged()); }
 void fly(inout vec3 p,inout vec3 n,int kind){ vec3 p0=aEnd*uReach;
   if(uFault.x>.5&&uFault.x<2.5){      // the pack is shut: only the pilot chute and its line are out. The line goes from the pack to his ankle, three times round it, and on; or straight up from the pack
     if(kind<6||kind==8){ p=uPin; return; } vec3 to=uPilot.xyz, live; float o=uFly.z, t=uBeat;
@@ -442,24 +459,31 @@ void fly(inout vec3 p,inout vec3 n,int kind){ vec3 p0=aEnd*uReach;
   if(kind==4){ vec3 g=GRIP*vec3(side,1.,1.), d=uKnot[si]-g; p=drawn(uTop[si]+flaps(side)+turn(uLead[si],p-uKnot[si])); n=turn(uLead[si],n); n.xy=spin(n.xy,-wound()); return; }      // his toggles, each turned about his fist until it lines up with its line's pull
   if(kind==1||kind==2){ float h=aOn.w+aOn2.w, w=wound(), nth=aOn.z, slack=0., k=smoothstep(.2,2.,abs(w)); if(cloth_&&h>0.){ vec4 a=moved(aOn.xy,1.), b=moved(aOn2.xy,1.); p+=a.xyz*aOn.w+b.xyz*aOn2.w; slack=max(a.w*aOn.w+b.w*aOn2.w,0.)/h; }
     vec3 f, e, from=vec3(0.); if(kind==2){ from=uKnot[si]; f=joint(si); p+=(uTop[si]+flaps(side)-from)*(1.-h); from=uTop[si]+flaps(side); } else { int g=(side>0.?0:2)+(aOn.y<4.?0:1); mat3 way; f=linked(g,vec3((mod(nth,uLink.z)-(uLink.z-1.)*.5)*uLink.y,0.,uLink.x),way); vec3 z=uPoint[g], x=normalize(vec3(1.,0.,0.)-z*z.x); from=uSeat[g]+x*(mod(nth,uLink.z)-(uLink.z-1.)*.5)*uLink.y+z*uLink.x; }
-    if(h<=0.) { p=f; } else { e=from+(p-from)/h; float s4=4.*h*(1.-h); if(kind==2) n=normalize(n*length(e-uKnot[si])+uKnot[si]-from);      // which way it runs now, for its width: with his hand down it ran edge-on and broke up short of the toggle
+    if(h<=0.) { p=f; } else { e=from+(p-from)/h; float in_=bagged();
+      if(in_>0.||uHeap.w>0.){ vec3 was=e, Y=bagUp(), X=normalize(vec3(1.,0.,0.)-Y*Y.x), mouth=uBag.xyz-Y*.12+X*side*.10; e=in_>0.?mix(heaped(e),mouth,in_):heaped(e); p+=(e-was)*h; slack=uHeap.w*max(0.,3.35*uPlan.w-length(e-from)); n=normalize(e-from);
+        float z=in_>.5?smoothstep(.86,.90,h):0.; if(z>0.) p=mix(p,mouth+X*(abs(fract(h*31.+nth*.13)*2.-1.)*.2-.1-side*.1)-Y*(.01+.10*(1.-h)*6.),z); }      // what is still in the bands across its mouth
+      float s4=4.*h*(1.-h); if(kind==2) n=normalize(n*length(e-uKnot[si])+uKnot[si]-from);      // which way it runs now, for its width: with his hand down it ran edge-on and broke up short of the toggle
      
       if(kind==2&&uLink.w>.5&&k<1.){ vec3 g=uSeat[si==0?1:3]+GUIDE*vec3(side,1.,1.); float on=(1.-k)*uLink.w, a=length(g-from), b=length(e-g), m=a/(a+b); p=mix(p,h<m?mix(from,g,h/m):mix(g,e,(h-m)/(1.-m)),on); if(h<m) n=normalize(mix(n,(g-from)/max(a,.001),on)); }      // always through the guide ring on his rear riser: it is threaded
       if(slack>.002){ float own=nth*1.7+side, long_=length(e-from), bow=sqrt(.375*long_*slack); vec3 to=normalize(vec3(.40*sin(t*3.1+own)+.12*side,.80+.25*sin(t*2.3+own*2.),-.30+.15*sin(t*4.1+own))); p+=(1.-k)*bow*(to*s4+vec3(.10*sin(t*9.+h*11.+own),.07*sin(t*7.+h*14.+own),0.)*s4*min(1.,v)); }      // slack, it hangs in a bow that the wind carries back and shakes
-      p+=(1.-k)*vec3(.0022*sin(t*43.+own_(nth,side)),(kind==2?.030:.012)*v*v*o*(1.-.8*min(slack*9.,1.)),0.)*s4;      // tight, it is straight but for what the wind pushes it back, and hums
+      p+=(1.-k)*vec3(.0022*sin(t*43.+own_(nth,side)),(kind==2?.030:.012)*min(v*v*(1.-.85*max(in_,uHeap.w)),4.)*o*(1.-.8*min(slack*9.,1.)),0.)*s4;      // tight, it is straight but for what the wind pushes it back, and hums
       wrong(p,kind,h); if(abs(w)>=.002){ vec3 al; p=rope(f,e,h,side,nth,2.*uLink.z+1.,al); n=normalize(mix(n,al,k)); } }
     return; }
+  if(uBag.w<-.5&&kind==5){ float k=bagged(); vec3 Y=bagUp(), X=normalize(vec3(1.,0.,0.)-Y*Y.x), Z=cross(X,Y), at=mix(uSewn+uHeap.xyz+(uSilkOn.z>.5?moved(vec2(uSilkOn.x*.5-.5,2.75),0.).xyz:vec3(0.))+Y*.30,uBag.xyz,k), l=vec3(p0.y*.85,p0.x*.72,p0.z*mix(.35,1.2,k)); l.z+=(1.-k)*.03*sin(t*19.+p0.y*9.); p=at+X*l.x+Y*l.y+Z*l.z; n=normalize(X*n.y+Y*n.x+Z*n.z); return; }
+  if(kind==0&&(uBag.w<-1.||uHeap.w>0.)){ p=heaped(p); if(bagged()>.98) return; }
   if(kind==0){ vec4 S=vec4(0.); vec3 p0_=p; if(cloth_){ vec3 a=vec3(0.), b=vec3(0.); vec4 f, g; if(aOn.w>0.){ p+=moved(aOn.xy,aOn.z).xyz*aOn.w; f=facing(aOn.xy,aOn.z,1); g=facing(aOn.xy,aOn.z,2); a+=g.xyz*aOn.w; b+=f.xyz*aOn.w; S.xy+=vec2(f.w,g.w)*aOn.w; } if(aOn2.w>0.){ p+=moved(aOn2.xy,aOn2.z).xyz*aOn2.w; f=facing(aOn2.xy,aOn2.z,1); g=facing(aOn2.xy,aOn2.z,2); float s=aOn.w>0.?-1.:1.; a+=s*g.xyz*aOn2.w; b+=s*f.xyz*aOn2.w; S.xy+=vec2(f.w,g.w)*aOn2.w; }
       a/=max(length(a),1e-4); b/=max(length(b),1e-4); float d=dot(a,b), limp=0.; if(aC.r*6.375<1.5){ vec4 r=facing(aOn.xy,aOn.z,3); limp=.8*r.w; vS.z=r.w; p+=(r.xyz-p0_)*limp; } if(d>-.95){ vec3 c=cross(a,b); n=n+cross(c,n)+cross(c,cross(c,n))/(1.+d); } else n=-n; n=normalize(mix(n,b,limp)); }      // an empty cell has no bulge left in it. Turned the way the cloth there has turned
     vS.xy=S.xy; vec2 up=normalize(vec2(p.x,p.z)); float back=smoothstep(.89,.998,aT.y), skirt=aC.r*6.375>3.5?smoothstep(.1,1.,aT.x):0., k=(back*.004+.013*skirt)*mix(.4,1.4,clamp(v,0.,1.4)), f=p0.y*7.5-t*17.+sin(p0.x*2.3)*2., g=p0.y*12.-t*29.+p0.x*5.;      // Full of air the cloth is tight and still (Ric, 2026-12-31: "dont real canopies have no wind ripples?"): only the last few centimetres of the tail and the loose panels at the ends flutter
     vec3 out_=vec3(up.x,0.,up.y); p+=out_*k*(sin(f)+.5*sin(g)); n=normalize(n-vec3(0.,1.,0.)*k*(7.5*cos(f)+6.*cos(g))*1.3*dot(n,out_)); return; }      // top and bottom go the same way, or one comes through the other
   if(kind==5&&uBag.w>.5) { vec3 Y=normalize(uPilot.xyz-uBag.xyz+vec3(0.,0.,1e-4)), X=normalize(cross(Y,vec3(.3,.2,1.))+1e-4), Z=cross(X,Y); p=uBag.xyz+X*p0.x+Y*(p0.y-.2)+Z*p0.z; n=X*n.x+Y*n.y+Z*n.z; return; }      // the reserve's bag, on the end of its pilot chute's line
-  if(kind==8){ p+=vec3(0.,.012,.02)*smoothstep(0.,.25,min(aT.x,1.-aT.x))*step(max(aC.r,.0),.65)*sin(t*vec3(1.,23.,19.)+p.x*11.)*(.4+.6*v)*o;      // the slider flaps over his head
+  if(kind==8){ if(uBag.w<-1.||uHeap.w>0.) p=heaped(p); p+=vec3(0.,.012,.02)*(1.-bagged())*smoothstep(0.,.25,min(aT.x,1.-aT.x))*step(max(aC.r,.0),.65)*sin(t*vec3(1.,23.,19.)+p.x*11.)*(.4+.6*v)*o;      // the slider flaps over his head
     float w=wound(), k=min(abs(w)/3.,1.); if(k>0.){ vec3 q=p-RING; q.z+=(LOW+ropeLong()-.03)*k; q.xy+=vec2(sign(q.x)*(.036-.2245),-q.y*.6)*.45*k; p=RING+q; } return; }      // stuck on top of a line twist
   // The pilot chute and its line go where air.js has flown them: uPilot is the end of the line, and how tight it is; uNose the way the pilot chute points. SEWN: the same as in body.js
-  if(kind>5&&kind<8){ const vec3 NECK=vec3(0.,3.59,4.48); vec3 to=uPilot.xyz, live, sewn=uSewn; float lax=1.-uPilot.w, gone_=.5*(uStall.x+uStall.y)*uFly.z; bool off=uBag.w>.5; if(off) { sewn=uBag.xyz; o=1.; } else if(uSilkOn.z>.5) sewn+=moved(vec2(uSilkOn.x*.5-.5,2.75),0.).xyz;      // off: a reserve's, which has come away with its bag
+  if(kind>5&&kind<8){ const vec3 NECK=vec3(0.,3.59,4.48); vec3 to=uPilot.xyz, live, sewn=uSewn; float lax=1.-uPilot.w, gone_=.5*(uStall.x+uStall.y)*uFly.z; bool off=uBag.w>.5; if(off) { sewn=uBag.xyz; o=1.; } else if(bagged()>0.||uHeap.w>0.) sewn=mix(sewn+uHeap.xyz,uBag.xyz+bagUp()*.10,bagged()); else if(uSilkOn.z>.5) sewn+=moved(vec2(uSilkOn.x*.5-.5,2.75),0.).xyz;      // off: a reserve's, which has come away with its bag
     if(kind==6){ float w=clamp((p0.y-.1)/3.49,0.,1.), bow=4.*w*(1.-w); live=mix(sewn,to,w)+vec3(p0.x,0.,0.); live+=bow*(vec3(0.,0.,-.55)*lax+(.018+.10*lax)*vec3(sin(t*23.-w*11.),0.,sin(t*19.-w*9.+1.)));      // it shivers, and sags when nothing pulls it
-      float over=sewn.z+.05; if(!off) live.z=max(live.z,uSpent.z>0.?live.z:mix(over,min(live.z,over),max(smoothstep(2.1,2.5,live.y),gone_))); }      // and lies on the wing, not through it
+      if(uFault.x>8.5){ float d=length(to-sewn); live+=sqrt(.375*d*max(.3,3.4-d))*bow*(vec3(.25,.85,.25)+.12*vec3(sin(t*9.+w*5.),sin(t*7.),sin(t*11.-w*6.))); }      // a horseshoe: the line goes from the bag back down to the pouch, in the wind behind him
+      float over=sewn.z+.05; if(!off&&bagged()<.5&&uHeap.w<=0.) live.z=max(live.z,uSpent.z>0.?live.z:mix(over,min(live.z,over),max(smoothstep(2.1,2.5,live.y),gone_))); }      // and lies on the wing, not through it
+    else if(uFault.x>8.5) live=to;      // still folded in the pouch
     else { vec3 Y=normalize(uNose), X=normalize(cross(Y,vec3(0.,0.,1.))+vec3(1e-4,0.,0.)), Z=cross(X,Y), q=p0-NECK; float puff=1.+.05*sin(t*21.)*uPilot.w-.35*lax; live=to+X*q.x*puff+Y*q.y*(2.-puff)+Z*q.z*puff; n=mix(n,X*n.x+Y*n.y+Z*n.z,o); }
     p=mix(p,live,o); }
 }
@@ -533,13 +557,13 @@ vec3 lies(vec3 p,int kind,vec3 e,inout vec3 n){
     // gathered, it lies in long pleats the way it is pulled, higher in the middle; caught, it stands up a little there
     vec2 f_=uHaulB.xy, s_=vec2(-f_.y,f_.x), d_=p.xz-uHaulA.xy; float g_=uHaulA.z, u_=dot(d_,s_), v_=dot(d_,f_), w_=u_*8.5+1.3*sin(v_*1.7)+.6*sin(v_*3.9+2.), hump=exp(-u_*u_*.75), live=uHaulB.w*.035*(1.+sin(v_*5.-uHaulA.w*6.+u_*3.)); soft_+=g_*(.055*(1.+sin(w_))*(.4+.6*hump)+.05*hump+live); vec2 cd=d_-uHaulC.xy; float peak=uHaulC.z*.22*exp(-dot(cd,cd)*3.); soft_+=peak;
     if(kind==0){ vec2 g=.045*vec2(3.1*cos(a_)*sin(b_)-1.9*sin(a_)*cos(b_),1.7*cos(a_)*sin(b_)+4.3*sin(a_)*cos(b_))+.018*cos(c_+2.*sin(a_))*vec2(7.3+6.2*cos(a_),6.1+3.4*cos(a_)); g+=g_*.055*cos(w_)*(.4+.6*hump)*(s_*8.5+f_*(2.2*cos(v_*1.7)+2.3*cos(v_*3.9+2.)))-peak*6.*cd; vec3 m=normalize(vec3(-g.x,-g.y,.8)); n=normalize(mix(n,vec3(-m.x,m.y,m.z),lie)); }
-    p.y=max(p.y,h-uAt.y); p.y=mix(p.y,min(p.y,h+(kind==0?soft_:.05)-uAt.y),lie*lie); if(kind==0) p.y=mix(p.y,h+soft_-uAt.y,lie*lie*lie*lie); }      // down: it settles on the ground and lies there in folds
+    p.y=max(p.y,h-uAt.y); p.y=mix(p.y,min(p.y,h+(kind==0?soft_:kind==5?.05+.12*bagged():.05)-uAt.y),lie*lie); if(kind==0) p.y=mix(p.y,h+soft_-uAt.y,lie*lie*lie*lie); }      // down: it settles on the ground and lies there in folds
   if(uWing>=0.&&uSpent.z>0.&&uTieA.w>0.&&kind>0&&kind<5) p=tied(p,kind,e);
   if(uWing>=0.&&uPkB.x>0.){ float w=smoothstep(0.,1.,clamp(uPkB.x*1.9-.9*(kind==0?abs(e.x)/3.05:kind<3?.2:0.),0.,1.)); vec3 to=shaped(e,kind); if(kind==1||kind==2||kind==6){ vec3 d=normalize(laid(shaped(e+(kind==6?vec3(0.,.04,0.):vec3(0.,0.,.03)),kind))-laid(to)+1e-6); n=mix(n,vec3(-d.x,d.z,d.y),w); } p=mix(p,laid(to),w); p.y+=.22*sin(3.1416*w)*float(kind==0); }      // gathered in from the middle outward
   return p; }
 void main(){ vS=vec3(0.); vec3 p=vec3(0),n=vec3(0); int kind=int(aC.w*255.+.5); vE=aEnd*uReach; vK=float(kind);
   if(uWing>=0.){ p=mix(aP,aP2,uWing)*uReach; n=mix(aN,aN2,uWing); fly(p,n,kind); p=turn(uTurn,p); n=turn(uTurn,n); }
-  else { vec3 axis=vec3(0); for(int k=0;k<4;k++){ int b=int(aB[k]+.5); p+=aW[k]*(turn(uQ[b],aP*uReach)+uX[b]); n+=aW[k]*turn(uQ[b],aN); axis+=aW[k]*turn(uQ[b],vec3(0,0,1)); } if(aL>.5&&aL<2.5) ripple(p,n,axis); }
+  else { vec3 axis=vec3(0); for(int k=0;k<4;k++){ int b=int(aB[k]*255.+.5); p+=aW[k]*(turn(uQ[b],aP*uReach)+uX[b]); n+=aW[k]*turn(uQ[b],aN); axis+=aW[k]*turn(uQ[b],vec3(0,0,1)); } if(aL>.5&&aL<2.5) ripple(p,n,axis); }
   p=vec3(-p.x,p.z,p.y);
   if(uWing>=0.&&(uSpent.z>0.||uPkB.x>0.)){ vec3 e=kind==3&&aT.x>.35?vec3(aEnd.x>0.?.2245:-.2245,.08,.5):aEnd*uReach; vec3 was=p; p=lies(p,kind,e,n);
     if(kind==2){ int s=e.x>0.?0:1; vec3 k=turn(uTurn,joint(s)), no=vec3(0.,1.,0.), at=vec3(s==0?.2395:-.2395,.119,.3765); k=vec3(-k.x,k.z,k.y); p+=(lies(k,4,at,no)-lies(k,2,at,no))*(1.-aOn.w-aOn2.w); } }      // the end of a brake line stays on its toggle on the ground as well
@@ -548,8 +572,8 @@ void main(){ vS=vec3(0.); vec3 p=vec3(0),n=vec3(0); int kind=int(aC.w*255.+.5); 
   if(uWing>=0.&&uPkH.y>.5&&uPkB.x>0.&&(kind==6||kind==5||kind==8||kind==0&&uPkH.x>.5||uPkH.z>.5&&kind>2&&kind<5)){ gl_Position=vec4(2.,2.,2.,1.); return; }      // in its bag; and what packwork.js draws itself
   if(uWing>=0.&&uPkC.z>.99&&(kind<6||kind==8)){ gl_Position=vec4(2.,2.,2.,1.); return; }      // in the container, and it is shut
   if(uWing>=0.&&(kind==1||kind==2)){ vec3 e=uFrom+p, T=normalize(vN), S=normalize(cross(T,e)+1e-6); float d=length(e), one=aT.x*2.-1.; p=S*one*max(aT.y*.01,uPx*d*.55); vP+=p; vR+=p; vN=normalize(S*one*.8-e/d); gl_Position=uVP*vec4(e+p,1.); return; }      // a line is a strip turned to face the eye, and never thinner than a point on the screen, or it breaks into dots
-  if(uWing>=0.&&kind==6&&uFly.z>.5){ vec3 T=turn(uTurn,uPilot.xyz-(uBag.w>.5?uBag.xyz:uSewn)), e=uFrom+p; T=vec3(-T.x,T.z,T.y); p+=normalize(cross(T,e)+1e-6)*sign(aEnd.x*uReach-.0095)*max(0.,uPx*length(e)*.55-.012); vP=uAt+p; vR=uFrom+p; }      // the same for the pilot chute's line, from far off
-  gl_Position=uVP*vec4(uFrom+p,1.); if(uWing>=0.&&(kind==5&&uBag.w<.5||kind==8&&uSpent.z>0.||kind>4&&kind<8&&uBag.w>1.5||uPkD.w>1.5)) gl_Position=vec4(2.,2.,2.,1.);      // no slider on his rig (Ric, 2026-12-30: "Base rigs don't have sliders"): only the skydiving main and reserve have one (nine.js), until it lies on the ground. Kind 5 is the reserve's bag
+  if(uWing>=0.&&kind==6&&uFly.z>.5){ vec3 T=turn(uTurn,uPilot.xyz-(abs(uBag.w)>.5&&uBag.w!=-1.?uBag.xyz:uSewn)), e=uFrom+p; T=vec3(-T.x,T.z,T.y); p+=normalize(cross(T,e)+1e-6)*sign(aEnd.x*uReach-.0095)*max(0.,uPx*length(e)*.55-.012); vP=uAt+p; vR=uFrom+p; }      // the same for the pilot chute's line, from far off
+  gl_Position=uVP*vec4(uFrom+p,1.); if(uWing>=0.&&(kind==5&&(abs(uBag.w)<.5||uHeap.w>.035&&uHeap.w<.045)||kind==5&&uPilot.w<-1.5||kind>5&&kind<8&&uPilot.w<-.5&&uPkB.x<=0.||kind==8&&uSpent.z>0.||kind>4&&kind<8&&uBag.w>1.5||uPkD.w>1.5)) gl_Position=vec4(2.,2.,2.,1.);      // no slider on his rig (Ric, 2026-12-30: "Base rigs don't have sliders"): only the skydiving main and reserve have one (nine.js), until it lies on the ground. Kind 5 is the bag; uHeap.w of .04 is a rollover's canopy in his hands (slings() in body.js), which is bundled small as if in one but has none. uPilot.w below 0: there is no pilot chute, and below -1.5 no bag either (a static line has kept it)
   // His skin under his clothes is painted as if a little further off, or a stretched armpit comes through the shirt (Ric, 2026-12-30). Where it is painted doesn't move, only what it is behind; bare forearms, neck and head are left alone
   if(uUnder>0.&&uWing<0.&&aL<.5){ vec3 r=aP*uReach; float in_=(1.-smoothstep(.27,.33,abs(r.x)))*(1.-smoothstep(1.49,1.53,r.z)); vec4 b=uVP*vec4((uFrom+p)+normalize(uFrom+p)*uUnder*in_,1.); gl_Position.z=b.z/b.w*gl_Position.w; } }`;
 const BODY_FS = `#version 300 es
@@ -642,6 +666,16 @@ precision highp float; uniform sampler2D uLeaf; in vec3 vU; void main(){ if(vU.z
 
 const FULL_VS = `#version 300 es
 out vec2 vU; void main(){ vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.); vU=p*.5+.5; gl_Position=vec4(p,1.,1.); }`;
+/* Smooths the stairs along edges, on the finished picture: finds which way an edge runs from how bright the four corners are, and mixes a few dots along it. This is the short form of Timothy
+   Lottes' FXAA (NVIDIA, 2009), written out again here. It costs well under a millisecond, where the card's own way doubled the frame */
+const SOFT_FS = `#version 300 es
+precision highp float; in vec2 vU; out vec4 o; uniform sampler2D uPic; uniform vec2 uPx;
+float lum(vec3 c){ return dot(c,vec3(.299,.587,.114)); }
+void main(){
+  vec3 m=textureLod(uPic,vU,0.).rgb; float a=lum(textureLod(uPic,vU+vec2(-.5,-.5)*uPx,0.).rgb), b=lum(textureLod(uPic,vU+vec2(.5,-.5)*uPx,0.).rgb), c=lum(textureLod(uPic,vU+vec2(-.5,.5)*uPx,0.).rgb), d=lum(textureLod(uPic,vU+vec2(.5,.5)*uPx,0.).rgb), e=lum(m);
+  float lo=min(e,min(min(a,b),min(c,d))), hi=max(e,max(max(a,b),max(c,d))); if(hi-lo<max(.045,hi*.14)){ o=vec4(m,1.); return; }
+  vec2 way=vec2(c+d-a-b,a+c-b-d); float cut=max((a+b+c+d)*.03,.008), big=1./(min(abs(way.x),abs(way.y))+cut); way=clamp(way*big,-6.,6.)*uPx;
+  vec3 A=.5*(textureLod(uPic,vU-way/6.,0.).rgb+textureLod(uPic,vU+way/6.,0.).rgb), B=A*.5+.25*(textureLod(uPic,vU-way*.5,0.).rgb+textureLod(uPic,vU+way*.5,0.).rgb); float l=lum(B); o=vec4(l<lo||l>hi?A:B,1.); }`;
 // Clouds are drawn on their own at half the screen's width and height, then laid on the sky: at full size they took 6 ms of a frame, and they are soft anyway
 const CLOUD_FS = `#version 300 es
 precision highp float; in vec2 vU; out vec4 o; uniform mat4 uInv; uniform sampler2D uFbm;
@@ -772,8 +806,21 @@ void main(){ ivec2 p=ivec2(gl_FragCoord.xy)&3; int q=p.x^p.y, v=((q&1)<<3)|((p.y
 
 /** The canvas and every shader, before there is a map: the shaders take many seconds the first time (or after any change to one), so they are made while
     the map comes down. ready() waits for them without holding the page still. */
-function openLand(canvas, low = false, phone = false) {
-  const gl = canvas.getContext("webgl2", { antialias: !low && !phone, alpha: false, stencil: true, powerPreference: "high-performance" });
+/* What the computer is asked to do (Ric, 2027-01-01: "needs to be able to run on shitty computers"). The land is the same land on all of them: rock.js is never told which one it is, and what
+   he stands on is worked out apart from what is drawn. near, mid, far: how many tiles off each size of rock reaches: the fine ones, the 2.75 m one (what a far tower's outline is made of) and the 5.5 m one. things: how far off stones and plants are drawn. sharp, floor: dots to a point, at
+   most and at least. late: a frame longer than this, seconds, is too slow. plain: the short ground shader for good. simple: no glow, no hollows, 9 cm cubes. low: textures
+   less sharp at a slant. soft: edges smoothed over the finished picture (SOFT_FS) in place of by the card, which took as long as all the rest of a frame (README, "Speed") */
+const QUALITY = {
+  lowest: { name: "Lowest", about: "For old laptops. Plain rock, softer picture.", low: true, simple: true, plain: true, near: 1.6, mid: 2.8, far: 3, things: 0.4, shadow: 1024, sharp: 0.75, floor: 0.45, late: 0.0195, early: 0.0175, keep: 800 },
+  low: { name: "Low", about: "Real rock textures, made for 60 frames a second.", low: true, soft: true, simple: true, near: 2, mid: 3, far: 3.4, things: 0.7, shadow: 2048, sharp: 1, floor: 0.6, late: 0.0195, early: 0.0175, keep: 1100 },
+  medium: { name: "Medium", about: "Sharper ground, and more of it up close.", low: false, soft: true, simple: true, near: 2.1, mid: 3.2, far: 4.5, things: 1, shadow: 2048, sharp: 1.25, floor: 0.65, late: 0.0215, early: 0.018, keep: 1400 },
+  high: { name: "High", about: "Deep rock, glow, fine rock farther out.", low: false, soft: true, simple: false, near: 2.3, mid: 3.4, far: 6, things: 1, shadow: 2048, sharp: 2, floor: 0.7, late: 0.0215, early: 0.018, keep: 1900 },
+  ultra: { name: "Ultra", about: "Everything, as far as it goes. Needs a strong graphics card.", low: false, simple: false, near: 3, mid: 4, far: 8, things: 1.3, shadow: 3072, sharp: 2, floor: 0.8, late: 0.036, early: 0.030, keep: 2800 },
+};
+
+function openLand(canvas, q_ = QUALITY.high, phone = false) {
+  const low = q_.low, simple = q_.simple || phone;
+  const gl = canvas.getContext("webgl2", { antialias: !low && !q_.soft && !phone, alpha: false, stencil: true, powerPreference: "high-performance" });
   if (!gl) throw new Error("This browser can't draw in 3D (it has no WebGL 2).");
   // They are handed over one at a time, the next once the card has taken the last (a fence says so without waiting), and none is asked after until all are.
   // All at once, the whole browser stood still behind them for ten seconds (Ric, 2026-12-30: "sometimes my browser frezes at 54%"); asked after early, so did the page
@@ -781,7 +828,7 @@ function openLand(canvas, low = false, phone = false) {
   // short one (QUICK) to stand in: the map opens once all the rest are made, and changes to the full ones, all four at once, when they are. Made before, they are waited for
   const side = gl.getExtension("KHR_parallel_shader_compile"), started = [], big = [], queue = [], bigQueue = [], program = (vs, fs, late = false) => {
     const p = gl.createProgram(), u = {}, parts = []; (late ? big : started).push({ p, u, parts, size: fs.length }); (late ? bigQueue : queue).push(() => {
-    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, (low || phone ? fs.replace("DEEP 1.", "DEEP 0.").replace("STEPS 34", "STEPS 18") : fs)]]) {
+    for (const [t, s] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, (simple ? fs.replace("DEEP 1.", "DEEP 0.").replace("STEPS 34", "STEPS 18") : fs)]]) {
       const k = gl.createShader(t); gl.shaderSource(k, s); gl.compileShader(k);
       gl.attachShader(p, k); parts.push(k);
     }
@@ -791,10 +838,10 @@ function openLand(canvas, low = false, phone = false) {
     if (!gl.getProgramParameter(p, gl.LINK_STATUS) && !gl.isContextLost()) throw new Error("Shader: " + (parts.map((k) => gl.getShaderInfoLog(k)).find(Boolean) || gl.getProgramInfoLog(p)));
     for (let i = 0; i < gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i++) { const a = gl.getActiveUniform(p, i); u[a.name.replace("[0]", "")] = gl.getUniformLocation(p, a.name); }
   } };
-  const full = [], ground = (vs, fs) => { if (!side) return program(vs, fs); const it = program(vs, fs.replace(SKIN, () => QUICK)); full.push([it, program(vs, fs, true)]); return it; };      // a browser that can't say when one is made gets the full ones, as they come
-  const tileP = ground(TILE_VS, TILE_FS), rockP = ground(ROCK_VS, ROCK_FS), fineP = low || phone ? rockP : ground(ROCK_VS, FINE_FS), stoneP = program(THING_VS, STONE_FS), leafP = program(THING_VS, LEAF_FS);
+  const full = [], ground = (vs, fs) => { if (q_.plain) return program(vs, fs.replace(SKIN, () => QUICK)); if (!side) return program(vs, fs); const it = program(vs, fs.replace(SKIN, () => QUICK)); full.push([it, program(vs, fs, true)]); return it; };      // a browser that can't say when one is made gets the full ones, as they come
+  const tileP = ground(TILE_VS, TILE_FS), rockP = ground(ROCK_VS, ROCK_FS), fineP = simple ? rockP : ground(ROCK_VS, FINE_FS), stoneP = program(THING_VS, STONE_FS), leafP = program(THING_VS, LEAF_FS);
   const tileD = program(TILE_VS, DARK_FS), rockD = program(ROCK_VS, DARK_FS), holeP = ground(ROCK_VS, HOLE_FS), holeD = program(ROCK_VS, HOLE_D), stoneD = program(THING_VS, DARK_FS), leafD = program(THING_VS, DARK_LEAF_FS);
-  const skyP = program(FULL_VS, SKY_FS), cloudP = program(FULL_VS, CLOUD_FS), lensP = program(FULL_VS, LENS_FS), dustP = program(DUST_VS, DUST_FS), starP = program(STAR_VS, STAR_FS), normP = program(FULL_VS, NORMAL_FS), lightP = program(FULL_VS, LIGHT_FS), fbmP = program(FULL_VS, FBM_FS), seedP = program(FULL_VS, SEED_FS), dotP = program(FULL_VS, DOT_FS), bodyP = program(BODY_VS, BODY_FS), bodyD = program(BODY_VS, DARK_FS);
+  const skyP = program(FULL_VS, SKY_FS), cloudP = program(FULL_VS, CLOUD_FS), lensP = program(FULL_VS, LENS_FS), dustP = program(DUST_VS, DUST_FS), softP = q_.soft && !phone ? program(FULL_VS, SOFT_FS) : null, starP = program(STAR_VS, STAR_FS), normP = program(FULL_VS, NORMAL_FS), lightP = program(FULL_VS, LIGHT_FS), fbmP = program(FULL_VS, FBM_FS), seedP = program(FULL_VS, SEED_FS), dotP = program(FULL_VS, DOT_FS), bodyP = program(BODY_VS, BODY_FS), bodyD = program(BODY_VS, DARK_FS);
   const total = started.length + big.length, wait = (ms) => new Promise((r) => setTimeout(r, ms)); const all = started.reduce((a, q) => a + q.size, 0); let taken = 0, done = 0;      // done: counted by length, for the few long ones take nearly all the time
   const handed = (async () => {
     while (queue.length + bigQueue.length && !gl.isContextLost()) {
@@ -805,22 +852,24 @@ function openLand(canvas, low = false, phone = false) {
   })();
   const made = () => 0.3 * taken / total + 0.7 * done / all;         // how far along, 0 to 1
   // A browser that can't say which are done has to be asked for one at a time, with a breath between
+  const state = { full: false, before: null, far: () => (state.full ? 1 : done >= all && side ? big.reduce((a, { p, size }) => a + (gl.getProgramParameter(p, side.COMPLETION_STATUS_KHR) ? size : 0), 0) / Math.max(1, big.reduce((a, q) => a + q.size, 0)) : 0) };      // full: the ground is painted with the full shaders. before: called just before they take over
   const ready = async (tell = () => {}) => {
     let on = true; const telling = (async () => { while (on) { tell(made()); await wait(100); } })();
     await handed;
     if (side) while (!gl.isContextLost()) { done = started.reduce((a, { p, size }) => a + (gl.getProgramParameter(p, side.COMPLETION_STATUS_KHR) ? size : 0), 0); if (done >= all) break; await wait(100); }
     else for (const { p, size } of started) { await wait(30); gl.getProgramParameter(p, gl.LINK_STATUS); done += size; }
     on = false; await telling;      // before anything can fail, or its message is written over with the number
-    const isMade = () => big.every(({ p }) => gl.getProgramParameter(p, side.COMPLETION_STATUS_KHR)), change = () => { checked(big); for (const [it, f] of full) { const was = it.p; it.p = f.p; it.u = f.u; gl.deleteProgram(was); } };
-    checked(); if (big.length) { for (let i = 0; i < 25 && !isMade(); i++) await wait(100);
-      if (isMade()) change(); else (async () => { while (!gl.isContextLost() && !isMade()) await wait(250); if (!gl.isContextLost()) change(); })().catch((e) => console.error(e)); }      // if they fail, the short ones stay
+    const isMade = () => big.every(({ p }) => gl.getProgramParameter(p, side.COMPLETION_STATUS_KHR)), change = () => { checked(big); for (const [it, f] of full) { const was = it.p; it.p = f.p; it.u = f.u; gl.deleteProgram(was); } state.full = true; };
+    checked(); if (!big.length) state.full = true; if (big.length) { for (let i = 0; i < 25 && !isMade(); i++) await wait(100);
+      if (isMade()) change(); else (async () => { while (!gl.isContextLost() && !isMade()) await wait(250); if (!gl.isContextLost()) { await state.before?.(); change(); } })().catch((e) => { state.full = true; console.error(e); }); }      // if they fail, the short ones stay
   };
-  return { gl, ready, made, checked, programs: { tileP, rockP, fineP, stoneP, leafP, tileD, rockD, holeP, holeD, stoneD, leafD, skyP, starP, normP, lightP, fbmP, seedP, dotP, bodyP, bodyD, cloudP, lensP, dustP } };
+  return { gl, ready, made, checked, state, programs: { tileP, rockP, fineP, stoneP, leafP, tileD, rockD, holeP, holeD, stoneD, leafD, skyP, starP, normP, lightP, fbmP, seedP, dotP, bodyP, bodyD, cloudP, lensP, dustP, softP } };
 }
 
-function makeLand(canvas, map, skins, low = false, phone = false, opened = openLand(canvas, low, phone)) {      // low: for 60 frames a second on a modest card (README, "Speed")
+function makeLand(canvas, map, skins, q_ = QUALITY.high, phone = false, opened = openLand(canvas, q_, phone)) {
+  const low = q_.low, simple = q_.simple || phone;      // low: for 60 frames a second on a modest card (README, "Speed")
   const { gl } = opened, { width: W, height: H, spacing: CELL } = map.info, N = 64; opened.checked();
-  const { tileP, rockP, fineP, stoneP, leafP, tileD, rockD, holeP, holeD, stoneD, leafD, skyP, starP, normP, lightP, fbmP, seedP, dotP, bodyP, bodyD, cloudP, lensP, dustP } = opened.programs;
+  const { tileP, rockP, fineP, stoneP, leafP, tileD, rockD, holeP, holeD, stoneD, leafD, skyP, starP, normP, lightP, fbmP, seedP, dotP, bodyP, bodyD, cloudP, lensP, dustP, softP } = opened.programs;
   const aniso = gl.getExtension("EXT_texture_filter_anisotropic"), fine = gl.getExtension("OES_texture_float_linear");
   gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
   const T2 = gl.TEXTURE_2D, TA = gl.TEXTURE_2D_ARRAY;
@@ -835,7 +884,7 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   };
   const stack = (inner, fmt, data, deep = skins.deep) => { const t = gl.createTexture(); gl.bindTexture(TA, t); gl.texImage3D(TA, 0, inner, skins.N, skins.N, deep, 0, fmt, gl.UNSIGNED_BYTE, data); gl.generateMipmap(TA); finish(TA, true, gl.REPEAT); return t; };
   const dots = () => { const d = new Uint8Array(65536); let s = 1; for (let i = 0; i < d.length; i++) { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; d[i] = s >>> 24; } return d; };
-  const SHADOW = 2048, RAD = [38, 150, 720], lw = W >> 1, lh = H >> 1;
+  const SHADOW = Math.min(q_.shadow, gl.getParameter(gl.MAX_TEXTURE_SIZE)), RAD = [38, 150, 720], lw = W >> 1, lh = H >> 1;
   const shadeT = gl.createTexture(); gl.bindTexture(TA, shadeT); gl.texStorage3D(TA, 1, gl.DEPTH_COMPONENT24, SHADOW, SHADOW, 4);      // three for the land, one for the person
   for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_COMPARE_MODE, gl.COMPARE_REF_TO_TEXTURE], [gl.TEXTURE_COMPARE_FUNC, gl.LEQUAL]]) gl.texParameteri(TA, k, v);
   // each dot of chance holds the four numbers flatN needs: its own, and those one step across, one down, and both. One look in place of four
@@ -903,15 +952,15 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   };
 
   // --- tiles asked for, being made, and made
-  const KEEP = 1100, LOW = -5, TOP = 6, NEAR = 0;       // real rock at 0.17, 0.34, 0.69, 1.4, 2.8 and 5.5 m; the survey's own heights beyond that
+  const KEEP = q_.keep, LOW = -5, TOP = 6, NEAR = 0;       // real rock at 0.17, 0.34, 0.69, 1.4, 2.8 and 5.5 m; the survey's own heights beyond that
   const cell = (l) => CELL * 2 ** l, tiles = new Map(), want = [], workers = []; let tick = 0, made = 0, waiting = 0;
   // the finest rock: cubes of 4 cm (9 on low or a phone) in a box round you, FN tiles across and two of HIGH metres tall. A new box is
   // shown only when all of it is made; until then the last one stays. Moving fast, none is asked for
-  const FC = low || phone ? 0.0859375 : 0.04296875, FS = FC * N, FN = low || phone ? 4 : 6, HIGH = 8, TOL = 0.05; let shown = null, next = null, was = null, then = 0, old = null, boxAt = -1e9;
+  const FC = simple ? 0.0859375 : 0.04296875, FS = FC * N, FN = simple ? 4 : 6, HIGH = 8, TOL = 0.05; let shown = null, next = null, was = null, then = 0, old = null, boxAt = -1e9;
   // (45: after the rock in view, whose orders run to about 50 at every size. None of these can be shown until all 72 are made, and made first they held up everything else for three seconds)
   // Blending. Rock never swaps one level of detail for another at once: for FADE ms both are drawn, each through its own share of a pattern of dots, which passes
   // from the old to the new. The two shares fit together exactly, so nothing shows through. It is done with the stencil: no shader knows of it
-  const FADE = 400, nodes = new Map(); let nowAt = 0, fading = [];
+  const FADE = 400, SETTLE = 900, nodes = new Map(); let nowAt = 0, fading = [];
   const share = (f, into) => (f >= 1 ? null : { k: 1 + Math.floor(Math.max(0, f) * 15), into });      // into: the new one
   let masked = null; const mask = (m) => { if (!m) { if (masked) gl.disable(gl.STENCIL_TEST); } else { if (!masked) gl.enable(gl.STENCIL_TEST); gl.stencilFunc(m.into ? gl.GREATER : gl.LEQUAL, m.k, 31); } masked = m || null; };
   const dotted = () => {                                          // puts the pattern in the stencil, a bit at a time
@@ -936,7 +985,7 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   };
   // a tile overhangs its own square by two cubes, so the ones next to the box have to be cut as well
   const inBox = (q, b = shown) => touches(b, q.x, q.z, cell(q.l) * N, cell(q.l) * 3);
-  const TIERS = [{ cell: 2.75, every: 8, reach: 2100 }, { cell: 1.375, every: 2.2, reach: 420 }, { cell: 0.6875, every: 0.88, reach: 105 }].map((q) => ({ ...q, reach: q.reach * (phone ? 0.8 : 1) }));
+  const TIERS = [{ cell: 2.75, every: 8, reach: 2100 }, { cell: 1.375, every: 2.2, reach: 420 }, { cell: 0.6875, every: 0.88, reach: 105 }].map((q) => ({ ...q, reach: q.reach * q_.things * (phone ? 0.8 : 1) }));
   const FINE = [[8, 45, 170, 480], [-1, 11, 45, 120], [-1, 7, 28, 60]].map((v) => v.map((d) => d * (phone ? 0.42 : 1)));         // how near each of these has to be for each level of detail
   // Patches of plants and stones far enough off are joined, 2 by 2 or 4 by 4, and drawn as one: a draw for each kind in each patch was
   // some 1,400 a frame, and most of the lag. [how many across, how far off]; each joins only where all of it is drawn alike
@@ -960,12 +1009,14 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   };
   const take = (t, m) => {
     if (m.things) { t.things = m.things; inst(t, m.things, t.tier); }
-    else { t.n = m.tri.length; t.type = m.tri instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT; t.vao = gl.createVertexArray(); gl.bindVertexArray(t.vao); t.bufs = [buffer(gl.ARRAY_BUFFER, m.pos)]; gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); t.bufs.push(buffer(gl.ARRAY_BUFFER, m.nor)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 0, 0); if (m.seam.length) { t.bufs.push(buffer(gl.ARRAY_BUFFER, m.seam)); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.SHORT, true, 0, 0); } else gl.vertexAttrib2f(2, 1, 0); t.bufs.push(buffer(gl.ELEMENT_ARRAY_BUFFER, m.tri)); gl.bindVertexArray(null); }
+    else { t.n = m.tri.length; t.type = m.tri instanceof Uint16Array ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT; t.vao = gl.createVertexArray(); gl.bindVertexArray(t.vao); t.bufs = [buffer(gl.ARRAY_BUFFER, m.pos)]; gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0); t.bufs.push(buffer(gl.ARRAY_BUFFER, m.nor)); gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.BYTE, true, 0, 0); if (m.seam.length) { t.bufs.push(buffer(gl.ARRAY_BUFFER, m.seam)); gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.SHORT, true, 0, 0); } else gl.vertexAttrib2f(2, 1, 0); if (m.slide) { t.bufs.push(buffer(gl.ARRAY_BUFFER, m.slide)); gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 4, gl.SHORT, true, 0, 0); t.bufs.push(buffer(gl.ARRAY_BUFFER, m.look)); gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 4, gl.BYTE, true, 0, 0); } t.bufs.push(buffer(gl.ELEMENT_ARRAY_BUFFER, m.tri)); gl.bindVertexArray(null); }
     t.ready = true; t.born = performance.now(); made++;
   };
+  // What the workers send is put on the card a little each frame: nine tiles arriving at once were a stutter
+  const come = [], unpack = () => { const t0 = performance.now(); while (come.length) { const m = come.shift(), t = tiles.get(m.id); if (t) take(t, m); if (!api.hold && performance.now() - t0 > 2) break; } };
   // A worker whose file didn't come (it fails without a message) is replaced, and what it was given is asked for again: that rock never came at all
   const hire = (i, tries = 0) => {
-    const w = new Worker("rock.js" + VERSION); w.busy = 0; w.has = new Set(); w.onmessage = ({ data }) => { w.busy--; waiting--; w.heard = true; w.has.delete(data.id); const t = tiles.get(data.id); if (t) take(t, data); }; workers[i] = w;
+    const w = new Worker("rock.js" + VERSION); w.busy = 0; w.has = new Set(); w.onmessage = ({ data }) => { w.busy--; waiting--; w.heard = true; w.has.delete(data.id); come.push(data); }; workers[i] = w;
     w.onerror = (e) => { if (w.heard || e.message || tries > 6) { console.error("rock.js:", e.message); return; } waiting -= w.busy; w.busy = 99; for (const id of w.has) { const t = tiles.get(id); if (t) t.sent = false; } w.terminate(); setTimeout(hire, 300 * 2 ** tries, i, tries + 1); };
   };
   for (let i = 0; i < Math.min(9, Math.max(2, (navigator.hardwareConcurrency || 4) - 2)); i++) hire(i);
@@ -983,11 +1034,11 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   const FEW = Math.min(workers.length, Math.max(2, Math.round((navigator.hardwareConcurrency || 4) * 0.42))); let seenAt = null, stirred = 0;
   const hand = () => {
     const v = [...api.eye, api.near[2], api.near[6], api.near[10]], now = performance.now(); if (!seenAt || v.some((n, i) => Math.abs(n - seenAt[i]) > 0.002)) { seenAt = v; stirred = now; }
-    const crew = now - stirred < 400 ? workers.slice(0, FEW) : workers;
+    const crew = now - stirred < 400 && !api.hold ? workers.slice(0, FEW) : workers;
     want.sort((a, b) => a.order - b.order);
     let sent = 0;
     for (const t of want) {
-      if (sent++ >= 3) break;                                    // a few a frame, so flying stays smooth
+      if (sent++ >= (api.hold ? 18 : 3)) break;                                    // a few a frame, so flying stays smooth
       const w = crew.reduce((a, b) => (b.busy < a.busy ? b : a)); if (w.busy >= 2) break;
       const fine = t.l === -9, c = fine ? FC : t.tier === undefined ? cell(t.l) : TIERS[t.tier].cell, job = jobFor(t.x, t.z, c, fine ? 2 : t.tier === undefined ? 0 : 108);
       if (fine) { const S = cell(LOW) * N, x = Math.floor(t.x / S) * S, z = Math.floor(t.z / S) * S, of = jobFor(x, z, cell(LOW), 0); job.rk = of.rk; job.lift = of.lift; job.base = { x, z, S }; job.y0 = t.y0; job.y1 = t.y0 + HIGH; job.y = t.y0; } job.id = t.id; t.y = job.y; t.sent = true; w.has.add(t.id); w.busy++; waiting++;
@@ -1029,18 +1080,20 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   // (there are only 16 places for pictures and the ground fills them all, so his go where the close-up rock's are, which he doesn't use, while he is drawn)
   /** A canopy's cloth, links, lines and toggles, for this frame: g is what show() has of it. */
   const hangs = (g, slot, clock) => {
-    const w = g.wing; if (!w.fitted) return; let i = 0; while (i < w.at.length - 2 && g.t >= w.at[i + 1]) i++; const f = Math.min(1, Math.max(0, (g.t - w.at[i]) / (w.at[i + 1] - w.at[i]))), flies = g.fault[0] < 0.5 || g.fault[0] > 2.5, lying = g.spent[2], c = g.of;
+    const w = g.wing; if (!w.fitted) return; let i = 0; while (i < w.at.length - 2 && g.t >= w.at[i + 1]) i++; const f = Math.min(1, Math.max(0, (g.t - w.at[i]) / (w.at[i + 1] - w.at[i]))), flies = (g.fault[0] < 0.5 || g.fault[0] > 2.5 && g.fault[0] < 7.5) && !g.heap[3], lying = g.spent[2], c = g.of;
     if (flies && !g.packing && lying < 1 && slot < 3) { let m = c.silk; if (!m || m.w !== w.sail) m = c.silk = Sail.make(w.sail); m.slot = slot; Sail.step(m, { ...g, torn: Math.min(1, g.tear.length / 4) }, g.t, clock, m.t === null ? 0 : clock - m.t); g.silk = m; g.lies = lying; }
-    const knot = Links.knotAt(w, i, f), seats = Links.seatsAt(w, i, f), wound = g.fault[0] > 2.5 ? Math.min(1, Math.abs(g.fault[3]) / 2) : 0, top = [], lead = []; for (const s of [0, 1]) {      // where each toggle's top is, once and for all: the shader draws both the toggle and its line from it
+    const knot = Links.knotAt(w, i, f), seats = Links.seatsAt(w, i, f), wound = g.fault[0] > 2.5 && g.fault[0] < 7.5 ? Math.min(1, Math.abs(g.fault[3]) / 2) : 0, top = [], lead = []; for (const s of [0, 1]) {      // where each toggle's top is, once and for all: the shader draws both the toggle and its line from it
       const m = s ? -1 : 1, k = knot.slice(s * 3, s * 3 + 3), hand = g.hands.slice(s * 3, s * 3 + 3), b = s ? 3 : 1, ring = [seats[0][b * 3] - m * 0.0185, seats[0][b * 3 + 1] + 0.003, seats[0][b * 3 + 2] - 0.059], to = g.silk ? Sail.holds(g.silk, s) : [m * 1.9, w.tail ? w.tail[0] : 2.3, 3.4]; const q = Links.leads(k, hand, m, w.ring ? ring.map((v, i) => v * (1 - wound) + to[i] * wound) : to, g.fly[2] * (1 - wound)); top.push(...q.top); lead.push(...q.q); }
     g.joints = { seats, knot, top, lead, link: [w.long + (w.ring ? 0.0030 : 0.0014), w.ring ? Links.SOFT.pitch : Links.HARD.pitch, w.strings.filter((l) => l.kind === 1).length / 4, w.ring ? 1 : 0] };
   };
   const paints = (g) => { const m = g.silk; if (!m) return; const { U, N } = m.w, t = silks[m.slot] ||= gl.createTexture(), was = gl.getParameter(gl.ACTIVE_TEXTURE), h = N / U * 4; Sail.picture(m, 1 - g.lies); gl.activeTexture(gl.TEXTURE0 + SILK + m.slot); gl.bindTexture(T2, t); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); if (t.size !== U) { t.size = U; gl.texImage2D(T2, 0, gl.RGBA32F, U, h, 0, gl.RGBA, gl.FLOAT, m.pic); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(T2, k, v); } else gl.texSubImage2D(T2, 0, 0, 0, U, h, gl.RGBA, gl.FLOAT, m.pic); gl.activeTexture(was); };
   const vertices = (vao, b, list) => { gl.bindVertexArray(vao); for (const [l, n, type, norm, step, at, from] of list) { gl.bindBuffer(gl.ARRAY_BUFFER, from || b); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, n, type, norm, step, at); } };
-  const bodyMesh = (into, from, names) => { for (const k of names) { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = buffer(gl.ARRAY_BUFFER, from[k]); (into.of ||= {})[k] = b; vertices(vao, b, [[0, 3, gl.SHORT, true, 28, 0], [8, 1, gl.SHORT, false, 28, 6], [1, 3, gl.BYTE, true, 28, 8], [2, 2, gl.HALF_FLOAT, false, 28, 12], [3, 4, gl.UNSIGNED_BYTE, false, 28, 16], [4, 4, gl.UNSIGNED_BYTE, true, 28, 20], [5, 4, gl.UNSIGNED_BYTE, true, 28, 24]]); buffer(gl.ELEMENT_ARRAY_BUFFER, from[k + "Tri"]); into[k] = { vao, n: from[k + "Tri"].length }; } gl.bindVertexArray(null); };
+  /* Every number here goes to the card as a share of its greatest (`true`), and the shader multiplies it back (aB, aL). Sent as plain whole numbers, Windows had to make his whole shader again the first time he
+     was drawn, whatever had been made behind the loading screen, and the page stood still for 20 to 29 seconds (Ric, 2026-12-31: "stops freezing when i jump of go to person mode for the first time") */
+  const bodyMesh = (into, from, names) => { for (const k of names) { const vao = gl.createVertexArray(); gl.bindVertexArray(vao); const b = buffer(gl.ARRAY_BUFFER, from[k]); (into.of ||= {})[k] = b; vertices(vao, b, [[0, 3, gl.SHORT, true, 28, 0], [8, 1, gl.SHORT, true, 28, 6], [1, 3, gl.BYTE, true, 28, 8], [2, 2, gl.HALF_FLOAT, false, 28, 12], [3, 4, gl.UNSIGNED_BYTE, true, 28, 16], [4, 4, gl.UNSIGNED_BYTE, true, 28, 20], [5, 4, gl.UNSIGNED_BYTE, true, 28, 24]]); buffer(gl.ELEMENT_ARRAY_BUFFER, from[k + "Tri"]); into[k] = { vao, n: from[k + "Tri"].length }; } gl.bindVertexArray(null); };
   const dress = ({ guy, paint, bend }) => {
     bodyV = { reach: guy.info.reach, hung: guy.info.hung }; bodyMesh(bodyV, guy, ["man", "shut", "open"]); bodyV.turns = { base: [[bodyV.of.open, () => PackWork.turning("base", guy.open, guy.openTri, guy.info.reach, guy.shut, guy.info.hung)]] };
-    const size = low || phone ? 512 : 1024, many = (list, inner) => { const t = gl.createTexture(), c = new OffscreenCanvas(size, size), g = c.getContext("2d", { willReadFrequently: true }); gl.bindTexture(TA, t); gl.texStorage3D(TA, Math.log2(size) + 1, inner, size, size, list.length); list.forEach((im, i) => { g.clearRect(0, 0, size, size); g.drawImage(im, 0, 0, size, size); gl.texSubImage3D(TA, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(g.getImageData(0, 0, size, size).data.buffer)); }); gl.generateMipmap(TA); finish(TA, true, gl.REPEAT); return t; };
+    const size = simple ? 512 : 1024, many = (list, inner) => { const t = gl.createTexture(), c = new OffscreenCanvas(size, size), g = c.getContext("2d", { willReadFrequently: true }); gl.bindTexture(TA, t); gl.texStorage3D(TA, Math.log2(size) + 1, inner, size, size, list.length); list.forEach((im, i) => { g.clearRect(0, 0, size, size); g.drawImage(im, 0, 0, size, size); gl.texSubImage3D(TA, 0, 0, 0, i, size, size, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(g.getImageData(0, 0, size, size).data.buffer)); }); gl.generateMipmap(TA); finish(TA, true, gl.REPEAT); return t; };
     gl.activeTexture(gl.TEXTURE0 + UNIT.uSkin); bodyV.paint = many(paint, gl.SRGB8_ALPHA8); bodyV.bend = many(bend, gl.RGBA8); gl.bindTexture(TA, T.uSkin[1]);
   };
   // --- how far into rock a point is, for whatever has to touch it. Worked out at the corners of 8.6 cm cubes and between them, from the same sums the rock is
@@ -1089,7 +1142,9 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   const casc = RAD.map(() => ({ c: null, made: -1, m: null, s: null })), sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
   const planesOf = (m) => [0, 1, 2].flatMap((i) => [1, -1].map((s) => [0, 1, 2, 3].map((k) => m[k * 4 + 3] + s * m[k * 4 + i])));
   const outside = (planes, o, x0, y0, z0, x1, y1, z1) => { for (const p of planes) if (p[0] * ((p[0] > 0 ? x1 : x0) - o[0]) + p[1] * ((p[1] > 0 ? y1 : y0) - o[1]) + p[2] * ((p[2] > 0 ? z1 : z0) - o[2]) + p[3] < 0) return true; return false; };
-  const reach = (l) => cell(l) * N * (l < 0 ? 2 : low || phone ? 3.4 : 4.5) * (l === LOW ? 1 : api.detail) * (1.05 / api.fov) ** 0.5;
+  const reach = (l) => cell(l) * N * (l === -1 ? q_.mid : l < 0 ? q_.near : l === 0 ? q_.far : Math.max(simple ? 3.4 : 4.5, q_.far * 0.75)) * (l === LOW ? 1 : api.detail) * (1.05 / api.fov) ** 0.5;
+  /** Where a tile of this level starts to slide on to the next coarser one, one over how far it takes, how much it still owes for coming late, and its greatest slide (rock.js). It may not start before its own finer tiles are gone. */
+  const slideOf = (l, late = 0) => { if (l === -9) return [0, 0, 0, 0]; const R = reach(l), a = Math.min(R * 0.9, Math.max(R * 0.55, l > LOW ? reach(l - 1) * 1.08 : 0)); return [a, 1 / (R * 0.97 - a), late, ROCK.SLIDE(cell(l))]; };
   /** Every tile of rock, and of stones and plants close by, that will be wanted with the eye at p: what choose() would come to. f(id, x, z, level, tier, how far). */
   const needs = (p, f) => {
     const visit = (x, z, l) => {
@@ -1111,7 +1166,7 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
     const q = fl(x * 0.0019, z * 0.0019, 51) * 0.75 + fl(x * 0.0071, z * 0.0071, 52) * 0.55 + fl(x * 0.031, z * 0.031, 53) * 0.3, r = fl(x * 0.0043, z * 0.0043, 54) * 0.7 + fl(x * 0.019, z * 0.019, 55) * 0.4 + fl(x * 0.11, z * 0.11, 56) * 0.2, l = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15, by = (k) => k.map((v) => v * l);
     let w = mix(c, by([1.52, 1.09, 0.74]), st(-0.05, 0.5, q) * 0.85); w = mix(w, by([0.91, 0.745, 0.64]), st(0.12, 0.6, r) * 0.8); w = mix(w, by([1.30, 0.64, 0.50]), st(0.15, 0.65, -r - q * 0.4) * 0.7); c = mix(c, w, 0.85 * (1 - 0.5 * rk[0])); const g = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; return mix(c, [g, g, g], 0.22 - 0.08 * rk[0]); };
   // --- the camera (LENS_FS). open: how wide the eye is; sees: how bright the view is before the eye has its say
-  const lens = { on: !phone && !low, open: 1, sees: 0, usual: 0, w: 0, h: 0, levels: [], wait: null, last: 0 };
+  const lens = { on: !simple, open: 1, sees: 0, usual: 0, w: 0, h: 0, levels: [], wait: null, last: 0 };
   // how bright an open view is by how high the sun stands, measured: the eye is at rest there, so noon, sunset and night keep the brightness they were given
   const USUAL = [[-1, .13], [-.45, .12], [-.27, .082], [-.126, .112], [-.024, .135], [.077, .235], [.175, .28], [.324, .34], [.485, .47], [.713, .49], [1, .49]];
   const usual = (y) => { let i = 1; while (i < USUAL.length - 1 && USUAL[i][0] < y) i++; const [a, p] = USUAL[i - 1], [b, q] = USUAL[i]; return p + (q - p) * Math.min(1, Math.max(0, (y - a) / (b - a))); };
@@ -1124,10 +1179,15 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
   };
   const look = () => {
     const dt = Math.min(.1, Math.max(0, (nowAt - lens.last) / 1000)); lens.last = nowAt; if (!lens.on) return; seen1(); if (!lens.sees) return;
-    const to = Math.min(1.45, Math.max(.80, (usual(api.sun[1]) / lens.sees) ** .45)); lens.open += (to - lens.open) * (1 - Math.exp(-dt / (to < lens.open ? .45 : 1.1)));      // quick to close, slow to open, as an eye is
+    const to = Math.min(1.45, Math.max(.80, (usual(api.sun[1]) / lens.sees) ** .45)); lens.open += (to - lens.open) * (api.hold ? .5 : 1 - Math.exp(-dt / (to < lens.open ? .45 : 1.1)));      // quick to close, slow to open, as an eye is
+  };
+  let softW = 0, softH = 0; const soften = () => {
+    const w = canvas.width, h = canvas.height; gl.activeTexture(gl.TEXTURE0 + UNIT.uPic); gl.bindTexture(T2, T.uPic[1]);
+    if (w !== softW || h !== softH) { softW = w; softH = h; gl.texImage2D(T2, 0, gl.RGB8, w, h, 0, gl.RGB, gl.UNSIGNED_BYTE, null); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(T2, k, v); }
+    gl.copyTexSubImage2D(T2, 0, 0, 0, 0, 0, w, h); use(softP); gl.uniform2f(softP.u.uPx, 1 / w, 1 / h); gl.disable(gl.DEPTH_TEST); gl.bindVertexArray(empty); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   };
   const lay = () => {
-    if (!lens.on) return; const W1 = canvas.width, H1 = canvas.height, bind = (t) => gl.bindTexture(T2, t); gl.activeTexture(gl.TEXTURE0 + UNIT.uPic);
+    if (softP && api.soft) soften(); if (!lens.on) return; const W1 = canvas.width, H1 = canvas.height, bind = (t) => gl.bindTexture(T2, t); gl.activeTexture(gl.TEXTURE0 + UNIT.uPic);
     if (W1 !== lens.w || H1 !== lens.h) {
       lens.w = W1; lens.h = H1; for (const q of lens.levels) gl.deleteTexture(q.t); lens.levels = [];
       const soft = () => { for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(T2, k, v); };
@@ -1151,7 +1211,8 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
     /** How many of the tiles needed at p are not made yet, of rock within so many metres, and of all rock there. */
     lacking(p, near = 30) { let n = 0, all = 0; needs(p, (id, x, z, l, tier, d) => { if (tier !== undefined || d > near) return; all++; if (!tiles.get(id)?.ready) n++; }); return [n, all]; },
     gl, eye: [0, 0, 0], sun: [0, 1, 0], heaven: [1, 0, 0, 0, 1, 0, 0, 0, 1], edge: true,      // heaven: turns the star catalog's directions into the map's, column by column
-    detail: 1, tiles: 0, triangles: 0,
+    detail: 1, tiles: 0, triangles: 0, quality: q_, soft: true, grown: 1,
+    hold: false, lack: 0, swaps: 0, fresh() { for (const c of casc) c.made = -1; },      // hold: nobody is looking, so make everything in view at once and blend nothing. lack: how much of it is still to come
     get waiting() { return waiting; },
     /** forward is a unit vector; fov in radians. Everything is drawn from the eye's own position, so nothing shakes up close. */
     camera(eye, f, fov) {
@@ -1167,7 +1228,8 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
     /** How many metres into rock a point is; less than 0 in the open. The first one in a new place takes a few milliseconds. */
     depth, brush, get felt() { return felt; }, person: null,
     /** Him and his two packs, ready to draw (Person.load); and one of his canopies (Person.canopy). */
-    dress, kit(sky) { const o = {}; bodyMesh(o, sky, sky.info.pieces); bodyV.sky = o; if (typeof PackWork === "object") { bodyV.turns.main = [[o.of.box1, () => PackWork.flaps(sky)]]; bodyV.turns.reserve = ["box2", "box3"].map((k) => [o.of[k], () => PackWork.turning("reserve", sky[k], sky[k + "Tri"], sky.info.reach, sky.box0)]); } }, wing(c) { const sail = c.fitted ? Sail.of(c) : null, sim = buffer(gl.ARRAY_BUFFER, sail ? sail.sim : new Float32Array(c.n * 8)), at = buffer(gl.ARRAY_BUFFER, c.p), way = buffer(gl.ARRAY_BUFFER, c.m), color = buffer(gl.ARRAY_BUFFER, c.c), e = buffer(gl.ARRAY_BUFFER, c.e), vao = gl.createVertexArray(); gl.bindVertexArray(vao); buffer(gl.ELEMENT_ARRAY_BUFFER, c.tri); gl.bindVertexArray(null); wings[c.way] = { ...c, sail, sim, p: at, m: way, c: color, e, vao, tri: c.tri.length, type: c.tri.BYTES_PER_ELEMENT === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT }; },
+    dress, kit(sky) { const o = {}; bodyMesh(o, sky, sky.info.pieces); bodyV.sky = o; if (typeof PackWork === "object") { bodyV.turns.main = [[o.of.box1, () => PackWork.flaps(sky)]]; bodyV.turns.reserve = ["box2", "box3"].map((k) => [o.of[k], () => PackWork.turning("reserve", sky[k], sky[k + "Tri"], sky.info.reach, sky.box0)]); } }, wing(c) { const sail = c.fitted ? Sail.of(c) : null, sim = buffer(gl.ARRAY_BUFFER, sail ? sail.sim : new Float32Array(c.n * 8)), at = buffer(gl.ARRAY_BUFFER, c.p), way = buffer(gl.ARRAY_BUFFER, c.m), color = buffer(gl.ARRAY_BUFFER, c.c), e = buffer(gl.ARRAY_BUFFER, c.e), vao = gl.createVertexArray(); gl.bindVertexArray(vao); buffer(gl.ELEMENT_ARRAY_BUFFER, c.tri); gl.bindVertexArray(null); const mids = []; if (c.way.startsWith("nine_")) for (let s = 0; s < c.stages; s++) { const m = [0, 0, 0]; let n = 0; for (let i = 0; i < c.n; i += 3) if (c.c[i * 4 + 3] === 0) { const o = (s * c.n + i) * 4; for (let k = 0; k < 3; k++) m[k] += c.p[o + k]; n++; } mids.push(m.map((v) => v / n * c.span / 32767)); }      // where the middle of the main's cloth is, all through its opening: its bag is there until the lines are tight
+      wings[c.way] = { ...c, mids: mids.length ? mids : null, sail, sim, p: at, m: way, c: color, e, vao, tri: c.tri.length, type: c.tri.BYTES_PER_ELEMENT === 2 ? gl.UNSIGNED_SHORT : gl.UNSIGNED_INT }; },
     /** Shows the person: what body.js says of him. None, and nobody is there. */
     show(b) {
       const over = (d, slot, at) => {      // the stones under a canopy, in a picture of their own. Only the vertex shader reads it, so it has a place past the sixteen that are full
@@ -1175,12 +1237,15 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
         if (t.of !== d || t.version !== d.version) { t.of = d; t.version = d.version; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4); gl.texImage2D(T2, 0, gl.R16F, d.n, d.n, 0, gl.RED, gl.FLOAT, d.data); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(T2, k, v); }
         gl.activeTexture(was); const h = d.cell / 2; return { unit: DROP + slot, y: d.y, at: [d.x - h - at[0], d.z - h - at[2], 1 / (d.n * d.cell), d.on] };
       };
-      if (!b) { api.person = null; return; } const c = b.chute || b.spent, wing = c && wings[c.way], full = wing && c.t >= wing.at[1] /* not at[0]: the first stage in every open_*.bin came out as the finished canopy, and it flashed over him before he had thrown it (found 2026-12-30) */, s = !b.chute && b.spent;
+      if (!b) { api.person = null; return; } const c = b.chute || b.slung || b.spent, wing = c && wings[c.way], full = wing && c.t >= wing.at[1] /* not at[0]: the first stage in every open_*.bin came out as the finished canopy, and it flashed over him before he had thrown it (found 2026-12-30) */, s = !b.chute && (b.slung || b.spent);      // slung: let down over the edge for a rollover (body.js)
       const nine = (c) => b.sky?.kit === "sky" && wings[(c.reserve ? "reserve_" : "nine_") + c.way] || wings[c.way];      // the skydiving main and reserve, once nine.js has made them
-      const flown = (c, s) => ({ wing: nine(c), t: c.stage ?? c.at, press: c.press2 || c.press || [1, 0], shy: c.shy || [0, 0, 0, 1, 0, 1], bag: s?.packing ? [0, 0, 0, 0] : c.bag || [0, 0, 0, 0], q: c.q, wingAt: s ? s.p : b.origin, fly: c.fly, hands: c.hands?.length === 6 ? c.hands : [0, 0, 0, 0, 0, 0], stall: c.sides || [0, 0, 0, 0], risers: c.risers || [0, 0], fold: c.fold || [0, 0, 0, 0], fault: c.fault && !c.fault.over ? [c.fault.code, c.fault.much, c.fault.side, c.fault.turn] : c.looks || (c.fault ? [c.fault.code, c.fault.much, c.fault.side, c.fault.turn] : [0, 0, 0, 0]), foot: c.foot || [0, 0, 0], pin: c.pin || [0, 0.3, -0.1], pilot: c.pilot || [0, 3.59, 4.48, 1], nose: c.nose || [0, 1, 0], spent: s ? [s.gone, s.ground, s.lies] : [0, 0, 0], drape: s?.lies > 0 ? over(s.drape, s === b.spent ? 0 : 1, s.p) : null, lie: s?.lie || [0, 0, 0, 0], tear: c.reserve ? c.torn || [] : b.torn || [], haul: s?.mid && s.pull ? [[s.mid[0] - s.p[0], s.mid[2] - s.p[2], s.heap || 0, (s.run || 0) % 1000], [...s.pull, s.snag ? Math.min(1, (s.snag.pulls || 0)) : 0, s.quick || 0], s.snag ? [...s.snag.off, Math.min(1, s.snag.age * 6), 0] : [0, 0, 0, 0]] : null, tie: s?.tie && s.lies > 0 ? [[...s.tie.at.map((v, i) => v - s.p[i]), s.tie.w], [...s.tie.left, s.tie.sag], [...s.tie.on, 0]] : null, packing: s?.packing || null });
+      /** The main's bag: everything is in it until the lines are tight, then the cloth comes out and it runs up its pilot chute's line. Unless body.js says where it is. */
+      const bag = (c, s, w) => { if (s?.packing) return [0, 0, 0, 0]; if (c.bag) return c.bag; if (!w.mids || c.fault?.shut) return [0, 0, 0, 0]; const t = c.stage ?? c.at, T = b.times[c.way][1]; let i = 0; while (i < w.at.length - 2 && t >= w.at[i + 1]) i++; const f = Math.min(1, Math.max(0, (t - w.at[i]) / (w.at[i + 1] - w.at[i]))), k = 1 - Math.min(1, Math.max(0, (t - T) / 0.25)); return [...w.mids[i].map((v, a) => v + (w.mids[i + 1][a] - v) * f), -1 - k * k * (3 - 2 * k)]; };
+      const bare = (c, s) => c.bare && !s?.packing ? [0, 3.59, 4.48, (c.stage ?? c.at) < b.times[c.way][1] ? -1 : -2] : null;      // off the plane's static line: no pilot chute, and the bag stays with the line
+      const flown = (c, s) => ({ wing: nine(c), heap: c.heap || [0, 0, 0, 0], t: c.stage ?? c.at, press: c.press2 || c.press || [1, 0], cave: c.cave || 0, bump: c.bump || null, shy: c.shy || [0, 0, 0, 1, 0, 1], bag: bag(c, s, nine(c)), q: c.q, wingAt: s ? s.p : b.origin, fly: c.fly, hands: c.hands?.length === 6 ? c.hands : [0, 0, 0, 0, 0, 0], stall: c.sides || [0, 0, 0, 0], risers: c.risers || [0, 0], fold: c.fold || [0, 0, 0, 0], fault: c.fault && !c.fault.over ? [c.fault.code, c.fault.much, c.fault.side, c.fault.turn] : c.looks || (c.fault ? [c.fault.code, c.fault.much, c.fault.side, c.fault.turn] : [0, 0, 0, 0]), foot: c.foot || [0, 0, 0], pin: c.pin || [0, 0.3, -0.1], pilot: bare(c, s) || c.pilot || [0, 3.59, 4.48, 1], nose: c.nose || [0, 1, 0], spent: s ? [s.gone, s.ground, s.lies] : [0, 0, 0], drape: s?.lies > 0 ? over(s.drape, s === b.spent ? 0 : 1, s.p) : null, lie: s?.lie || [0, 0, 0, 0], tear: c.reserve ? c.torn || [] : b.torn || [], haul: s?.mid && s.pull ? [[s.mid[0] - s.p[0], s.mid[2] - s.p[2], s.bunch || 0, (s.run || 0) % 1000], [...s.pull, s.snag ? Math.min(1, (s.snag.pulls || 0)) : 0, s.quick || 0], s.snag ? [...s.snag.off, Math.min(1, s.snag.age * 6), 0] : [0, 0, 0, 0]] : null, tie: s?.tie && s.lies > 0 ? [[...s.tie.at.map((v, i) => v - s.p[i]), s.tie.w], [...s.tie.left, s.tie.sag], [...s.tie.on, 0]] : null, packing: s?.packing || null });
       if (b.rig && bodyV?.turns) for (const k in bodyV.turns) for (const e of bodyV.turns[k]) { const f = b.rig.flaps?.kit === k ? b.rig.flaps : null; if (!f && !e[2]) continue; e[2] ||= e[1](); if (e[2].set(f?.t || [0, 0, 0, 0], f?.over, f?.cover)) { gl.bindBuffer(gl.ARRAY_BUFFER, e[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, e[2].bytes); } }      // the container's own flaps, as far shut as he has them (packwork.js)
       const kit = b.sky?.kit === "sky" ? b.sky : null, lost = kit?.lost && wings[kit.lost.way] ? kit.lost : null, reserve = c?.reserve;
-      api.person = { Q: b.skin.Q, X: b.skin.X, at: b.origin, mid: b.flying ? [b.p[0], b.p[1] + (full ? 3 : 0), b.p[2]] : [b.origin[0], b.origin[1] + 0.95, b.origin[2]], R: full ? WING : BODY, hidden: b.near, pack: b.pack, pieces: kit && b.rig?.pouched ? [...kit.pieces(b.pack === "open"), "pouched"] : kit?.pieces(b.pack === "open"), loose: kit?.loose() || [], blow: b.blow, beat: b.clock, rig: b.rig || null, props: b.rig?.props || null,
+      api.person = { Q: b.skin.Q, X: b.skin.X, at: b.origin, mid: b.flying ? [b.p[0], b.p[1] + (full ? 3 : 0), b.p[2]] : [b.origin[0], b.origin[1] + 0.95, b.origin[2]], R: full ? WING : BODY, hidden: b.near, pack: b.pack, pieces: kit && b.rig?.pouched ? [...kit.pieces(b.pack === "open"), "pouched"] : kit?.pieces(b.pack === "open"), loose: kit?.loose() || [], blow: b.blow, beat: b.clock, rig: b.rig || null, props: b.rig?.props || null, cords: b.cords || null,
         // his own canopy, and the main he has cut away. dye: the skydiving rig's two are other cloths than the BASE one, and have no vents (cutaway.js)
         wings: [...(full ? [{ ...flown(c, s), dye: kit ? (reserve ? RESERVE : MAIN) : [0, 0, 0, 0], of: c }] : []), ...(kit?.both && wings[kit.both.way] && kit.both.t >= wings[kit.both.way].at[1] ? [{ ...flown(kit.both, null), dye: RESERVE, of: kit.both }] : []) /* two out */, ...(lost ? [{ ...flown(lost, lost), dye: lost.reserve ? RESERVE : MAIN, of: lost }] : [])] };
       api.person.wings.forEach((g, i) => hangs(g, i, b.clock)); const [one, two] = api.person.wings.filter((g) => g.silk); if (one && two && one.of !== lost && two.of !== lost) Sail.touch(one.silk, two.silk, one.q, two.q); for (const g of api.person.wings) paints(g);
@@ -1191,14 +1256,14 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
     },
     draw(time) {
       drift = [(time * 9) % 217600, (time * 4) % 217600];      // a light wind, metres a second
-      tick++; nowAt = performance.now(); look();
+      tick++; nowAt = performance.now(); unpack(); look(); let lack = 0;
       const e = api.eye, lit = api.sun[1] > -0.03 ? api.sun : api.sun.map((v) => -v);      // the moon takes over once the sun is well down: beam() in AIR swaps at the same place
       farShade(lit);
       bindAll(); box(e);
       /** Which tiles to draw through these planes; asks for the ones not made yet. */
       const choose = (planes, o, asking) => {
         const out = [];
-        const visit = (x, z, l, t, m) => {
+        const visit = (x, z, l, t, m, late = 0) => {
           const s = cell(l) * N, [a, b] = span(x, z, s), d = Math.hypot(Math.max(x - e[0], 0, e[0] - x - s), Math.max(a - e[1], 0, e[1] - b), Math.max(z - e[2], 0, e[2] - z - s)), hid = outside(planes, o, x - 5, a - cell(Math.max(l, 0)) * 3 - 6, z - 5, x + s + 5, b + 6, z + s + 5);
           if (hid && (!asking || l > 0)) return;
           const h = s / 2, kids = l > LOW ? [[x, z], [x + h, z], [x, z + h], [x + h, z + h]] : null;
@@ -1207,16 +1272,16 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
             const key = l + "/" + x + "/" + z; let q = nodes.get(key); if (q && (q.seen < tick - 2 || (hid && asking))) q = null;      // out of sight there is nothing to blend
             const near = d < reach(l - 1) * (q?.split ? 1.06 : 1);      // a little slack, or hovering at the edge it would change back and forth
             const ks = kids.map(([a, b]) => { const id = l - 1 + "/" + a + "/" + b, k = asking && near ? ask(id, a, b, l - 1, undefined, (hid ? 3 : 1) * Math.hypot(a + h / 2 - e[0], b + h / 2 - e[2]) / 2 ** (l - 1 - LOW)) : tiles.get(id); return k; }), able = ks.every((k) => k?.ready);
-            let split = near && able, f = 1;
+            let split = near && able && !(late > 0 && !q?.split) && !(m && !q), f = 1, owes = 0;      // one level at a time, or the shape would jump by two
             if (q) {
-              if (asking) { q.seen = tick; if (q.split !== split && !m && nowAt - q.at >= FADE && !(old && (touches(old, x, z, s, cell(l) * 3) || touches(shown, x, z, s, cell(l) * 3)))) { q.split = split; q.at = nowAt; } }
-              if (q.split && !able) { q.split = false; q.at = -1e9; } split = q.split; f = (nowAt - q.at) / FADE;
+              if (asking) { q.seen = tick; if (api.hold) { if (q.split !== split) { q.split = split; q.at = -1e9; api.swaps++; } } else if (q.split !== split && !m && nowAt - q.at >= FADE && !(old && (touches(old, x, z, s, cell(l) * 3) || touches(shown, x, z, s, cell(l) * 3)))) { q.split = split; q.at = nowAt; api.swaps++; } }
+              if (q.split && !able) { q.split = false; q.at = -1e9; } split = q.split; f = (nowAt - q.at) / FADE; if (split && !api.hold) { const a = 1 - (nowAt - q.at) / SETTLE; if (a > 0) owes = a * a * (3 - 2 * a); }
             } else if (asking && !hid) nodes.set(key, { split, at: -1e9, seen: tick });
             if (asking && !m && !hid && f < 1) {                  // both, each through its share
-              fading.push([x, z, s, cell(l) * 3]); for (const k of ks) k.used = tick; kids.forEach(([a, b], i) => visit(a, b, l - 1, ks[i], share(f, split))); out.push({ x, z, l, t, d, m: share(f, !split) }); return; }
-            if (split) { for (const k of ks) k.used = tick; kids.forEach(([a, b], i) => visit(a, b, l - 1, ks[i], m)); return; }
+              fading.push([x, z, s, cell(l) * 3]); for (const k of ks) k.used = tick; kids.forEach(([a, b], i) => visit(a, b, l - 1, ks[i], share(f, split), owes)); out.push({ x, z, l, t, d, m: share(f, !split), late }); return; }
+            if (split) { for (const k of ks) k.used = tick; kids.forEach(([a, b], i) => visit(a, b, l - 1, ks[i], m, owes)); return; }
           }
-          if (!hid) out.push({ x, z, l, t, d, m });
+          if (!hid) out.push({ x, z, l, t, d, m, late });
         };
         if (asking) { fading = []; if (nodes.size > 3000) for (const [k, q] of nodes) if (q.seen < tick - 2) nodes.delete(k); }
         const big = cell(TOP) * N, rx = Math.ceil(map.size[0] / big), rz = Math.ceil(map.size[1] / big);
@@ -1226,22 +1291,23 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
       const loose = (planes, o, asking, far = 1) => {
         const out = [];
         TIERS.forEach((q, tier) => {
-          const s = q.cell * N, R = q.reach * api.detail * far; if (e[1] - map.high > R) return;
+          const s = q.cell * N, R = q.reach * api.detail * api.grown * far; if (e[1] - map.high > R) return;
           const done = new Set(), group = (i, j) => {            // is this patch drawn as part of a bigger one?
             for (const [n, off] of JOIN[tier]) {
               const a = Math.floor(i / n) * n, b = Math.floor(j / n) * n, x = a * s, z = b * s, S = s * n, [lo, hi] = span(Math.max(0, x), Math.max(0, z), S), d = Math.hypot(Math.max(x - e[0], 0, e[0] - x - S), Math.max(lo - e[1], 0, e[1] - hi), Math.max(z - e[2], 0, e[2] - z - S)); if (d < off) continue;
               const g = join(tier, n, a, b); if (!g) continue; const key = n + "/" + a + "/" + b; if (!done.has(key)) { done.add(key); if (!outside(planes, o, x - 6, lo - 8, z - 6, x + S + 6, hi + 12, z + S + 6)) out.push({ t: g, d, tier, R }); } return true;
             } return false; };
-          for (let j = Math.floor((e[2] - R) / s); j <= Math.floor((e[2] + R) / s); j++) for (let i = Math.floor((e[0] - R) / s); i <= Math.floor((e[0] + R) / s); i++) {
-            const x = i * s, z = j * s; if (x < 0 || z < 0 || x + s > map.size[0] || z + s > map.size[1]) continue; const [a, b] = span(x, z, s), d = Math.hypot(Math.max(x - e[0], 0, e[0] - x - s), Math.max(a - e[1], 0, e[1] - b), Math.max(z - e[2], 0, e[2] - z - s)); if (d > R) continue;
+          const early = asking ? R * (tier ? 1.25 : 1.08) : R;      // asked for before the first of it is far enough in to be seen, so nothing comes late
+          for (let j = Math.floor((e[2] - early) / s); j <= Math.floor((e[2] + early) / s); j++) for (let i = Math.floor((e[0] - early) / s); i <= Math.floor((e[0] + early) / s); i++) {
+            const x = i * s, z = j * s; if (x < 0 || z < 0 || x + s > map.size[0] || z + s > map.size[1]) continue; const [a, b] = span(x, z, s), d = Math.hypot(Math.max(x - e[0], 0, e[0] - x - s), Math.max(a - e[1], 0, e[1] - b), Math.max(z - e[2], 0, e[2] - z - s)); if (d > early) continue;
             const id = "t" + tier + "/" + i + "/" + j; let t = tiles.get(id); if (t?.ready) { t.used = tick; if (group(i, j)) continue; }
-            const hid = outside(planes, o, x - 6, a - 8, z - 6, x + s + 6, b + 12, z + s + 6); if (asking && !t?.ready) t = ask(id, x, z, 0, tier, (hid ? 3 : 1) * (d * 0.6 + 20 + tier * 15));      // what is in view first
-            if (t?.ready && !hid) out.push({ t, d, tier, R, m: asking ? share((nowAt - t.born) / FADE, true) : null });
+            const hid = outside(planes, o, x - 6, a - 8, z - 6, x + s + 6, b + 12, z + s + 6); if (asking && !t?.ready) { t = ask(id, x, z, 0, tier, (hid ? 3 : 1) * (d * 0.6 + 20 + tier * 15)); if (!hid && d < 700) lack++; }      // what is in view first
+            if (t?.ready && !hid && d <= R) out.push({ t, d, tier, R, m: asking ? share((nowAt - t.born) / FADE, true) : null });
           }
         });
         return out;
       };
-      const common = (pr, m, o) => { use(pr); const u = pr.u; gl.uniformMatrix4fv(u.uVP, false, m); if (u.uEye) gl.uniform3fv(u.uEye, e); if (u.uEyeV) gl.uniform3fv(u.uEyeV, e); if (u.uSun) gl.uniform3fv(u.uSun, api.sun); if (u.uLit) gl.uniform3fv(u.uLit, lit); if (u.uEdge) gl.uniform1f(u.uEdge, api.edge ? 1 : 0); if (u.uTime) gl.uniform1f(u.uTime, time); if (u.uTime2) gl.uniform1f(u.uTime2, time);
+      const common = (pr, m, o) => { use(pr); const u = pr.u; gl.uniformMatrix4fv(u.uVP, false, m); if (u.uEye) gl.uniform3fv(u.uEye, e); if (u.uEyeV) gl.uniform3fv(u.uEyeV, e); if (u.uSun) gl.uniform3fv(u.uSun, api.sun); if (u.uLit) gl.uniform3fv(u.uLit, lit); if (u.uEdge) gl.uniform1f(u.uEdge, api.edge ? 1 : 0); if (u.uTime) gl.uniform1f(u.uTime, time); if (u.uTime2) gl.uniform1f(u.uTime2, time); if (u.uGrown) gl.uniform3fv(u.uGrown, TIERS.map((q) => q.reach * api.detail * api.grown)); if (u.uSeam) gl.uniform1f(u.uSeam, reach(-3));
         if (u.uShadeM) { const M = new Float32Array(48), O = []; casc.forEach((c, i) => { M.set(c.m, i * 16); O.push(...sub(e, c.c)); }); gl.uniformMatrix4fv(u.uShadeM, false, M); gl.uniform3fv(u.uShadeO, O); gl.uniform3fv(u.uShadeR, RAD); gl.uniform1f(u.uBodyR, man ? man.R : 0); if (man) { gl.uniformMatrix4fv(u.uBodyM, false, man.m); gl.uniform3fv(u.uBodyO, sub(e, man.c)); } } return u; };
       const ground = (list, m, o, far, near, hole) => {
         const a = list.filter((q) => !q.t), whole = [], cut = [], small = [], f = near === rockP ? (nowAt - boxAt) / FADE : 1;
@@ -1252,7 +1318,7 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
         if (cut.length) { for (const t of shown.tiles) if (t.n) small.push({ t, d: 0, m: f < 1 && !old?.tiles.includes(t) ? share(f, true) : null }); if (f < 1 && old) for (const t of old.tiles) if (t.n && !shown.tiles.includes(t)) small.push({ t, d: 0, m: share(f, false) }); }
         for (const [pr, b] of [[near, near === rockP ? whole : whole.concat(small)], [fineP, near === rockP ? small : []], [hole, cut]]) if (b.length) {
           const u = common(pr, m, o); let at = null; b.sort((p, q) => p.d - q.d);
-          for (const { t, m, box } of b) { if (box && box !== at) { at = box; gl.uniform3fv(u.uBoxA, box.a.map((v) => v + TOL)); gl.uniform3fv(u.uBoxB, box.b.map((v) => v - TOL)); } mask(m); gl.uniform3f(u.uAt, t.x, t.y, t.z); gl.uniform3f(u.uFrom, t.x - o[0], t.y - o[1], t.z - o[2]); gl.bindVertexArray(t.vao); gl.drawElements(gl.TRIANGLES, t.n, t.type, 0); api.triangles += t.n / 3; }
+          for (const { t, m, box, late } of b) { if (box && box !== at) { at = box; gl.uniform3fv(u.uBoxA, box.a.map((v) => v + TOL)); gl.uniform3fv(u.uBoxB, box.b.map((v) => v - TOL)); } mask(m); gl.uniform4fv(u.uSlide, slideOf(t.l, late)); gl.uniform3f(u.uAt, t.x, t.y, t.z); gl.uniform3f(u.uFrom, t.x - o[0], t.y - o[1], t.z - o[2]); gl.bindVertexArray(t.vao); gl.drawElements(gl.TRIANGLES, t.n, t.type, 0); api.triangles += t.n / 3; }
           mask(null); }
         if (a.length) { const u = common(far, m, o); gl.uniform3fv(u.uFrom, o); gl.bindVertexArray(vao); for (const q of a) { mask(q.m); gl.uniform4f(u.uTile, q.x, q.z, cell(q.l), q.l === TOP ? 1e9 : reach(q.l)); gl.drawElements(gl.TRIANGLES, idx.length, gl.UNSIGNED_SHORT, 0); api.triangles += idx.length / 3; } mask(null); }
       };
@@ -1297,14 +1363,14 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
         if (u.uPaint) { gl.uniform1i(u.uPaint, UNIT.uSkin); gl.uniform1i(u.uBend, UNIT.uShape); gl.activeTexture(gl.TEXTURE0 + UNIT.uSkin); gl.bindTexture(TA, bodyV.paint); gl.activeTexture(gl.TEXTURE0 + UNIT.uShape); gl.bindTexture(TA, bodyV.bend); }
         if (!hidden) { gl.uniform4fv(u.uQ, p.Q); gl.uniform3fv(u.uX, p.X); gl.uniform1f(u.uReach, bodyV.reach); some(bodyV.man); if (!p.rig) packs.forEach(some); }
         if (p.rig) { stiff(p.rig.Q, p.rig.X); gl.uniform4fv(u.uRig, p.rig.on); packs.forEach(some); gl.uniform4f(u.uRig, 0, 0, 0, 0); }      // off his back: one stiff piece, where he put it
-        if (p.props?.t.length) { const g = bodyV.props ||= (() => { const o = {}; bodyMesh(o, { it: new Uint8Array(28), itTri: new Uint32Array(3) }, ["it"]); return { ...o.it, v: o.of.it }; })(); if (g.made !== p.props) { g.made = p.props; g.n = p.props.t.length; gl.bindVertexArray(g.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.v); gl.bufferData(gl.ARRAY_BUFFER, p.props.v, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, p.props.t, gl.DYNAMIC_DRAW); } stiff([0, 0, 0, 1], [0, 0, 0]); gl.uniform1f(u.uReach, PackWork.REACH); some(g); }      // the small things he packs with
+        for (const [name, it, far] of [["props", p.props, typeof PackWork === "object" && PackWork.REACH], ["cords", p.cords, p.cords?.reach]]) if (it?.t.length) { const g = bodyV[name] ||= (() => { const o = {}; bodyMesh(o, { it: new Uint8Array(28), itTri: new Uint32Array(3) }, ["it"]); return { ...o.it, v: o.of.it }; })(); if (g.made !== it) { g.made = it; g.n = it.t.length; gl.bindVertexArray(g.vao); gl.bindBuffer(gl.ARRAY_BUFFER, g.v); gl.bufferData(gl.ARRAY_BUFFER, it.v, gl.DYNAMIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, it.t, gl.DYNAMIC_DRAW); } stiff([0, 0, 0, 1], [0, 0, 0]); gl.uniform1f(u.uReach, far); some(g); }      // the small things he packs with, and a static line (exits.js)
         if (bodyV.sky) for (const h of p.loose) { stiff(h.Q, h.X); some(bodyV.sky[h.piece]); }      // a handle he has pulled
         for (const g of p.wings) {
           const k = g.packing || [[0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0], [0, 0, 0, 0]]; gl.uniform4fv(u.uPkA, k[0]); gl.uniform4fv(u.uPkB, k[1]); gl.uniform4fv(u.uPkC, k[2]); gl.uniform4fv(u.uPkD, k[3]); if (k[4]) { ["uPkE", "uPkF", "uPkG", "uPkI", "uPkH"].forEach((n, i) => gl.uniform4fv(u[n], k[4 + i])); gl.uniform3fv(u.uPkL, k[9]); gl.uniform3fv(u.uPkR, k[10]); gl.uniform3fv(u.uPkN, k[11]); } else gl.uniform4f(u.uPkH, 0, 0, 0, 0); gl.uniform4fv(u.uLie, g.lie); gl.uniform1i(u.uDrop, g.drape ? g.drape.unit : DROP); gl.uniform4fv(u.uDrape, g.drape ? g.drape.at : [0, 0, 0, 0]); if (g.drape) gl.uniform1f(u.uDrapeY, g.drape.y); const e = g.tie || [[0, 0, 0, 0], [1, 0, 0, 0], [0, 1, 0, 0]]; gl.uniform4fv(u.uTieA, e[0]); gl.uniform4fv(u.uTieL, e[1]); gl.uniform4fv(u.uTieD, e[2]); const h = g.haul || [[0, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 0]]; gl.uniform4fv(u.uHaulA, h[0]); gl.uniform4fv(u.uHaulB, h[1]); gl.uniform4fv(u.uHaulC, h[2]); if (u.uTear) gl.uniform4fv(u.uTear, [0, 1, 2, 3].flatMap((i) => g.tear[i] || [0, 0, 0, 0]));
           const w = g.wing; let i = 0; while (i < w.at.length - 2 && g.t >= w.at[i + 1]) i++; const f = Math.min(1, Math.max(0, (g.t - w.at[i]) / (w.at[i + 1] - w.at[i]))), size = w.n * 8;
           vertices(w.vao, null, [[0, 3, gl.SHORT, true, 8, i * size, w.p], [6, 3, gl.SHORT, true, 8, (i + 1) * size, w.p], [1, 3, gl.BYTE, true, 4, i * size / 2, w.m], [7, 3, gl.BYTE, true, 4, (i + 1) * size / 2, w.m], [5, 4, gl.UNSIGNED_BYTE, true, 4, 0, w.c], [9, 3, gl.SHORT, true, 8, (w.at.length - 1) * size, w.p], [2, 2, gl.UNSIGNED_SHORT, true, 4, 0, w.e], [10, 4, gl.FLOAT, false, 32, 0, w.sim], [11, 4, gl.FLOAT, false, 32, 16, w.sim]]);
           { const j = g.joints; gl.uniform1i(u.uSilk, SILK + (g.silk ? g.silk.slot : 0)); gl.uniform4f(u.uSilkOn, w.sail?.U || 1, w.sail ? Sail.V : 1, g.silk ? 1 : 0, 0); if (j) { gl.uniform3fv(u.uSeat, j.seats[0]); gl.uniform3fv(u.uPoint, j.seats[1]); gl.uniform3fv(u.uKnot, j.knot); gl.uniform3fv(u.uTop, j.top); gl.uniform4fv(u.uLead, j.lead); gl.uniform4fv(u.uLink, j.link); } }
-          gl.uniform1f(u.uWing, f); gl.uniform3fv(u.uSpent, g.spent); if (u.uDye) gl.uniform4fv(u.uDye, g.dye); gl.uniform1f(u.uReach, w.span); gl.uniform4fv(u.uPlan, w.plan || PLAN); gl.uniform3fv(u.uSewn, w.sewn || [0, 0.1, 4.24]); gl.uniform2fv(u.uTail, w.tail || [2.315, 2.315]); gl.uniform4fv(u.uBag, g.bag); gl.uniform4fv(u.uStall, g.stall); gl.uniform4fv(u.uTurn, g.q); gl.uniform4fv(u.uFly, g.fly); gl.uniform4fv(u.uPilot, g.pilot); gl.uniform4fv(u.uFault, g.fault); gl.uniform3fv(u.uFoot, g.foot); gl.uniform3fv(u.uPin, g.pin); gl.uniform3fv(u.uNose, g.nose); gl.uniform3fv(u.uAt, g.wingAt); gl.uniform3fv(u.uFrom, g.wingAt.map((v, k) => v - o[k])); gl.drawElements(gl.TRIANGLES, w.tri, w.type, 0); api.draws++; api.triangles += w.tri / 3;
+          gl.uniform1f(u.uWing, f); gl.uniform3fv(u.uSpent, g.spent); if (u.uDye) gl.uniform4fv(u.uDye, g.dye); gl.uniform1f(u.uReach, w.span); gl.uniform4fv(u.uPlan, w.plan || PLAN); gl.uniform3fv(u.uSewn, w.sewn || [0, 0.1, 4.24]); gl.uniform2fv(u.uTail, w.tail || [2.315, 2.315]); gl.uniform4fv(u.uBag, g.bag); gl.uniform4fv(u.uHeap, g.heap); gl.uniform4fv(u.uStall, g.stall); gl.uniform4fv(u.uTurn, g.q); gl.uniform4fv(u.uFly, g.fly); gl.uniform4fv(u.uPilot, g.pilot); gl.uniform4fv(u.uFault, g.fault); gl.uniform3fv(u.uFoot, g.foot); gl.uniform3fv(u.uPin, g.pin); gl.uniform3fv(u.uNose, g.nose); gl.uniform3fv(u.uAt, g.wingAt); gl.uniform3fv(u.uFrom, g.wingAt.map((v, k) => v - o[k])); gl.drawElements(gl.TRIANGLES, w.tri, w.type, 0); api.draws++; api.triangles += w.tri / 3;
         }
         gl.bindVertexArray(null); if (u.uPaint) { gl.activeTexture(gl.TEXTURE0 + UNIT.uSkin); gl.bindTexture(TA, T.uSkin[1]); gl.activeTexture(gl.TEXTURE0 + UNIT.uShape); gl.bindTexture(TA, T.uShape[1]); }
       }; let bodyU = null;
@@ -1337,10 +1403,15 @@ function makeLand(canvas, map, skins, low = false, phone = false, opened = openL
       const list = choose(planesOf(api.near).slice(0, 5), e, true); api.tiles = list.length; let looks = 0; api.ahead.forEach((p, i) => { if (p.done || looks >= 2) return; looks++; let left = 0; needs(p, (id, x, z, l, tier, d) => { if (!ask(id, x, z, l, tier, 24 + i * 5 + d * (tier === undefined ? 0.8 : 1.6)).sent) left++; }); p.done = !left; });      // two places a frame, the soonest that still wants something: each look is a third of a millisecond
        list.sort((p, q) => p.d - q.d);
       gl.depthRange(0, 0.9); const seen = loose(planesOf(api.near), e, true); seen.sort((p, q) => p.d - q.d);
+      if (api.hold) {                                                   // just put down somewhere: editor.js keeps the curtain shut until all that is in view is here (api.lack)
+        const pl = planesOf(api.near); needs(e, (id, x, z, l, tier, d) => { if (tier !== undefined) return; const s = cell(l) * N, [a, b] = span(x, z, s); if (outside(pl, e, x - 5, a - 9, z - 5, x + s + 5, b + 6, z + s + 5)) return; if (!ask(id, x, z, l, undefined, d / 2 ** (l - LOW)).ready) lack++; });
+        if (next) lack += next.need.filter(([id]) => !tiles.get(id)?.ready).length;
+      }
+      api.lack = lack;
       api.fading = list.filter((q) => q.m).length; if (api.fading || nowAt - boxAt < FADE || seen.some((q) => q.m)) dotted();
       gl.enable(gl.SAMPLE_ALPHA_TO_COVERAGE); things(seen, api.near, e, stoneP, leafP, 0, planesOf(api.near)); gl.disable(gl.SAMPLE_ALPHA_TO_COVERAGE);
       if (api.person) { bodyU = common(bodyP, api.near, e); gl.uniform1f(bodyU.uUnder, 0.045); gl.uniform1f(bodyU.uPx, api.px); gl.uniform3fv(bodyU.uFrom, sub(api.person.at, e)); him(e, api.person.hidden); }
-      ground(list.filter((q) => q.l <= 0), api.near, e, tileP, rockP, holeP);
+      ground(list.filter((q) => q.l <= 0 || q.d < 320), api.near, e, tileP, rockP, holeP);      // the far lens starts at 300 m: without the survey's own ground here too, there was a hole in the world wherever the rock had not come yet
       gl.depthRange(0.9, 1); ground(list.filter((q) => q.l > 0), api.far, e, tileP, rockP); gl.depthRange(0, 1);
       const hv = api.heaven, turned = GAL.map((g) => [0, 1, 2].map((k) => hv[k] * g[0] + hv[3 + k] * g[1] + hv[6 + k] * g[2])); use(skyP);
       gl.uniformMatrix4fv(skyP.u.uInv, false, api.inv); gl.uniform3fv(skyP.u.uEye, e); gl.uniform3fv(skyP.u.uSun, api.sun); gl.uniform3fv(skyP.u.uPole, hv.slice(6)); gl.uniformMatrix3fv(skyP.u.uGal, false, [0, 1, 2].flatMap((k) => turned.map((g) => g[k])));

@@ -22,24 +22,23 @@ const Person = (() => {
   }
   const fetched = async (dir, f, got) => unpack(await new Response((await bring(dir, f + (typeof VERSION === "string" ? VERSION : ""), got)).body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
 
-  /** Him, his packs, his pictures and his moves. The canopies are bigger and come later, with canopy().
-      The skydiving rig comes later too, with sky(). */
+  /** Him, his packs, his pictures and his moves. His canopies come with canopy(), and the skydiving rig with sky(). */
   async function load(dir, got) {
     const pic = async (f) => createImageBitmap(await (await bring(dir, f + ".webp", got)).blob(), { colorSpaceConversion: "none", premultiplyAlpha: "none" });
     const [guy, moves, paint, bend] = await Promise.all([fetched(dir, "guy.bin", got), fetched(dir, "moves.bin", got), Promise.all(["skin", "pants", "shirt", "shoe", "hair", "face"].map(pic)), Promise.all(["skin-bend", "pants-bend", "shirt-bend", "shoe-bend", "weave-bend"].map(pic))]);
     return { guy, moves, paint, bend };
   }
   /** The skydiving rig (SKYRIG.md), in the pieces cutaway.js shows and hides. guy: him, whose bones it must fit. */
-  async function sky(dir, guy) {
-    const s = await fetched(dir, "sky.bin"); if (s.info.reach !== guy.info.reach || s.info.bones.join() !== guy.info.bones.join()) throw new Error("it was made for another version of him."); return s;
+  async function sky(dir, guy, got) {
+    const s = await fetched(dir, "sky.bin", got); if (s.info.reach !== guy.info.reach || s.info.bones.join() !== guy.info.bones.join()) throw new Error("it was made for another version of him."); return s;
   }
   /** One way of opening: every stage of the canopy, put back together from what changed between them. */
-  async function canopy(dir, way, source) {
-    const c = await fetched(dir, `open_${way}.bin`), [k, , , n] = c.p.size, p = new Int16Array(k * n * 4), m = new Int8Array(k * n * 4);
+  async function canopy(dir, way, source, got) {
+    const c = await fetched(dir, `open_${way}.bin`, got), [k, , , n] = c.p.size, p = new Int16Array(k * n * 4), m = new Int8Array(k * n * 4);
     if (source && c.info.source !== source) throw new Error("Body and canopy exports differ; rebuild openings together.");
     for (let s = 0; s < k; s++) {
       for (let a = 0; a < 3; a++) { const o = (s * 3 + a) * 2 * n, l = (s * 3 + a) * n; for (let i = 0; i < n; i++) { const to = (s * n + i) * 4 + a, was = s ? to - n * 4 : -1; p[to] = (c.p[o + i] | (c.p[o + n + i] << 8)) + (s ? p[was] : 0); m[to] = (c.n[l + i] << 24 >> 24) + (s ? m[was] : 0); } }
-      if (s % 6 === 5) await new Promise((r) => setTimeout(r, 0));          // he may be walking about meanwhile
+      if (s % 6 === 5) await new Promise((r) => setTimeout(r, 0));          // the loading number can move meanwhile
     }
     return { way, n, stages: k, p, m, c: c.c, e: c.e, tri: c.tri, at: c.info.at, span: c.info.span };
   }

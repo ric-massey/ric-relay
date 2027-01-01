@@ -15,7 +15,12 @@
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;overscroll-behavior:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:none;cursor:grab}
 #say{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);text-align:center;background:var(--glass);border-radius:4px;padding:8px 14px}
-@media(max-width:700px){#say{bottom:auto;top:16px}}
+#controls{position:fixed;top:16px;left:16px;right:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}
+#controls>*{pointer-events:auto}
+select,button{font:inherit;color:var(--ink);background:#2c211a;border:1px solid #9b8878;border-radius:5px;padding:8px;min-height:38px;max-width:100%}
+select:focus-visible,button:focus-visible{outline:2px solid #f7c98a;outline-offset:3px}
+#technique{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:var(--glass);padding:7px 10px;border-radius:4px;max-width:calc(100vw - 32px);pointer-events:none}
+@media(max-width:700px){#say{bottom:54px;font-size:12px}#controls{gap:6px;top:10px;left:10px;right:10px}#study{flex:1;min-width:240px}#technique{bottom:132px;font-size:12px}select,button{font-size:12px}}
 #stick{display:none;position:fixed;left:22px;bottom:76px;width:112px;height:112px;border-radius:50%;border:2px solid rgba(255,255,255,.55);background:rgba(28,18,14,.35);touch-action:none}
 #stick i{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:rgba(255,255,255,.75)}
 @media (pointer:coarse){#stick{display:block}}
@@ -24,13 +29,27 @@ canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;outline:n
 <body>
 <canvas tabindex="0" aria-label="A climber on a sandstone wall. W A S D or the arrow keys climb, Shift hurries, drag to look around."></canvas>
 <div id="say" role="status">Getting him ready…</div>
+<div id="controls" aria-label="Movement studies">
+<select id="study" aria-label="Climbing movement"></select>
+<button id="play" type="button" aria-pressed="false">Play</button>
+<button id="advance" type="button">Step</button>
+<select id="speed" aria-label="Playback speed"><option value="1">Real time</option><option value="0.5">Half speed</option><option value="0.25">Quarter speed</option></select>
+<select id="view" aria-label="Viewing angle"><option value="rear">Behind</option><option value="left">Left side</option><option value="right">Right side</option><option value="high">From above</option><option value="low">From below</option><option value="front">Front · rock hidden</option></select>
+<button id="bare" type="button" aria-pressed="false">Hide rock</button>
+<button id="release-hook" type="button" aria-pressed="false" hidden>Release hook</button>
+</div>
+<div id="technique" hidden></div>
 <div id="stick" aria-hidden="true"><i></i></div>
 <script>"use strict"; const bring = async (dir, f) => { const r = await fetch(dir + f); if (!r.ok) throw new Error(f + ": " + r.status); return r; };      // person.js asks for its files with this; in the game it is land.js's</script>
 <script src="person.js"></script>
-<script src="hands.js"></script>
-<script src="climb.js"></script>
-<script src="climb-wall.js"></script>
-<script src="climb-page.js"></script>
+<script src="hands.js?v=20261231-climb10"></script>
+<script src="limits.js?v=20261231-climb10"></script>
+<script src="climb-load.js?v=20261231-climb10"></script>
+<script src="climb.js?v=20261231-climb10"></script>
+<script src="climb-wall.js?v=20261231-climb10"></script>
+<script src="climb-balance.js?v=20261231-climb10"></script>
+<script src="climb-study.js?v=20261231-climb10"></script>
+<script src="climb-page.js?v=20261231-climb10"></script>
 <script src="../projects/relay-return.js" data-home="../index.html"></script>
 </body>
 </html>

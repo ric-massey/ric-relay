@@ -25,10 +25,12 @@ const Hands = (() => {
     // Round an upright edge, open-handed
     hook: { bend: [[18, 42, 22], [16, 48, 26], [20, 48, 26], [28, 44, 24]], apart: [2, 0, -1, -4], thumb: [[0.62, 0.40, 0.68], [0.80, 0.42, 0.44], [0.86, 0.42, 0.28]] },
     // Fingers sunk in a crack no wider than they are, one above the other
+    // Fingers locked in a crack: the thumb does not fit, and lies on the rock outside, below them
+    lock: { bend: [[1, 7, 4], [-1, 7, 4], [1, 8, 4], [4, 12, 7]], apart: [-6, 0, 3, 7], thumb: [[0.62, 0.20, 0.76], [0.60, 0.05, 0.80], [0.62, -0.05, 0.78]] },
     slot: { bend: [[1, 7, 4], [-1, 7, 4], [1, 8, 4], [4, 12, 7]], apart: [-6, 0, 3, 7], thumb: [[0.74, 0.30, 0.60], [0.92, 0.22, 0.32], [0.97, 0.18, 0.12]] },
     // Baggy fingers: the index wraps over the thumb; the remaining fingers follow.
     // This is a fitted shape for this hand, not a universal crack-size boundary.
-    ring: { bend: [[56, 94, 44], [24, 48, 24], [18, 35, 18], [20, 32, 16]], apart: [-7, -2, 2, 5], thumb: [[0.47, 0.72, 0.51], [0.46, 0.75, -0.47], [0.52, 0.67, -0.52]] },
+    ring: { bend: [[10, 16, 8], [4, 11, 6], [2, 11, 6], [3, 13, 7]], apart: [-7, -1, 3, 6], thumb: [[0.72, 0.30, 0.62], [0.95, 0.22, 0.02], [0.96, 0.18, -0.12]] },
     // A hand jam: the fingers straight but bent at the knuckles, tips on one wall and the back of the hand on the other, and the thumb pushed across the palm to the little finger, which is what makes it wide
     cup: { bend: [[44, 14, 8], [48, 14, 8], [48, 16, 8], [46, 18, 10]], apart: [-5, 0, 3, 6], thumb: [[0.62, 0.70, 0.34], [0.74, 0.62, -0.26], [0.80, 0.48, -0.36]] },
     // A real fist, the thumb shut down over the first two fingers

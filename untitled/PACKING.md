@@ -82,7 +82,7 @@ Each leaves out what that rig has not got. Steps not explained here are the main
 
 - All sizes, speeds and tolerances of the work, and the seconds an uncocked pilot chute tows (2 to 14, down to 40% of that if nearly cocked), are judged and not measured.
 - **Stones:** the spread canopy lies over them (`drape.js`). The packing shapes do not: he looks for a clear place to lay it out, and with none near, a stone could still show through.
-- **Bag lock and an uncocked pilot chute are drawn as a pilot chute in tow.** The bag up on the end of its lines is not made.
+- **An uncocked pilot chute is drawn as a pilot chute in tow.** A bag lock is its own thing since 2026-12-31: the bag up on the end of its lines (`SKYRIG.md`).
 - **A toggle not stowed** opens with that brake loose, and dives to that side. The likely line twists are not added.
-- From his list too: unstable when thrown, line twists; on his back, a horseshoe possible. `faults.js` has more twists when unstable, and a pilot chute round the ankle from his back. A horseshoe is a different thing and is not made.
+- From his list too: unstable when thrown, line twists; on his back, a horseshoe possible. `faults.js` has more twists when unstable, and a pilot chute round the ankle from his back. A horseshoe comes from the plane's door and not from his back (`SKYRIG.md`); packing never causes one.
 - The BASE container's flaps and the reserve's were modelled open and shut but not between. `turning()` in `packwork.js` swings each one round a fitted line and lays it on the shut pack's outside.
