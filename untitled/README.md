@@ -77,6 +77,8 @@ inside the rock a point is, so walls can overhang:
 - about one slab in five has fallen, leaving a **scar**: set back, pale, under an arched roof, fading out at its foot.
 - one stack of beds runs through the whole map, so a ledge carries on round a corner; on clean faces it hardly shows.
 - pockets, bulges and grain on top, mostly in Arches and in the broken patches.
+- **top edges break, they don't slope** (Ric, 2027-01-01, from photographs). On hard rock the last 4 m or so under a rim is drawn out nearly level and then
+  drops, whatever the height of the wall (`crisp` in `lay()`). On broad rims the cap runs on past the edge as flat slabs, up to about 3 m, with a shorter layer under it, cut off square by the joints (`capOf()`). There is none where the ground a few metres back falls away, as on a narrow ridge: there it was a lump on a stick. It starts a little under the ground (level with it left a ragged step), and the thin cracks of the wall it covers are not drawn on it (`seam()`): they showed as dark holes. Arches is left round on purpose.
 
 The box is `close()` in `rock.js` and `box()` in `land.js`. It adds what fingers find: flaked edges, thin layers, pits,
 cracks from finger to fist width, and only in places, so a clean wall stays clean. The coarser rock is cut away inside it.

@@ -120,6 +120,17 @@ All *summary*: only search results were seen, none of these was opened.
 - **Shaders are made while loading**, not in play: [Unreal](https://www.unrealengine.com/en-US/tech-blog/game-engines-and-shader-stuttering-unreal-engines-solution-to-the-problem), [Godot](https://docs.godotengine.org/en/stable/tutorials/performance/pipeline_compilations.html). Built.
 - **Loading bars.** Studies disagree on tricks with the bar's speed, so ours is honest and steady, with something to read: [arXiv 2211.13909](https://arxiv.org/pdf/2211.13909), [Utrecht](https://dspace.library.uu.nl/bitstream/handle/1874/431886/3552327.3552329.pdf?sequence=1). Built.
 
+## Cliff tops (2027-01-01)
+
+From seven photographs Ric took or picked. Only looked at, nothing measured; sizes are guesses by the people and cars in them.
+
+- The top is flat or nearly so right up to the edge, then breaks at once into a sheer wall. It does not slope over.
+- A hard layer, about 1 to 3 m thick, stands out over softer rock worn back under it, in places by several metres. Often there is a second, shorter layer below.
+- Broken edges are square: blocks have come away along the joints and left corners and steps.
+- The rock at Arches is different: rounded domes with no such edge.
+
+Built: `capOf()` and `crisp` in `rock.js`.
+
 ## Still to do before building
 
 1. Look at videos and pictures for everything marked *needs pictures*.

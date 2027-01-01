@@ -103,10 +103,15 @@ const ROCK = (() => {
     survey(job, x, z); const w = job.pw, T = job.rim, B = job.foot, u = (x - job.px) / job.gap, v = (z - job.pz) / job.gap, i = Math.min(w - 3, Math.max(1, Math.floor(u))), j = Math.min(w - 3, Math.max(1, Math.floor(v))), f = Math.min(1, Math.max(0, u - i)), g = Math.min(1, Math.max(0, v - j)), q = j * w + i;
     const at = (a) => (a[q] * (1 - f) + a[q + 1] * f) * (1 - g) + (a[q + w] * (1 - f) + a[q + w + 1] * f) * g;
     const hi = blocky > 0 ? at(T) * (1 - blocky) + at(job.brow) * blocky : at(T), lo = at(B), D = hi - lo; if (D <= 4) return false; const much = step(4, 13, D) * at(job.one), t = Math.min(1, Math.max(0, (Q.h - lo) / Math.max(D, 1))), S = step(0.15, 0.85, t);
-    const steepL = Math.hypot(Q.x, Q.z);
-    const h0 = Q.h, T0 = t + (step(0.18, 0.82, t) - t) * (0.3 + 0.7 * hard) * 0.6, T1 = blocky > 0 ? T0 + Math.max(0, t + (step(0.18 - 0.1 * 0.4, 0.82 - 0.24, t) - t) * 0.8 - T0) * blocky : T0; const by = (lo + D * T1 - h0) * much, most = steepL * (by > 0 ? 1.4 + 1 * blocky : 1.4) + 0.4 + (by > 0 ? 0.6 * blocky : 0); let to = h0 + most * Math.tanh(by / most); if (to > h0 && blocky > 0) { const l = 3 / (steepL || 1); survey(job, x + Q.x * l, z + Q.z * l); const b = Math.max(h0, Q.h + 0.3); if (to > b) to += (b - to) * blocky; } Q.h = to;      // moved no further than 1.4 m along the slope would take it: on gentle ground between two cliffs more than that is a ridge or a trench
+    const steepL = Math.hypot(Q.x, Q.z), sx = Q.x / (steepL || 1), sz = Q.z / (steepL || 1);
+    const h0 = Q.h, T0 = t + (step(0.18, 0.82, t) - t) * (0.3 + 0.7 * hard) * 0.6, T1 = blocky > 0 ? T0 + Math.max(0, t + (step(0.18 - 0.1 * 0.4, 0.82 - 0.24, t) - t) * 0.8 - T0) * blocky : T0; const by = (lo + D * T1 - h0) * much, most = steepL * (by > 0 ? 1.4 + 1 * blocky : 1.4) + 0.4 + (by > 0 ? 0.6 * blocky : 0); let to = h0 + most * Math.tanh(by / most); if (to > h0 && blocky > 0) { const l = 3 / (steepL || 1); survey(job, x + Q.x * l, z + Q.z * l); const b = Math.max(h0, Q.h + 0.3); if (to > b) to += (b - to) * blocky; }
+    // The sums above work in shares of the cliff's height, and a twentieth of a 115 m wall is 6 m: the taller the cliff, the more its top melted over the side
+    // (Ric, 2027-01-01, with photographs: "the ones in game aren't as sharp ... they slope"). So on hard rock the last few metres (G) under the rim are drawn out
+    // nearly level, and then it breaks. Never higher than the ground 2 to 4 m behind: on a bench between two cliffs that stood up as a lip
+    const crisp = hard * much * step(10, 18, D); if (crisp > 0) { const br = at(job.brow); const g = br - to, G = Math.min(4, D * 0.25); if (g > 0 && g < G * 1.5) { const w = step(G * 0.9, G * 1.5, g); survey(job, x + sx * 2, z + sz * 2); const bk = Q.h; survey(job, x + sx * 4, z + sz * 4); to += Math.max(0, Math.min(to + (g - Math.min(g, G) * 0.15) * (1 - w), Math.max(bk, Q.h)) - to) * crisp; } }
+    Q.h = to;      // moved no further than 1.4 m along the slope would take it: on gentle ground between two cliffs more than that is a ridge or a trench
     // blocks missing from the top of a wall; only where the land is steep. On the gentle ground behind a rim it cut a ledge a metre high along the crest
-    if (id !== undefined) Q.h -= Math.max(0, P[(id + 71) & 65535] + 0.25) * Math.min(1.1, D * 0.05) * step(0.5, 0.95, S) * much * step(0.6, 1.6, steepL);
+    if (id !== undefined) Q.h -= Math.max(0, P[(id + 71) & 65535] + 0.25) * Math.min(1.1, D * 0.05) * step(0.5, 0.95, S) * much * step(0.6, 1.6, steepL) * (1 - 0.7 * hard);
     return true;
   }
   // Its slope is measured from the shape as it ends up, over the width of a cube. Worked out by formula at a point it missed how sharply a rim
@@ -210,7 +215,7 @@ const ROCK = (() => {
     const own = Math.hypot(Q.x, Q.z), grad = Math.max(own + (mg - own) * mend, apart / Math.max(1.1, cell * 4)), u = (X - job.px) / job.gap, v = (Z - job.pz) / job.gap, i = Math.min(w - 2, Math.max(0, Math.floor(u))), j = Math.min(w - 2, Math.max(0, Math.floor(v))), f = u - i, g = v - j;
     const mix = (q) => (q[0] * (1 - tx) + q[1] * tx) * (1 - tz) + (q[2] * (1 - tx) + q[3] * tx) * tz, kc = mix(job.rk[0]), ka = mix(job.rk[1]), kt = mix(job.rk[2]), ki = mix(job.rk[3]);
     c.h = s; c.up = 1 / Math.sqrt(1 + grad * grad);
-    let bare1 = 0; c.rimY = 1e9; c.wall = step(0.75, 1.9, grad); c.slope = step(0.28, 0.9, grad); c.sheer = blocky * step(2.5, 5, grad); c.ledge = blocky * step(0.8, 1.2, grad) * (1 - c.wall);       // 1 on a cliff; on the rubble slopes under it
+    let bare1 = 0; c.rimY = 1e9; c.cap = 0; c.wall = step(0.75, 1.9, grad); c.slope = step(0.28, 0.9, grad); c.sheer = blocky * step(2.5, 5, grad); c.ledge = blocky * step(0.8, 1.2, grad) * (1 - c.wall);       // 1 on a cliff; on the rubble slopes under it
     // a wall only where the land itself is steep: a knee-high step in the flat ground along a rim counted as one, and got a crack metres deep
     if (c.wall > 0) { survey(job, x, z); c.wall *= step(0.45, 1.1, Math.hypot(Q.x, Q.z)); }
     // a fin or a spike only a few metres through is left mostly whole: full-depth cracks would cut it to crumbs
@@ -228,6 +233,7 @@ const ROCK = (() => {
       if (near1 > 0 && under < 9) { const l = Math.hypot(gx0, gz0) || 1, back = 0.25 + 1.2 * step(2, 9, under); lay(job, X + (gx0 / l) * back, Z + (gz0 / l) * back, near ? J.id : undefined); c.top = Math.min(c.top, s + Math.max(0, Q.h - mid0) + 0.05 + 3 * step(5, 9, under)); } }
     // How far off, on the level, the ground really gets as high as a point above this column: its height 1, 2.2 and 4.4 m uphill (awayFrom)
     c.far = c.wall > 0; if (c.far) { const l = Math.hypot(gx0, gz0) || 1, ux = gx0 / l, uz = gz0 / l; lay(job, x + ux, z + uz); c.f1 = Math.max(s, Q.h); lay(job, x + ux * 2.2, z + uz * 2.2); c.f2 = Math.max(c.f1, Q.h); lay(job, x + ux * 4.4, z + uz * 4.4); c.f3 = Math.max(c.f2, Q.h); }
+    if (near && hard > 0.02) capOf(job, x, z, c, s, slim, by);
     c.lift = mix(job.lift); c.x = x; c.z = z; c.forms = null; if (job.forms) for (const F of job.forms) if (Math.hypot(x - F.x, z - F.z) < F.r) (c.forms || (c.forms = [])).push(F);
     const J1 = kc * 1 + ki * 1.0 + kt * 0.7 + ka * 0.5;
     c.sway = flat(x * 0.006, z * 0.006, 5) * 9 + flat(x * 0.03, z * 0.03, 6) * 1.6 + flat(x * 0.13, z * 0.13, 7) * 0.35;   // layers are never quite level
@@ -252,7 +258,27 @@ const ROCK = (() => {
     c.bare = step(0.05, 0.4, flat(x * 0.0125, z * 0.0125, 31) + 0.5 * flat(x * 0.05, z * 0.05, 32));                       // slickrock showing through the sand
   }
   const REACH = 5.6;                                              // nothing stands out or cuts in further than this
-  function deep(c, y, cell) { let d = shaped(c, y, cell); if (c.forms) for (const F of c.forms) d = formed(F, d, c.x, y, c.z, y - c.lift + c.sway, cell); return d; }
+  // --- the cap of a cliff (Ric, 2027-01-01, from photographs: flat slabs that stand out over the wall, and tops broken into square blocks). The top layer runs on
+  // past the edge, a shorter one under it, each cut off square by the joints. E: metres out from the edge, found by looking uphill; the slab is joined to the
+  // ground there, at the ground's own height, so it can neither hang in the air nor stand up as a lip
+  const UP = [0.5, 1, 1.6, 2.3, 3.1, 4];
+  function capOf(job, x, z, c, s, slim, by) {
+    const a = (x - job.px) / job.gap, b = (z - job.pz) / job.gap, w = job.pw, i = Math.min(w - 3, Math.max(1, Math.floor(a))), j = Math.min(w - 3, Math.max(1, Math.floor(b))), f = a - i, g = b - j, o = j * w + i, h = job.h;
+    const even = (d) => (d(o) * (1 - f) + d(o + 1) * f) * (1 - g) + (d(o + w) * (1 - f) + d(o + w + 1) * f) * g, at = (A) => even((q) => A[q]), brow = at(job.brow);
+    if (s > brow - 1) return; const much = hard * by * (1 - slim) * step(10, 20, brow - at(job.foot)) * at(job.one); if (much < 0.05) return;
+    const gx = even((q) => (h[q + 1] - h[q - 1]) / 2), gz = even((q) => (h[q + w] - h[q - w]) / 2), l = Math.hypot(gx, gz); if (l < 0.5) return; const ux = gx / l, uz = gz / l;
+    let E = 0, was = s, p = 0; for (const u of UP) { lay(job, x + ux * u, z + uz * u); const H = Math.max(was, Q.h); if (H >= brow - 1) { let m = p, n = u; for (let k = 0; k < 4; k++) { E = (m + n) / 2; lay(job, x + ux * E, z + uz * E); if (Q.h >= brow - 1) n = E; else m = E; } E = (m + n) / 2; break; } was = H; p = u; } if (!E) return;
+    lay(job, x + ux * (E + 0.3), z + uz * (E + 0.3)); let top = Q.h; lay(job, x + ux * (E + 2), z + uz * (E + 2)); top = Math.min(top, Q.h);
+    lay(job, x + ux * (E - 1.6), z + uz * (E - 1.6)); let real = much * step(3, 5.5, top - Q.h); if (real < 0.05) return;      // only where it really drops
+    // and only where the rim carries on to both sides: on a narrow spur a slab is a lump on a stick
+    for (const b of [5, 9]) for (const v of [-8, -4, 4, 8]) { survey(job, x + ux * (E + b) - uz * v, z + uz * (E + b) + ux * v); real *= 1 - step(2.8, 4.5, top - Q.h); } if (real < 0.05) return;      // and flat ground goes on behind it: a few metres back a ridge has fallen away on one side
+    for (const v of [-6.5, -3.5, 3.5, 6.5]) { lay(job, x + ux * (E + 2.5) - uz * v, z + uz * (E + 2.5) + ux * v); real *= 1 - step(1.5, 3.5, Math.abs(top - Q.h)); } if (real < 0.05) return;
+    const ex = x + ux * E, ez = z + uz * E, turn = Math.max(0.12, job.cell * 2.2), one = block(ex + 7, 0, ez, 5.2, 900, 66, turn), two = block(ex, 0, ez + 11, 2.3, 900, 67, turn), far = step(-0.05, 0.35, flat(ex * 0.03, ez * 0.03, 81) + 0.3 * flat(ex * 0.11, ez * 0.11, 82));
+    c.cap = real; c.capTop = Math.min(top, brow - 1.12); c.capOut = E; c.lid = 1.15 + 0.45 * flat(ex * 0.05, ez * 0.05, 83); c.lid2 = 1.1 + 0.5 * flat(ex * 0.05, ez * 0.05, 84);
+    c.jut = -0.4 * (1 - real) + real * Math.max(far * 3.3 * (0.68 + 0.32 * one), 0.55 + 0.75 * two); c.jut2 = -0.4 * (1 - real) + real * Math.max(far * 3.3 * (0.30 + 0.30 * two), 0.25 + 0.7 * one);
+  }
+  const capped = (c, y, d) => { const t = c.capTop - y; if (t < -3 || t > 7) return d; const r = solid(c.x * 0.5, y * 0.7, c.z * 0.5, 86) * 0.16 + solid(c.x * 1.7, y * 2.1, c.z * 1.7, 87) * 0.05, far = c.jut - c.capOut + r, n = c.jut2 - c.capOut + r; const k = Math.max(Math.min(t, c.lid + r - t, far), Math.min(t, c.lid + c.lid2 - r - t, n)), m = Math.max(0, 0.6 - Math.abs(d - k)) * step(0, 0.8, c.capOut); return Math.max(d, k) + (m * m) / 2.4; };
+  function deep(c, y, cell) { let d = shaped(c, y, cell); if (c.cap) d = capped(c, y, d); if (c.forms) for (const F of c.forms) d = formed(F, d, c.x, y, c.z, y - c.lift + c.sway, cell); return d; }
   // How wide a crack is at this height, against its usual width. From photographs of climbers at Indian Creek: it keeps one width for a long
   // way, then at a parting in the layers it stops, or goes on wider or narrower
   const runs = (id, le, long) => { const l = (le + (id & 63) * 0.4) / long, k = Math.floor(l), t = step(0, 0.09, l - k), a = P[(id + (k - 1) * 577 + 9) & 65535], b = P[(id + k * 577 + 9) & 65535], of = (v) => (v < -0.45 ? 0 : 1 + v * 0.7); return of(a) + (of(b) - of(a)) * t; };
@@ -271,6 +297,7 @@ const ROCK = (() => {
     const le = y - c.lift + c.sway, by = wander(x, y, z);      // a crack that has closed up still says where it was, with no width: forgotten, its last corner tears a hole in the one beside it
     if (two) { const w = c.o2 > 0.12 ? wide2(c, le) : 0; seamed[0] = s2 + by; seamed[1] = w < cell * HOLDS ? w : 0; }
     if (three) { const w = c.o3 > 0.12 ? wide3(c, le) : 0; if (w > 0 && !(seamed[1] > 0) ? true : w > 0 === seamed[1] > 0 && Math.abs(s3 + by) < Math.abs(seamed[0])) { seamed[0] = s3 + by; seamed[1] = w; } }
+    if (c.cap && c.capOut < c.jut + 0.3 && y > c.capTop - c.lid - c.lid2 - 0.3) seamed[1] = 0;      // the wall's cracks are not the slab's that covers it: bits of them showed on top of it as dark holes
     return seamed;
   }
   let cutIn = false; const cut = (d, inside, depth, k) => { if (!(depth > 0)) return d; const e = least(d, Math.max(d - depth, -inside), k); if (e < d - 1e-4) cutIn = true; return e; };
@@ -339,7 +366,7 @@ const ROCK = (() => {
   function mesh(job) {
     const { n, cell } = job, E = 2, m = n + 2 * E + 3, x0 = job.x - (E + 1) * cell, z0 = job.z - (E + 1) * cell; let low = 1e9, high = -1e9;
     for (let j = 0, q = 0; j < m; j++) for (let i = 0; i < m; i++, q++) {
-      const c = cols[q] || (cols[q] = {}); column(job, x0 + i * cell, z0 + j * cell, c); const r = REACH / c.up; c.y0 = c.h - r; c.y1 = c.h + r; if (c.forms) for (const F of c.forms) { const S = outline(F); c.y0 = Math.min(c.y0, F.y + S.h0); c.y1 = Math.max(c.y1, F.y + S.h1); } if (c.y0 < low) low = c.y0; if (c.y1 > high) high = c.y1;
+      const c = cols[q] || (cols[q] = {}); column(job, x0 + i * cell, z0 + j * cell, c); const r = REACH / c.up; c.y0 = c.h - r; c.y1 = c.h + r; if (c.cap) c.y1 = Math.max(c.y1, c.capTop + 1); if (c.forms) for (const F of c.forms) { const S = outline(F); c.y0 = Math.min(c.y0, F.y + S.h0); c.y1 = Math.max(c.y1, F.y + S.h1); } if (c.y0 < low) low = c.y0; if (c.y1 > high) high = c.y1;
     }
     const k0 = Math.floor(low / cell) - 1, ny = Math.ceil(high / cell) + 2 - k0; room(m * ny * m);       // y runs fastest, then x, then z
     for (let q = 0; q < m * m; q++) {
