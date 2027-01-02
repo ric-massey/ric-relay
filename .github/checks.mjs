@@ -169,6 +169,8 @@ const SUITES = [
   ['untitled: his two toggles fly it, his hands hold them, and he lands', ['untitled/tools/body-test.mjs wing']],
   ['untitled: he flies where he points, and his parachute is still there after a wall', ['untitled/tools/body-test.mjs struck']],
   ['untitled: his canopy stalls, dives out of it, and spins if let up unevenly', ['untitled/tools/body-test.mjs stall']],
+  ['untitled: his toggles, back risers, second flare, spiral and rips', ['untitled/tools/body-test.mjs toggles']],
+  ['untitled: a turn on a phone never collapses, and what winds his lines up', ['untitled/tools/body-test.mjs twists']],
   ['untitled: what goes wrong with a parachute, how often, and what he can do', ['untitled/tools/body-test.mjs tangle']],
   ['untitled: what his parachute sounds like, and when', ['untitled/tools/body-test.mjs cues']],
   ['untitled: rough air behind a cliff folds his canopy, and it fills again', ['untitled/tools/body-test.mjs folds']],
