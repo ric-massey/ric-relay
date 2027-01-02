@@ -10,7 +10,7 @@
 
    foot    thrown from his back, the bridle goes round his ankle. The pilot chute pulls on his foot and never on the pin, so the pack stays shut. Nothing saves him
    tow     the bridle was routed wrong when it was packed (under his leg strap, where it comes out of; on the skydiving rig the pilot chute was not cocked instead, and hangs there limp): the pilot chute drags behind him and can't pull the pin. Throw again and he reaches back and pulls the bridle himself, which may free it
-   twists  packed lopsided, or spun up by letting out of a stall unevenly (air.js, STALL): the canopy opens and turns, and winds the lines up under it. He can't steer until they are unwound. Kicking the right way does it faster
+   twists  packed lopsided, thrown while he was turning (WHIRL), or spun up by letting out of a stall unevenly or by turning hard one way and at once the other (air.js, STALL and REVERSES): the canopy opens and turns, and winds the lines up under it. He can't steer until they are unwound. Kicking the right way does it faster
    spinning  twists too, on the skydiving rig only: wound up unevenly, one side of the wing is held down and it dives round in a spiral, faster than he can unwind. Kicking does nothing. USPA calls these almost never recoverable, so here they never are: he cuts it away. Once started it is `twists` with `spins` set. Ric, 2026-12-31, asked for it
    turned  an off-heading opening (Ric's name for it). Packed lopsided too: it opens facing another way, as much as straight back at the cliff. 1 in 100 until he can pack it badly himself
    brake   one brake was set badly and lets go as it opens: the wing turns toward the side still held, until he takes his toggles
@@ -22,6 +22,8 @@
    weak    not a fault: thrown with too little air going past, the pilot chute is out and can't pull the pin yet (body.js, PIN_HOLDS). Drawn like `tow`. `then` is what else is wrong with it, once it opens */
 const Faults = (() => {
   const TAU = 2 * Math.PI, clamp = (v, a, b) => Math.min(b, Math.max(a, v)), ease = (t) => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  /* Turning round as he throws, he goes on round under the canopy as it opens and winds the lines up (Ric, 2027-01-01: "Twists mainly happen on deployment if your rotating"). from, all: radians a second he is going round where that begins, and where it is as likely as it gets; most: how likely that is. Judged: A or D held is about 1.8 */
+  const WHIRL = { from: 0.8, all: 2.4, most: 0.75 }, whirled = (rate) => WHIRL.most * clamp((Math.abs(rate) - WHIRL.from) / (WHIRL.all - WHIRL.from), 0, 1);
   const FOOT = 0.2;                                                          // Ric: "1-5 chance". Only from his back: that is where his feet are above the pack
   const PACKED = { twists: 0.05, turned: 0.01, brake: 0.02, over: 0.015, tow: 0.015, knot: 0.01 };      // however he falls: these were made when it was packed. About 1 throw in 8 in all. turned: Ric, 2026-12-31, "keep it at 1-100 rn. Because I think ima add actually packing the chute to the game and if you mess it up that happens"
   const LOOSE = 0.10;                                                        // twists come more often if he throws while leaning, diving or just rolled over: this much more at the worst
@@ -80,18 +82,18 @@ const Faults = (() => {
   const LOOSE_PIN = 2, TIGHT_PIN = 14;
   function packed(kind, luck, then = null, side = 0, cocked = 0) { const f = start(kind === "hesitation" ? "tow" : kind, luck); f.made = kind; f.then = then; if (side) f.side = side; if (kind === "hesitation") f.slow = (LOOSE_PIN + (TIGHT_PIN - LOOSE_PIN) * luck() ** 1.5) * (1 - 0.6 * clamp(cocked, 0, 1)); return f; }
   /** What to tell him, for somebody who has never seen one. second: he has a reserve; line: and the main is hooked up to it (cutaway.js, rsl). A pack that never opened pulls nothing. */
-  const tells = (f, touch, second = false, line = false) => second ? { twists: "Line twists, and it's spinning. You can't kick out of this one.", foot: "The pilot chute has caught his foot. It can't open the pack.", tow: "The pilot chute is out but the main hasn't opened.", over: "A line is over the canopy, and it's spinning.", knot: "The lines are caught in a knot, and it keeps turning.", baglock: "Bag lock: the main is out on its lines, but it's stuck in its bag. It won't clear.", horseshoe: "The horseshoe won't clear." }[f.kind] + (line && !f.shut ? (touch ? " Cut away: the main pulls the reserve as it goes." : " Press C to cut it away: it pulls the reserve as it goes.") : touch ? " Cut away, then push Up for the reserve." : " Press C to cut it away, then Space for the reserve.") : ({
+  const tells = (f, touch, second = false, line = false) => second ? { twists: "Line twists, and it's spinning. You can't kick out of this one.", foot: "The pilot chute has caught his foot. It can't open the pack.", tow: "The pilot chute is out but the main hasn't opened.", over: "A line is over the canopy, and it's spinning.", knot: "The lines are caught in a knot, and it keeps turning.", baglock: "Bag lock: the main is out on its lines, but it's stuck in its bag. It won't clear.", horseshoe: "The horseshoe won't clear." }[f.kind] + (line && !f.shut ? (touch ? " Cut away: the main pulls the reserve as it goes." : " Press C to cut it away: it pulls the reserve as it goes.") : touch ? " Tap Cut away, then Reserve." : " Press C to cut it away, then Space for the reserve.") : ({
     foot: "The pilot chute has caught his foot. It can't open the pack.",
-    tow: "The pilot chute is out but the pack won't open. " + (touch ? "Push Up" : "Press Space") + " to reach back and pull the line, and keep trying.",
-    horseshoe: "Horseshoe: the main came out by itself, and its pilot chute is still in the pouch. " + (touch ? "Push Up" : "Press Space") + " to throw it. You get two tries.",
+    tow: "The pilot chute is out but the pack won't open. " + (touch ? "Tap Pull" : "Press Space") + " to reach back and pull the line, and keep trying.",
+    horseshoe: "Horseshoe: the main came out by itself, and its pilot chute is still in the pouch. " + (touch ? "Tap Throw" : "Press Space") + " to throw it. You get two tries.",
     weak: "Your pilot chute is out, but there wasn't enough air to pull the parachute open. Fall fast enough and it will. " + (touch ? "Tap Pilot" : "Press E") + " on the ground to pick it up.",
     twists: "Line twists: you can't steer. " + (touch ? "Push the stick " + (f.turn > 0 || f.goal > 0 ? "left" : "right") : "Hold " + (f.goal > 0 ? "A" : "D")) + " to kick out of them.",
     turned: "Off-heading opening: it opened facing another way. Turn away from the rock.",
     brake: "One brake came loose, and it's turning. Take the toggles.",
-    over: "A line is over the canopy, and it's spinning. " + (touch ? "Push Up" : "Press Space") + " to cut the line.",
+    over: "A line is over the canopy, and it's spinning. " + (touch ? "Tap Cut line" : "Press Space") + " to cut the line.",
     knot: "The lines are knotted on one side. Pull both toggles right down and let up hard to shake it out.",
   })[f.kind];
-  const api = { draw, start, packed, step, drag, tells, KINDS, CODE, FOOT, PACKED, LOOSE, CUTS, SPIN, SPINS, LOCKS, BUMP, HELD, CLEARS, TRIES, force: null };      // force: every throw goes wrong this way. index.html?fault=twists sets it, to look at one
+  const api = { draw, whirled, WHIRL, start, packed, step, drag, tells, KINDS, CODE, FOOT, PACKED, LOOSE, CUTS, SPIN, SPINS, LOCKS, BUMP, HELD, CLEARS, TRIES, force: null };      // force: every throw goes wrong this way. index.html?fault=twists sets it, to look at one
   return api;
 })();
 if (typeof module === "object") module.exports = Faults;

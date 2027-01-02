@@ -19,7 +19,8 @@
 #plane-controls span{flex-basis:100%;max-width:360px;padding:7px 10px;border-radius:4px;color:var(--ink);background:var(--glass);font:12px/1.5 system-ui,sans-serif}
 @media(max-width:700px){#plane-controls{top:176px;max-width:calc(100vw - 24px)}#plane-controls span{max-width:300px}}
 `; document.head.append(style);
-    const labels = () => { button.textContent = state.aboard ? "Jump · Space" : "Board plane · P"; view.hidden = hook.hidden = !state.aboard; hook.textContent = state.hooked ? "Unhook line · L" : "Static line · L"; view.textContent = state.cabin ? "Outside · V" : "Cabin · V"; button.setAttribute("aria-label", state.aboard ? "Jump out of the plane" : "Board the jump plane"); };
+    const touch = !!globalThis.matchMedia?.("(pointer:coarse)").matches, key = (k) => touch ? "" : " · " + k;      // a phone has no keys to be told of
+    const labels = () => { button.textContent = state.aboard ? "Jump" + key("Space") : "Board plane" + key("P"); view.hidden = hook.hidden = !state.aboard; hook.textContent = (state.hooked ? "Unhook line" : "Static line") + key("L"); view.textContent = (state.cabin ? "Outside" : "Cabin") + key("V"); button.setAttribute("aria-label", state.aboard ? "Jump out of the plane" : "Board the jump plane"); };
     const lookAtDoor = () => { const d = plane.vector([-1, 0, 0]); cam.yaw = Math.atan2(d[0], -d[2]); cam.pitch = -.12; };
     function board() {
       // place() resets wounds, the previous canopy and the pose. Physics is held while aboard.
@@ -28,7 +29,7 @@
       state.aboard = true; state.cabin = state.hooked = false; state.distance = 25; body.hook(null);
       cam.yaw = -plane.yaw + .78; cam.pitch = -.20; cam.v = [0, 0, 0];
       document.getElementById("walk").textContent = "Fly";
-      note.hidden = false; note.textContent = "In the jump plane. Move the mouse to look around; scroll to move closer. V looks out from the cabin. L hooks up a static line, which opens the main for you. Space jumps.";
+      note.hidden = false; note.textContent = touch ? "In the jump plane. Drag to look around. Cabin looks out from inside. Static line opens the main for you as you leave. Tap Jump to go." : "In the jump plane. Move the mouse to look around; scroll to move closer. V looks out from the cabin. L hooks up a static line, which opens the main for you. Space jumps.";
       const how = document.getElementById("say"); if (how) how.hidden = true;
       labels();
     }
@@ -37,11 +38,11 @@
       const exit = plane.exit(); state.aboard = false; body.p = exit.p; body.origin = [...exit.p]; body.v = exit.v; body.yaw = exit.yaw; body.grounded = false; body.doing = "air"; body.on = true;
       if (state.hooked) { body.hook(plane.point(Exits.ABOARD)); body.line.v = plane.velocity(); }  body.leaves();
       cam.yaw = exit.yaw; cam.pitch = -.18;
-      note.hidden = false; note.textContent = "Out of the door. You carry the plane’s forward speed into freefall. " + (state.hooked ? "The static line opens the main." : "Space throws your pilot chute, which opens the main.") + (body.sky.rsl ? " If it goes wrong, C cuts it away, and that pulls the reserve. Space twice opens both." : " If it goes wrong, C cuts it away and Space pulls the reserve. Space twice opens both.");
+      note.hidden = false; note.textContent = "Out of the door. You carry the plane’s forward speed into freefall. " + (state.hooked ? "The static line opens the main." : touch ? "Tap Deploy to throw your pilot chute, which opens the main." : "Space throws your pilot chute, which opens the main.") + (touch ? body.sky.rsl ? " If it goes wrong, Cut away lets it go and pulls the reserve." : " If it goes wrong, tap Cut away, then Reserve." : body.sky.rsl ? " If it goes wrong, C cuts it away, and that pulls the reserve. Space twice opens both." : " If it goes wrong, C cuts it away and Space pulls the reserve. Space twice opens both.");
       clearTimeout(state.noteTimer); state.noteTimer = setTimeout(() => { note.hidden = true; }, 7000); labels();
     }
     function changeView() { if (!state.aboard) return; state.cabin = !state.cabin; if (state.cabin) lookAtDoor(); else { cam.yaw = -plane.yaw + .78; cam.pitch = -.20; } labels(); }
-    function hooksUp() { if (!state.aboard) return; state.hooked = !state.hooked; note.hidden = false; note.textContent = state.hooked ? "Hooked up. The line pulls the main off your back as you leave, and keeps its bag." : "Unhooked. Space throws your pilot chute once you are out."; labels(); }
+    function hooksUp() { if (!state.aboard) return; state.hooked = !state.hooked; note.hidden = false; note.textContent = state.hooked ? "Hooked up. The line pulls the main off your back as you leave, and keeps its bag." : `Unhooked. ${touch ? "Deploy" : "Space"} throws your pilot chute once you are out.`; labels(); }
     hook.onclick = () => { hooksUp(); document.getElementById("view").focus({ preventScroll: true }); };
     button.onclick = () => { state.aboard ? jump() : board(); document.getElementById("view").focus({ preventScroll: true }); };
     view.onclick = () => { changeView(); document.getElementById("view").focus({ preventScroll: true }); };
